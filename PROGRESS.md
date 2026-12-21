@@ -21,4 +21,8 @@ The implementation worker and independent reviewer used separate builds. The rev
 
 ## Release check
 
-Confirm the GitHub Actions deployment, reopen an existing guest library on the live site, and test the published catalog and offline reload.
+[Release 96836e7](https://github.com/dy2nd/Abide/actions/runs/50856898646) passed GitHub Actions and deployed. A mobile Chromium profile created before deployment kept its card, bookmark and correct rating on the new version. After an online refresh, offline launch displayed 999 remaining recommendations. The first launch must be online to cache an update.
+
+On the public site, a fresh profile showed all 1,000 linked cards. All 66 book filters and 52 topic counts matched the catalog. Romans 8:38–39 moved to Review after three correct ratings and returned to Practice on a miss. Two separate browser profiles retained different text for the same reference, with no guest uploads. The share payload contained only the app title, invitation and public URL.
+
+The reviewer also retested shuffle, direct card selection, removal and two-tab updates after a second correction pass. The next live checks are Google sign-in once configured and installation on physical phones.
