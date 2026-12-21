@@ -1,0 +1,435 @@
+import {requestAccount,libraryFor,writer} from './account.js'
+import {calendarDay,countStreak,dayList,cleanProgress} from './progress.js'
+import '@fontsource-variable/dm-sans'
+import '@fontsource/lora/600.css'
+import './style.css'
+import catalog from './verses'
+import {createIcons,Layers,Download,Share2,Link,Compass,BookOpen,RotateCcw,Settings,Plus,ChevronLeft,ChevronRight,Shuffle,Bookmark,ArrowRightLeft,Check,X,Lightbulb,ArrowRight,RefreshCw,Sun,Mountain,Leaf,Waves,Flower2,Heart,Flame,Sprout,Shield,Trash2,ExternalLink} from 'lucide'
+const icons={Layers,Download,Share2,Link,Compass,BookOpen,RotateCcw,Settings,Plus,ChevronLeft,ChevronRight,Shuffle,Bookmark,ArrowRightLeft,Check,X,Lightbulb,ArrowRight,RefreshCw,Sun,Mountain,Leaf,Waves,Flower2,Heart,Flame,Sprout,Shield,Trash2,ExternalLink}
+const $=s=>document.querySelector(s), modal=$('dialog')
+const icon=name=>`<i data-lucide="${name}"></i>`
+const btn=(action,label,content,cls='')=>`<button class="${cls}" data-do="${action}" title="${label}" aria-label="${label}">${content}</button>`
+const esc=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+const pages=import.meta.env.MODE==='pages'
+const key=pages?'abide-pages-v1:'+new URL('./',location.href).pathname:'abide-v1'
+const guestKey='abide-guest-v1'
+let guest=false,importKey=key
+let state
+let page=0,id,back=false,filter=false,timer
+const tabs=['Practice','Review','My verses']
+const queue=()=>state.cards.filter(c=>(c.n===3)===(page===1))
+const current=()=>queue().find(c=>c.id===id)||queue()[0]
+function available(){
+ const ids=new Set(state.cards.map(v=>v.id))
+ const refs=new Set(state.cards.map(v=>normalize(v.ref)))
+ return catalog.filter(c=>!ids.has(c.id)&&!refs.has(normalize(c.ref)))
+}
+function toast(msg){
+ clearTimeout(timer);$('aside').textContent=msg;timer=setTimeout(()=>$('aside').textContent='',2800)
+}
+let account,sync,oldLibrary,syncStatus='saved',importing=false,checking=false
+const feedback={saving:'Saving…',saved:'Synced',offline:'Changes not saved. Check your connection.',conflict:'Another device saved changes. Your changes are not synced.',session:'Sign-in changed. Reload to continue.'}
+function status(value){
+ syncStatus=value
+ const banner=$('#sync')
+ const label=$('#status')
+ if(label)label.textContent=feedback[value]
+ banner.hidden=['saved','saving'].includes(value)
+ banner.innerHTML=banner.hidden?'':feedback[value]+' '+(value==='offline'?btn('retry','Retry','Retry'):btn('reload','Reload','Reload'))+' '+btn('transfer','Back up changes','Copy progress')
+}
+function save(rated=false,importDays=false){
+ if(!account){
+  try{localStorage.setItem(guest?guestKey:key,JSON.stringify(state))}
+  catch{toast('Storage unavailable. Back up your progress in Settings.')}
+  return
+ }
+ sync.queue(state,rated,importDays)
+}
+function day(offset=0){return calendarDay(account?.zone||Intl.DateTimeFormat().resolvedOptions().timeZone,new Date(),offset)}
+function streak(){return countStreak(state.days,day())}
+function accountSettings(){
+ if(!account)return `<div class="profile"><strong>On this device</strong><small>Progress stays in this browser. Clearing site data removes it.</small>${guest?'<a href="/signin-with-chatgpt?return_to=/" target="_top">Sign in to sync</a>':''}</div>`
+ return `<div class="profile"><strong>${esc(account.email)}</strong><small id="status">${feedback[syncStatus]}</small><small>Streak time zone · ${esc(account.zone)}</small>
+ ${oldLibrary?btn('claim','Bring over progress','Bring over browser progress','option'):''}
+ <div><a href="/signout-with-chatgpt?return_to=/" target="_top">Sign out</a>${btn('erase','Delete Abide account','Delete Abide account')}</div></div>`
+}
+function claim(){
+ dialog('Keep your progress?',`<p>This browser has an earlier Abide library. Only import it if it belongs to you.</p><p>Bring its verses and practice days into <strong>${esc(account.email)}</strong>? We’ll keep your account’s progress on matching verses.</p>${btn('migrate','Bring over progress','Bring over progress','primary')}${btn('close','Skip for now','Skip for now','option')}`)
+}
+function migrate(){
+ if(!oldLibrary||importing)return
+ if(!account.progress&&!sync.dirty())state=oldLibrary
+ else{
+  const refs=new Set(state.cards.map(c=>normalize(c.ref)))
+  const ids=new Set(state.cards.map(c=>c.id))
+  for(const c of oldLibrary.cards){
+   if(!refs.has(normalize(c.ref))&&!ids.has(c.id))state.cards.push(c)
+  }
+  state.days=dayList([...state.days,...oldLibrary.days])
+ }
+ importing=true
+ page=0;back=false;id=state.last
+ modal.close();save(false,true);render()
+}
+async function erase(){
+ if(sync.dirty())return dialog('Still saving','<p>Finish syncing your changes before deleting this account.</p>')
+ try{
+  await requestAccount('DELETE',account)
+  if(oldLibrary)try{localStorage.removeItem(importKey);localStorage.removeItem(importKey+'-owner')}catch{}
+  modal.close()
+  document.body.innerHTML='<main class="loading"><h1>Account deleted</h1><p>Your Abide progress was erased. Your ChatGPT account is unchanged.</p><a href="/signout-with-chatgpt?return_to=/" target="_top">Sign out</a></main>'
+  sync=null;account=null;state=null
+ }catch{modal.close();toast('Could not delete. Reload and try again.')}
+}
+async function start(){
+ if(!pages&&!import.meta.env.DEV){
+  try{account=await requestAccount()}
+  catch(e){if(e.status!==401)throw e;guest=true}
+ }
+ if(!account){
+  let raw
+  try{raw=localStorage.getItem(guest?guestKey:key)}catch{}
+  state=cleanProgress(JSON.parse(raw||'null')||libraryFor({},catalog))
+ }else{
+  state=libraryFor(account,catalog)
+  sync=writer(account,status,(days,syncedImport)=>{
+   account.progress=true
+   state.days=days
+   const button=$('.streak')
+   if(button)button.lastChild.textContent=streak()+' day'+(streak()===1?'':'s')
+   if(importing&&syncedImport){
+    importing=false
+    oldLibrary=null
+    try{localStorage.removeItem(importKey);localStorage.removeItem(importKey+'-owner')}catch{}
+    toast('Progress imported')
+   }
+  })
+  try{
+   importKey=localStorage.getItem(key)?key:guestKey
+   const old=localStorage.getItem(importKey)
+   if(old){
+    const owner=localStorage.getItem(importKey+'-owner')
+    if(!owner)localStorage.setItem(importKey+'-owner',account.id)
+    if(!owner||owner===account.id)oldLibrary=cleanProgress(JSON.parse(old))
+   }
+  }catch{}
+ }
+ id=state.last
+ render()
+ if(oldLibrary)claim()
+}
+async function refresh(){
+ if(!account||checking||sync.dirty())return
+ checking=true
+ try{
+  const latest=await requestAccount()
+  if(latest.id!==account.id){location.reload();return}
+  if(sync.dirty())return
+  if(latest.revision>account.revision){
+   Object.assign(account,latest)
+   state=libraryFor(account,catalog)
+   modal.close();back=false;id=state.last;render()
+   toast('Updated from another device')
+  }else if(!modal.open)render()
+ }catch{}finally{checking=false}
+}
+window.addEventListener('online',()=>{if(syncStatus==='offline')sync.retry()})
+window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()})
+window.addEventListener('beforeunload',e=>{if(sync?.dirty()){e.preventDefault();e.returnValue=true}})
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()})
+function badge(c){
+ const k=c.id%8
+ return `<span class="badge b${k}">${icon(['sun','mountain','leaf','waves','flower-2','sprout','shield','heart'][k])}</span>`
+}
+function dots(c){return `<span class="dots" aria-label="${c.n} of 3 correct" title="${c.n} of 3 correct in a row">${[1,2,3].map(n=>`<i class="${n<=c.n?'filled':''}"></i>`).join('')}</span>`}
+const books=["Genesis", "Exodus", "Leviticus", "Numbers", "Deuteronomy", "Joshua", "Judges", "Ruth", "1 Samuel", "2 Samuel", "1 Kings", "2 Kings", "1 Chronicles", "2 Chronicles", "Ezra", "Nehemiah", "Esther", "Job", "Psalm", "Proverbs", "Ecclesiastes", "Song of Songs", "Isaiah", "Jeremiah", "Lamentations", "Ezekiel", "Daniel", "Hosea", "Joel", "Amos", "Obadiah", "Jonah", "Micah", "Nahum", "Habakkuk", "Zephaniah", "Haggai", "Zechariah", "Malachi", "Matthew", "Mark", "Luke", "John", "Acts", "Romans", "1 Corinthians", "2 Corinthians", "Galatians", "Ephesians", "Philippians", "Colossians", "1 Thessalonians", "2 Thessalonians", "1 Timothy", "2 Timothy", "Titus", "Philemon", "Hebrews", "James", "1 Peter", "2 Peter", "1 John", "2 John", "3 John", "Jude", "Revelation"]
+const bookOf=c=>c.ref.slice(0,c.ref.lastIndexOf(' '))
+const topics=[...new Set(catalog.map(c=>c.topic))].sort()
+const byReference=new Intl.Collator('en',{numeric:true})
+const bibleOrder=(a,b)=>books.indexOf(bookOf(a))-books.indexOf(bookOf(b))||byReference.compare(a.ref,b.ref)
+function passage(c,added=false){
+ return `<article class="rec"><div>${badge(c)}<span><strong>${esc(c.ref)}</strong><small>${c.topic} · NIV</small></span></div>
+ ${c.words?`<p>${esc(c.words)}</p>`:`<a rel="noopener" target="_blank" href="https://www.biblegateway.com/passage/?version=NIV&search=${encodeURIComponent(c.ref)}">Read in NIV ${icon('external-link')}</a>`}
+ <button data-do="pick:${c.id}" aria-label="${added?'Added ':'Add '}${esc(c.ref)}" ${added?'disabled':''}>${added?'✓ Added to practice':'+ Add to practice'}</button></article>`
+}
+function recs(){
+ const pool=available()
+ if(!pool.length)return '<p>All recommended passages are in My verses.</p>'
+ const offset=Math.floor(Date.parse(day())/86400000)%pool.length
+ const ordered=pool.slice(offset).concat(pool.slice(0,offset))
+ const diverse=[]
+ for(const c of ordered){
+  if(diverse.every(v=>v.topic!==c.topic&&bookOf(v)!==bookOf(c)))diverse.push(c)
+  if(diverse.length===3)break
+ }
+ const picks=[...new Set([...diverse,...ordered])].slice(0,3)
+ return `<div class="recs">${picks.map(c=>passage(c)).join('')}</div>`
+}
+function matches(pool,topic,query,book='',order='book'){
+ const term=normalize(query)
+ return pool.filter(c=>(!topic||c.topic===topic)&&(!book||bookOf(c)===book)&&
+  [c.ref,c.words,c.topic].some(s=>normalize(s).includes(term)))
+  .sort((a,b)=>(order==='topic'&&a.topic.localeCompare(b.topic))||bibleOrder(a,b))
+}
+function browse(){
+ const options=items=>items.map(t=>`<option value="${t}">${t==="Psalm"?"Psalms":t}</option>`).join('')
+ dialog('Recommended verses',`<div class="find">
+ <input type="search" placeholder="Search references or words" aria-label="Search verses">
+ <select id="topic" aria-label="Filter by topic"><option value="">All topics</option>${options(topics)}</select>
+ <select id="book" aria-label="Filter by book"><option value="">All books</option><optgroup label="Old Testament">${options(books.slice(0,39))}</optgroup><optgroup label="New Testament">${options(books.slice(39))}</optgroup></select>
+ </div><div class="ordering"><small role="status" id="count"></small>
+ <select id="order" aria-label="Sort verses"><option value="book">Bible order</option><option value="topic">By topic</option></select></div><div id="results"></div>`)
+ const search=$('.find input'),topic=$('#topic'),book=$('#book'),order=$('#order'),results=$('#results')
+ const pool=available()
+ function list(){
+  const cards=matches(pool,topic.value,search.value,book.value,order.value)
+  $('#count').textContent=`${cards.length} NIV ${cards.length===1?'passage':'passages'}`
+  const saved=new Set(state.cards.map(v=>v.id))
+  let group=''
+  results.innerHTML=cards.map(c=>{
+   const key=order.value==='topic'?c.topic:bookOf(c)
+   const heading=group===key?'':`<h3>${key==='Psalm'?'Psalms':key}</h3>`
+   group=key
+   return heading+passage(c,saved.has(c.id))
+  }).join('')||'<p>No new passages match. Try another book, topic, or search.</p>'
+  results.scrollTop=0
+  createIcons({icons})
+ }
+ search.oninput=topic.onchange=book.onchange=order.onchange=list
+ list()
+}
+function study(){
+ const cards=queue(),c=current()
+ if(!c&&!page&&!state.cards.length)return `<div class="card welcome" style="--scene:url('./0.webp')"><div><h2>Start with a verse</h2><p>Choose a reference and paste the NIV wording once. Abide remembers your progress on this device.</p>${btn('more','Browse verses',icon('compass')+'Browse verses','reveal')}</div></div>${quickActions()}`
+ if(!c)return `<section class="empty">${icon(page?'rotate-ccw':'book-open')}<h2>${page?'No verses to review yet':'Your practice queue is clear'}</h2><p>${page?'Get a verse right three times in a row to move it here.':'Add a verse or revisit a memorized one in Review.'}</p>${btn(page?'page:0':'new',page?'Practice':'Add verse',page?'Go to practice':'Add verse','primary')}</section>${page===0?quickActions():''}`
+ const showWords=state.reverse!==back
+ return `<div class="study"><div class="deck">
+ <div class="card ${back?'back':''} ${showWords?'words':''}" style="--scene:url('./${c.id%5}.webp')">
+ <div class="top"><span>NIV</span>${btn('bookmark',c.star?'Remove bookmark':'Bookmark verse',icon('bookmark'),c.star?'marked':'')}</div>
+ <div class="face" aria-live="polite">${showWords?`<p>${esc(c.words)}</p>`:`<h2>${esc(c.ref)}</h2>`}
+ ${back?`<div class="ratings">${btn('miss','Missed it',icon('x')+'Missed it')}${btn('right','Got it',icon('check')+'Got it')}</div>`:btn('flip','Reveal '+(showWords?'reference':'verse'),icon('refresh-cw')+'Reveal '+(showWords?'reference':'verse'),'reveal')}</div></div>
+ <div class="controls">${btn('shuffle','Shuffle queue',icon('shuffle'))}<div>${btn('prev','Previous verse',icon('chevron-left'))}<span>${cards.indexOf(c)+1} <em>of</em> ${cards.length}</span>${btn('next','Next verse',icon('chevron-right'))}</div>${btn('reverse','Switch recall direction',icon('arrow-right-left'),state.reverse?'active':'')}</div>${page===0?quickActions():''}</div>
+ <section class="queue"><h2>${page?'Review':'Practice'} queue <b>${cards.length}</b></h2><div class="rows">${cards.map((v,i)=>{
+ const label=state.reverse&&!back?'Card '+(i+1):esc(v.ref)
+ return btn('select:'+v.id,label,badge(v)+`<span>${label}</span>`+dots(v),v===c?'selected':'')
+ }).join('')}</div>
+ <div class="tip">${icon('lightbulb')}<span>${page?'Miss a verse to return it to Practice.':'Get a verse right <strong>3 times in a row</strong> to move it to Review.'}</span></div></section></div>`
+}
+function library(){
+ return `<div class="filters">${btn('all','All verses','All verses',!filter?'active':'')}${btn('stars','Bookmarked',icon('bookmark')+'Bookmarked',filter?'active':'')}</div>`+
+ (state.cards.filter(c=>!filter||c.star).map(c=>`<section class="item">${badge(c)}<div><strong>${esc(c.ref)}</strong> · NIV<p>${esc(c.words)}</p>${btn('open:'+c.id,c.n===3?'Review':'Practice',(c.n===3?'Review':'Practice')+icon('arrow-right'))}</div>${btn('star:'+c.id,c.star?'Remove bookmark':'Bookmark',icon('bookmark'),c.star?'marked':'')}${btn('delete:'+c.id,'Remove verse',icon('trash-2'))}</section>`).join('')||'<p>No verses here yet.</p>')
+}
+function render(){
+ $('header').innerHTML=`<div class="wrap"><div class="brand"><img src="./logo.svg">Abide</div><nav>${tabs.map((t,k)=>btn('page:'+k,t,icon(['layers','rotate-ccw','book-open'][k])+t,k===page?'chosen':'')).join('')}${btn('more','Discover',icon('compass')+'Discover','discover')}</nav><div class="tools">${btn('streak','Daily streak',icon('flame')+streak()+' day'+(streak()===1?'':'s'),'streak')}${btn('settings','Settings',icon('settings'))}</div></div>`
+ $('main').innerHTML=`<div class="title"><h1>${['Daily practice','Review','My verses'][page]}</h1>${btn('new','Add verse',icon('plus')+'Add verse','primary')}</div>`+(page===2?library():study())+
+ (page===0&&available().length?`<div class="subtitle"><h2>Recommended for you</h2>${btn('more','View all','View all'+icon('arrow-right'))}</div>${recs()}`:'')+`<footer>New International Version (NIV) · ${btn('copyright','Copyright information','Copyright information')}</footer>`
+ createIcons({icons})
+ const rows=$('.rows'),selected=$('.selected')
+ if(selected)rows.scrollTop=selected.getBoundingClientRect().top-rows.getBoundingClientRect().top-(rows.clientHeight-selected.clientHeight)/2
+}
+function dialog(title,body){
+ modal.innerHTML=`<div class="modalTitle"><h2>${title}</h2>${btn('close','Close',icon('x'))}</div>${body}`;createIcons({icons});modal.showModal()
+}
+function add(c){
+ state.cards.unshift({...c});page=0;id=c.id;back=false;modal.close();toast('Verse added to Practice')
+}
+const normalize=s=>s.trim().toLowerCase().replace(/[–—]/g,'-').replace(/^psalms/,'psalm').replace(/\s/g,'')
+function custom(preset){
+ dialog('Add verse',`<form><label>Verse reference<input required maxlength="60" placeholder="e.g. Matthew 5:9"></label><a target="_blank" rel="noopener">Find in the NIV on Bible Gateway ${icon('external-link')}</a><label>Verse text (NIV)<textarea required maxlength="1500" rows="5" placeholder="Paste the New International Version text here"></textarea></label><small>${catalog[0]?.words?'Built-in verses fill automatically. For other passages, check the wording against the NIV before saving.':'Copy the verse from the NIV link above and paste it here. Your text stays on this device.'}</small><button class="primary">Add to practice</button></form>`)
+ const r=$('input'),t=$('textarea')
+ let match
+ r.oninput=()=>{
+ $('dialog a').href='https://www.biblegateway.com/passage/?version=NIV&search='+encodeURIComponent(r.value.trim())
+ const ref=normalize(r.value)
+ r.setCustomValidity(state.cards.some(c=>ref===normalize(c.ref))?'Already in My verses.':/^[1-3]?[a-z]+\d+:\d+([-–]\d+)?$/.test(ref)?'':'Enter a reference like Matthew 5:9.')
+ t.setCustomValidity('')
+ if(match)t.value=''
+ match=catalog.find(c=>c.words&&normalize(c.ref)===ref)
+ t.readOnly=!!match;if(match)t.value=match.words
+ }
+ if(preset)r.value=preset.ref
+ r.oninput()
+ t.oninput=()=>t.setCustomValidity('')
+ $('form').onsubmit=e=>{
+ e.preventDefault()
+ if(!t.value.trim()){t.setCustomValidity('Enter the NIV text.');t.reportValidity();return}
+ add(match||{id:Date.now(),ref:r.value.trim(),words:t.value.trim(),n:0});update()
+ }
+}
+function update(rated=false,importDays=false){
+ if(!page)state.last=current()?.id
+ save(rated,importDays);render()
+}
+function act(action){
+ const [a,num]=action.split(':'),k=Number(num),c=current(),list=queue(),v=state.cards.find(c=>c.id===k)
+ const next=delta=>list[(list.indexOf(c)+delta+list.length)%list.length]?.id
+ if(a==='close')return modal.close()
+ if(a==='claim')return claim()
+ if(a==='migrate')return migrate()
+ if(a==='retry')return sync.retry()
+ if(a==='reload'){if(confirm('Discard unsynced changes and load the current account?')){sync=null;location.reload()}return}
+ if(a==='erase')return dialog('Delete Abide account?',`<p>Delete all synced verses, bookmarks, streak history and any linked earlier browser library for ${esc(account.email)}? This cannot be undone. Signing in again starts a new library.</p>${btn('destroy','Permanently delete','Permanently delete','primary')}`)
+ if(a==='destroy')return erase()
+ if(a==='new')return custom()
+ if(a==='share')return shareApp()
+ if(a==='link')return copyLink()
+ if(a==='more')return browse()
+ if(a==='transfer')return transfer()
+ if(a==='copy')return copyProgress()
+ if(a==='restore')return restore()
+ if(a==='confirm'){state=pending;page=0;id=state.last;back=false;modal.close();update(false,true);return toast('Progress imported')}
+ if(a==='install'){
+  modal.close()
+  if(installPrompt){
+   const prompt=installPrompt
+   installPrompt=null
+   prompt.prompt().catch(()=>installHelp())
+  }else installHelp()
+  return
+ }
+ if(a==='settings')return dialog('Settings',`${accountSettings()}<p>Choose how cards start in Practice and Review.</p>${['Alternate each card','Always show reference first','Always show verse text first'].map((s,i)=>btn('mode:'+i,s,s+(i===(state.alternate?0:1+Number(state.reverse))?icon('check'):''),'option')).join('')}<p>${account?'Changes sync to your signed-in account.':'Use Move progress to back up your library.'}</p>${standalone()?'':btn('install','Add to Home screen','Add to Home screen'+icon('plus'),'option')}${btn('transfer','Move progress','Move progress'+icon('arrow-right'),'option')}`)
+ if(a==='streak')return dialog(streak()+' day streak','<p>Rate at least one card each day to keep your streak going.</p><strong>'+(state.days.includes(day())?'You practiced today!':'Practice today to build your streak.')+'</strong>')
+ if(a==='copyright')return dialog('New International Version','<p>Scripture quotations taken from The Holy Bible, New International Version® NIV® Copyright © 1973, 1978, 1984, 2011 by Biblica, Inc.® Used by permission. All rights reserved worldwide.</p>')
+ if(a==='delete')return dialog('Remove '+esc(v.ref)+'?',`<p>This will delete the card and its progress.</p>${btn('remove:'+k,'Remove','Remove','primary')}`)
+ switch(a){
+ case 'page':window.scrollTo(0,0);page=k;id=k===0?state.last:undefined;filter=false;break
+ case 'prev':case 'next':
+ if(state.alternate)state.reverse=!state.reverse
+ id=next(a==='prev'?-1:1);break
+ case 'open':page=v.n===3?1:0;window.scrollTo(0,0)
+ case 'select':id=k;if(innerWidth<=800)window.scrollTo(0,0);break
+ case 'bookmark':case 'star':{const card=v||c;card.star=!card.star;toast(card.star?'Bookmarked in My verses':'Bookmark removed');update();return}
+ case 'flip':back=!back;render();return
+ case 'miss':case 'right':
+ if(!back)return
+ if(state.alternate)state.reverse=!state.reverse
+ id=next(1)
+ c.n=a==='miss'?0:Math.min(3,c.n+1)
+ if(!state.days.includes(day()))state.days.push(day())
+ toast((state.reverse?'Card':c.ref)+(a==='miss'?(page?' returned to Practice':' · Keep practicing'):page?' reviewed':c.n===3?' moved to Review':' · '+c.n+' of 3 correct'))
+ break
+ case 'pick':{
+  const card=available().find(v=>v.id===k)
+  if(!card)return
+  if(!card.words){modal.close();return custom(card)}
+  state.cards.push({...card})
+  if(!modal.open){toast('Verse added to Practice');update();return}
+  const button=$('dialog [data-do="pick:'+k+'"]')
+  button.disabled=true
+  button.textContent='✓ Added to practice'
+  button.setAttribute('aria-label','Added '+card.ref)
+  update()
+  return
+ }
+
+ case 'remove':state.cards=state.cards.filter(c=>c!==v);modal.close();break
+ case 'stars':case 'all':filter=a==='stars';break
+ case 'shuffle':
+ if(list.length<2)return toast('Add another verse to shuffle')
+ for(let i=list.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[list[i],list[j]]=[list[j],list[i]]}
+ if(list[0]===c)list.push(list.shift())
+ id=list[0].id;state.cards=[...list,...state.cards.filter(c=>!list.includes(c))];toast('Queue shuffled');break
+ case 'mode':
+ state.alternate=k===0
+ state.reverse=k===2
+ modal.close()
+ toast(['Alternating cards','Reference first','Verse text first'][k])
+ break
+ case 'reverse':state.reverse=!state.reverse;modal.close();toast(state.reverse?'Verse text first':'Reference first');break
+ }
+ back=false;update(a==='right'||a==='miss')
+}
+document.onclick=e=>{
+ const button=e.target.closest('[data-do]')
+ if(button)act(button.dataset.do)
+ else if(e.target.closest('.card:not(.welcome)'))act('flip')
+}
+document.onkeydown=e=>{
+ if(!state||modal.open||page===2||!current()||e.target.closest('button'))return
+ const action={ArrowLeft:'prev',ArrowRight:'next',' ':'flip'}[e.key]
+ if(action){e.preventDefault();act(action)}
+}
+start().catch(()=>{
+ $('main').innerHTML='<div class="loading"><h1>Abide</h1><p>Could not load your account. Check your connection and sign-in.</p><a href="/">Try again</a> · <a href="/signin-with-chatgpt?return_to=/" target="_top">Sign in</a></div>'
+})
+function transfer(){
+ dialog('Move progress',`<p>On your old device or app address, copy your progress. Then open Settings → Move progress in the new app and paste it below.</p>${btn('copy','Copy progress','Copy progress','option')}<textarea placeholder="Paste progress here" aria-label="Progress code" rows="4"></textarea><small id="hint">The code includes your personal verses. Keep it private.</small><br>${btn('restore','Import progress','Import progress','primary')}`)
+}
+async function copyProgress(){
+ const t=$('dialog textarea')
+ t.value=JSON.stringify(state)
+ t.select()
+ try{await navigator.clipboard.writeText(t.value);$('#hint').textContent='Copied. Paste this into the new app.'}
+ catch{$('#hint').textContent='Select Copy to copy the highlighted text.'}
+}
+let pending
+function restore(){
+ try{
+ const data=JSON.parse($('dialog textarea').value)
+ if(!Array.isArray(data.days)||!data.days.every(d=>typeof d==='string'&&d.length<40)||typeof data.reverse!=='boolean'||!Array.isArray(data.cards))throw Error()
+ const ids=new Set()
+ const cards=data.cards.map(({id,n,ref,words,star})=>{
+ if(!Number.isSafeInteger(id)||id<0||ids.has(id)||![0,1,2,3].includes(n)||typeof ref!=='string'||!ref.trim()||ref.length>60||typeof words!=='string'||!words.trim()||words.length>1500)throw Error()
+ ids.add(id)
+ return {...(catalog[id]?.words?catalog[id]:{id,ref,words}),n,star:!!star}
+ })
+ pending={cards,romansAdded:data.romansAdded===true,alternate:data.alternate!==false,days:dayList(data.days),reverse:data.reverse,last:ids.has(data.last)?data.last:undefined}
+ dialog('Replace progress?',`<p>Your library will be replaced and practice days combined. The copy contains ${cards.length} verses.</p>${btn('confirm','Replace progress','Replace progress','primary')}`)
+ }catch{$('#hint').textContent='Invalid progress code. Copy the entire code and try again.'}
+}
+
+let installPrompt
+function standalone(){
+ return window.matchMedia('(display-mode: standalone)').matches || navigator.standalone
+}
+function installHelp(){
+ const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)
+ const android=/Android/i.test(navigator.userAgent)
+ const steps=ios?['Open Abide in Safari.','Tap Share, then Add to Home Screen.','Turn on Open as Web App if shown, then tap Add.']:android?['Open Abide in Chrome.','Tap ⋮, then Add to Home screen.','Choose Install or Create shortcut and confirm.']:['Open this link on your phone in Safari or Chrome.','In Safari, tap Share. In Chrome, tap the ⋮ menu.','Choose Add to Home Screen and confirm.']
+ dialog('Save Abide',`<div class="install"><img src="./icon-192.png" alt=""><strong>Abide</strong><small>Open from your home screen</small></div>
+ <ol class="steps">${steps.map(s=>`<li>${s}</li>`).join('')}</ol>
+ ${btn('install','Install Abide','Install Abide','primary native-install')}
+ ${btn('link','Copy app link',icon('link')+'Copy link','option')}
+ <small>Already in a chat app? Copy the link and open it in your phone’s browser.</small>`)
+ $('dialog .native-install').hidden=!installPrompt
+}
+function appUrl(){return new URL('./',location.href).href}
+async function copyLink(){
+ try{await navigator.clipboard.writeText(appUrl());dialog('Link copied','<p>Paste the link into your browser or a message.</p>')}
+ catch{dialog('Copy link','<input aria-label="App link" readonly>');const link=$('dialog input');link.value=appUrl();link.select()}
+}
+async function shareApp(){
+ if(!pages&&!guest&&import.meta.env.VITE_PUBLIC!=='true'){
+  dialog('Private link',`<p>Only people with access to this private version can open it. Your progress stays private.</p>${btn('link','Copy private link','Copy private link','primary')}`)
+  return
+ }
+ if(navigator.share){
+  try{await navigator.share({title:'Abide',text:'Practice Bible verses with Abide',url:appUrl()});return}
+  catch(e){if(e.name==='AbortError')return}
+ }
+ return copyLink()
+}
+function quickActions(){
+ return `<div class="quick">${standalone()?'':btn('install','Add to Home Screen',icon('download')+'Add to Home Screen')}${btn('share','Share Abide',icon('share-2')+'Share')}</div>`
+}
+if(typeof window!=='undefined'){
+ window.addEventListener('beforeinstallprompt',event=>{
+  event.preventDefault()
+  installPrompt=event
+  const button=$('dialog .native-install')
+  if(button)button.hidden=false
+ })
+ window.addEventListener('appinstalled',()=>{
+  installPrompt=null
+  if($('dialog .native-install'))modal.close()
+  render()
+  toast('Abide installed')
+ })
+ if('serviceWorker' in navigator&&!import.meta.env.DEV){
+  navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(reg=>{
+   document.addEventListener('visibilitychange',()=>{
+    if(!document.hidden)reg.update().catch(()=>{})
+   })
+  }).catch(error=>console.warn('Home screen support unavailable',error))
+ }
+}
