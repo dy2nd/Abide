@@ -23,7 +23,7 @@ export async function requestAccount(method='GET',account,body){
 }
 export function libraryFor(account,catalog){
  if(account.progress)return cleanProgress(account.progress)
- return cleanProgress({cards:[catalog[14],...catalog.slice(0,5)].filter(c=>c?.words),days:[],reverse:false})
+ return cleanProgress({cards:catalog.filter(c=>c.ref==='Romans 8:38–39'&&c.words),days:[],reverse:false})
 }
 // Serialize writes. Keep the most recent snapshot plus outstanding activity
 // until the server acknowledges that revision.

@@ -10,7 +10,7 @@ if(process.env.VITE_SUPABASE_PUBLISHABLE_KEY && !process.env.VITE_SUPABASE_PUBLI
 const outDir='pages'
 const refs=catalog.map(({id,ref,topic})=>({id,ref,topic,n:0}))
 // Cache the complete text independently from the frequently changing UI.
-const codeSplitting={groups:[{name:'niv',test:/niv-catalog\.json$/}]}
+const codeSplitting={groups:[{name:'study',test:/-context\.json$/},{name:'niv',test:/niv-catalog\.json$/}]}
 await build({mode:'pages',base:'./',build:{outDir,rolldownOptions:{output:{codeSplitting}}},plugins:[{
  name:'references',enforce:'pre',
  load(id){if(id.endsWith('/verses.js'))return 'export default '+JSON.stringify(refs)}

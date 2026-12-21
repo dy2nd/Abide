@@ -1,3 +1,5 @@
+import {studyNote} from './context.js'
+import './context.css'
 import apkManifest from './android/AndroidManifest.xml?raw'
 import {recommend,recommendationKey} from './recommendations.js'
 import {client,googleAvailable,finishGoogle,googleDialog,logout} from './auth.js'
@@ -144,9 +146,9 @@ async function start(){
  account=await requestAccount()
  if(!account){
   try{originalGuest=localStorage.getItem(key)}catch{}
-  state=cleanProgress(JSON.parse(originalGuest||'null')||libraryFor({},[]))
+  state=cleanProgress(JSON.parse(originalGuest||'null')||libraryFor({},catalog))
  }else{
-  state=libraryFor(account,[])
+  state=libraryFor(account,catalog)
   sync=writer(account,status,(days,syncedImport)=>{
    account.progress=true
    const changed=days.length!==state.days.length
@@ -218,7 +220,7 @@ function refreshGuest(){
  try{
   const raw=localStorage.getItem(key)
   if(raw===originalGuest)return
-  state=raw?cleanProgress(JSON.parse(raw)):libraryFor({},[])
+  state=raw?cleanProgress(JSON.parse(raw)):libraryFor({},catalog)
   originalGuest=raw
   back=false
   id=state.last
@@ -244,7 +246,7 @@ async function refresh(){
   if(sync.dirty())return
   if(latest.revision>account.revision){
    Object.assign(account,latest)
-   state=libraryFor(account,[])
+   state=libraryFor(account,catalog)
    modal.close();back=false;id=state.last;render()
    toast('Updated from another device')
   }
@@ -274,6 +276,32 @@ const bibleOrder=(a,b)=>books.indexOf(bookOf(a))-books.indexOf(bookOf(b))||byRef
 function nivLink(ref){
  return 'https://www.biblegateway.com/passage/?version=NIV&search='+encodeURIComponent(ref.trim().replace(/[–—]/g,'-'))
 }
+function contextButton(card,kind){
+ if(!canonicalReference(card.ref))return ''
+ return btn(kind+':'+card.id,'Verse context',icon('book-open')+'Verse context','study-link')
+}
+function openContext(card){
+ if(!card)return
+ const note=studyNote(card.ref)
+ if(!note)return
+ const {ref,book,writer,audience,background,reading,scene,meaning}=note
+ const link=(label,range)=>`<a href="${nivLink(range)}" target="_blank" rel="noopener noreferrer">${esc(label)} ${esc(range)} ${icon('external-link')}</a>`
+ const body=`<div class="modalTitle"><h2 id="study-ref">${esc(ref)}</h2><button type="button" aria-label="Close verse context" autofocus>${icon('x')}</button></div>
+ <div class="context-body">
+ <small>${meaning?'NIV':'YOUR VERSE'}</small>
+ <blockquote>${esc(niv.verses[ref]||card.words)}</blockquote>
+ ${meaning?`<div class="context-summary"><h3>In simple words</h3><p>${esc(meaning)}</p></div>
+ <h3>What’s happening?</h3><p>${esc(scene)}</p>`:'<p>This passage has book background only.</p>'}
+ ${link('Read',reading)}
+ <h3>Who wrote it?</h3><p>${esc(writer)}</p>
+ <h3>Who was it for, and why?</h3><p>${esc(audience)}</p>
+ ${background===reading?'':link('Explore',background)}
+ <details><summary>About these notes</summary><p>The explanations are study aids. Only the passage labeled NIV is Scripture quoted from the New International Version. Reading links open Bible Gateway. Traditional attributions and scholarly debates are identified where relevant.</p></details>
+ </div>`
+ const pane=overlay('context-sheet',body)
+ pane.setAttribute('aria-labelledby','study-ref')
+ pane.querySelector('button').onclick=()=>pane.close()
+}
 function pickButton(c,added){
  const label=(added?'Added ':'Add ')+esc(c.ref)
  return `<button data-do="pick:${c.id}" aria-label="${label}" title="${label}" ${added?'disabled':''}>${icon(added?'check':'plus')}</button>`
@@ -283,7 +311,7 @@ function passage(c,added=false){
  // repeat its missing side in the daily list or in an accessible label.
  if(added)return `<article class="rec"><div>${badge(c)}<span><strong>Added to Practice</strong><small>${esc(c.topic)} · NIV</small></span><button data-do="pick:${c.id}" disabled aria-label="Added to Practice">${icon('check')}</button></div></article>`
  return `<article class="rec"><div>${badge(c)}<span><strong>${esc(c.ref)}</strong><small>${c.topic} · NIV</small></span>${pickButton(c,added)}</div>
- <p>${esc(c.words)}</p></article>`
+ <p>${esc(c.words)}</p>${contextButton(c,'study')}</article>`
 }
 let dailyCards=[],dailyHistory,memoryOnly=false
 function recs(keep){
@@ -353,7 +381,7 @@ function study(){
  const showWords=state.reverse!==back
  return `<div class="study"><div class="deck">
  <div class="card ${back?'back':''} ${showWords?'words':''}" style="background-image:url('./${c.id%5}.webp')">
- <div class="top"><span>NIV</span>${btn('bookmark',c.star?'Remove bookmark':'Bookmark verse',icon('bookmark'),c.star?'marked':'')}</div>
+ <div class="top"><span>NIV</span>${contextButton(c,'saved-study')}${btn('bookmark',c.star?'Remove bookmark':'Bookmark verse',icon('bookmark'),c.star?'marked':'')}</div>
  <div class="face" aria-live="polite">${showWords?`<p>${esc(c.words)}</p>`:`<h2>${esc(c.ref)}</h2>`}
  ${back?`<div class="ratings">${btn('miss','Missed it',icon('x')+'Missed it')}${btn('right','Got it',icon('check')+'Got it')}</div>`:btn('flip','Reveal '+(showWords?'reference':'verse'),icon('refresh-cw')+'Reveal '+(showWords?'reference':'verse'),'reveal')}</div></div>
  <div class="controls">${btn('shuffle','Shuffle queue',icon('shuffle'))}<div>${btn('prev','Previous verse',icon('chevron-left'))}<span>${cards.indexOf(c)+1} <em>of</em> ${cards.length}</span>${btn('next','Next verse',icon('chevron-right'))}</div>${btn('reverse','Switch recall direction',icon('arrow-right-left'),state.reverse?'active':'')}</div>${page===0?quickActions():''}</div>
@@ -365,7 +393,7 @@ function study(){
 }
 function library(){
  return `<div class="filters">${btn('all','All verses','All verses',!filter?'active':'')}${btn('stars','Bookmarked',icon('bookmark')+'Bookmarked',filter?'active':'')}</div>`+
- (state.cards.filter(c=>!filter||c.star).map(c=>`<section class="item">${badge(c)}<div><strong>${esc(c.ref)}</strong> · NIV<p>${esc(c.words)}</p>${btn('open:'+c.id,c.n===3?'Review':'Practice',(c.n===3?'Review':'Practice')+icon('arrow-right'))}</div>${btn('star:'+c.id,c.star?'Remove bookmark':'Bookmark',icon('bookmark'),c.star?'marked':'')}${btn('delete:'+c.id,'Remove verse',icon('trash-2'))}</section>`).join('')||'<p>No verses here yet.</p>')
+ (state.cards.filter(c=>!filter||c.star).map(c=>`<section class="item">${badge(c)}<div><strong>${esc(c.ref)}</strong> · NIV<p>${esc(c.words)}</p>${contextButton(c,'saved-study')}${btn('open:'+c.id,c.n===3?'Review':'Practice',(c.n===3?'Review':'Practice')+icon('arrow-right'))}</div>${btn('star:'+c.id,c.star?'Remove bookmark':'Bookmark',icon('bookmark'),c.star?'marked':'')}${btn('delete:'+c.id,'Remove verse',icon('trash-2'))}</section>`).join('')||'<p>No verses here yet.</p>')
 }
 function renderHeader(){
  $('header').innerHTML=`<div class="wrap"><div class="brand"><img src="./logo.svg">Abide</div><nav>${tabs.map((t,k)=>btn('page:'+k,t,icon(['layers','rotate-ccw','book-open','house'][k])+t,k===page?'chosen':'')).join('')}${btn('more','Discover',icon('compass')+'Discover','discover')}</nav><div class="tools">${btn('streak','Daily streak',icon('flame')+streak()+' day'+(streak()===1?'':'s'),'streak')}${googleReady&&!account?btn('signin','Sign in with Google',icon('user-round'),'account-btn'):''}${btn('settings','Settings',icon('settings'))}</div></div>`
@@ -478,6 +506,8 @@ function update(rated=false,importDays=false){
 function act(action){
  const [a,num]=action.split(':'),k=Number(num),c=current(),list=queue(),v=state.cards.find(c=>c.id===k)
  const next=delta=>list[(list.indexOf(c)+delta+list.length)%list.length]?.id
+ if(a==='study')return openContext(catalog.find(card=>card.id===k))
+ if(a==='saved-study')return openContext(v)
  if(a==='close')return modal.close()
  if(a==='signin'&&googleReady&&!account)return googleDialog(dialog)
  if(a==='signout')return signOut()

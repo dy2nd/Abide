@@ -16,6 +16,8 @@ This is the standing scope. Check marks in PROGRESS.md record the evidence for e
 - [x] L5. Include all 1,000 passages in the public repository and app. Verify complete inline previews with no import on fresh installs and after resetting browser storage. Preserve existing saved cards.
 - [ ] L6. Resolve NIV redistribution licensing with the rights holder.
 - [x] L7. Recommend two passages based on saved topics, books and bookmarks plus one from a less familiar topic. Give newcomers a varied selection. Rotate daily, avoid repeats for 30 days when enough passages remain, and work offline.
+- [x] L8. Give every catalog passage a Verse context button with an individual explanation, surrounding events, writer, audience, purpose and reading references. Distinguish commentary from Scripture and qualify uncertain attributions. Check coverage across all 66 books, unchanged scores and retained Discover position.
+- [x] L9. Include Romans 8:38–39 as one starter card for new guests and accounts. Preserve existing libraries, including deliberately empty ones.
 
 ## People and privacy
 - [x] A1. Let guests start without a login. Keep verses, bookmarks, ratings and streaks local to the browser profile unless the user chooses to transfer them. Sharing must never include personal progress.
@@ -37,7 +39,7 @@ This is the standing scope. Check marks in PROGRESS.md record the evidence for e
 ## Priorities after the village
 
 1. Highest priority is a genuine phone home-screen widget showing the user's village. Confirm platform and cost constraints before committing to distribution.
-2. Plan optional daily push reminders and deeper study for all 1,000 passages, with sourced and reviewed commentary kept separate from NIV Scripture.
+2. Plan optional daily push reminders.
 3. Save cooperative practice partners and shared streaks for later. Keep personal libraries private.
 4. Audio is deferred. Exclude app blocking and forced limits. Continuous scrolling now applies only to Discover. Keep existing user-selected topics.
 
