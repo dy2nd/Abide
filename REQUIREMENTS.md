@@ -59,3 +59,4 @@ See [the vineyard plan and gallery](VILLAGE.md).
 ## Android village widget
 - [x] W1. Supply a signed free Android APK with an AppWidgetProvider, local artwork for square and wide layouts, practice updates, pinning and a tap target into Village. Keep the free web link working.
 - [ ] W2. Verify launcher placement, resize, tap, offline refresh and persistence on Android hardware. See android/README.md.
+- [ ] W3. Use the same Google account on web and Android for two-way progress sync. Update the widget after web practice while the Android app is closed. Verify live OAuth, background scheduling and logout on an actual phone.

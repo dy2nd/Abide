@@ -1,3 +1,4 @@
+import {android} from './android-widget.js'
 import {createClient} from '@supabase/supabase-js'
 
 const url=import.meta.env.VITE_SUPABASE_URL
@@ -56,18 +57,26 @@ export function googleDialog(dialog){
  Continue with Google</button>
  <small role="status"></small>
  <button type="button" class="option" data-do="close">Continue as guest</button>
- <small>Guest progress stays in this browser. You decide whether to import it when you sign in.</small></div>`)
+ <small>Guest progress stays on this device. You decide whether to import it when you sign in.</small></div>`)
  const button=document.querySelector('.google-button')
  const status=document.querySelector('.google-login [role=status]')
  button.onclick=async()=>{
   if(button.disabled)return
   button.disabled=true
   try{
-   const {error}=await client.auth.signInWithOAuth({
+   const {data,error}=await client.auth.signInWithOAuth({
     provider:'google',
-    options:{redirectTo:home.href,queryParams:{prompt:'select_account'}}
+    options:{
+     redirectTo:android?'app.abide.vineyard://login/callback':home.href,
+     skipBrowserRedirect:!!android,queryParams:{prompt:'select_account'}
+    }
    })
    if(error)throw error
+   if(android){
+    if(!android.startGoogle(data.url))throw Error('Browser unavailable')
+    status.textContent='Finish signing in with Google in your browser.'
+    button.disabled=false
+   }
   }catch{
    status.textContent='Could not open Google. Check your connection and try again.'
    button.disabled=false

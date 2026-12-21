@@ -83,3 +83,11 @@ All six Node test files passed, including a 95-day rotation and an exact day-30 
 Android APK selected. SDK 35 build for Android 8+ signed and verified with Android apksigner v2 and v3. Seven test files passed. Independent mobile Chromium tests ran against the extracted APK assets under the packaged content security policy, with simulated Android calls. Both PNG sizes, early and late progress, a review miss, import, offline reload, cold and warm launches and pinning fallback passed. The APK has no Internet permission. It uses separate local storage and requires a one-time transfer from the web app for existing progress.
 
 W2 is open. This workspace lacks hardware acceleration for the Android emulator. No on-device launcher, native callback or OS install test has run. Next check is the device checklist in android/README.md. The signing material lives outside Git and must be retained privately for Android updates. No store enrollment.
+
+## Android 2.0 and web account synchronization
+
+A2 and W3 remain pending live setup. Google was disabled in the project's Auth settings during testing. The owner must enable the Google provider with the web client credentials and allow both redirects in README.md. Checked live database metadata for owner-only row policies and authenticated RPC access. No user records or schema changes were required.
+
+The v2 APK and original share a package ID and signing certificate. The system browser handles Google and returns a PKCE code. Visible clients check for newer revisions each minute while idle and on return. Android requests connected background updates on a 15-minute schedule while a widget is installed. Android controls timing. Local guest libraries remain separate.
+
+Seven Node test files passed. Simulated web and Android accounts using the extracted signed APK assets exchanged cards in both directions. Mastering two cards in the browser yielded two mastered verses and one practice day in the simulated background job. Independent review covered clock expiry, sign-out, wrong account, backend failure, guest isolation and subsequent recovery. Real Google OAuth, device intents and launcher scheduling require live settings and an Android device. Next test is to install over v1, sign into the same account on both clients, confirm guest import and verify a widget change with the Android app closed.

@@ -30,24 +30,42 @@ async function png({verses,days},wide){
 
 // A rating or import can change the totals while an SVG is decoding.
 // Coalesce updates and discard superseded renders before calling native code.
-let latest,running=false
-export async function updateWidget(verses,days){
- if(!android||latest?.verses===verses&&latest.days===days)return
- latest={verses,days}
- if(running)return
- running=true
+let latest,running
+export let widgetGeneration=0
+
+export function clearWidget(){
+ if(!android)return
+ widgetGeneration++
+ latest=undefined
+ try{android.clearWidget()}
+ catch{console.warn('Could not clear the village widget')}
+}
+
+export function updateWidget(verses,days,canPublish){
+ if(!android)return Promise.resolve()
+ if(latest?.verses!==verses||latest.days!==days){
+  latest={verses,days,canPublish}
+  running??=Promise.resolve().then(renderLatest)
+ }
+ // Even callers asking for identical totals must wait for both PNGs.
+ return running||Promise.resolve()
+}
+
+async function renderLatest(){
  let job
- do{
+ while(latest&&job!==latest){
   job=latest
   try{
    const square=await png(job,false)
    if(job!==latest)continue
    const wide=await png(job,true)
-   if(job===latest)android.publish(square,wide,job.verses,job.days)
+   if(job===latest&&(!job.canPublish||job.canPublish())){
+    android.publish(square,wide,job.verses,job.days)
+   }
   }catch{
    // Preserve the previous widget until progress changes or the next launch.
    console.warn('Could not refresh the village widget')
   }
- }while(job!==latest)
- running=false
+ }
+ running=undefined
 }

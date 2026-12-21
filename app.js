@@ -9,7 +9,8 @@ import references from './verses'
 import niv from './niv-catalog.json'
 import counts from './counts.js'
 import {village,mountVillage} from './village-controls.js'
-import {android,updateWidget} from './android-widget.js'
+import {runWidgetRefresh} from './widget-refresh.js'
+import {android,updateWidget,clearWidget,widgetGeneration} from './android-widget.js'
 import './practice.css'
 import './discover.css'
 import {createIcons,Layers,House,UserRound,Download,Share2,Link,Compass,BookOpen,RotateCcw,Settings,Plus,ChevronLeft,ChevronRight,Shuffle,Bookmark,ArrowRightLeft,Check,X,Lightbulb,ArrowRight,RefreshCw,Sun,Mountain,Leaf,Waves,Flower2,Heart,Flame,Sprout,Shield,Trash2,ExternalLink} from 'lucide'
@@ -83,7 +84,7 @@ setInterval(()=>{if(!document.hidden)refreshDay()},30000)
 function accountSettings(){
  if(!account)return `<div class="profile"><strong>On this device</strong><small>${android?'Progress stays in this app. Clearing app data removes it.':'Progress stays in this browser. Clearing site data removes it.'}</small>${googleReady?btn('signin','Sign in with Google',icon('user-round')+'Sign in with Google','primary sign-in'):''}</div>`
  return `<div class="profile"><strong>${esc(account.email)}</strong><small id="status">${feedback[syncStatus]}</small><small>Streak time zone · ${esc(account.zone)}</small>
- ${oldLibrary?btn('claim','Bring over progress','Bring over browser progress','option'):''}
+ ${oldLibrary?btn('claim','Bring over progress','Bring over guest progress','option'):''}
  <div>${btn('signout','Sign out','Sign out')}${btn('erase','Delete Abide account','Delete Abide account')}</div></div>`
 }
 function claim(){
@@ -112,13 +113,14 @@ function migrate(){
 }
 async function signOut(){
  if(sync?.dirty())return dialog('Still saving','<p>Wait for your changes to sync before signing out.</p>')
- try{await logout();if(!state)location.reload()}
+ try{await logout();if(!state){clearWidget();location.reload()}}
  catch{dialog('Sign out','<p>Could not sign out. Check your connection and try again.</p>')}
 }
 async function erase(){
  if(sync.dirty())return dialog('Still saving','<p>Finish syncing your changes before deleting this account.</p>')
  try{
   await requestAccount('DELETE',account)
+  clearWidget()
   // Older versions kept an optional private preview cache for this account.
   try{localStorage.removeItem('abide-niv-v1:'+appPath+':'+account.id)}catch{}
   try{localStorage.removeItem(recommendationKey(appPath,account.id))}catch{}
@@ -145,6 +147,7 @@ async function start(){
    account.progress=true
    const changed=days.length!==state.days.length
    state.days=days
+   if(changed&&android)updateWidget(state.mastered.length,state.days.length)
    if(page===3&&changed)render()
    const button=$('.streak')
    if(button)button.lastChild.textContent=streak()+' day'+(streak()===1?'':'s')
@@ -173,6 +176,14 @@ async function start(){
  if(oldLibrary)claim()
  if(notice)dialog('Google sign-in','<p>'+esc(notice)+'</p>')
  if(android){
+  window.refreshAbideWidget=async()=>{
+   const generation=widgetGeneration
+   try{
+    if(account)await refresh()
+    if(generation!==widgetGeneration)return
+    await updateWidget(state.mastered.length,state.days.length)
+   }finally{android.refreshDone()}
+  }
   window.openAbideVillage=()=>{
    // Close inner forms before the parent. Never submit a pending import.
    for(const pane of [...document.querySelectorAll('dialog[open]')].reverse())pane.close()
@@ -189,6 +200,7 @@ async function start(){
   if(event==='INITIAL_SESSION')return
   if((session?.user.id||null)!==(account?.id||null)){
    sync=null
+   clearWidget()
    modal.close()
    document.body.replaceChildren()
    location.reload()
@@ -224,17 +236,24 @@ async function refresh(){
  checking=true
  try{
   const latest=await requestAccount()
-  if(latest?.id!==account.id){location.reload();return}
+  if(latest?.id!==account.id){clearWidget();location.reload();return}
   if(sync.dirty())return
   if(latest.revision>account.revision){
    Object.assign(account,latest)
    state=libraryFor(account,[])
    modal.close();back=false;id=state.last;render()
    toast('Updated from another device')
-  }else if(!modal.open)render()
+  }
  }catch{}finally{checking=false}
 }
-window.addEventListener('online',()=>{checkGoogle();if(syncStatus==='offline')sync.retry()})
+// Pull only when idle. A newer revision cannot overwrite a pending edit.
+setInterval(()=>{
+ if(account&&!document.hidden&&!document.querySelector('dialog[open]'))refresh()
+},60000)
+window.addEventListener('online',()=>{
+ if(syncStatus==='offline'&&sync)sync.retry()
+ else refresh()
+})
 window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()})
 window.addEventListener('beforeunload',e=>{if(sync?.dirty()){e.preventDefault();e.returnValue=true}})
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()})
@@ -587,8 +606,12 @@ document.onkeydown=e=>{
  const action={ArrowLeft:'prev',ArrowRight:'next',' ':'flip'}[e.key]
  if(action){e.preventDefault();act(action)}
 }
-start().catch(()=>{
- $('main').innerHTML='<div class="loading"><h1>Abide</h1><p>Could not load your account. Check your connection and sign-in.</p><a href="./">Try again</a> · <button data-do="signout">Sign out</button></div>'
+if(android&&new URLSearchParams(location.search).get('widgetRefresh')==='1'){
+ runWidgetRefresh()
+}else start().catch(()=>{
+ if(android)window.refreshAbideWidget=runWidgetRefresh
+ $('main').innerHTML='<div class="loading"><h1>Abide</h1><p>Could not load your account. Check your connection and sign-in.</p><button id="restart">Try again</button> · <button data-do="signout">Sign out</button></div>'
+ $('#restart').onclick=()=>location.reload()
 })
 function transfer(){
  dialog('Move progress',`<p>On your old device or app address, copy your progress. Then open Settings → Move progress in the new app and paste it below.</p>${btn('copy','Copy progress','Copy progress','option')}<textarea placeholder="Paste progress here" aria-label="Progress code" rows="4"></textarea><small id="hint">The code includes your personal verses. Keep it private.</small><br>${btn('restore','Import progress','Import progress','primary')}`)

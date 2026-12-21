@@ -6,6 +6,15 @@ bt="${BUILD_TOOLS:-$sdk/build-tools/35.0.0}"
 platform="$sdk/platforms/android-35/android.jar"
 out="$PWD/android/build"
 : "${ABIDE_STORE:?Specify the signing keystore}" "${ABIDE_PASS_FILE:?Specify the password file}"
+# The native WebView authorizes only this project. Avoid a broken or misconfigured APK.
+node --input-type=module <<'CHECK'
+import {loadEnv} from 'vite'
+const env=loadEnv('pages',process.cwd())
+if(env.VITE_SUPABASE_URL!=='https://mkraxwlphyhlyvalxvgl.supabase.co'||
+   !/^sb_publishable_[A-Za-z0-9_-]+$/.test(env.VITE_SUPABASE_PUBLISHABLE_KEY)){
+ throw Error('Android requires the Abide Supabase URL and publishable key')
+}
+CHECK
 mkdir -p "$out"
 destination="$out/Abide.apk"
 out=$(mktemp -d "$out/stage.XXXXXXXX")
@@ -13,7 +22,7 @@ trap 'rm -rf -- "$out"' EXIT
 mkdir -p "$out"/{classes,dex,gen,assets,res/drawable}
 cp -R android/res/. "$out/res/"
 cp public/icon-192.png "$out/res/drawable/icon.png"
-VITE_SUPABASE_URL='' VITE_SUPABASE_PUBLISHABLE_KEY='' node_modules/.bin/vite build --mode pages --base ./ --outDir "$out/assets/Abide"
+node_modules/.bin/vite build --mode pages --base ./ --outDir "$out/assets/Abide"
 "$bt/aapt2" compile --dir "$out/res" -o "$out/res.zip"
 "$bt/aapt2" link -I "$platform" --manifest android/AndroidManifest.xml --java "$out/gen" -A "$out/assets" -o "$out/base.apk" "$out/res.zip"
 javac -encoding UTF-8 -source 8 -target 8 -bootclasspath "$bt/core-lambda-stubs.jar:$platform" -d "$out/classes" android/src/*.java "$out/gen/app/abide/vineyard/R.java"

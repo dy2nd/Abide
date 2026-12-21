@@ -1,15 +1,15 @@
 # Abide for Android
 
-The optional Android app includes the practice experience and a resizable home-screen village widget. Android 8 or later and an up-to-date Android System WebView are required. No store subscription or network permission is required.
+The optional Android app includes the practice experience and a resizable home-screen village widget. Android 8 or later and an up-to-date Android System WebView are required. Guest practice remains local. Optional Google sign-in and cross-device updates need an internet connection.
 
 ## First use
 
-1. Install the signed APK and open Abide. If you have progress in Chrome, open Settings → Move progress → Copy progress in the old app. Keep that copy private.
-2. Open Settings → Move progress in the installed Android app, paste and review the import before confirming. Import replaces the destination cards. Compare your village totals before removing any old copy.
+1. Install the signed APK over the previous version without uninstalling. Open Abide and choose Sign in with Google in Settings. Google opens in your system browser and returns to the app. Sign into the web app using that same account.
+2. If prompted, import guest progress only if it belongs to you. Let Settings show Synced before switching devices. You can also stay in guest mode and use Settings → Move progress for a manual backup.
 3. Open Village → Add home screen widget and confirm the launcher prompt. Alternatively long press the home screen and find Abide under Widgets.
-4. Practice in the installed Android app. The artwork refreshes when your learned verse count or practice day count changes. Tap the widget to open Village. Resize it for square or wide art.
+4. Tap the widget to open Village. Local artwork refreshes when the learned verse count or practice day count changes. Signed-in clients check for newer revisions on return and approximately once a minute while visible and idle. Android schedules connected widget checks at 15-minute intervals. Battery restrictions, network availability and force-stopping the app can delay or prevent these checks.
 
-Android WebView and Chrome have separate storage. Browser practice does not update the widget. This build runs locally without Google sign-in or automatic web updates. Export progress before clearing data or uninstalling. For upgrades, install a higher version signed with the same key over the existing app. Keep the signing key and password backed up privately outside Git.
+Chrome and Android have separate guest storage. The widget follows the Android profile. Signing out removes the synced widget snapshot and returns to the local guest profile. A signed-in cold start needs network access. Wait for uploads before closing the app. If another device changed your library first, back up unsaved edits before reloading. Recommendation history is local. See the main README for Google and Supabase dashboard setup.
 
 ## Build
 

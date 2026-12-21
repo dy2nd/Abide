@@ -34,7 +34,7 @@ import java.util.concurrent.Executors;
 public final class VillageWidget extends AppWidgetProvider {
     private static final String TAG = "VillageWidget";
     private static final int VERSION = 1;
-    private static final Executor UPDATES = Executors.newSingleThreadExecutor();
+    static final Executor UPDATES = Executors.newSingleThreadExecutor();
 
     private static AtomicFile cache(Context context) {
         return new AtomicFile(new File(context.getNoBackupFilesDir(), "village-widget.bin"));
@@ -66,6 +66,17 @@ public final class VillageWidget extends AppWidgetProvider {
         update(context, manager, ids, square, wide, verses, days);
     }
 
+    static synchronized void clear(Context context) {
+        cache(context).delete();
+        AppWidgetManager manager = AppWidgetManager.getInstance(context);
+        int[] ids = manager.getAppWidgetIds(new ComponentName(context, VillageWidget.class));
+        update(context, manager, ids, null, null, 0, 0);
+    }
+
+    @Override public void onDisabled(Context context) {
+        WidgetRefreshService.cancel(context);
+    }
+
     private static void writeImage(DataOutputStream out, Bitmap image) throws IOException {
         ByteArrayOutputStream bytes = new ByteArrayOutputStream();
         if (!image.compress(Bitmap.CompressFormat.PNG, 100, bytes)) {
@@ -88,6 +99,7 @@ public final class VillageWidget extends AppWidgetProvider {
     @Override
     public void onUpdate(Context context, AppWidgetManager manager, int[] ids) {
         // A launcher can request updates during startup, before Abide has run.
+        WidgetRefreshService.ensureScheduled(context);
         PendingResult pending = goAsync();
         Context app = context.getApplicationContext();
         UPDATES.execute(() -> {
@@ -151,6 +163,15 @@ public final class VillageWidget extends AppWidgetProvider {
                     views.setTextViewText(R.id.village_trees, days + (days == 1 ? " tree" : " trees"));
                     views.setContentDescription(R.id.village_widget,
                             "Open Abide. Verses learned, " + verses + ". Daily trees, " + days + ".");
+                } else {
+                    // Launchers may reapply the same layout, so explicitly replace
+                    // all content previously displayed for the signed-in account.
+                    views.setImageViewResource(R.id.village_art, R.drawable.icon);
+                    views.setViewVisibility(R.id.village_totals, View.GONE);
+                    views.setViewVisibility(R.id.village_start, View.VISIBLE);
+                    views.setTextViewText(R.id.village_verses, "");
+                    views.setTextViewText(R.id.village_trees, "");
+                    views.setContentDescription(R.id.village_widget, "Open your village in Abide");
                 }
                 manager.updateAppWidget(id, views);
             } catch (RuntimeException error) {
