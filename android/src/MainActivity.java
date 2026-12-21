@@ -33,6 +33,7 @@ public final class MainActivity extends Activity {
         setContentView(page.web);
         String callback=page.callback(getIntent());
         page.web.loadUrl(callback==null?AbideWeb.HOME:callback);
+        page.checkForUpdate();
         WidgetRefreshService.ensureScheduled(this);
     }
 

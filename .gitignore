@@ -16,3 +16,5 @@ android/build/
 *.jks
 *.keystore
 *.p12
+
+!release/Abide.apk

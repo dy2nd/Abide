@@ -9,3 +9,9 @@ Act as project manager. Start by reading REQUIREMENTS.md, PROGRESS.md, the lates
 5. Update PROGRESS.md with evidence, remaining issues and the next concrete action. For authorized releases check the Actions run and live Pages app. Distinguish local, simulated, deployed and physical device tests. Keep credentials, real user data and unauthorized Bible text out of GitHub.
 
 Use Node 24, npm ci, npm test and npm run build. Exercise the production bundle at /Abide/ in narrow phone viewports. Preserve saved IDs and guest data. Use isolated test accounts and temporary profiles. Do not perform destructive tests on real users. Keep sign-in optional and protect each user's data. Never publish a client secret. Confirm before spending money.
+
+## One-link release rule
+
+The owner wants every Abide update available from https://dy2nd.github.io/Abide/ and the matching Android download where applicable. Keep Share on both platforms pointed to that exact URL. The web app must work immediately. Avoid separate setup instructions, imports for built-in content, or a second link for recipients. Preserve guest and account progress. Android requires the user to confirm package installation.
+
+For changes to shared app code, assets or Android, increase the Android version code and build the signed installer with npm run release:android. Keep the original signing key private and external to Git. Commit release/Abide.apk and release/android.json together with the source. Run npm test and npm run build. Never bypass the build check to ship a stale APK. After publishing, verify the original site, download bytes, update metadata and sharing on both platforms. Distinguish simulated tests from device tests.

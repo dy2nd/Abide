@@ -253,3 +253,7 @@ nav .discover{display:none}
  nav{gap:0}
  nav button,nav .discover{font-size:clamp(10px,2.95vw,12px);white-space:nowrap}
 }
+
+.apk-link{display:inline-flex;align-items:center;gap:7px;font-weight:600;text-decoration:none;color:#a63d18;min-height:44px}
+.quick .apk-link,.quick [data-do="update-apk"]{margin:0;justify-content:center;font-size:14px;background:#ffecde;border-radius:14px;padding:8px 14px;color:#a63d18}
+@media(max-width:360px){.quick .apk-link{font-size:12px;padding:8px}}

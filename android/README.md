@@ -13,7 +13,7 @@ Chrome and Android have separate guest storage. The widget follows the Android p
 
 ## Build
 
-Use Node 24 with npm ci, JDK 21, zip and the Android SDK with platform 35 and build tools 35.0.0. Set ANDROID_HOME. Set ABIDE_STORE to a private single-key signing keystore and ABIDE_PASS_FILE to the path of its password file. Run `./android/build.sh` from the repository. The build generates and verifies `android/build/Abide.apk`. Increase versionCode for each new release. The app packages the NIV text. Redistribution licensing remains unresolved.
+Use Node 24 with npm ci, JDK 21, zip and the Android SDK with platform 35 and build tools 35.0.0. Set ANDROID_HOME. Set ABIDE_STORE to a private single-key signing keystore and ABIDE_PASS_FILE to the path of its password file. Run `npm run release:android` from the repository. The build generates and verifies `android/build/Abide.apk`. Increase versionCode for each new release. The app packages the NIV text. Redistribution licensing remains unresolved.
 
 ## Device acceptance test
 

@@ -1,3 +1,4 @@
+import apkManifest from './android/AndroidManifest.xml?raw'
 import {recommend,recommendationKey} from './recommendations.js'
 import {client,googleAvailable,finishGoogle,googleDialog,logout} from './auth.js'
 import {requestAccount,libraryFor,writer} from './account.js'
@@ -31,6 +32,9 @@ function icon(name){
 const btn=(action,label,content,cls='')=>`<button class="${cls}" data-do="${action}" title="${label}" aria-label="${label}">${content}</button>`
 const esc=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const pages=import.meta.env.MODE==='pages'
+const publicHome='https://dy2nd.github.io/Abide/'
+const apkVersion=apkManifest.match(/android:versionCode="(\d+)"/)[1]
+const androidBrowser=pages&&!android&&/Android/i.test(navigator.userAgent)
 const appPath=new URL('./',location.href).pathname
 const key=pages?'abide-pages-v1:'+appPath:'abide-v1'
 let originalGuest,googleReady=false
@@ -489,6 +493,10 @@ function act(action){
   catch{dialog('Add home screen widget','<p>Touch and hold an empty space on your home screen, tap Widgets, then drag the Abide widget onto your home screen.</p>')}
   return
  }
+ if(a==='update-apk'&&android){
+  try{if(android.downloadUpdate())return}catch{}
+  return toast('Open dy2nd.github.io/Abide/ in your browser to update.')
+ }
  if(a==='share')return shareApp()
  if(a==='link')return copyLink()
  if(a==='more'||a==='new')return browse()
@@ -505,7 +513,7 @@ function act(action){
   }else installHelp()
   return
  }
- if(a==='settings')return dialog('Settings',`${accountSettings()}<p>Choose how cards start in Practice and Review.</p>${['Alternate each card','Always show reference first','Always show verse text first'].map((s,i)=>btn('mode:'+i,s,s+(i===(state.alternate?0:1+Number(state.reverse))?icon('check'):''),'option')).join('')}<p>${account?'Changes sync to your signed-in account.':'Use Move progress to back up your library.'}</p>${standalone()?'':btn('install','Add to Home screen','Add to Home screen'+icon('plus'),'option')}${btn('transfer','Move progress','Move progress'+icon('arrow-right'),'option')}`)
+ if(a==='settings')return dialog('Settings',`${accountSettings()}<p>Choose how cards start in Practice and Review.</p>${['Alternate each card','Always show reference first','Always show verse text first'].map((s,i)=>btn('mode:'+i,s,s+(i===(state.alternate?0:1+Number(state.reverse))?icon('check'):''),'option')).join('')}<p>${account?'Changes sync to your signed-in account.':'Use Move progress to back up your library.'}</p>${downloadAction('option')}${standalone()?'':btn('install','Add to Home screen','Add to Home screen'+icon('plus'),'option')}${btn('transfer','Move progress','Move progress'+icon('arrow-right'),'option')}`)
  if(a==='streak')return showStreak()
  if(a==='copyright')return dialog('New International Version',`<p>${esc(niv.copyright)}</p>`)
  if(a==='delete')return dialog('Remove '+esc(v.ref)+'?',`<p>This will delete the card and its progress.</p>${btn('remove:'+k,'Remove','Remove','primary')}`)
@@ -660,7 +668,16 @@ function installHelp(){
  <small>Already in a chat app? Copy the link and open it in your phone’s browser.</small>`)
  $('dialog .native-install').hidden=!installPrompt
 }
-function appUrl(){return android?'https://dy2nd.github.io/Abide/':new URL('./',location.href).href}
+function appUrl(){return pages||android?publicHome:new URL('./',location.href).href}
+function downloadAction(cls){
+ if(android&&window.abideUpdateAvailable)return btn('update-apk','Update Abide',icon('download')+'Update Abide',cls)
+ if(!androidBrowser)return ''
+ return `<a class="apk-link ${cls}" href="./Abide.apk?v=${apkVersion}" download="Abide.apk" aria-label="Download Android app with village widget">${icon('download')}Get Android app</a>`
+}
+if(android)window.addEventListener('abide-update',()=>{
+ const quick=$('.quick')
+ if(quick&&!quick.querySelector('[data-do="update-apk"]'))quick.insertAdjacentHTML('afterbegin',downloadAction('apk-link'))
+})
 async function copyLink(){
  try{await navigator.clipboard.writeText(appUrl());if(android&&page===3)return;dialog('Link copied','<p>Paste the link into your browser or a message.</p>')}
  catch{if(android&&page===3)return;dialog('Copy link','<input aria-label="App link" readonly>');const link=$('dialog input');link.value=appUrl();link.select()}
@@ -670,14 +687,15 @@ async function shareApp(){
   dialog('Private link',`<p>Only people with access to this private version can open it. Your progress stays private.</p>${btn('link','Copy private link','Copy private link','primary')}`)
   return
  }
+ if(android){try{if(android.shareApp())return}catch{}}
  if(navigator.share){
-  try{await navigator.share({title:'Abide',text:'Practice Bible verses with Abide',url:appUrl()});return}
+  try{await navigator.share({url:appUrl()});return}
   catch(e){if(e.name==='AbortError')return}
  }
  return copyLink()
 }
 function quickActions(){
- return `<div class="quick">${standalone()?'':btn('install','Add to Home Screen',icon('download')+'Add to Home Screen')}${btn('share','Share Abide',icon('share-2')+'Share')}</div>`
+ return `<div class="quick">${downloadAction('')|| (standalone()?'':btn('install','Add to Home Screen',icon('download')+'Add to Home Screen'))}${btn('share','Share Abide',icon('share-2')+'Share')}</div>`
 }
 if(!android){
  window.addEventListener('beforeinstallprompt',event=>{

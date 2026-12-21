@@ -60,3 +60,6 @@ See [the vineyard plan and gallery](VILLAGE.md).
 - [x] W1. Supply a signed free Android APK with an AppWidgetProvider, local artwork for square and wide layouts, practice updates, pinning and a tap target into Village. Keep the free web link working.
 - [ ] W2. Verify launcher placement, resize, tap, offline refresh and persistence on Android hardware. See android/README.md.
 - [ ] W3. Use the same Google account on web and Android for two-way progress sync. Update the widget after web practice while the Android app is closed. Verify live OAuth, background scheduling and logout on an actual phone.
+
+## One-link distribution
+- [x] D4. Share only the original GitHub Pages address. Let people practice there immediately, offer a direct Android download, and keep the installer matched to future applicable updates. Test clean visits, shared URLs, signed APK identity, update notices, and stale build rejection.

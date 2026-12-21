@@ -35,3 +35,9 @@ Guest mode works without configuration. The sign-in button appears when the Supa
 The Supabase schema is already deployed for Abide. On a fresh project apply the SQL in supabase/migrations in order. Run npm test to exercise the policies locally using a temporary PostgreSQL database. Keep other projects on the same GitHub Pages origin trusted because they share browser storage.
 
 Guest data is copied only on confirmation. Abide removes the guest copy after a successful save unless that copy has changed. Overlapping saves return a conflict. Back up unsynced changes before refreshing. Settings offers sign-out and permanent account deletion.
+
+## One link for Abide
+
+Share https://dy2nd.github.io/Abide/ on every platform. Visitors can practice immediately. Android visitors can tap Get Android app for the home-screen widget. Android handles installation approval. Beginning with 2.1, the Android app checks for a newer release on launch and offers Update Abide when available. Earlier installs need to visit the original link once to upgrade.
+
+For a release affecting the app, increment the Android version code, follow android/README.md to set up signing, and run `npm run release:android` before `npm test` and `npm run build`. Include both files under release/ in the commit. The Pages build checks the source fingerprint and package checksum, then publishes the signed download at Abide.apk and its code at android-version.txt. Neither file enters the offline cache.

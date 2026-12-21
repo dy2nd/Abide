@@ -3,6 +3,7 @@ package app.abide.vineyard;
 import android.app.Activity;
 import android.appwidget.AppWidgetManager;
 import android.content.*;
+import android.content.pm.PackageManager;
 import android.graphics.*;
 import android.net.Uri;
 import android.os.Handler;
@@ -12,7 +13,10 @@ import android.view.ViewGroup;
 import android.webkit.*;
 import android.widget.Toast;
 import java.io.*;
+import java.net.URL;
+import java.nio.charset.StandardCharsets;
 import java.util.Collections;
+import javax.net.ssl.HttpsURLConnection;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 // Identical storage origin, CSP, navigation rules and bridge for both modes.
@@ -29,6 +33,8 @@ final class AbideWeb {
     final AtomicBoolean village=new AtomicBoolean();
     final WebView web;
     private volatile boolean closed;
+    private volatile int latestVersion;
+    private boolean pageReady;
     volatile Runnable done;
 
     AbideWeb(Context context){
@@ -52,6 +58,62 @@ final class AbideWeb {
         web.stopLoading();
         if(web.getParent() instanceof ViewGroup)((ViewGroup)web.getParent()).removeView(web);
         web.destroy();
+    }
+
+    private int installedVersion(){
+        try{
+            return app.getPackageManager().getPackageInfo(app.getPackageName(),0).versionCode;
+        }catch(PackageManager.NameNotFoundException error){
+            return 0;
+        }
+    }
+
+    // Only the activity starts this request. Never send account details or
+    // embed any bytes received from the version endpoint in JavaScript.
+    void checkForUpdate(){
+        if(activity==null||closed)return;
+        new Thread(()->{
+            HttpsURLConnection connection=null;
+            try{
+                int installed=installedVersion();
+                if(installed==0)return;
+                URL url=new URL("https://dy2nd.github.io/Abide/android-version.txt");
+                connection=(HttpsURLConnection)url.openConnection();
+                connection.setInstanceFollowRedirects(false);
+                connection.setUseCaches(false);
+                connection.setRequestProperty("Cache-Control","no-cache, no-store");
+                connection.setConnectTimeout(3000);
+                connection.setReadTimeout(3000);
+                if(connection.getResponseCode()!=200)return;
+                try(InputStream input=connection.getInputStream()){
+                    byte[] bytes=new byte[24];
+                    int size=0;
+                    while(size<bytes.length){
+                        int read=input.read(bytes,size,bytes.length-size);
+                        if(read<0)break;
+                        size+=read;
+                    }
+                    if(size==bytes.length)return;
+                    String text=new String(bytes,0,size,StandardCharsets.US_ASCII).trim();
+                    if(!text.matches("[1-9][0-9]{0,9}"))return;
+                    int version=Integer.parseInt(text);
+                    if(version>installed){
+                        latestVersion=version;
+                        main.post(this::signalUpdate);
+                    }
+                }
+            }catch(IOException | NumberFormatException | SecurityException ignored){
+                // Offline, malformed or unavailable version metadata is harmless.
+            }finally{
+                if(connection!=null)connection.disconnect();
+            }
+        },"AbideUpdateCheck").start();
+    }
+
+    private void signalUpdate(){
+        if(!closed&&pageReady&&latestVersion>0){
+            web.evaluateJavascript("if(!window.abideUpdateAvailable){window.abideUpdateAvailable=true;window.dispatchEvent(new Event('abide-update'));}",null);
+        }
     }
 
     private SharedPreferences login(){
@@ -91,6 +153,15 @@ final class AbideWeb {
 
     // Never navigate a bridge-enabled WebView to external or user-supplied content.
     private final class LocalOnly extends WebViewClient {
+        @Override public void onPageStarted(WebView view,String url,Bitmap favicon){
+            pageReady=false;
+        }
+
+        @Override public void onPageFinished(WebView view,String url){
+            pageReady=url.startsWith(HOME);
+            signalUpdate();
+        }
+
         @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request){
             Uri url=request.getUrl();
             if(activity!=null&&request.isForMainFrame()&&"https".equals(url.getScheme())&&
@@ -138,6 +209,33 @@ final class AbideWeb {
 
     private final class Bridge {
         @JavascriptInterface public boolean openVillageOnStart(){return village.getAndSet(false);}
+
+        @JavascriptInterface public int currentVersion(){return installedVersion();}
+
+        // Only the packaged foreground page can request these fixed actions.
+        // Neither the share text nor the update destination comes from JavaScript.
+        @JavascriptInterface public boolean shareApp(){
+            Intent share=new Intent(Intent.ACTION_SEND)
+                    .setType("text/plain")
+                    .putExtra(Intent.EXTRA_TEXT,"https://dy2nd.github.io/Abide/");
+            return launch(Intent.createChooser(share,null));
+        }
+
+        @JavascriptInterface public boolean downloadUpdate(){
+            String version=latestVersion>0?Integer.toString(latestVersion):currentVersion()+"-"+System.currentTimeMillis();
+            Uri apk=Uri.parse("https://dy2nd.github.io/Abide/Abide.apk?v="+version);
+            return launch(new Intent(Intent.ACTION_VIEW,apk).addCategory(Intent.CATEGORY_BROWSABLE));
+        }
+
+        private boolean launch(Intent intent){
+            if(activity==null||closed)return false;
+            try{
+                app.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+                return true;
+            }catch(ActivityNotFoundException | SecurityException error){
+                return false;
+            }
+        }
 
         @JavascriptInterface public boolean startGoogle(String url){
             if(activity==null||closed||url==null||url.length()>4096)return false;

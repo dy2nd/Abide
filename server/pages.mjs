@@ -52,3 +52,6 @@ self.addEventListener('fetch',event=>{
 })
 `)
 fs.writeFileSync(outDir+'/.nojekyll','')
+
+// Distribute the installer separately from the offline app cache.
+await import("./android-release.mjs")
