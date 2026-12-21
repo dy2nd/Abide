@@ -247,29 +247,9 @@ nav .discover{display:none}
 .google-login small{text-align:center}
 .google-login [role=status]:empty{display:none}
 
-/* Village */
-.village{display:grid;grid-template-columns:1.5fr 1fr;gap:30px;align-items:start}
-.v-view{background:#fffefa;border-radius:24px;overflow:hidden;box-shadow:0 3px 14px #71441512;border:1px solid var(--line)}
-.valley{width:100%;height:auto;display:block}
-.v-totals{display:flex;align-items:center;padding:14px 0;font-size:clamp(12px,3.5vw,16px)}
-.v-totals span{flex:1;text-align:center}
-.v-totals span+span{border-left:1px solid var(--line)}
-.v-totals b{color:#ad411b;font:600 1.35em Lora;margin-right:3px}
-.v-info small{font-weight:750;color:#aa431f;text-transform:uppercase;letter-spacing:1px}
-.v-info h2{margin:5px 0 12px}
-.v-info progress{appearance:none;width:100%;height:9px;border:0;border-radius:8px;overflow:hidden;background:#ede4d6;accent-color:#628046}
-.v-info progress::-webkit-progress-bar{background:#ede4d6}
-.v-info progress::-webkit-progress-value{background:#628046;border-radius:8px}
-.v-info p{margin:12px 0 17px;color:#65564a;line-height:1.5}
-.v-info button{width:100%;min-height:46px}
-.v-info details{border-top:1px solid var(--line)}
-.v-info summary{cursor:pointer;font-weight:650;padding:16px 0}
-.v-info details div{display:flex;justify-content:space-between;padding:9px 0;font-size:14px}
-.v-info strong{color:#526838}
 @media(max-width:1120px){nav{gap:14px}nav button{font-size:14px;gap:4px}}
 @media(max-width:920px){nav{gap:10px}nav button{font-size:13px}}
 @media(max-width:800px){
- .village{grid-template-columns:1fr;gap:21px}
  nav{gap:0}
  nav button,nav .discover{font-size:clamp(10px,2.95vw,12px);white-space:nowrap}
 }

@@ -35,3 +35,13 @@ The reviewer also retested shuffle, direct card selection, removal and two-tab u
 - [x] V4. Reviewed the changes and exercised the production build in temporary mobile Chromium profiles. Checked the illustration from zero to a populated village, narrow layouts, legacy backfill, overlapping custom ranges, retained mastery, backup, offline reload and the catalog. Simulated accounts retained separate village totals. Live Google sign-in and physical device checks remain pending.
 
 Next priority is a native home-screen village widget. [Android](https://developer.android.com/develop/ui/views/appwidgets) requires an installed widget provider. [Apple](https://developer.apple.com/documentation/widgetkit/creating-a-widget-extension) requires a WidgetKit extension. Retain the free shared web link. Investigate an optional Android installation separately before development. Opt-in [web push](https://webkit.org/blog/13878/web-push-for-web-apps-on-ios-and-ipados/) can use a scheduled sender such as a Supabase Edge Function. No notification subscription, new service or charge has been created.
+
+## Vineyard expansion
+
+The [plan, gallery and widget handoff](VILLAGE.md) describe the new valley and its limits. Baseline fcd9c87.
+
+- [x] V5. Checked the valley at 0, 1, 5, 21, 100 and 1,000 learned verses. Verified all 25 unlock thresholds, 13 preserved rewards and distinct illustrations. Reworked road ends, vineyard placement and the river crossing after the first visual review.
+- [x] V6. Eight walking residents join gradually. The independent reviewer reproduced misplaced walkers on initial reduced-motion load. The worker corrected the initial frame and the reviewer retested pause and resume, gestures, zoom, keyboard, links to all 25 sites and scrolling outside the map. Used mobile Chromium emulation, including widths of 320 and 390 pixels.
+- [x] V7. Verified unique placements through 2,182 dates and the tally beyond the visible limit, existing guest card progress, mocked Google account isolation and a service worker upgrade followed by offline use.
+- [x] V8. Rendered self-contained square and wide stills in Chromium and librsvg. Expanded the camera at later milestones after checking the farm and vineyards. Native installation and physical device testing are outstanding. No change to live Google provider configuration.
+- Existing catalog, practice, Review, progress and database isolation tests passed. Gallery examples contain synthetic totals only. The app build excludes gallery files.

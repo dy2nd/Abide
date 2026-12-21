@@ -36,3 +36,12 @@ This is the standing scope. Check marks in PROGRESS.md record the evidence for e
 2. Plan optional daily push reminders and deeper study for all 1,000 passages, with sourced and reviewed commentary kept separate from NIV Scripture.
 3. Save cooperative practice partners and shared streaks for later. Keep personal libraries private.
 4. Audio is deferred. Exclude app blocking, forced limits, and infinite Scripture feeds. Keep existing user-selected topics.
+
+## Vineyard expansion
+
+- [x] V5. A fully illustrated working vineyard is present before any unlock. The same valley grows into a large settlement with detailed properties, terraces, a river, bridges, pasture and orchards. Preserve original goals and give each property a stable address.
+- [x] V6. Explore by touch and keyboard. Find unlocked properties and show their names and details. Add walking villagers as landmarks open. Provide motion controls and honor reduced motion.
+- [x] V7. Reserve individual planting spaces for years of practice and preserve daily totals beyond the visible forest. Existing earned trees and streak rules stay intact.
+- [x] V8. Prepare a deterministic, private aggregate snapshot and self-contained still renders for square and wide widgets. Test both render formats. Actual native widget delivery remains separate.
+
+See [the vineyard plan and gallery](VILLAGE.md).
