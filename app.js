@@ -1,13 +1,15 @@
 import {client,googleAvailable,finishGoogle,googleDialog,logout} from './auth.js'
 import {requestAccount,libraryFor,writer} from './account.js'
-import {calendarDay,countStreak,dayList,cleanProgress} from './progress.js'
+import {calendarDay,countStreak,dayList,cleanProgress,normalize,canonicalReference,addMastery} from './progress.js'
 import '@fontsource-variable/dm-sans'
 import '@fontsource/lora/600.css'
 import './style.css'
 import catalog from './verses'
-import counts,{omitted} from './counts.js'
-import {createIcons,Layers,UserRound,Download,Share2,Link,Compass,BookOpen,RotateCcw,Settings,Plus,ChevronLeft,ChevronRight,Shuffle,Bookmark,ArrowRightLeft,Check,X,Lightbulb,ArrowRight,RefreshCw,Sun,Mountain,Leaf,Waves,Flower2,Heart,Flame,Sprout,Shield,Trash2,ExternalLink} from 'lucide'
-const icons={Layers,UserRound,Download,Share2,Link,Compass,BookOpen,RotateCcw,Settings,Plus,ChevronLeft,ChevronRight,Shuffle,Bookmark,ArrowRightLeft,Check,X,Lightbulb,ArrowRight,RefreshCw,Sun,Mountain,Leaf,Waves,Flower2,Heart,Flame,Sprout,Shield,Trash2,ExternalLink}
+import counts from './counts.js'
+import {village} from './village.js'
+import './practice.css'
+import {createIcons,Layers,House,UserRound,Download,Share2,Link,Compass,BookOpen,RotateCcw,Settings,Plus,ChevronLeft,ChevronRight,Shuffle,Bookmark,ArrowRightLeft,Check,X,Lightbulb,ArrowRight,RefreshCw,Sun,Mountain,Leaf,Waves,Flower2,Heart,Flame,Sprout,Shield,Trash2,ExternalLink} from 'lucide'
+const icons={Layers,House,UserRound,Download,Share2,Link,Compass,BookOpen,RotateCcw,Settings,Plus,ChevronLeft,ChevronRight,Shuffle,Bookmark,ArrowRightLeft,Check,X,Lightbulb,ArrowRight,RefreshCw,Sun,Mountain,Leaf,Waves,Flower2,Heart,Flame,Sprout,Shield,Trash2,ExternalLink}
 const $=s=>document.querySelector(s), modal=$('dialog')
 // Render each SVG once, even when a search matches the entire catalog.
 const iconMarkup=new Map()
@@ -27,7 +29,7 @@ const key=pages?'abide-pages-v1:'+new URL('./',location.href).pathname:'abide-v1
 let originalGuest,googleReady=false
 let state
 let page=0,id,back=false,filter=false,timer
-const tabs=['Practice','Review','My verses']
+const tabs=['Practice','Review','My verses','Village']
 const queue=()=>state.cards.filter(c=>(c.n===3)===(page===1))
 const current=()=>queue().find(c=>c.id===id)||queue()[0]
 function available(){
@@ -69,7 +71,7 @@ function refreshDay(){
  if(modal.open&&modal.querySelector('[data-streak]'))showStreak()
 }
 function showStreak(){
- dialog(streak()+' day streak','<p data-streak>Rate at least one card each day to keep your streak going.</p><strong>'+(state.days.includes(day())?'You practiced today!':'Practice today to build your streak.')+'</strong>')
+ dialog(streak()+' day streak','<p data-streak>Rate a card to grow your streak and plant a tree. Your first missed day each week (Monday through Sunday) is an automatic rest day. It protects your streak without adding a day or a tree.</p><strong>'+(state.days.includes(day())?'You practiced today!':'Practice today to build your streak.')+'</strong>')
 }
 setInterval(()=>{if(!document.hidden)refreshDay()},30000)
 function accountSettings(){
@@ -79,7 +81,7 @@ function accountSettings(){
  <div>${btn('signout','Sign out','Sign out')}${btn('erase','Delete Abide account','Delete Abide account')}</div></div>`
 }
 function claim(){
- dialog('Keep your progress?',`<p>This device has guest progress. Only import it if it belongs to you. The guest copy will be removed once your account saves it.</p><p>Bring its verses and practice days into <strong>${esc(account.email)}</strong>? We’ll keep your account’s progress on matching verses.</p>${btn('migrate','Bring over progress','Bring over progress','primary')}${btn('close','Skip for now','Skip for now','option')}`)
+ dialog('Keep your progress?',`<p>This device has guest progress. Only import it if it belongs to you. The guest copy will be removed once your account saves it.</p><p>Bring its verses, practice days and village progress into <strong>${esc(account.email)}</strong>? We’ll keep your account’s progress on matching verses.</p>${btn('migrate','Bring over progress','Bring over progress','primary')}${btn('close','Skip for now','Skip for now','option')}`)
 }
 function migrate(){
  if(!oldLibrary||importing)return
@@ -96,6 +98,7 @@ function migrate(){
    state.cards.push({...c,id:nextId})
   }
   state.days=dayList([...state.days,...oldLibrary.days])
+  state.mastered=[...new Set([...state.mastered,...oldLibrary.mastered])]
  }
  importing=true
  page=0;back=false;id=state.last
@@ -132,6 +135,7 @@ async function start(){
   sync=writer(account,status,(days,syncedImport)=>{
    account.progress=true
    state.days=days
+   if(page===3)render()
    const button=$('.streak')
    if(button)button.lastChild.textContent=streak()+' day'+(streak()===1?'':'s')
    if(importing&&syncedImport){
@@ -145,7 +149,7 @@ async function start(){
    originalGuest=localStorage.getItem(key)
    if(originalGuest){
     const previous=cleanProgress(JSON.parse(originalGuest))
-    if(previous.cards.length||previous.days.length)oldLibrary=previous
+    if(previous.cards.length||previous.days.length||previous.mastered.length)oldLibrary=previous
    }
   }catch{}
  }
@@ -175,7 +179,10 @@ function refreshGuest(){
   originalGuest=raw
   back=false
   id=state.last
-  if(modal.open&&modal.querySelector('form'))modal.querySelector('form input').oninput()
+  if(modal.open&&modal.querySelector('form')){
+   modal.querySelector('.queue-warning .option')?.click()
+   modal.querySelector('form input').oninput()
+  }
   else modal.close()
   render()
   toast('Updated from another tab')
@@ -290,14 +297,15 @@ function library(){
  (state.cards.filter(c=>!filter||c.star).map(c=>`<section class="item">${badge(c)}<div><strong>${esc(c.ref)}</strong> · NIV<p>${esc(c.words)}</p>${btn('open:'+c.id,c.n===3?'Review':'Practice',(c.n===3?'Review':'Practice')+icon('arrow-right'))}</div>${btn('star:'+c.id,c.star?'Remove bookmark':'Bookmark',icon('bookmark'),c.star?'marked':'')}${btn('delete:'+c.id,'Remove verse',icon('trash-2'))}</section>`).join('')||'<p>No verses here yet.</p>')
 }
 function renderHeader(){
- $('header').innerHTML=`<div class="wrap"><div class="brand"><img src="./logo.svg">Abide</div><nav>${tabs.map((t,k)=>btn('page:'+k,t,icon(['layers','rotate-ccw','book-open'][k])+t,k===page?'chosen':'')).join('')}${btn('more','Discover',icon('compass')+'Discover','discover')}</nav><div class="tools">${btn('streak','Daily streak',icon('flame')+streak()+' day'+(streak()===1?'':'s'),'streak')}${googleReady&&!account?btn('signin','Sign in with Google',icon('user-round'),'account-btn'):''}${btn('settings','Settings',icon('settings'))}</div></div>`
+ $('header').innerHTML=`<div class="wrap"><div class="brand"><img src="./logo.svg">Abide</div><nav>${tabs.map((t,k)=>btn('page:'+k,t,icon(['layers','rotate-ccw','book-open','house'][k])+t,k===page?'chosen':'')).join('')}${btn('more','Discover',icon('compass')+'Discover','discover')}</nav><div class="tools">${btn('streak','Daily streak',icon('flame')+streak()+' day'+(streak()===1?'':'s'),'streak')}${googleReady&&!account?btn('signin','Sign in with Google',icon('user-round'),'account-btn'):''}${btn('settings','Settings',icon('settings'))}</div></div>`
 }
 function render(){
  displayedDay=day()
  renderHeader()
- $('main').innerHTML=`<div class="title"><h1>${['Daily practice','Review','My verses'][page]}</h1>${btn('new','Add verse',icon('plus')+'Add verse','primary')}</div>`+(page===2?library():study())+
+ $('main').innerHTML=`<div class="title"><h1>${['Daily practice','Review','My verses','My village'][page]}</h1>${btn('new','Add verse',icon('plus')+'Add verse','primary')}</div>`+(page===3?village(state.mastered.length,state.days.length):page===2?library():study())+
  (page===0&&available().length?`<div class="subtitle"><h2>Recommended for you</h2>${btn('more','View all','View all'+icon('arrow-right'))}</div>${recs()}`:'')+`<footer>New International Version (NIV) · ${btn('copyright','Copyright information','Copyright information')}</footer>`
- const rows=$('.rows'),selected=$('.selected')
+ if(page===0&&queue().length>1)enableSwipe($('.study .card'))
+ const rows=$('.rows'),selected=$('.rows .selected')
  if(selected)rows.scrollTop=selected.getBoundingClientRect().top-rows.getBoundingClientRect().top-(rows.clientHeight-selected.clientHeight)/2
 }
 function dialog(title,body){
@@ -305,17 +313,6 @@ function dialog(title,body){
 }
 function add(c){
  state.cards.unshift({...c});page=0;id=c.id;back=false;modal.close();toast('Verse added to Practice')
-}
-const normalize=s=>s.trim().toLowerCase().replace(/[–—]/g,'-').replace(/^psalms/,'psalm').replace(/\s/g,'')
-function canonicalReference(value){
- const parsed=normalize(value).match(/^([1-3]?[a-z]+)(\d+):(\d+)(?:-(\d+))?$/)
- if(!parsed)return
- const book=books.find(b=>normalize(b)===parsed[1])
- const chapter=Number(parsed[2]),start=Number(parsed[3]),end=Number(parsed[4]??start)
- const last=counts[book]?.[chapter-1]
- if(!last||start<1||end<start||end>last)return
- if(omitted.has(book+' '+chapter+':'+start)||omitted.has(book+' '+chapter+':'+end))return
- return book+' '+chapter+':'+start+(end===start?'':'–'+end)
 }
 const refKey=value=>normalize(canonicalReference(value)||value)
 function custom(preset){
@@ -335,7 +332,8 @@ function custom(preset){
  if(preset)r.value=preset.ref
  r.oninput()
  t.oninput=()=>t.setCustomValidity('')
- $('form').onsubmit=e=>{
+ const form=$('dialog form')
+ form.onsubmit=e=>{
  e.preventDefault()
  if(!t.value.trim()){t.setCustomValidity('Enter the NIV text.');t.reportValidity();return}
  const reference=canonicalReference(r.value)
@@ -343,8 +341,26 @@ function custom(preset){
  let id=suggested?.id??Date.now()
  if(state.cards.some(c=>c.id===id))id=Date.now()
  while(state.cards.some(c=>c.id===id))id++
- add({id,ref:suggested?.ref||reference,words:t.value.trim(),n:0});update()
- window.scrollTo(0,0)
+ const saveCard=()=>{
+  add({id,ref:suggested?.ref||reference,words:t.value.trim(),n:0});update()
+  window.scrollTo(0,0)
+ }
+ const active=state.cards.filter(c=>c.n<3).length
+ if(active<10)return saveCard()
+ // Keep the actual form (and any pasted text) available for editing.
+ form.hidden=true
+ const warning=document.createElement('div')
+ warning.className='queue-warning'
+ warning.innerHTML=`<p>You already have ${active} cards in Practice. We recommend 10 or fewer at a time. Add ${esc(reference)} anyway?</p><button class="primary">Add anyway</button><button class="option">Back to verse</button>`
+ form.after(warning)
+ warning.querySelector('.primary').onclick=saveCard
+ warning.querySelector('.option').onclick=()=>{
+  warning.remove()
+  form.hidden=false
+  form.querySelector('button').focus()
+ }
+ modal.scrollTop=0
+ warning.querySelector('.option').focus()
  }
 }
 function update(rated=false,importDays=false){
@@ -385,7 +401,7 @@ function act(action){
  if(a==='copyright')return dialog('New International Version','<p>Scripture quotations taken from The Holy Bible, New International Version® NIV® Copyright © 1973, 1978, 1984, 2011 by Biblica, Inc.® Used by permission. All rights reserved worldwide.</p>')
  if(a==='delete')return dialog('Remove '+esc(v.ref)+'?',`<p>This will delete the card and its progress.</p>${btn('remove:'+k,'Remove','Remove','primary')}`)
  switch(a){
- case 'page':window.scrollTo(0,0);page=k;id=k===0?state.last:undefined;filter=false;back=false;render();return
+ case 'page':clearTimeout(timer);$('aside').textContent='';window.scrollTo(0,0);page=k;id=k===0?state.last:undefined;filter=false;back=false;render();return
  case 'prev':case 'next':
  if(state.alternate)state.reverse=!state.reverse
  id=next(a==='prev'?-1:1);break
@@ -401,13 +417,25 @@ function act(action){
  id=next(1)
  c.n=a==='miss'?0:Math.min(3,c.n+1)
  const today=day()
- if(!state.days.includes(today))state.days.push(today)
- toast('Card'+(a==='miss'?(page?' returned to Practice':' · Keep practicing'):page?' reviewed':c.n===3?' moved to Review':' · '+c.n+' of 3 correct'))
+ const planted=!state.days.includes(today)
+ if(planted)state.days.push(today)
+ const rewards=[]
+ if(!page&&c.n===3){
+  const mastered=new Set(state.mastered)
+  const earned=addMastery(mastered,c.ref)
+  if(earned){
+   state.mastered=[...mastered]
+   rewards.push('Village grew')
+  }
+ }
+ if(planted)rewards.push('Tree planted')
+ const result='Card'+(a==='miss'?(page?' returned to Practice':' · Keep practicing'):page?' reviewed':c.n===3?' moved to Review':' · '+c.n+' of 3 correct')
+ toast([result,...rewards].join(' · '))
  break
  case 'pick':{
   const card=available().find(v=>v.id===k)
   if(!card)return
-  if(!card.words){modal.close();return custom(card)}
+  if(!card.words||state.cards.filter(c=>c.n<3).length>=10){modal.close();return custom(card)}
   state.cards.push({...card})
   if(!modal.open){toast('Verse added to Practice');update();return}
   const button=$('dialog [data-do="pick:'+k+'"]')
@@ -437,6 +465,37 @@ function act(action){
  back=false;update(a==='right'||a==='miss')
  showCard()
 }
+function enableSwipe(card){
+ let start
+ card.addEventListener('touchstart',e=>{
+  start=null
+  if(e.touches.length!==1||e.target.closest('button'))return
+  // Leave scrolling to the browser for long or partially visible cards.
+  const rect=card.getBoundingClientRect()
+  const bottom=innerWidth<=800?$('nav').getBoundingClientRect().top:innerHeight
+  if(rect.top< -1||rect.bottom>bottom+1)return
+  const touch=e.touches[0]
+  start={x:touch.clientX,y:touch.clientY}
+ },{passive:true})
+ card.addEventListener('touchmove',e=>{
+  if(!start)return
+  if(e.touches.length!==1||!e.cancelable){start=null;return}
+  const dy=Math.abs(e.touches[0].clientY-start.y)
+  const dx=Math.abs(e.touches[0].clientX-start.x)
+  if(dy>dx&&dy>5)e.preventDefault()
+ },{passive:false})
+ card.addEventListener('touchcancel',()=>{start=null})
+ card.addEventListener('touchend',e=>{
+  if(!start||!card.isConnected||modal.open||page!==0)return
+  const dy=e.changedTouches[0].clientY-start.y
+  const dx=e.changedTouches[0].clientX-start.x
+  start=null
+  if(Math.abs(dy)<55||Math.abs(dy)<Math.abs(dx)*1.5)return
+  if(e.cancelable)e.preventDefault()
+  const cards=queue(),index=cards.indexOf(current())
+  if(dy<0?index<cards.length-1:index>0)act(dy<0?'next':'prev')
+ },{passive:false})
+}
 function showCard(){
  const card=$('.card')
  if(innerWidth<=800&&card&&card.getBoundingClientRect().top<0)card.scrollIntoView({block:'start'})
@@ -447,7 +506,7 @@ document.onclick=e=>{
  else if(e.target.closest('.card:not(.welcome)'))act('flip')
 }
 document.onkeydown=e=>{
- if(!state||modal.open||page===2||!current()||e.target.closest('button'))return
+ if(!state||modal.open||page>=2||!current()||e.target.closest('button'))return
  const action={ArrowLeft:'prev',ArrowRight:'next',' ':'flip'}[e.key]
  if(action){e.preventDefault();act(action)}
 }
@@ -473,7 +532,8 @@ function restore(){
  const tomorrow=day(-1)
  if(refs.size!==pending.cards.length||pending.days.some(date=>date>tomorrow))throw Error()
  pending.days=dayList([...state.days,...pending.days])
- dialog('Replace progress?',`<p>Your library will be replaced and practice days combined. The copy contains ${pending.cards.length} verses.</p>${btn('confirm','Replace progress','Replace progress','primary')}`)
+ pending.mastered=[...new Set([...state.mastered,...pending.mastered])]
+ dialog('Replace progress?',`<p>Your library will be replaced. Practice days and mastered verses will be combined. The copy contains ${pending.cards.length} verses.</p>${btn('confirm','Replace progress','Replace progress','primary')}`)
  }catch{$('#hint').textContent='Invalid progress code. Copy the entire code and check the dates and references.'}
 }
 

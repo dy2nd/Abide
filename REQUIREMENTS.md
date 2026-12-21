@@ -22,3 +22,17 @@ This is the standing scope. Check marks in PROGRESS.md record the evidence for e
 - [x] D1. Prioritize phones, touch controls and readable text. Test small screens, long verses, guest onboarding and account screens.
 - [ ] D2. Keep a public, easy-to-share GitHub Pages link, home-screen support, automatic updates and progress retention. Respect OS installation prompts. Avoid paid store dependencies.
 - [x] D3. Maintain AGENTS.md, REQUIREMENTS.md and PROGRESS.md on GitHub. Use worker and independent review cycles and verify deployment.
+
+## Village release
+
+- [x] V1. Build an illustrated village with attainable rewards based on total distinct verse numbers memorized. Custom cards and recommended cards count equally. No book completion requirement. Preserve earned rewards through review misses and avoid double credit for overlapping passages.
+- [x] V2. Plant one tree per actual practice date. Add one automatic rest day per week without inflating practice totals. Use Monday through Sunday for the first version. Include an original companion with its name still open.
+- [x] V3. Recommend at most ten active Practice cards. Ask before adding when already at ten or more. Allow cancellation or adding anyway. Review cards are separate. Support swiping through selected cards without an infinite discovery feed.
+- [x] V4. Verify mobile layout, backup, legacy progress and offline use. Do not change existing NIV, topic discovery or sharing behavior.
+
+## Priorities after the village
+
+1. Highest priority is a genuine phone home-screen widget showing the user's village. Confirm platform and cost constraints before committing to distribution.
+2. Plan optional daily push reminders and deeper study for all 1,000 passages, with sourced and reviewed commentary kept separate from NIV Scripture.
+3. Save cooperative practice partners and shared streaks for later. Keep personal libraries private.
+4. Audio is deferred. Exclude app blocking, forced limits, and infinite Scripture feeds. Keep existing user-selected topics.

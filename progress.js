@@ -1,3 +1,5 @@
+import counts,{omitted} from './counts.js'
+
 // Streaks use one calendar per account, independent of the device's current zone.
 export function calendarDay(zone,now=new Date(),offset=0){
  const parts=new Intl.DateTimeFormat('en-US',{timeZone:zone,year:'numeric',month:'numeric',day:'numeric'}).formatToParts(now)
@@ -16,12 +18,55 @@ export function dayList(values){
  }))].sort()
 }
 export function countStreak(days,today){
- const dates=new Set(days)
- let time=Date.parse(today),total=0
- const has=()=>dates.has(new Date(time).toISOString().slice(0,10))
- if(!has())time-=86400000
- while(has()){total++;time-=86400000}
+ // Use the first missed day in each Monday–Sunday week. Walking forward
+ // matters when a later absence would otherwise steal that week's rest day.
+ const limit=Date.parse(today)/86400000
+ const dates=[...new Set(days)].sort()
+ let next,total=0,restWeek
+ function bridge(before){
+  // Never spend a fresh week's rest on an already broken streak.
+  for(;total&&next<before;next++){
+   const week=Math.floor((next+3)/7) // Epoch day zero was a Thursday.
+   if(week===restWeek)total=0
+   restWeek=week
+  }
+ }
+ for(const date of dates){
+  const index=Date.parse(date)/86400000
+  if(index>limit)break
+  bridge(index)
+  total++
+  next=index+1
+ }
+ bridge(limit) // Today is still open for practice.
  return total
+}
+export const normalize=s=>s.trim().toLowerCase().replace(/[–—]/g,'-').replace(/^psalms/,'psalm').replace(/\s/g,'')
+const books=new Map(Object.keys(counts).map(book=>[normalize(book),book]))
+export function canonicalReference(value){
+ const parsed=normalize(value).match(/^([1-3]?[a-z]+)(\d+):(\d+)(?:-(\d+))?$/)
+ if(!parsed)return
+ const book=books.get(parsed[1])
+ const chapter=Number(parsed[2]),start=Number(parsed[3]),end=Number(parsed[4]??start)
+ const last=counts[book]?.[chapter-1]
+ if(!last||start<1||end<start||end>last)return
+ if(omitted.has(book+' '+chapter+':'+start)||omitted.has(book+' '+chapter+':'+end))return
+ return book+' '+chapter+':'+start+(end===start?'':'–'+end)
+}
+
+// Store canonical verse numbers so removing a card, missing a review, or
+// mastering overlapping ranges never subtracts or duplicates a reward.
+export function addMastery(mastered,reference){
+ const canonical=canonicalReference(reference)
+ if(!canonical)return 0
+ const [prefix,range]=canonical.split(':')
+ const [start,end=start]=range.split('–').map(Number)
+ const before=mastered.size
+ for(let i=start;i<=end;i++){
+  const ref=prefix+':'+i
+  if(!omitted.has(ref))mastered.add(ref)
+ }
+ return mastered.size-before
 }
 export function cleanProgress(data){
  if(!Array.isArray(data.cards)||typeof data.reverse!=='boolean')throw Error('Invalid library')
@@ -31,5 +76,13 @@ export function cleanProgress(data){
   ids.add(id)
   return {id,n,ref,words,star:!!star}
  })
- return {cards,days:dayList(data.days),reverse:data.reverse,alternate:data.alternate!==false,romansAdded:true,last:ids.has(data.last)?data.last:undefined}
+ const history=data.mastered===undefined?[]:data.mastered
+ if(!Array.isArray(history)||history.length>32000)throw Error('Invalid mastery history')
+ const mastered=new Set()
+ for(const ref of history){
+  if(typeof ref!=='string'||ref.length>60||ref.includes('–')||canonicalReference(ref)!==ref)throw Error('Invalid verse number')
+  mastered.add(ref)
+ }
+ for(const card of cards)if(card.n===3)addMastery(mastered,card.ref)
+ return {cards,mastered:[...mastered],days:dayList(data.days),reverse:data.reverse,alternate:data.alternate!==false,romansAdded:true,last:ids.has(data.last)?data.last:undefined}
 }

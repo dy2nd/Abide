@@ -7,7 +7,7 @@
     "dev": "vite --mode pages",
     "build": "npm run build:pages",
     "build:pages": "node server/pages.mjs",
-    "test": "node tests/catalog.test.js && node --test tests/progress.test.js tests/isolation.test.js"
+    "test": "node --test tests/*.test.js"
   },
   "keywords": [],
   "author": "",
