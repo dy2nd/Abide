@@ -9,6 +9,7 @@ import references from './verses'
 import niv from './niv-catalog.json'
 import counts from './counts.js'
 import {village,mountVillage} from './village-controls.js'
+import {android,updateWidget} from './android-widget.js'
 import './practice.css'
 import './discover.css'
 import {createIcons,Layers,House,UserRound,Download,Share2,Link,Compass,BookOpen,RotateCcw,Settings,Plus,ChevronLeft,ChevronRight,Shuffle,Bookmark,ArrowRightLeft,Check,X,Lightbulb,ArrowRight,RefreshCw,Sun,Mountain,Leaf,Waves,Flower2,Heart,Flame,Sprout,Shield,Trash2,ExternalLink} from 'lucide'
@@ -80,7 +81,7 @@ function showStreak(){
 }
 setInterval(()=>{if(!document.hidden)refreshDay()},30000)
 function accountSettings(){
- if(!account)return `<div class="profile"><strong>On this device</strong><small>Progress stays in this browser. Clearing site data removes it.</small>${googleReady?btn('signin','Sign in with Google',icon('user-round')+'Sign in with Google','primary sign-in'):''}</div>`
+ if(!account)return `<div class="profile"><strong>On this device</strong><small>${android?'Progress stays in this app. Clearing app data removes it.':'Progress stays in this browser. Clearing site data removes it.'}</small>${googleReady?btn('signin','Sign in with Google',icon('user-round')+'Sign in with Google','primary sign-in'):''}</div>`
  return `<div class="profile"><strong>${esc(account.email)}</strong><small id="status">${feedback[syncStatus]}</small><small>Streak time zone · ${esc(account.zone)}</small>
  ${oldLibrary?btn('claim','Bring over progress','Bring over browser progress','option'):''}
  <div>${btn('signout','Sign out','Sign out')}${btn('erase','Delete Abide account','Delete Abide account')}</div></div>`
@@ -171,6 +172,18 @@ async function start(){
  render()
  if(oldLibrary)claim()
  if(notice)dialog('Google sign-in','<p>'+esc(notice)+'</p>')
+ if(android){
+  window.openAbideVillage=()=>{
+   // Close inner forms before the parent. Never submit a pending import.
+   for(const pane of [...document.querySelectorAll('dialog[open]')].reverse())pane.close()
+   modal.replaceChildren()
+   pending=undefined
+   act('page:3')
+  }
+  let openVillage=false
+  try{openVillage=android.openVillageOnStart?.()}catch{console.warn('Widget launch unavailable')}
+  if(openVillage)window.openAbideVillage()
+ }
  if(!account)checkGoogle()
  client?.auth.onAuthStateChange((event,session)=>{
   if(event==='INITIAL_SESSION')return
@@ -312,7 +325,7 @@ function browse(){
 }
 function study(){
  const cards=queue(),c=current()
- if(!c&&!page&&!state.cards.length)return `<div class="card welcome" style="background-image:url('./0.webp')"><div><h2>Start with a verse</h2><p>Read a passage and tap + to practice it. ${account?'Abide saves your progress to your account.':'Abide remembers your progress in this browser.'}</p>${btn('more','Browse verses',icon('compass')+'Browse verses','reveal')}</div></div>${quickActions()}`
+ if(!c&&!page&&!state.cards.length)return `<div class="card welcome" style="background-image:url('./0.webp')"><div><h2>Start with a verse</h2><p>Read a passage and tap + to practice it. ${account?'Abide saves your progress to your account.':android?'Abide remembers your progress in this app.':'Abide remembers your progress in this browser.'}</p>${btn('more','Browse verses',icon('compass')+'Browse verses','reveal')}</div></div>${quickActions()}`
  if(!c)return `<section class="empty">${icon(page?'rotate-ccw':'book-open')}<h2>${page?'No verses to review yet':'Your practice queue is clear'}</h2><p>${page?'Get a verse right three times in a row to move it here.':'Add a verse or revisit a memorized one in Review.'}</p>${btn(page?'page:0':'new',page?'Practice':'Add verse',page?'Go to practice':'Add verse','primary')}</section>${page===0?quickActions():''}`
  const showWords=state.reverse!==back
  return `<div class="study"><div class="deck">
@@ -339,7 +352,11 @@ function render(keepDaily=false){
  renderHeader()
  $('main').innerHTML=`<div class="title"><h1>${['Daily practice','Review','My verses','My village'][page]}</h1>${btn('new','Add verse',icon('plus')+'Add verse','primary')}</div>`+(page===3?village(state.mastered.length,state.days.length):page===2?library():study())+
  (page===0&&(keepDaily||available().length)?`<div class="subtitle"><h2>Recommended for you</h2>${btn('more','View all','View all'+icon('arrow-right'))}</div>${recs(keepDaily)}`:'')+`<footer>New International Version (NIV) · ${btn('copyright','Copyright information','Copyright information')}</footer>`
- if(page===3)mountVillage($('.village'))
+ if(page===3){
+  mountVillage($('.village'))
+  if(android)$('.v-reward').insertAdjacentHTML('beforeend',btn('widget','Add home screen widget',icon('plus')+'Add home screen widget','option'))
+ }
+ if(android)updateWidget(state.mastered.length,state.days.length)
  if(page===0&&queue().length>1)enableSwipe($('.study .card'))
  const rows=$('.rows'),selected=$('.rows .selected')
  if(selected)rows.scrollTop=selected.getBoundingClientRect().top-rows.getBoundingClientRect().top-(rows.clientHeight-selected.clientHeight)/2
@@ -448,6 +465,11 @@ function act(action){
  if(a==='erase')return dialog('Delete Abide account?',`<p>Delete all synced verses, bookmarks, streak history for ${esc(account.email)}? This cannot be undone. Signing in again starts a new library.</p>${btn('destroy','Permanently delete','Permanently delete','primary')}`)
  if(a==='destroy')return erase()
  if(a==='custom')return custom()
+ if(a==='widget'&&android){
+  try{android.pinWidget()}
+  catch{dialog('Add home screen widget','<p>Touch and hold an empty space on your home screen, tap Widgets, then drag the Abide widget onto your home screen.</p>')}
+  return
+ }
  if(a==='share')return shareApp()
  if(a==='link')return copyLink()
  if(a==='more'||a==='new')return browse()
@@ -572,11 +594,19 @@ function transfer(){
  dialog('Move progress',`<p>On your old device or app address, copy your progress. Then open Settings → Move progress in the new app and paste it below.</p>${btn('copy','Copy progress','Copy progress','option')}<textarea placeholder="Paste progress here" aria-label="Progress code" rows="4"></textarea><small id="hint">The code includes your personal verses. Keep it private.</small><br>${btn('restore','Import progress','Import progress','primary')}`)
 }
 async function copyProgress(){
- const t=$('dialog textarea')
+ const t=$('dialog textarea'),hint=$('#hint')
  t.value=JSON.stringify(state)
+ t.focus()
  t.select()
- try{await navigator.clipboard.writeText(t.value);$('#hint').textContent='Copied. Paste this into the new app.'}
- catch{$('#hint').textContent='Select Copy to copy the highlighted text.'}
+ try{
+  await navigator.clipboard.writeText(t.value)
+  hint.textContent='Copied. Paste this into the new app.'
+ }catch{
+  if(!modal.open||!t.isConnected)return
+  t.focus()
+  t.select()
+  hint.textContent='Touch and hold the highlighted progress code, then tap Copy.'
+ }
 }
 let pending
 function restore(){
@@ -594,7 +624,7 @@ function restore(){
 
 let installPrompt
 function standalone(){
- return window.matchMedia('(display-mode: standalone)').matches || navigator.standalone
+ return !!android || window.matchMedia('(display-mode: standalone)').matches || navigator.standalone
 }
 function installHelp(){
  const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)
@@ -607,10 +637,10 @@ function installHelp(){
  <small>Already in a chat app? Copy the link and open it in your phone’s browser.</small>`)
  $('dialog .native-install').hidden=!installPrompt
 }
-function appUrl(){return new URL('./',location.href).href}
+function appUrl(){return android?'https://dy2nd.github.io/Abide/':new URL('./',location.href).href}
 async function copyLink(){
- try{await navigator.clipboard.writeText(appUrl());dialog('Link copied','<p>Paste the link into your browser or a message.</p>')}
- catch{dialog('Copy link','<input aria-label="App link" readonly>');const link=$('dialog input');link.value=appUrl();link.select()}
+ try{await navigator.clipboard.writeText(appUrl());if(android&&page===3)return;dialog('Link copied','<p>Paste the link into your browser or a message.</p>')}
+ catch{if(android&&page===3)return;dialog('Copy link','<input aria-label="App link" readonly>');const link=$('dialog input');link.value=appUrl();link.select()}
 }
 async function shareApp(){
  if(!pages&&import.meta.env.VITE_PUBLIC!=='true'){
@@ -626,7 +656,7 @@ async function shareApp(){
 function quickActions(){
  return `<div class="quick">${standalone()?'':btn('install','Add to Home Screen',icon('download')+'Add to Home Screen')}${btn('share','Share Abide',icon('share-2')+'Share')}</div>`
 }
-if(typeof window!=='undefined'){
+if(!android){
  window.addEventListener('beforeinstallprompt',event=>{
   event.preventDefault()
   installPrompt=event

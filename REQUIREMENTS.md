@@ -55,3 +55,7 @@ See [the vineyard plan and gallery](VILLAGE.md).
 - [x] V9. Open on a single vineyard close up. Grow the visible and explorable area at each property unlock. Keep earned properties accessible. Restrict gestures, overview and shortcuts to earned land. Animate expansion unless motion is paused or reduced.
 - [x] V10. Expand the final world beyond the previous boundaries with distinct places to explore. Rework visual repetition and contrast at both close and wide scales. Differentiate homes, people and tree species. Make oranges, grapes and the vineyard convincing up close.
 - [x] V11. Preserve original thresholds, tree history, practice, offline use, and static widget rendering. Verify actual artwork across stages and test growth with a reviewer.
+
+## Android village widget
+- [x] W1. Supply a signed free Android APK with an AppWidgetProvider, local artwork for square and wide layouts, practice updates, pinning and a tap target into Village. Keep the free web link working.
+- [ ] W2. Verify launcher placement, resize, tap, offline refresh and persistence on Android hardware. See android/README.md.

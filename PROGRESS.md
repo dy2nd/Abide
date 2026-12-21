@@ -77,3 +77,9 @@ All five Node test files passed. Compared every displayed passage with the combi
 L7 uses saved topic and book frequencies with triple weight for bookmarks. The third slot favors less familiar topics. The browser records catalog IDs and calendar dates separately for each profile. This history stays on the device. Existing picks stay stable until the next day unless a saved card needs replacing. If fresh passages run out, the oldest suggestions are eligible first.
 
 All six Node test files passed, including a 95-day rotation and an exact day-30 eligibility check. In a disposable 360 × 740 Chromium guest profile, five Faith bookmarks produced two Faith picks and a different topic. Saving one preserved both other suggestions across reload. Independent tests covered 90 unique suggestions over 30 simulated dates in each of two mobile profiles, offline guest use, and isolation and deletion with simulated accounts. Physical devices and live signed-in behavior remain unverified. Signed-in startup still requires network access.
+
+## Android widget 1.0
+
+Android APK selected. SDK 35 build for Android 8+ signed and verified with Android apksigner v2 and v3. Seven test files passed. Independent mobile Chromium tests ran against the extracted APK assets under the packaged content security policy, with simulated Android calls. Both PNG sizes, early and late progress, a review miss, import, offline reload, cold and warm launches and pinning fallback passed. The APK has no Internet permission. It uses separate local storage and requires a one-time transfer from the web app for existing progress.
+
+W2 is open. This workspace lacks hardware acceleration for the Android emulator. No on-device launcher, native callback or OS install test has run. Next check is the device checklist in android/README.md. The signing material lives outside Git and must be retained privately for Android updates. No store enrollment.
