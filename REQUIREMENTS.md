@@ -15,6 +15,7 @@ This is the standing scope. Check marks in PROGRESS.md record the evidence for e
 - [x] L4. Append unsaved suggestions on scroll without repeats, search loaded text and keep the current reading position after tapping plus. Test daily and Discover additions, saved state and the ten-card warning.
 - [x] L5. Include all 1,000 passages in the public repository and app. Verify complete inline previews with no import on fresh installs and after resetting browser storage. Preserve existing saved cards.
 - [ ] L6. Resolve NIV redistribution licensing with the rights holder.
+- [x] L7. Recommend two passages based on saved topics, books and bookmarks plus one from a less familiar topic. Give newcomers a varied selection. Rotate daily, avoid repeats for 30 days when enough passages remain, and work offline.
 
 ## People and privacy
 - [x] A1. Let guests start without a login. Keep verses, bookmarks, ratings and streaks local to the browser profile unless the user chooses to transfer them. Sharing must never include personal progress.

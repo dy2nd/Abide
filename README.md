@@ -10,6 +10,12 @@ Run npm ci with Node 24, then npm run dev for development or npm run build for s
 
 The app includes the complete recommendation catalog. No personal progress or private credentials are bundled. Anonymous progress is stored only on this device in this browser. Use Settings → Move progress for a backup or transfer. A home screen installation can have separate storage on some phones. The app checks for updates on online launches. No account server is required.
 
+## Daily recommendations
+
+Practice shows three unsaved passages. Two favor topics and books from your saved cards, with extra weight for bookmarks. The third explores a less familiar topic. New users get a mix of books and topics. With enough choices, a passage stays out of rotation for 30 days.
+
+Recommendations work offline. The app remembers recent suggestions locally for each profile. This history does not sync between devices or travel with a progress backup. Clearing browser storage starts the rotation over.
+
 ## Built-in NIV catalog
 
 Open Add verse to browse 1,000 full passages. Search by wording, reference or topic, then tap plus to add a Practice card. The catalog ships with the app and remains available after a reset. Previous imports are ignored. Saved cards keep their own wording and progress.

@@ -1,3 +1,4 @@
+import {recommend,recommendationKey} from './recommendations.js'
 import {client,googleAvailable,finishGoogle,googleDialog,logout} from './auth.js'
 import {requestAccount,libraryFor,writer} from './account.js'
 import {calendarDay,countStreak,dayList,cleanProgress,normalize,canonicalReference,addMastery} from './progress.js'
@@ -28,7 +29,8 @@ function icon(name){
 const btn=(action,label,content,cls='')=>`<button class="${cls}" data-do="${action}" title="${label}" aria-label="${label}">${content}</button>`
 const esc=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const pages=import.meta.env.MODE==='pages'
-const key=pages?'abide-pages-v1:'+new URL('./',location.href).pathname:'abide-v1'
+const appPath=new URL('./',location.href).pathname
+const key=pages?'abide-pages-v1:'+appPath:'abide-v1'
 let originalGuest,googleReady=false
 let state
 let page=0,id,back=false,filter=false,timer
@@ -117,7 +119,8 @@ async function erase(){
  try{
   await requestAccount('DELETE',account)
   // Older versions kept an optional private preview cache for this account.
-  try{localStorage.removeItem('abide-niv-v1:'+new URL('./',location.href).pathname+':'+account.id)}catch{}
+  try{localStorage.removeItem('abide-niv-v1:'+appPath+':'+account.id)}catch{}
+  try{localStorage.removeItem(recommendationKey(appPath,account.id))}catch{}
   sync=null
   await signOut()
  }catch{modal.close();toast('Could not delete. Reload and try again.')}
@@ -147,7 +150,12 @@ async function start(){
    if(importing&&syncedImport){
     importing=false
     oldLibrary=null
-    try{if(localStorage.getItem(key)===originalGuest)localStorage.removeItem(key)}catch{}
+    try{
+     if(localStorage.getItem(key)===originalGuest){
+      localStorage.removeItem(key)
+      localStorage.removeItem(recommendationKey(appPath))
+     }
+    }catch{}
     toast('Progress imported')
    }
   })
@@ -241,19 +249,22 @@ function passage(c,added=false){
  return `<article class="rec"><div>${badge(c)}<span><strong>${esc(c.ref)}</strong><small>${c.topic} · NIV</small></span>${pickButton(c,added)}</div>
  <p>${esc(c.words)}</p></article>`
 }
-let dailyCards=[]
+let dailyCards=[],dailyHistory,memoryOnly=false
 function recs(keep){
  if(keep)return `<div class="recs">${dailyCards.map(c=>passage(c,state.cards.some(v=>refKey(v.ref)===normalize(c.ref)))).join('')}</div>`
- const pool=available()
- if(!pool.length)return '<p>All recommended passages are in My verses.</p>'
- dailyCards=[]
- const offset=Math.floor(Date.parse(day())/86400000)%pool.length
- const ordered=pool.slice(offset).concat(pool.slice(0,offset))
- for(const c of ordered){
-  if(dailyCards.every(v=>v.topic!==c.topic&&bookOf(v)!==bookOf(c)))dailyCards.push(c)
-  if(dailyCards.length===3)break
+ const storageKey=recommendationKey(appPath,account?.id)
+ let raw
+ if(!memoryOnly){
+  try{raw=localStorage.getItem(storageKey)}catch{memoryOnly=true}
+  if(raw)try{dailyHistory=JSON.parse(raw)}catch{}
  }
- dailyCards=[...new Set([...dailyCards,...ordered])].slice(0,3)
+ const result=recommend(catalog,state.cards,displayedDay,dailyHistory)
+ dailyCards=result.picks
+ dailyHistory=result.history
+ const next=JSON.stringify(dailyHistory)
+ if(!memoryOnly&&next!==raw){
+  try{localStorage.setItem(storageKey,next)}catch{memoryOnly=true}
+ }
  return `<div class="recs">${dailyCards.map(c=>passage(c)).join('')}</div>`
 }
 function matches(pool,topic,query,book='',order='book'){

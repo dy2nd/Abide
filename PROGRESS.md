@@ -71,3 +71,9 @@ The production build displayed all 1,000 corrected previews exactly in mobile Ch
 The owner requested the complete catalog in the public repository and Pages build, superseding personal imports. L5 now loads all 1,000 passages automatically. The updated build separates the catalog into its own cached asset. Personal progress remains separate. L6 remains unresolved. Publication does not establish redistribution rights.
 
 All five Node test files passed. Compared every displayed passage with the combined file in mobile Chromium, then checked two one-tap saves, reload, storage reset and search. Independent review covered a stale partial import, an offline reset with the service worker retained and an upgrade preserving existing wording, progress, bookmarks and village state. Physical phone testing remains outstanding.
+
+## Personalized daily recommendations
+
+L7 uses saved topic and book frequencies with triple weight for bookmarks. The third slot favors less familiar topics. The browser records catalog IDs and calendar dates separately for each profile. This history stays on the device. Existing picks stay stable until the next day unless a saved card needs replacing. If fresh passages run out, the oldest suggestions are eligible first.
+
+All six Node test files passed, including a 95-day rotation and an exact day-30 eligibility check. In a disposable 360 × 740 Chromium guest profile, five Faith bookmarks produced two Faith picks and a different topic. Saving one preserved both other suggestions across reload. Independent tests covered 90 unique suggestions over 30 simulated dates in each of two mobile profiles, offline guest use, and isolation and deletion with simulated accounts. Physical devices and live signed-in behavior remain unverified. Signed-in startup still requires network access.
