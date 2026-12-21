@@ -233,3 +233,8 @@ nav .discover{display:none}
 .welcome h2{font-size:clamp(26px,7vw,38px)}
 .welcome p{max-width:410px;line-height:1.5;margin:12px auto 0}
 .welcome button{margin-top:16px}
+.signin .option,.profile .sign-in{justify-content:center;min-height:46px}
+.signin button:disabled{opacity:.6;cursor:wait}
+.signin small{color:#764123}
+.account-btn{color:#b64b20}
+@media(max-width:375px){.tools{gap:0}.brand{font-size:22px;gap:4px}.brand img{width:30px}.tools .streak{font-size:13px;gap:3px;padding:6px}}

@@ -4,6 +4,9 @@ import {build} from 'vite'
 import fs from 'node:fs'
 import {createHash} from 'node:crypto'
 import catalog from '../verses.js'
+if(process.env.VITE_SUPABASE_PUBLISHABLE_KEY && !process.env.VITE_SUPABASE_PUBLISHABLE_KEY.startsWith('sb_publishable_')){
+ throw Error('Only a Supabase publishable key may be included in the app')
+}
 const outDir='pages'
 const refs=catalog.map(({id,ref,topic})=>({id,ref,topic,n:0}))
 await build({mode:'pages',base:'./',build:{outDir},plugins:[{

@@ -1,15 +1,25 @@
-import {calendarDay,cleanProgress} from './progress.js'
+import {cleanProgress} from './progress.js'
+import {client,currentUser} from './auth.js'
 const localZone=Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC'
+function failure(status){return Object.assign(Error('Account request failed'),{status})}
+async function call(name,args){
+ const {data,error,status}=await client.rpc(name,args)
+ if(error)throw failure(status)
+ if(data?.conflict||data===false)throw failure(409)
+ return data
+}
 export async function requestAccount(method='GET',account,body){
- const headers={'X-Abide':'1','X-Time-Zone':localZone}
- if(account){
-  headers['X-Account']=account.id
-  headers['If-Match']=String(account.revision)
+ if(method==='GET'){
+  const user=await currentUser()
+  if(!user)return null
+  const result=await call('abide_library',{expected_id:user.id,device_zone:localZone})
+  const row=Array.isArray(result)?result[0]:result
+  if(row?.owner_id!==user.id)throw failure(403)
+  return {id:user.id,email:user.email,zone:row.timezone,revision:row.revision,progress:row.progress}
  }
- if(body)headers['Content-Type']='application/json'
- const res=await fetch('/api/account',{method,headers,body:body&&JSON.stringify(body),cache:'no-store',redirect:'error',keepalive:!!body&&JSON.stringify(body).length<28000})
- if(!res.ok)throw Object.assign(Error('Account request failed'),{status:res.status})
- return res.json()
+ const args={expected_id:account.id,expected_revision:account.revision}
+ if(method==='DELETE')return call('abide_delete',args)
+ return call('abide_save',{...args,snapshot:cleanProgress(body.progress),rated:body.rated,importing:body.importDays})
 }
 export function libraryFor(account,catalog){
  if(account.progress)return cleanProgress(account.progress)

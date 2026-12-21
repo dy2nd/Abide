@@ -1,19 +1,19 @@
+import {client,emailDialog,logout} from './auth.js'
 import {requestAccount,libraryFor,writer} from './account.js'
 import {calendarDay,countStreak,dayList,cleanProgress} from './progress.js'
 import '@fontsource-variable/dm-sans'
 import '@fontsource/lora/600.css'
 import './style.css'
 import catalog from './verses'
-import {createIcons,Layers,Download,Share2,Link,Compass,BookOpen,RotateCcw,Settings,Plus,ChevronLeft,ChevronRight,Shuffle,Bookmark,ArrowRightLeft,Check,X,Lightbulb,ArrowRight,RefreshCw,Sun,Mountain,Leaf,Waves,Flower2,Heart,Flame,Sprout,Shield,Trash2,ExternalLink} from 'lucide'
-const icons={Layers,Download,Share2,Link,Compass,BookOpen,RotateCcw,Settings,Plus,ChevronLeft,ChevronRight,Shuffle,Bookmark,ArrowRightLeft,Check,X,Lightbulb,ArrowRight,RefreshCw,Sun,Mountain,Leaf,Waves,Flower2,Heart,Flame,Sprout,Shield,Trash2,ExternalLink}
+import {createIcons,Layers,UserRound,Download,Share2,Link,Compass,BookOpen,RotateCcw,Settings,Plus,ChevronLeft,ChevronRight,Shuffle,Bookmark,ArrowRightLeft,Check,X,Lightbulb,ArrowRight,RefreshCw,Sun,Mountain,Leaf,Waves,Flower2,Heart,Flame,Sprout,Shield,Trash2,ExternalLink} from 'lucide'
+const icons={Layers,UserRound,Download,Share2,Link,Compass,BookOpen,RotateCcw,Settings,Plus,ChevronLeft,ChevronRight,Shuffle,Bookmark,ArrowRightLeft,Check,X,Lightbulb,ArrowRight,RefreshCw,Sun,Mountain,Leaf,Waves,Flower2,Heart,Flame,Sprout,Shield,Trash2,ExternalLink}
 const $=s=>document.querySelector(s), modal=$('dialog')
 const icon=name=>`<i data-lucide="${name}"></i>`
 const btn=(action,label,content,cls='')=>`<button class="${cls}" data-do="${action}" title="${label}" aria-label="${label}">${content}</button>`
 const esc=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const pages=import.meta.env.MODE==='pages'
 const key=pages?'abide-pages-v1:'+new URL('./',location.href).pathname:'abide-v1'
-const guestKey='abide-guest-v1'
-let guest=false,importKey=key
+let originalGuest
 let state
 let page=0,id,back=false,filter=false,timer
 const tabs=['Practice','Review','My verses']
@@ -39,7 +39,7 @@ function status(value){
 }
 function save(rated=false,importDays=false){
  if(!account){
-  try{localStorage.setItem(guest?guestKey:key,JSON.stringify(state))}
+  try{localStorage.setItem(key,JSON.stringify(state))}
   catch{toast('Storage unavailable. Back up your progress in Settings.')}
   return
  }
@@ -48,22 +48,26 @@ function save(rated=false,importDays=false){
 function day(offset=0){return calendarDay(account?.zone||Intl.DateTimeFormat().resolvedOptions().timeZone,new Date(),offset)}
 function streak(){return countStreak(state.days,day())}
 function accountSettings(){
- if(!account)return `<div class="profile"><strong>On this device</strong><small>Progress stays in this browser. Clearing site data removes it.</small>${guest?'<a href="/signin-with-chatgpt?return_to=/" target="_top">Sign in to sync</a>':''}</div>`
+ if(!account)return `<div class="profile"><strong>On this device</strong><small>Progress stays in this browser. Clearing site data removes it.</small>${client?btn('signin','Sign in with email',icon('user-round')+'Sign in with email','primary sign-in'):''}</div>`
  return `<div class="profile"><strong>${esc(account.email)}</strong><small id="status">${feedback[syncStatus]}</small><small>Streak time zone · ${esc(account.zone)}</small>
  ${oldLibrary?btn('claim','Bring over progress','Bring over browser progress','option'):''}
- <div><a href="/signout-with-chatgpt?return_to=/" target="_top">Sign out</a>${btn('erase','Delete Abide account','Delete Abide account')}</div></div>`
+ <div>${btn('signout','Sign out','Sign out')}${btn('erase','Delete Abide account','Delete Abide account')}</div></div>`
 }
 function claim(){
- dialog('Keep your progress?',`<p>This browser has an earlier Abide library. Only import it if it belongs to you.</p><p>Bring its verses and practice days into <strong>${esc(account.email)}</strong>? We’ll keep your account’s progress on matching verses.</p>${btn('migrate','Bring over progress','Bring over progress','primary')}${btn('close','Skip for now','Skip for now','option')}`)
+ dialog('Keep your progress?',`<p>This device has guest progress. Only import it if it belongs to you. The guest copy will be removed once your account saves it.</p><p>Bring its verses and practice days into <strong>${esc(account.email)}</strong>? We’ll keep your account’s progress on matching verses.</p>${btn('migrate','Bring over progress','Bring over progress','primary')}${btn('close','Skip for now','Skip for now','option')}`)
 }
 function migrate(){
  if(!oldLibrary||importing)return
- if(!account.progress&&!sync.dirty())state=oldLibrary
+ if(!account.progress&&!sync.dirty())state=structuredClone(oldLibrary)
  else{
   const refs=new Set(state.cards.map(c=>normalize(c.ref)))
   const ids=new Set(state.cards.map(c=>c.id))
   for(const c of oldLibrary.cards){
-   if(!refs.has(normalize(c.ref))&&!ids.has(c.id))state.cards.push(c)
+   if(refs.has(normalize(c.ref)))continue
+   let nextId=c.id
+   while(ids.has(nextId))nextId++
+   ids.add(nextId)
+   state.cards.push({...c,id:nextId})
   }
   state.days=dayList([...state.days,...oldLibrary.days])
  }
@@ -71,24 +75,24 @@ function migrate(){
  page=0;back=false;id=state.last
  modal.close();save(false,true);render()
 }
+async function signOut(){
+ if(sync?.dirty())return dialog('Still saving','<p>Wait for your changes to sync before signing out.</p>')
+ try{await logout();if(!state)location.reload()}
+ catch{dialog('Sign out','<p>Could not sign out. Check your connection and try again.</p>')}
+}
 async function erase(){
  if(sync.dirty())return dialog('Still saving','<p>Finish syncing your changes before deleting this account.</p>')
  try{
   await requestAccount('DELETE',account)
-  if(oldLibrary)try{localStorage.removeItem(importKey);localStorage.removeItem(importKey+'-owner')}catch{}
-  modal.close()
-  document.body.innerHTML='<main class="loading"><h1>Account deleted</h1><p>Your Abide progress was erased. Your ChatGPT account is unchanged.</p><a href="/signout-with-chatgpt?return_to=/" target="_top">Sign out</a></main>'
-  sync=null;account=null;state=null
+  sync=null
+  await signOut()
  }catch{modal.close();toast('Could not delete. Reload and try again.')}
 }
 async function start(){
- if(!pages&&!import.meta.env.DEV){
-  try{account=await requestAccount()}
-  catch(e){if(e.status!==401)throw e;guest=true}
- }
+ account=await requestAccount()
  if(!account){
   let raw
-  try{raw=localStorage.getItem(guest?guestKey:key)}catch{}
+  try{raw=localStorage.getItem(key)}catch{}
   state=cleanProgress(JSON.parse(raw||'null')||libraryFor({},catalog))
  }else{
   state=libraryFor(account,catalog)
@@ -100,30 +104,37 @@ async function start(){
    if(importing&&syncedImport){
     importing=false
     oldLibrary=null
-    try{localStorage.removeItem(importKey);localStorage.removeItem(importKey+'-owner')}catch{}
+    try{if(localStorage.getItem(key)===originalGuest)localStorage.removeItem(key)}catch{}
     toast('Progress imported')
    }
   })
   try{
-   importKey=localStorage.getItem(key)?key:guestKey
-   const old=localStorage.getItem(importKey)
-   if(old){
-    const owner=localStorage.getItem(importKey+'-owner')
-    if(!owner)localStorage.setItem(importKey+'-owner',account.id)
-    if(!owner||owner===account.id)oldLibrary=cleanProgress(JSON.parse(old))
+   originalGuest=localStorage.getItem(key)
+   if(originalGuest){
+    const previous=cleanProgress(JSON.parse(originalGuest))
+    if(previous.cards.length||previous.days.length)oldLibrary=previous
    }
   }catch{}
  }
  id=state.last
  render()
  if(oldLibrary)claim()
+ client?.auth.onAuthStateChange((event,session)=>{
+  if(event==='INITIAL_SESSION')return
+  if((session?.user.id||null)!==(account?.id||null)){
+   sync=null
+   modal.close()
+   document.body.replaceChildren()
+   location.reload()
+  }
+ })
 }
 async function refresh(){
  if(!account||checking||sync.dirty())return
  checking=true
  try{
   const latest=await requestAccount()
-  if(latest.id!==account.id){location.reload();return}
+  if(latest?.id!==account.id){location.reload();return}
   if(sync.dirty())return
   if(latest.revision>account.revision){
    Object.assign(account,latest)
@@ -220,7 +231,7 @@ function library(){
  (state.cards.filter(c=>!filter||c.star).map(c=>`<section class="item">${badge(c)}<div><strong>${esc(c.ref)}</strong> · NIV<p>${esc(c.words)}</p>${btn('open:'+c.id,c.n===3?'Review':'Practice',(c.n===3?'Review':'Practice')+icon('arrow-right'))}</div>${btn('star:'+c.id,c.star?'Remove bookmark':'Bookmark',icon('bookmark'),c.star?'marked':'')}${btn('delete:'+c.id,'Remove verse',icon('trash-2'))}</section>`).join('')||'<p>No verses here yet.</p>')
 }
 function render(){
- $('header').innerHTML=`<div class="wrap"><div class="brand"><img src="./logo.svg">Abide</div><nav>${tabs.map((t,k)=>btn('page:'+k,t,icon(['layers','rotate-ccw','book-open'][k])+t,k===page?'chosen':'')).join('')}${btn('more','Discover',icon('compass')+'Discover','discover')}</nav><div class="tools">${btn('streak','Daily streak',icon('flame')+streak()+' day'+(streak()===1?'':'s'),'streak')}${btn('settings','Settings',icon('settings'))}</div></div>`
+ $('header').innerHTML=`<div class="wrap"><div class="brand"><img src="./logo.svg">Abide</div><nav>${tabs.map((t,k)=>btn('page:'+k,t,icon(['layers','rotate-ccw','book-open'][k])+t,k===page?'chosen':'')).join('')}${btn('more','Discover',icon('compass')+'Discover','discover')}</nav><div class="tools">${btn('streak','Daily streak',icon('flame')+streak()+' day'+(streak()===1?'':'s'),'streak')}${client&&!account?btn('signin','Sign in with email',icon('user-round'),'account-btn'):''}${btn('settings','Settings',icon('settings'))}</div></div>`
  $('main').innerHTML=`<div class="title"><h1>${['Daily practice','Review','My verses'][page]}</h1>${btn('new','Add verse',icon('plus')+'Add verse','primary')}</div>`+(page===2?library():study())+
  (page===0&&available().length?`<div class="subtitle"><h2>Recommended for you</h2>${btn('more','View all','View all'+icon('arrow-right'))}</div>${recs()}`:'')+`<footer>New International Version (NIV) · ${btn('copyright','Copyright information','Copyright information')}</footer>`
  createIcons({icons})
@@ -264,11 +275,13 @@ function act(action){
  const [a,num]=action.split(':'),k=Number(num),c=current(),list=queue(),v=state.cards.find(c=>c.id===k)
  const next=delta=>list[(list.indexOf(c)+delta+list.length)%list.length]?.id
  if(a==='close')return modal.close()
+ if(a==='signin')return emailDialog(dialog)
+ if(a==='signout')return signOut()
  if(a==='claim')return claim()
  if(a==='migrate')return migrate()
  if(a==='retry')return sync.retry()
  if(a==='reload'){if(confirm('Discard unsynced changes and load the current account?')){sync=null;location.reload()}return}
- if(a==='erase')return dialog('Delete Abide account?',`<p>Delete all synced verses, bookmarks, streak history and any linked earlier browser library for ${esc(account.email)}? This cannot be undone. Signing in again starts a new library.</p>${btn('destroy','Permanently delete','Permanently delete','primary')}`)
+ if(a==='erase')return dialog('Delete Abide account?',`<p>Delete all synced verses, bookmarks, streak history for ${esc(account.email)}? This cannot be undone. Signing in again starts a new library.</p>${btn('destroy','Permanently delete','Permanently delete','primary')}`)
  if(a==='destroy')return erase()
  if(a==='new')return custom()
  if(a==='share')return shareApp()
@@ -350,7 +363,7 @@ document.onkeydown=e=>{
  if(action){e.preventDefault();act(action)}
 }
 start().catch(()=>{
- $('main').innerHTML='<div class="loading"><h1>Abide</h1><p>Could not load your account. Check your connection and sign-in.</p><a href="/">Try again</a> · <a href="/signin-with-chatgpt?return_to=/" target="_top">Sign in</a></div>'
+ $('main').innerHTML='<div class="loading"><h1>Abide</h1><p>Could not load your account. Check your connection and sign-in.</p><a href="./">Try again</a> · <button data-do="signout">Sign out</button></div>'
 })
 function transfer(){
  dialog('Move progress',`<p>On your old device or app address, copy your progress. Then open Settings → Move progress in the new app and paste it below.</p>${btn('copy','Copy progress','Copy progress','option')}<textarea placeholder="Paste progress here" aria-label="Progress code" rows="4"></textarea><small id="hint">The code includes your personal verses. Keep it private.</small><br>${btn('restore','Import progress','Import progress','primary')}`)
@@ -399,7 +412,7 @@ async function copyLink(){
  catch{dialog('Copy link','<input aria-label="App link" readonly>');const link=$('dialog input');link.value=appUrl();link.select()}
 }
 async function shareApp(){
- if(!pages&&!guest&&import.meta.env.VITE_PUBLIC!=='true'){
+ if(!pages&&import.meta.env.VITE_PUBLIC!=='true'){
   dialog('Private link',`<p>Only people with access to this private version can open it. Your progress stays private.</p>${btn('link','Copy private link','Copy private link','primary')}`)
   return
  }
