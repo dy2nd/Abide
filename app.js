@@ -5,10 +5,21 @@ import '@fontsource-variable/dm-sans'
 import '@fontsource/lora/600.css'
 import './style.css'
 import catalog from './verses'
+import counts,{omitted} from './counts.js'
 import {createIcons,Layers,UserRound,Download,Share2,Link,Compass,BookOpen,RotateCcw,Settings,Plus,ChevronLeft,ChevronRight,Shuffle,Bookmark,ArrowRightLeft,Check,X,Lightbulb,ArrowRight,RefreshCw,Sun,Mountain,Leaf,Waves,Flower2,Heart,Flame,Sprout,Shield,Trash2,ExternalLink} from 'lucide'
 const icons={Layers,UserRound,Download,Share2,Link,Compass,BookOpen,RotateCcw,Settings,Plus,ChevronLeft,ChevronRight,Shuffle,Bookmark,ArrowRightLeft,Check,X,Lightbulb,ArrowRight,RefreshCw,Sun,Mountain,Leaf,Waves,Flower2,Heart,Flame,Sprout,Shield,Trash2,ExternalLink}
 const $=s=>document.querySelector(s), modal=$('dialog')
-const icon=name=>`<i data-lucide="${name}"></i>`
+// Render each SVG once, even when a search matches the entire catalog.
+const iconMarkup=new Map()
+function icon(name){
+ if(!iconMarkup.has(name)){
+  const root=document.createElement('div')
+  root.innerHTML=`<i data-lucide="${name}"></i>`
+  createIcons({icons,root})
+  iconMarkup.set(name,root.innerHTML)
+ }
+ return iconMarkup.get(name)
+}
 const btn=(action,label,content,cls='')=>`<button class="${cls}" data-do="${action}" title="${label}" aria-label="${label}">${content}</button>`
 const esc=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const pages=import.meta.env.MODE==='pages'
@@ -20,9 +31,8 @@ const tabs=['Practice','Review','My verses']
 const queue=()=>state.cards.filter(c=>(c.n===3)===(page===1))
 const current=()=>queue().find(c=>c.id===id)||queue()[0]
 function available(){
- const ids=new Set(state.cards.map(v=>v.id))
- const refs=new Set(state.cards.map(v=>normalize(v.ref)))
- return catalog.filter(c=>!ids.has(c.id)&&!refs.has(normalize(c.ref)))
+ const refs=new Set(state.cards.map(v=>refKey(v.ref)))
+ return catalog.filter(c=>!refs.has(normalize(c.ref)))
 }
 function toast(msg){
  clearTimeout(timer);$('aside').textContent=msg;timer=setTimeout(()=>$('aside').textContent='',2800)
@@ -39,7 +49,12 @@ function status(value){
 }
 function save(rated=false,importDays=false){
  if(!account){
-  try{localStorage.setItem(key,JSON.stringify(state))}
+  try{
+   const snapshot=JSON.stringify(state)
+   if(localStorage.getItem(key)!==originalGuest)return status('conflict')
+   localStorage.setItem(key,snapshot)
+   originalGuest=snapshot
+  }
   catch{toast('Storage unavailable. Back up your progress in Settings.')}
   return
  }
@@ -47,6 +62,16 @@ function save(rated=false,importDays=false){
 }
 function day(offset=0){return calendarDay(account?.zone||Intl.DateTimeFormat().resolvedOptions().timeZone,new Date(),offset)}
 function streak(){return countStreak(state.days,day())}
+let displayedDay
+function refreshDay(){
+ if(!state||displayedDay===day())return
+ render()
+ if(modal.open&&modal.querySelector('[data-streak]'))showStreak()
+}
+function showStreak(){
+ dialog(streak()+' day streak','<p data-streak>Rate at least one card each day to keep your streak going.</p><strong>'+(state.days.includes(day())?'You practiced today!':'Practice today to build your streak.')+'</strong>')
+}
+setInterval(()=>{if(!document.hidden)refreshDay()},30000)
 function accountSettings(){
  if(!account)return `<div class="profile"><strong>On this device</strong><small>Progress stays in this browser. Clearing site data removes it.</small>${googleReady?btn('signin','Sign in with Google',icon('user-round')+'Sign in with Google','primary sign-in'):''}</div>`
  return `<div class="profile"><strong>${esc(account.email)}</strong><small id="status">${feedback[syncStatus]}</small><small>Streak time zone · ${esc(account.zone)}</small>
@@ -60,11 +85,12 @@ function migrate(){
  if(!oldLibrary||importing)return
  if(!account.progress&&!sync.dirty())state=structuredClone(oldLibrary)
  else{
-  const refs=new Set(state.cards.map(c=>normalize(c.ref)))
+  const refs=new Set(state.cards.map(c=>refKey(c.ref)))
   const ids=new Set(state.cards.map(c=>c.id))
   for(const c of oldLibrary.cards){
-   if(refs.has(normalize(c.ref)))continue
-   let nextId=c.id
+   if(refs.has(refKey(c.ref)))continue
+   refs.add(refKey(c.ref))
+   let nextId=ids.has(c.id)?Date.now():c.id
    while(ids.has(nextId))nextId++
    ids.add(nextId)
    state.cards.push({...c,id:nextId})
@@ -99,9 +125,8 @@ async function start(){
  const notice=await finishGoogle()
  account=await requestAccount()
  if(!account){
-  let raw
-  try{raw=localStorage.getItem(key)}catch{}
-  state=cleanProgress(JSON.parse(raw||'null')||libraryFor({},catalog))
+  try{originalGuest=localStorage.getItem(key)}catch{}
+  state=cleanProgress(JSON.parse(originalGuest||'null')||libraryFor({},catalog))
  }else{
   state=libraryFor(account,catalog)
   sync=writer(account,status,(days,syncedImport)=>{
@@ -139,9 +164,30 @@ async function start(){
   }
  })
 }
+// Another tab, including an installed app using this storage area, can
+// update the guest library while this tab is suspended.
+function refreshGuest(){
+ if(!state||account||syncStatus==='conflict')return
+ try{
+  const raw=localStorage.getItem(key)
+  if(raw===originalGuest)return
+  state=raw?cleanProgress(JSON.parse(raw)):libraryFor({},catalog)
+  originalGuest=raw
+  back=false
+  id=state.last
+  if(modal.open&&modal.querySelector('form'))modal.querySelector('form input').oninput()
+  else modal.close()
+  render()
+  toast('Updated from another tab')
+ }catch{}
+}
+window.addEventListener('storage',event=>{
+ if(event.key===key||event.key===null)refreshGuest()
+})
 async function refresh(){
- if(!account)return checkGoogle()
- if(!account||checking||sync.dirty())return
+ refreshDay()
+ if(!account){refreshGuest();return checkGoogle()}
+ if(checking||!sync||sync.dirty())return
  checking=true
  try{
   const latest=await requestAccount()
@@ -164,14 +210,17 @@ function badge(c){
  return `<span class="badge b${k}">${icon(['sun','mountain','leaf','waves','flower-2','sprout','shield','heart'][k])}</span>`
 }
 function dots(c){return `<span class="dots" aria-label="${c.n} of 3 correct" title="${c.n} of 3 correct in a row">${[1,2,3].map(n=>`<i class="${n<=c.n?'filled':''}"></i>`).join('')}</span>`}
-const books=["Genesis", "Exodus", "Leviticus", "Numbers", "Deuteronomy", "Joshua", "Judges", "Ruth", "1 Samuel", "2 Samuel", "1 Kings", "2 Kings", "1 Chronicles", "2 Chronicles", "Ezra", "Nehemiah", "Esther", "Job", "Psalm", "Proverbs", "Ecclesiastes", "Song of Songs", "Isaiah", "Jeremiah", "Lamentations", "Ezekiel", "Daniel", "Hosea", "Joel", "Amos", "Obadiah", "Jonah", "Micah", "Nahum", "Habakkuk", "Zephaniah", "Haggai", "Zechariah", "Malachi", "Matthew", "Mark", "Luke", "John", "Acts", "Romans", "1 Corinthians", "2 Corinthians", "Galatians", "Ephesians", "Philippians", "Colossians", "1 Thessalonians", "2 Thessalonians", "1 Timothy", "2 Timothy", "Titus", "Philemon", "Hebrews", "James", "1 Peter", "2 Peter", "1 John", "2 John", "3 John", "Jude", "Revelation"]
+const books=Object.keys(counts)
 const bookOf=c=>c.ref.slice(0,c.ref.lastIndexOf(' '))
 const topics=[...new Set(catalog.map(c=>c.topic))].sort()
 const byReference=new Intl.Collator('en',{numeric:true})
 const bibleOrder=(a,b)=>books.indexOf(bookOf(a))-books.indexOf(bookOf(b))||byReference.compare(a.ref,b.ref)
+function nivLink(ref){
+ return 'https://www.biblegateway.com/passage/?version=NIV&search='+encodeURIComponent(ref.trim().replace(/[–—]/g,'-'))
+}
 function passage(c,added=false){
  return `<article class="rec"><div>${badge(c)}<span><strong>${esc(c.ref)}</strong><small>${c.topic} · NIV</small></span></div>
- ${c.words?`<p>${esc(c.words)}</p>`:`<a rel="noopener" target="_blank" href="https://www.biblegateway.com/passage/?version=NIV&search=${encodeURIComponent(c.ref)}">Read in NIV ${icon('external-link')}</a>`}
+ ${c.words?`<p>${esc(c.words)}</p>`:`<a rel="noopener" target="_blank" href="${nivLink(c.ref)}">Read in NIV ${icon('external-link')}</a>`}
  <button data-do="pick:${c.id}" aria-label="${added?'Added ':'Add '}${esc(c.ref)}" ${added?'disabled':''}>${added?'✓ Added to practice':'+ Add to practice'}</button></article>`
 }
 function recs(){
@@ -190,13 +239,13 @@ function recs(){
 function matches(pool,topic,query,book='',order='book'){
  const term=normalize(query)
  return pool.filter(c=>(!topic||c.topic===topic)&&(!book||bookOf(c)===book)&&
-  [c.ref,c.words,c.topic].some(s=>normalize(s).includes(term)))
+  (!term||[c.ref,c.words,c.topic].some(s=>s&&normalize(s).includes(term))))
   .sort((a,b)=>(order==='topic'&&a.topic.localeCompare(b.topic))||bibleOrder(a,b))
 }
 function browse(){
  const options=items=>items.map(t=>`<option value="${t}">${t==="Psalm"?"Psalms":t}</option>`).join('')
  dialog('Recommended verses',`<div class="find">
- <input type="search" placeholder="Search references or words" aria-label="Search verses">
+ <input type="search" placeholder="Search by reference or topic" aria-label="Search verses">
  <select id="topic" aria-label="Filter by topic"><option value="">All topics</option>${options(topics)}</select>
  <select id="book" aria-label="Filter by book"><option value="">All books</option><optgroup label="Old Testament">${options(books.slice(0,39))}</optgroup><optgroup label="New Testament">${options(books.slice(39))}</optgroup></select>
  </div><div class="ordering"><small role="status" id="count"></small>
@@ -206,27 +255,26 @@ function browse(){
  function list(){
   const cards=matches(pool,topic.value,search.value,book.value,order.value)
   $('#count').textContent=`${cards.length} NIV ${cards.length===1?'passage':'passages'}`
-  const saved=new Set(state.cards.map(v=>v.id))
+  const saved=new Set(state.cards.map(v=>refKey(v.ref)))
   let group=''
   results.innerHTML=cards.map(c=>{
    const key=order.value==='topic'?c.topic:bookOf(c)
    const heading=group===key?'':`<h3>${key==='Psalm'?'Psalms':key}</h3>`
    group=key
-   return heading+passage(c,saved.has(c.id))
+   return heading+passage(c,saved.has(normalize(c.ref)))
   }).join('')||'<p>No new passages match. Try another book, topic, or search.</p>'
   results.scrollTop=0
-  createIcons({icons})
  }
  search.oninput=topic.onchange=book.onchange=order.onchange=list
  list()
 }
 function study(){
  const cards=queue(),c=current()
- if(!c&&!page&&!state.cards.length)return `<div class="card welcome" style="--scene:url('./0.webp')"><div><h2>Start with a verse</h2><p>Choose a reference and paste the NIV wording once. Abide remembers your progress on this device.</p>${btn('more','Browse verses',icon('compass')+'Browse verses','reveal')}</div></div>${quickActions()}`
+ if(!c&&!page&&!state.cards.length)return `<div class="card welcome" style="background-image:url('./0.webp')"><div><h2>Start with a verse</h2><p>Choose a reference and paste the NIV wording once. ${account?'Abide saves your progress to your account.':'Abide remembers your progress in this browser.'}</p>${btn('more','Browse verses',icon('compass')+'Browse verses','reveal')}</div></div>${quickActions()}`
  if(!c)return `<section class="empty">${icon(page?'rotate-ccw':'book-open')}<h2>${page?'No verses to review yet':'Your practice queue is clear'}</h2><p>${page?'Get a verse right three times in a row to move it here.':'Add a verse or revisit a memorized one in Review.'}</p>${btn(page?'page:0':'new',page?'Practice':'Add verse',page?'Go to practice':'Add verse','primary')}</section>${page===0?quickActions():''}`
  const showWords=state.reverse!==back
  return `<div class="study"><div class="deck">
- <div class="card ${back?'back':''} ${showWords?'words':''}" style="--scene:url('./${c.id%5}.webp')">
+ <div class="card ${back?'back':''} ${showWords?'words':''}" style="background-image:url('./${c.id%5}.webp')">
  <div class="top"><span>NIV</span>${btn('bookmark',c.star?'Remove bookmark':'Bookmark verse',icon('bookmark'),c.star?'marked':'')}</div>
  <div class="face" aria-live="polite">${showWords?`<p>${esc(c.words)}</p>`:`<h2>${esc(c.ref)}</h2>`}
  ${back?`<div class="ratings">${btn('miss','Missed it',icon('x')+'Missed it')}${btn('right','Got it',icon('check')+'Got it')}</div>`:btn('flip','Reveal '+(showWords?'reference':'verse'),icon('refresh-cw')+'Reveal '+(showWords?'reference':'verse'),'reveal')}</div></div>
@@ -243,31 +291,42 @@ function library(){
 }
 function renderHeader(){
  $('header').innerHTML=`<div class="wrap"><div class="brand"><img src="./logo.svg">Abide</div><nav>${tabs.map((t,k)=>btn('page:'+k,t,icon(['layers','rotate-ccw','book-open'][k])+t,k===page?'chosen':'')).join('')}${btn('more','Discover',icon('compass')+'Discover','discover')}</nav><div class="tools">${btn('streak','Daily streak',icon('flame')+streak()+' day'+(streak()===1?'':'s'),'streak')}${googleReady&&!account?btn('signin','Sign in with Google',icon('user-round'),'account-btn'):''}${btn('settings','Settings',icon('settings'))}</div></div>`
- createIcons({icons,root:$('header')})
 }
 function render(){
+ displayedDay=day()
  renderHeader()
  $('main').innerHTML=`<div class="title"><h1>${['Daily practice','Review','My verses'][page]}</h1>${btn('new','Add verse',icon('plus')+'Add verse','primary')}</div>`+(page===2?library():study())+
  (page===0&&available().length?`<div class="subtitle"><h2>Recommended for you</h2>${btn('more','View all','View all'+icon('arrow-right'))}</div>${recs()}`:'')+`<footer>New International Version (NIV) · ${btn('copyright','Copyright information','Copyright information')}</footer>`
- createIcons({icons})
  const rows=$('.rows'),selected=$('.selected')
  if(selected)rows.scrollTop=selected.getBoundingClientRect().top-rows.getBoundingClientRect().top-(rows.clientHeight-selected.clientHeight)/2
 }
 function dialog(title,body){
- modal.innerHTML=`<div class="modalTitle"><h2>${title}</h2>${btn('close','Close',icon('x'))}</div>${body}`;createIcons({icons});modal.showModal()
+ modal.innerHTML=`<div class="modalTitle"><h2>${title}</h2>${btn('close','Close',icon('x'))}</div>${body}`;modal.showModal();modal.scrollTop=0
 }
 function add(c){
  state.cards.unshift({...c});page=0;id=c.id;back=false;modal.close();toast('Verse added to Practice')
 }
 const normalize=s=>s.trim().toLowerCase().replace(/[–—]/g,'-').replace(/^psalms/,'psalm').replace(/\s/g,'')
+function canonicalReference(value){
+ const parsed=normalize(value).match(/^([1-3]?[a-z]+)(\d+):(\d+)(?:-(\d+))?$/)
+ if(!parsed)return
+ const book=books.find(b=>normalize(b)===parsed[1])
+ const chapter=Number(parsed[2]),start=Number(parsed[3]),end=Number(parsed[4]??start)
+ const last=counts[book]?.[chapter-1]
+ if(!last||start<1||end<start||end>last)return
+ if(omitted.has(book+' '+chapter+':'+start)||omitted.has(book+' '+chapter+':'+end))return
+ return book+' '+chapter+':'+start+(end===start?'':'–'+end)
+}
+const refKey=value=>normalize(canonicalReference(value)||value)
 function custom(preset){
- dialog('Add verse',`<form><label>Verse reference<input required maxlength="60" placeholder="e.g. Matthew 5:9"></label><a target="_blank" rel="noopener">Find in the NIV on Bible Gateway ${icon('external-link')}</a><label>Verse text (NIV)<textarea required maxlength="1500" rows="5" placeholder="Paste the New International Version text here"></textarea></label><small>${catalog[0]?.words?'Built-in verses fill automatically. For other passages, check the wording against the NIV before saving.':'Copy the verse from the NIV link above and paste it here. Your text stays on this device.'}</small><button class="primary">Add to practice</button></form>`)
- const r=$('input'),t=$('textarea')
+ dialog('Add verse',`<form><label>Verse reference<input required maxlength="60" placeholder="e.g. Matthew 5:9"></label><a target="_blank" rel="noopener">Find in the NIV on Bible Gateway ${icon('external-link')}</a><label>Verse text (NIV)<textarea required maxlength="1500" rows="5" placeholder="Paste the New International Version text here"></textarea></label><small>${catalog[0]?.words?'Built-in verses fill automatically. For other passages, check the wording against the NIV before saving.':'Copy the verse from the NIV link above and paste it here. '+(account?'Your text syncs to your account.':'Your text stays in this browser.')}</small><button class="primary">Add to practice</button></form>`)
+ const r=$('dialog input'),t=$('dialog textarea')
  let match
  r.oninput=()=>{
- $('dialog a').href='https://www.biblegateway.com/passage/?version=NIV&search='+encodeURIComponent(r.value.trim())
- const ref=normalize(r.value)
- r.setCustomValidity(state.cards.some(c=>ref===normalize(c.ref))?'Already in My verses.':/^[1-3]?[a-z]+\d+:\d+([-–]\d+)?$/.test(ref)?'':'Enter a reference like Matthew 5:9.')
+ const reference=canonicalReference(r.value)
+ $('dialog a').href=nivLink(reference||r.value)
+ const ref=refKey(r.value)
+ r.setCustomValidity(state.cards.some(c=>ref===refKey(c.ref))?'Already in My verses.':reference?'':'Enter a valid reference using the full book name, like Matthew 5:9 or Romans 8:38–39.')
  t.setCustomValidity('')
  if(match)t.value=''
  match=catalog.find(c=>c.words&&normalize(c.ref)===ref)
@@ -279,7 +338,13 @@ function custom(preset){
  $('form').onsubmit=e=>{
  e.preventDefault()
  if(!t.value.trim()){t.setCustomValidity('Enter the NIV text.');t.reportValidity();return}
- add(match||{id:Date.now(),ref:r.value.trim(),words:t.value.trim(),n:0});update()
+ const reference=canonicalReference(r.value)
+ const suggested=catalog.find(c=>normalize(c.ref)===normalize(reference))
+ let id=suggested?.id??Date.now()
+ if(state.cards.some(c=>c.id===id))id=Date.now()
+ while(state.cards.some(c=>c.id===id))id++
+ add({id,ref:suggested?.ref||reference,words:t.value.trim(),n:0});update()
+ window.scrollTo(0,0)
  }
 }
 function update(rated=false,importDays=false){
@@ -316,25 +381,28 @@ function act(action){
   return
  }
  if(a==='settings')return dialog('Settings',`${accountSettings()}<p>Choose how cards start in Practice and Review.</p>${['Alternate each card','Always show reference first','Always show verse text first'].map((s,i)=>btn('mode:'+i,s,s+(i===(state.alternate?0:1+Number(state.reverse))?icon('check'):''),'option')).join('')}<p>${account?'Changes sync to your signed-in account.':'Use Move progress to back up your library.'}</p>${standalone()?'':btn('install','Add to Home screen','Add to Home screen'+icon('plus'),'option')}${btn('transfer','Move progress','Move progress'+icon('arrow-right'),'option')}`)
- if(a==='streak')return dialog(streak()+' day streak','<p>Rate at least one card each day to keep your streak going.</p><strong>'+(state.days.includes(day())?'You practiced today!':'Practice today to build your streak.')+'</strong>')
+ if(a==='streak')return showStreak()
  if(a==='copyright')return dialog('New International Version','<p>Scripture quotations taken from The Holy Bible, New International Version® NIV® Copyright © 1973, 1978, 1984, 2011 by Biblica, Inc.® Used by permission. All rights reserved worldwide.</p>')
  if(a==='delete')return dialog('Remove '+esc(v.ref)+'?',`<p>This will delete the card and its progress.</p>${btn('remove:'+k,'Remove','Remove','primary')}`)
  switch(a){
- case 'page':window.scrollTo(0,0);page=k;id=k===0?state.last:undefined;filter=false;break
+ case 'page':window.scrollTo(0,0);page=k;id=k===0?state.last:undefined;filter=false;back=false;render();return
  case 'prev':case 'next':
  if(state.alternate)state.reverse=!state.reverse
  id=next(a==='prev'?-1:1);break
  case 'open':page=v.n===3?1:0;window.scrollTo(0,0)
- case 'select':id=k;if(innerWidth<=800)window.scrollTo(0,0);break
+ case 'select':
+ if(a==='select'&&c.id!==k&&state.alternate)state.reverse=!state.reverse
+ id=k;if(innerWidth<=800)window.scrollTo(0,0);break
  case 'bookmark':case 'star':{const card=v||c;card.star=!card.star;toast(card.star?'Bookmarked in My verses':'Bookmark removed');update();return}
- case 'flip':back=!back;render();return
+ case 'flip':back=!back;render();showCard();return
  case 'miss':case 'right':
  if(!back)return
  if(state.alternate)state.reverse=!state.reverse
  id=next(1)
  c.n=a==='miss'?0:Math.min(3,c.n+1)
- if(!state.days.includes(day()))state.days.push(day())
- toast((state.reverse?'Card':c.ref)+(a==='miss'?(page?' returned to Practice':' · Keep practicing'):page?' reviewed':c.n===3?' moved to Review':' · '+c.n+' of 3 correct'))
+ const today=day()
+ if(!state.days.includes(today))state.days.push(today)
+ toast('Card'+(a==='miss'?(page?' returned to Practice':' · Keep practicing'):page?' reviewed':c.n===3?' moved to Review':' · '+c.n+' of 3 correct'))
  break
  case 'pick':{
   const card=available().find(v=>v.id===k)
@@ -351,11 +419,12 @@ function act(action){
  }
 
  case 'remove':state.cards=state.cards.filter(c=>c!==v);modal.close();break
- case 'stars':case 'all':filter=a==='stars';break
+ case 'stars':case 'all':filter=a==='stars';render();return
  case 'shuffle':
  if(list.length<2)return toast('Add another verse to shuffle')
  for(let i=list.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[list[i],list[j]]=[list[j],list[i]]}
  if(list[0]===c)list.push(list.shift())
+ if(state.alternate)state.reverse=!state.reverse
  id=list[0].id;state.cards=[...list,...state.cards.filter(c=>!list.includes(c))];toast('Queue shuffled');break
  case 'mode':
  state.alternate=k===0
@@ -366,6 +435,11 @@ function act(action){
  case 'reverse':state.reverse=!state.reverse;modal.close();toast(state.reverse?'Verse text first':'Reference first');break
  }
  back=false;update(a==='right'||a==='miss')
+ showCard()
+}
+function showCard(){
+ const card=$('.card')
+ if(innerWidth<=800&&card&&card.getBoundingClientRect().top<0)card.scrollIntoView({block:'start'})
 }
 document.onclick=e=>{
  const button=e.target.closest('[data-do]')
@@ -394,16 +468,13 @@ let pending
 function restore(){
  try{
  const data=JSON.parse($('dialog textarea').value)
- if(!Array.isArray(data.days)||!data.days.every(d=>typeof d==='string'&&d.length<40)||typeof data.reverse!=='boolean'||!Array.isArray(data.cards))throw Error()
- const ids=new Set()
- const cards=data.cards.map(({id,n,ref,words,star})=>{
- if(!Number.isSafeInteger(id)||id<0||ids.has(id)||![0,1,2,3].includes(n)||typeof ref!=='string'||!ref.trim()||ref.length>60||typeof words!=='string'||!words.trim()||words.length>1500)throw Error()
- ids.add(id)
- return {...(catalog[id]?.words?catalog[id]:{id,ref,words}),n,star:!!star}
- })
- pending={cards,romansAdded:data.romansAdded===true,alternate:data.alternate!==false,days:dayList(data.days),reverse:data.reverse,last:ids.has(data.last)?data.last:undefined}
- dialog('Replace progress?',`<p>Your library will be replaced and practice days combined. The copy contains ${cards.length} verses.</p>${btn('confirm','Replace progress','Replace progress','primary')}`)
- }catch{$('#hint').textContent='Invalid progress code. Copy the entire code and try again.'}
+ pending=cleanProgress(data)
+ const refs=new Set(pending.cards.map(c=>refKey(c.ref)))
+ const tomorrow=day(-1)
+ if(refs.size!==pending.cards.length||pending.days.some(date=>date>tomorrow))throw Error()
+ pending.days=dayList([...state.days,...pending.days])
+ dialog('Replace progress?',`<p>Your library will be replaced and practice days combined. The copy contains ${pending.cards.length} verses.</p>${btn('confirm','Replace progress','Replace progress','primary')}`)
+ }catch{$('#hint').textContent='Invalid progress code. Copy the entire code and check the dates and references.'}
 }
 
 let installPrompt

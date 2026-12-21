@@ -8,7 +8,11 @@ export function dayList(values){
  if(!Array.isArray(values)||values.length>50000)throw Error('Invalid calendar')
  return [...new Set(values.map(value=>{
   if(typeof value!=='string'||!/^([0-9]{4}-[0-9]{2}-[0-9]{2}|[A-Z][a-z]{2} [A-Z][a-z]{2} \d\d \d{4})$/.test(value))throw Error('Invalid date')
-  return new Date(value.slice(4,5)==='-'?value:value+' UTC').toISOString().slice(0,10)
+  const iso=value[4]==='-'
+  const date=new Date(iso?value:value+' UTC')
+  const normalized=date.toISOString().slice(0,10)
+  if(iso?normalized!==value:date.getUTCDate()!==Number(value.slice(8,10)))throw Error('Invalid date')
+  return normalized
  }))].sort()
 }
 export function countStreak(days,today){

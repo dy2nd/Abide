@@ -27,7 +27,7 @@ h2{font-size:25px;letter-spacing:-.8px}
 .primary{background:#df5c2d;color:white;border-radius:13px;padding:13px 20px;box-shadow:0 2px 3px #74331b18}
 .primary:hover{background:#c64c20;color:white}
 .study{display:grid;grid-template-columns:1.97fr 1fr;gap:28px}
-.card{min-height:clamp(380px,32vw,435px);position:relative;background:var(--scene) center/100% 100%;border-radius:25px;box-shadow:0 4px 9px #61391610,inset 0 0 0 1px #8d4c3010;display:grid;align-items:center;text-align:center;padding:65px 7% 94px;cursor:pointer;color:#48271d;overflow:hidden}
+.card{min-height:clamp(380px,32vw,435px);position:relative;background-position:center;background-size:100% 100%;border-radius:25px;box-shadow:0 4px 9px #61391610,inset 0 0 0 1px #8d4c3010;display:grid;align-items:center;text-align:center;padding:65px 7% 94px;cursor:pointer;color:#48271d;overflow:hidden}
 .top{position:absolute;top:21px;left:24px;right:24px;z-index:1}
 .top span,.top button,.reveal,.ratings button{background:#fffaf0df;border-radius:40px}
 .top span{font-size:13px;font-weight:750;letter-spacing:1px;padding:6px 13px}
@@ -210,6 +210,8 @@ nav .discover{display:none}
  .card.words{padding:70px 6% 42px}
  .words p{font-size:clamp(19px,5vw,23px)}
  .ratings button,.reveal,.primary,.rec button{min-height:46px}
+ .rec a,form a{align-items:center;min-height:44px;margin-bottom:0}
+ .item div button,.profile div button,.ordering select{min-height:44px}
  .ratings button{flex:1;max-width:170px}
  .ratings{gap:9px}
  .controls{margin-top:10px}
