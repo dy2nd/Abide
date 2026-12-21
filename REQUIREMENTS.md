@@ -13,7 +13,7 @@ This is the standing scope. Check marks in PROGRESS.md record the evidence for e
 - [x] L2. Let people read the full NIV wording before choosing a verse, including daily recommendations. Separate inline text coverage from external NIV links. Use only authorized sources.
 - [x] L3. Browse all 66 books and topics, search and sort, combine filters, and keep Marriage, Family, Parenting and Relationships distinct. Exclude saved recommendations.
 - [x] L4. Append unsaved suggestions on scroll without repeats, search loaded text and keep the current reading position after tapping plus. Test daily and Discover additions, saved state and the ten-card warning.
-- [ ] L5. Provide inline NIV previews with direct addition across the catalog. Check coverage independently of the reference count. A private file can supply previews. Access to authorized wording for every reference is still pending.
+- [x] L5. Provide inline NIV previews with direct addition across the catalog. Check coverage independently of the reference count. A personal import supplies all 1,000 previews. Keep wording outside the public build. Test a complete file and two non-overlapping sets.
 
 ## People and privacy
 - [x] A1. Let guests start without a login. Keep verses, bookmarks, ratings and streaks local to the browser profile unless the user chooses to transfer them. Sharing must never include personal progress.

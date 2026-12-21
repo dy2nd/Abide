@@ -14,7 +14,7 @@ The catalog includes references and topics. Readers can follow an NIV link and p
 
 Open Add verse → Load NIV previews → Choose NIV file. Use a UTF-8 JSON file up to 2 MB containing an object like `{"translation":"NIV","verses":{"John 3:16":"<your authorized NIV text>"}}`. Use catalog references, with one string per passage, including ranges. Translation is a declaration. The app cannot authenticate the wording. Never commit a personal file.
 
-Loading replaces the previous preview set for this browser, app path and profile. It does not add Practice cards. Search includes loaded text. With a partial file, switch off Previews only to see the remaining references and NIV links. The plus button on a loaded passage saves a copy as a regular card. Those cards follow normal sync and backup rules. Removing previews leaves saved cards intact. The source file is separate from backups. Load it again on a different device or browser.
+Choose a file or use Paste NIV JSON. If every reference is new, Abide adds those previews to the current set for this browser, app path and profile. If any reference overlaps, the incoming file replaces the preview set. Use a complete file for updates. It does not add Practice cards. Search includes loaded text. With a partial file, switch off Previews only to see the remaining references and NIV links. The plus button on a loaded passage saves a copy as a regular card. Those cards follow normal sync and backup rules. Removing previews leaves saved cards intact. The source file is separate from backups. Load it again on a different device or browser.
 
 ## Continue with Google
 

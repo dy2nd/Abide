@@ -16,13 +16,15 @@ export function parseSource(data,catalog){
  if(!Object.keys(result).length)throw Error('This file has no verses.')
  return result
 }
+function storedWords(catalog){
+ const raw=localStorage.getItem(key)
+ if(!raw)return {}
+ try{return parseSource(JSON.parse(raw),catalog)}catch{return {}}
+}
 export function hydrateCatalog(catalog,user){
  key='abide-niv-v1:'+new URL('./',location.href).pathname+':'+(user||'guest')
  let words={}
- try{
-  const raw=localStorage.getItem(key)
-  if(raw)words=parseSource(JSON.parse(raw),catalog)
- }catch{}
+ try{words=storedWords(catalog)}catch{}
  applyWords(catalog,words)
 }
 export function removeSource(catalog){
@@ -40,13 +42,13 @@ export function sourceControls(){
  return `<details class="niv-source">
  <summary>${count?count+' NIV previews loaded':'Load NIV previews'}</summary>
  <p>Choose a file or paste your Abide NIV JSON to read and add passages with one tap. Only load wording you have permission to use.</p>
- <p>Previews stay in this browser for this profile. Loading new text replaces previous previews. Cards you add are saved with your progress.</p>
- <label>${count?'Replace file':'Choose NIV file'}<input type="file" accept=".json,application/json" aria-label="Choose NIV file"></label>
+ <p>Previews stay in this browser for this profile. If every reference is new, the passages are added to your previews. If any reference repeats, the new set replaces all previews. Saved cards stay unchanged.</p>
+ <label>Choose NIV file<input type="file" accept=".json,application/json" aria-label="Choose NIV file"></label>
  ${count?'<button type="button" data-remove>Remove previews</button>':''}
  <details class="paste-source">
   <summary>Paste NIV JSON</summary>
   <textarea aria-label="NIV JSON" rows="3" maxlength="2000000" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="Paste your Abide JSON here"></textarea>
-  <button type="button" data-load>${count?'Replace previews':'Load pasted verses'}</button>
+  <button type="button" data-load>Load pasted verses</button>
  </details>
  <div role="alert"></div></details>`
 }
@@ -57,8 +59,15 @@ export function bindSource(catalog,onChange){
  function save(verses){
   if(!panel.isConnected)return
   try{
-   if(verses)localStorage.setItem(key,JSON.stringify({translation:'NIV',verses}))
-   else localStorage.removeItem(key)
+   if(verses){
+    // Compare canonical references from this profile, including recent
+    // imports in another tab. Publish the result only after storage succeeds.
+    const existing=storedWords(catalog)
+    if(!Object.keys(verses).some(ref=>Object.hasOwn(existing,ref))){
+     verses={...existing,...verses}
+    }
+    localStorage.setItem(key,JSON.stringify({translation:'NIV',verses}))
+   }else localStorage.removeItem(key)
   }catch{return report('Could not update previews. Check browser storage and try again.')}
   applyWords(catalog,verses||{})
   onChange()
