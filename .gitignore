@@ -7,3 +7,6 @@ pages/
 .env
 .env.*
 !.env.pages
+
+# Personal preview files
+Abide-NIV*.json

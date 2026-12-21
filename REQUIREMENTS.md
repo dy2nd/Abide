@@ -12,6 +12,8 @@ This is the standing scope. Check marks in PROGRESS.md record the evidence for e
 - [x] L1. Offer 1,000 intentionally selected, distinct Bible passages with NIV references. Keep existing identifiers stable. Count the individual verse numbers separately when a card spans a range.
 - [x] L2. Let people read the full NIV wording before choosing a verse, including daily recommendations. Separate inline text coverage from external NIV links. Use only authorized sources.
 - [x] L3. Browse all 66 books and topics, search and sort, combine filters, and keep Marriage, Family, Parenting and Relationships distinct. Exclude saved recommendations.
+- [x] L4. Append unsaved suggestions on scroll without repeats, search loaded text and keep the current reading position after tapping plus. Test daily and Discover additions, saved state and the ten-card warning.
+- [ ] L5. Provide inline NIV previews with direct addition across the catalog. Check coverage independently of the reference count. A private file can supply previews. Access to authorized wording for every reference is still pending.
 
 ## People and privacy
 - [x] A1. Let guests start without a login. Keep verses, bookmarks, ratings and streaks local to the browser profile unless the user chooses to transfer them. Sharing must never include personal progress.
@@ -27,7 +29,7 @@ This is the standing scope. Check marks in PROGRESS.md record the evidence for e
 
 - [x] V1. Build an illustrated village with attainable rewards based on total distinct verse numbers memorized. Custom cards and recommended cards count equally. No book completion requirement. Preserve earned rewards through review misses and avoid double credit for overlapping passages.
 - [x] V2. Plant one tree per actual practice date. Add one automatic rest day per week without inflating practice totals. Use Monday through Sunday for the first version. Include an original companion with its name still open.
-- [x] V3. Recommend at most ten active Practice cards. Ask before adding when already at ten or more. Allow cancellation or adding anyway. Review cards are separate. Support swiping through selected cards without an infinite discovery feed.
+- [x] V3. Recommend at most ten active Practice cards. Ask before adding when already at ten or more. Allow cancellation or adding anyway. Review cards are separate. Support swiping through selected cards without adding discovery cards to Practice.
 - [x] V4. Verify mobile layout, backup, legacy progress and offline use. Do not change existing NIV, topic discovery or sharing behavior.
 
 ## Priorities after the village
@@ -35,7 +37,7 @@ This is the standing scope. Check marks in PROGRESS.md record the evidence for e
 1. Highest priority is a genuine phone home-screen widget showing the user's village. Confirm platform and cost constraints before committing to distribution.
 2. Plan optional daily push reminders and deeper study for all 1,000 passages, with sourced and reviewed commentary kept separate from NIV Scripture.
 3. Save cooperative practice partners and shared streaks for later. Keep personal libraries private.
-4. Audio is deferred. Exclude app blocking, forced limits, and infinite Scripture feeds. Keep existing user-selected topics.
+4. Audio is deferred. Exclude app blocking and forced limits. Continuous scrolling now applies only to Discover. Keep existing user-selected topics.
 
 ## Vineyard expansion
 

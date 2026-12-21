@@ -1,0 +1,7 @@
+.niv-source{padding:0 0 6px;font-size:14px}
+.niv-source summary{cursor:pointer;font-weight:650;padding:12px 0;color:#93401e}
+.niv-source p{font-size:14px;line-height:1.45;margin:0 0 10px}
+.niv-source label,.niv-source button{display:inline-flex;position:relative;align-items:center;min-height:44px;padding:0 10px;background:var(--soft);border-radius:12px;color:#873514;font-weight:600;overflow:hidden;vertical-align:middle}
+.niv-source label:focus-within{outline:2px solid var(--orange)}
+.niv-source input{position:absolute;inset:0;width:100%;opacity:0;cursor:pointer}
+.niv-source [role=alert]{color:#983326}
