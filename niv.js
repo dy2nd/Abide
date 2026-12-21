@@ -39,10 +39,15 @@ function applyWords(catalog,words){
 export function sourceControls(){
  return `<details class="niv-source">
  <summary>${count?count+' NIV previews loaded':'Load NIV previews'}</summary>
- <p>Choose your Abide NIV JSON file to read and add passages with one tap. Only load wording you have permission to use.</p>
- <p>Previews stay in this browser for this profile. Loading a file replaces previous previews. Cards you add are saved with your progress.</p>
+ <p>Choose a file or paste your Abide NIV JSON to read and add passages with one tap. Only load wording you have permission to use.</p>
+ <p>Previews stay in this browser for this profile. Loading new text replaces previous previews. Cards you add are saved with your progress.</p>
  <label>${count?'Replace file':'Choose NIV file'}<input type="file" accept=".json,application/json" aria-label="Choose NIV file"></label>
- ${count?'<button type="button">Remove previews</button>':''}
+ ${count?'<button type="button" data-remove>Remove previews</button>':''}
+ <details class="paste-source">
+  <summary>Paste NIV JSON</summary>
+  <textarea aria-label="NIV JSON" rows="3" maxlength="2000000" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="Paste your Abide JSON here"></textarea>
+  <button type="button" data-load>${count?'Replace previews':'Load pasted verses'}</button>
+ </details>
  <div role="alert"></div></details>`
 }
 export function bindSource(catalog,onChange){
@@ -58,15 +63,20 @@ export function bindSource(catalog,onChange){
   applyWords(catalog,verses||{})
   onChange()
  }
+ function load(raw){
+  if(new Blob([raw]).size>2_000_000)return report('Choose JSON smaller than 2 MB.')
+  let data
+  try{data=JSON.parse(raw)}catch{return report('Enter valid Abide NIV JSON or choose an Abide NIV file.')}
+  try{save(parseSource(data,catalog))}catch(e){report(e.message)}
+ }
+ panel.querySelector('[data-load]').onclick=()=>load(panel.querySelector('textarea').value)
  input.onchange=async()=>{
   const file=input.files[0]
   if(!file)return
   input.value=''
   if(file.size>2_000_000)return report('Choose a JSON file smaller than 2 MB.')
-  let data
-  try{data=JSON.parse(await file.text())}catch{return report('Could not read that file. Choose an Abide NIV JSON file.')}
-  try{save(parseSource(data,catalog))}catch(e){report(e.message)}
+  try{load(await file.text())}catch{return report('Could not read that file.')}
  }
- const remove=panel.querySelector('button')
+ const remove=panel.querySelector('[data-remove]')
  if(remove)remove.onclick=()=>save(null)
 }
