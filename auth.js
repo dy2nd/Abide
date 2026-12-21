@@ -2,17 +2,37 @@ import {createClient} from '@supabase/supabase-js'
 
 const url=import.meta.env.VITE_SUPABASE_URL
 const publicKey=import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY
-// The preview switch only controls the UI. Supabase authenticates every user
-// and enforces row ownership independently of the browser.
-const storageKey='abide-auth-'+new URL('./',location.href).pathname
-const preview=new URLSearchParams(location.search).get('accounts')==='preview'
-const enabled=import.meta.env.VITE_EMAIL_READY==='true'||preview||hasSession()
-function hasSession(){
- try{return !!localStorage.getItem(storageKey)}catch{return false}
-}
-export const client=enabled&&url&&publicKey?createClient(url,publicKey,{
+const home=new URL('./',location.href)
+const storageKey='abide-auth-'+home.pathname
+export const client=url&&publicKey?createClient(url,publicKey,{
  auth:{storageKey,detectSessionInUrl:false,flowType:'pkce'}
 }):null
+
+// Use the actual provider configuration, so unconfigured builds stay in guest mode.
+export async function googleAvailable(){
+ if(!client)return false
+ try{
+  const response=await fetch(url+'/auth/v1/settings',{
+   headers:{apikey:publicKey},cache:'no-store',signal:AbortSignal.timeout(8000)
+  })
+  return response.ok&&(await response.json()).external?.google===true
+ }catch{return false}
+}
+
+export async function finishGoogle(){
+ const query=new URLSearchParams(location.search)
+ const code=query.get('code')
+ const failed=query.has('error')||new URLSearchParams(location.hash.slice(1)).has('error')
+ if(!code&&!failed)return ''
+ // Clear single-use credentials from browser history before rendering the app.
+ history.replaceState(null,'',home.pathname)
+ if(failed)return 'Sign-in was cancelled or declined. You can try again.'
+ try{
+  const {error,data}=await client.auth.exchangeCodeForSession(code)
+  if(!error&&data.session)return ''
+ }catch{}
+ return 'Sign-in could not finish. Try again in the same browser you started in.'
+}
 
 export async function currentUser(){
  if(!client)return null
@@ -27,42 +47,30 @@ export async function logout(){
  const {error}=await client.auth.signOut({scope:'local'})
  if(error)throw error
 }
-export function emailDialog(dialog){
- dialog('Sign in to Abide',`<form class="signin">
- ${preview?'<small>Preview · The default email service only delivers to project team members.</small>':''}
- <p>Use your email to save your verses and streak across devices. Your first sign-in creates a free account.</p>
- <label>Email address<input type="email" inputmode="email" autocomplete="email" autocapitalize="none" required maxlength="254" placeholder="you@example.com"></label>
- <small role="status" aria-live="polite"></small>
- <button type="submit" class="primary">Send code</button>
- <button type="button" class="option" data-do="close">Continue as guest</button></form>`)
- const form=document.querySelector('.signin')
- const email=form.querySelector('input'),status=form.querySelector('small'),submit=form.querySelector('button')
- let token
- form.onsubmit=async event=>{
-  event.preventDefault()
-  if(submit.disabled)return
-  submit.disabled=true
-  email.readOnly=true
-  status.textContent=token?'Verifying…':'Requesting your code…'
+
+export function googleDialog(dialog){
+ dialog('Save your progress',`<div class="google-login">
+ <p>Take your verses and streak from one device to another. Choose a Google account to sign in or create your Abide account.</p>
+ <button class="google-button" type="button">
+ <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.76h3.57c2.09-1.92 3.27-4.75 3.27-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.76c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84A11 11 0 0 0 12 23z"/><path fill="#FBBC05" d="M5.84 14.11a6.6 6.6 0 0 1 0-4.22V7.05H2.18a11 11 0 0 0 0 9.9z"/><path fill="#EA4335" d="M12 5.36c1.62 0 3.06.56 4.2 1.64l3.15-3.15A10.55 10.55 0 0 0 12 1a11 11 0 0 0-9.82 6.05l3.66 2.84C6.71 7.29 9.14 5.36 12 5.36z"/></svg>
+ Continue with Google</button>
+ <small role="status"></small>
+ <button type="button" class="option" data-do="close">Continue as guest</button>
+ <small>Guest progress stays in this browser. You decide whether to import it when you sign in.</small></div>`)
+ const button=document.querySelector('.google-button')
+ const status=document.querySelector('.google-login [role=status]')
+ button.onclick=async()=>{
+  if(button.disabled)return
+  button.disabled=true
   try{
-   const address=email.value.trim()
-   if(token){
-    const {error,data}=await client.auth.verifyOtp({email:address,token:token.value.trim(),type:'email'})
-    if(error||!data.session)throw error||new Error()
-    return
-   }
-   const {error}=await client.auth.signInWithOtp({email:address,options:{shouldCreateUser:true}})
+   const {error}=await client.auth.signInWithOAuth({
+    provider:'google',
+    options:{redirectTo:home.href,queryParams:{prompt:'select_account'}}
+   })
    if(error)throw error
-   if(!form.isConnected)return
-   status.insertAdjacentHTML('beforebegin','<label>One-time code<input required autocomplete="one-time-code" type="text" inputmode="numeric" pattern="[0-9]{6,10}" maxlength="10"></label>')
-   token=form.querySelector('[autocomplete="one-time-code"]')
-   status.textContent='Enter the code from your email. Check your spam folder if needed.'
-   submit.textContent='Verify and sign in'
-   token.focus()
-   submit.insertAdjacentHTML('afterend','<button type="button" class="option" data-do="signin">Change email or request another code</button>')
-  }catch(error){
-   if(!token)email.readOnly=false
-   status.textContent=error?.status===429?'Please wait a minute before trying again.':token?'Could not verify the code. Check the code and your connection or request a new one.':'Could not send a code. Check your email address and connection, then try again.'
-  }finally{submit.disabled=false}
+  }catch{
+   status.textContent='Could not open Google. Check your connection and try again.'
+   button.disabled=false
+  }
  }
 }

@@ -1,4 +1,4 @@
-import {client,emailDialog,logout} from './auth.js'
+import {client,googleAvailable,finishGoogle,googleDialog,logout} from './auth.js'
 import {requestAccount,libraryFor,writer} from './account.js'
 import {calendarDay,countStreak,dayList,cleanProgress} from './progress.js'
 import '@fontsource-variable/dm-sans'
@@ -13,7 +13,7 @@ const btn=(action,label,content,cls='')=>`<button class="${cls}" data-do="${acti
 const esc=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const pages=import.meta.env.MODE==='pages'
 const key=pages?'abide-pages-v1:'+new URL('./',location.href).pathname:'abide-v1'
-let originalGuest
+let originalGuest,googleReady=false
 let state
 let page=0,id,back=false,filter=false,timer
 const tabs=['Practice','Review','My verses']
@@ -48,7 +48,7 @@ function save(rated=false,importDays=false){
 function day(offset=0){return calendarDay(account?.zone||Intl.DateTimeFormat().resolvedOptions().timeZone,new Date(),offset)}
 function streak(){return countStreak(state.days,day())}
 function accountSettings(){
- if(!account)return `<div class="profile"><strong>On this device</strong><small>Progress stays in this browser. Clearing site data removes it.</small>${client?btn('signin','Sign in with email',icon('user-round')+'Sign in with email','primary sign-in'):''}</div>`
+ if(!account)return `<div class="profile"><strong>On this device</strong><small>Progress stays in this browser. Clearing site data removes it.</small>${googleReady?btn('signin','Sign in with Google',icon('user-round')+'Sign in with Google','primary sign-in'):''}</div>`
  return `<div class="profile"><strong>${esc(account.email)}</strong><small id="status">${feedback[syncStatus]}</small><small>Streak time zone · ${esc(account.zone)}</small>
  ${oldLibrary?btn('claim','Bring over progress','Bring over browser progress','option'):''}
  <div>${btn('signout','Sign out','Sign out')}${btn('erase','Delete Abide account','Delete Abide account')}</div></div>`
@@ -88,7 +88,15 @@ async function erase(){
   await signOut()
  }catch{modal.close();toast('Could not delete. Reload and try again.')}
 }
+async function checkGoogle(){
+ if(account||googleReady)return
+ if(await googleAvailable()){
+  googleReady=true
+  if(state&&!account)renderHeader()
+ }
+}
 async function start(){
+ const notice=await finishGoogle()
  account=await requestAccount()
  if(!account){
   let raw
@@ -119,6 +127,8 @@ async function start(){
  id=state.last
  render()
  if(oldLibrary)claim()
+ if(notice)dialog('Google sign-in','<p>'+esc(notice)+'</p>')
+ if(!account)checkGoogle()
  client?.auth.onAuthStateChange((event,session)=>{
   if(event==='INITIAL_SESSION')return
   if((session?.user.id||null)!==(account?.id||null)){
@@ -130,6 +140,7 @@ async function start(){
  })
 }
 async function refresh(){
+ if(!account)return checkGoogle()
  if(!account||checking||sync.dirty())return
  checking=true
  try{
@@ -144,7 +155,7 @@ async function refresh(){
   }else if(!modal.open)render()
  }catch{}finally{checking=false}
 }
-window.addEventListener('online',()=>{if(syncStatus==='offline')sync.retry()})
+window.addEventListener('online',()=>{checkGoogle();if(syncStatus==='offline')sync.retry()})
 window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()})
 window.addEventListener('beforeunload',e=>{if(sync?.dirty()){e.preventDefault();e.returnValue=true}})
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()})
@@ -230,8 +241,12 @@ function library(){
  return `<div class="filters">${btn('all','All verses','All verses',!filter?'active':'')}${btn('stars','Bookmarked',icon('bookmark')+'Bookmarked',filter?'active':'')}</div>`+
  (state.cards.filter(c=>!filter||c.star).map(c=>`<section class="item">${badge(c)}<div><strong>${esc(c.ref)}</strong> · NIV<p>${esc(c.words)}</p>${btn('open:'+c.id,c.n===3?'Review':'Practice',(c.n===3?'Review':'Practice')+icon('arrow-right'))}</div>${btn('star:'+c.id,c.star?'Remove bookmark':'Bookmark',icon('bookmark'),c.star?'marked':'')}${btn('delete:'+c.id,'Remove verse',icon('trash-2'))}</section>`).join('')||'<p>No verses here yet.</p>')
 }
+function renderHeader(){
+ $('header').innerHTML=`<div class="wrap"><div class="brand"><img src="./logo.svg">Abide</div><nav>${tabs.map((t,k)=>btn('page:'+k,t,icon(['layers','rotate-ccw','book-open'][k])+t,k===page?'chosen':'')).join('')}${btn('more','Discover',icon('compass')+'Discover','discover')}</nav><div class="tools">${btn('streak','Daily streak',icon('flame')+streak()+' day'+(streak()===1?'':'s'),'streak')}${googleReady&&!account?btn('signin','Sign in with Google',icon('user-round'),'account-btn'):''}${btn('settings','Settings',icon('settings'))}</div></div>`
+ createIcons({icons,root:$('header')})
+}
 function render(){
- $('header').innerHTML=`<div class="wrap"><div class="brand"><img src="./logo.svg">Abide</div><nav>${tabs.map((t,k)=>btn('page:'+k,t,icon(['layers','rotate-ccw','book-open'][k])+t,k===page?'chosen':'')).join('')}${btn('more','Discover',icon('compass')+'Discover','discover')}</nav><div class="tools">${btn('streak','Daily streak',icon('flame')+streak()+' day'+(streak()===1?'':'s'),'streak')}${client&&!account?btn('signin','Sign in with email',icon('user-round'),'account-btn'):''}${btn('settings','Settings',icon('settings'))}</div></div>`
+ renderHeader()
  $('main').innerHTML=`<div class="title"><h1>${['Daily practice','Review','My verses'][page]}</h1>${btn('new','Add verse',icon('plus')+'Add verse','primary')}</div>`+(page===2?library():study())+
  (page===0&&available().length?`<div class="subtitle"><h2>Recommended for you</h2>${btn('more','View all','View all'+icon('arrow-right'))}</div>${recs()}`:'')+`<footer>New International Version (NIV) · ${btn('copyright','Copyright information','Copyright information')}</footer>`
  createIcons({icons})
@@ -275,7 +290,7 @@ function act(action){
  const [a,num]=action.split(':'),k=Number(num),c=current(),list=queue(),v=state.cards.find(c=>c.id===k)
  const next=delta=>list[(list.indexOf(c)+delta+list.length)%list.length]?.id
  if(a==='close')return modal.close()
- if(a==='signin')return emailDialog(dialog)
+ if(a==='signin'&&googleReady&&!account)return googleDialog(dialog)
  if(a==='signout')return signOut()
  if(a==='claim')return claim()
  if(a==='migrate')return migrate()
