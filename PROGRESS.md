@@ -65,3 +65,9 @@ Baseline 09545a5. The original map allowed a new user to see all the land immedi
 Matched the remaining 505 supplied references against the catalog and combined them with the original 495 outside this repository. Compared letters and digits, ignoring case, against Bible Gateway NIV for all passages, including both verse numbers in Romans 8:38–39. Corrected wording in Psalm 51:17, Isaiah 58:6, Luke 12:25 and Jeremiah 31:25 in private files. This check does not establish punctuation or redistribution rights. The public build still contains references only.
 
 The production build displayed all 1,000 corrected previews exactly in mobile Chromium emulation. Direct addition at the end of the list retained position. An independent review also tested loading disjoint sets, offline reload and preserving Practice cards across replacement. All five Node test files passed. Next check is on a physical phone with a personal import.
+
+## Built-in recommendations
+
+The owner requested the complete catalog in the public repository and Pages build, superseding personal imports. L5 now loads all 1,000 passages automatically. The updated build separates the catalog into its own cached asset. Personal progress remains separate. L6 remains unresolved. Publication does not establish redistribution rights.
+
+All five Node test files passed. Compared every displayed passage with the combined file in mobile Chromium, then checked two one-tap saves, reload, storage reset and search. Independent review covered a stale partial import, an offline reset with the service worker retained and an upgrade preserving existing wording, progress, bookmarks and village state. Physical phone testing remains outstanding.

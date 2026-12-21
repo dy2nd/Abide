@@ -4,13 +4,14 @@ import {calendarDay,countStreak,dayList,cleanProgress,normalize,canonicalReferen
 import '@fontsource-variable/dm-sans'
 import '@fontsource/lora/600.css'
 import './style.css'
-import catalog from './verses'
+import references from './verses'
+import niv from './niv-catalog.json'
 import counts from './counts.js'
 import {village,mountVillage} from './village-controls.js'
 import './practice.css'
 import './discover.css'
-import {hydrateCatalog,sourceControls,bindSource,removeSource} from './niv.js'
 import {createIcons,Layers,House,UserRound,Download,Share2,Link,Compass,BookOpen,RotateCcw,Settings,Plus,ChevronLeft,ChevronRight,Shuffle,Bookmark,ArrowRightLeft,Check,X,Lightbulb,ArrowRight,RefreshCw,Sun,Mountain,Leaf,Waves,Flower2,Heart,Flame,Sprout,Shield,Trash2,ExternalLink} from 'lucide'
+const catalog=references.map(card=>({...card,words:niv.verses[card.ref]}))
 const icons={Layers,House,UserRound,Download,Share2,Link,Compass,BookOpen,RotateCcw,Settings,Plus,ChevronLeft,ChevronRight,Shuffle,Bookmark,ArrowRightLeft,Check,X,Lightbulb,ArrowRight,RefreshCw,Sun,Mountain,Leaf,Waves,Flower2,Heart,Flame,Sprout,Shield,Trash2,ExternalLink}
 const $=s=>document.querySelector(s), modal=$('dialog')
 // Render each SVG once, even when a search matches the entire catalog.
@@ -115,7 +116,8 @@ async function erase(){
  if(sync.dirty())return dialog('Still saving','<p>Finish syncing your changes before deleting this account.</p>')
  try{
   await requestAccount('DELETE',account)
-  removeSource(catalog)
+  // Older versions kept an optional private preview cache for this account.
+  try{localStorage.removeItem('abide-niv-v1:'+new URL('./',location.href).pathname+':'+account.id)}catch{}
   sync=null
   await signOut()
  }catch{modal.close();toast('Could not delete. Reload and try again.')}
@@ -130,7 +132,6 @@ async function checkGoogle(){
 async function start(){
  const notice=await finishGoogle()
  account=await requestAccount()
- hydrateCatalog(catalog,account?.id)
  if(!account){
   try{originalGuest=localStorage.getItem(key)}catch{}
   state=cleanProgress(JSON.parse(originalGuest||'null')||libraryFor({},[]))
@@ -238,7 +239,7 @@ function passage(c,added=false){
  // repeat its missing side in the daily list or in an accessible label.
  if(added)return `<article class="rec"><div>${badge(c)}<span><strong>Added to Practice</strong><small>${esc(c.topic)} · NIV</small></span><button data-do="pick:${c.id}" disabled aria-label="Added to Practice">${icon('check')}</button></div></article>`
  return `<article class="rec"><div>${badge(c)}<span><strong>${esc(c.ref)}</strong><small>${c.topic} · NIV</small></span>${pickButton(c,added)}</div>
- ${c.words?`<p>${esc(c.words)}</p>`:`<a rel="noopener" target="_blank" href="${nivLink(c.ref)}">Read in NIV ${icon('external-link')}</a>`}</article>`
+ <p>${esc(c.words)}</p></article>`
 }
 let dailyCards=[]
 function recs(keep){
@@ -246,33 +247,26 @@ function recs(keep){
  const pool=available()
  if(!pool.length)return '<p>All recommended passages are in My verses.</p>'
  dailyCards=[]
- const today=Math.floor(Date.parse(day())/86400000)
- // Favor readable previews even when only a few share one topic or book.
- for(const group of [pool.filter(c=>c.words),pool.filter(c=>!c.words)]){
-  if(!group.length||dailyCards.length===3)continue
-  const offset=today%group.length
-  const ordered=group.slice(offset).concat(group.slice(0,offset))
-  for(const c of ordered){
-   if(dailyCards.every(v=>v.topic!==c.topic&&bookOf(v)!==bookOf(c)))dailyCards.push(c)
-   if(dailyCards.length===3)break
-  }
-  dailyCards=[...new Set([...dailyCards,...ordered])].slice(0,3)
+ const offset=Math.floor(Date.parse(day())/86400000)%pool.length
+ const ordered=pool.slice(offset).concat(pool.slice(0,offset))
+ for(const c of ordered){
+  if(dailyCards.every(v=>v.topic!==c.topic&&bookOf(v)!==bookOf(c)))dailyCards.push(c)
+  if(dailyCards.length===3)break
  }
+ dailyCards=[...new Set([...dailyCards,...ordered])].slice(0,3)
  return `<div class="recs">${dailyCards.map(c=>passage(c)).join('')}</div>`
 }
 function matches(pool,topic,query,book='',order='book'){
  const term=normalize(query)
  return pool.filter(c=>(!topic||c.topic===topic)&&(!book||bookOf(c)===book)&&
-  (!term||[c.ref,c.words,c.topic].some(s=>s&&normalize(s).includes(term))))
+  (!term||[c.ref,c.words,c.topic].some(s=>normalize(s).includes(term))))
   .sort((a,b)=>(order==='topic'&&a.topic.localeCompare(b.topic))||bibleOrder(a,b))
 }
 function browse(){
  const options=items=>items.map(t=>`<option value="${t}">${t==="Psalm"?"Psalms":t}</option>`).join('')
- const partial=catalog.some(c=>c.words)&&catalog.some(c=>!c.words)
  dialog('Discover',`<div id="results">
- <div class="source-row">${sourceControls()}${partial?'<button id="previews" aria-pressed="true">Previews only</button>':''}</div>
  <div class="feed-filter"><div class="find">
- <input type="search" placeholder="${catalog.some(c=>c.words)?'Search words, reference, topic':'Search by reference or topic'}" aria-label="Search verses">
+ <input type="search" placeholder="Search words, reference, topic" aria-label="Search verses">
  <select id="topic" aria-label="Filter by topic"><option value="">All topics</option>${options(topics)}</select>
  <select id="book" aria-label="Filter by book"><option value="">All books</option><optgroup label="Old Testament">${options(books.slice(0,39))}</optgroup><optgroup label="New Testament">${options(books.slice(39))}</optgroup></select>
  </div><div class="ordering"><small role="status" id="count"></small>
@@ -280,14 +274,8 @@ function browse(){
  <div class="feed"></div></div>`)
  $('dialog .modalTitle h2').insertAdjacentHTML('afterend',btn('custom','Add your own verse',icon('plus')+'Your own verse','custom-button'))
  const search=$('.find input'),topic=$('#topic'),book=$('#book'),order=$('#order'),results=$('#results'),feed=$('.feed')
- const previews=$('#previews')
- if(previews)previews.onclick=()=>{
-  previews.setAttribute('aria-pressed',previews.getAttribute('aria-pressed')!=='true')
-  list()
- }
  function list(){
-  const pool=previews?.getAttribute('aria-pressed')==='true'?available().filter(c=>c.words):available()
-  const cards=matches(pool,topic.value,search.value,book.value,order.value)
+  const cards=matches(available(),topic.value,search.value,book.value,order.value)
   $('#count').textContent=`${cards.length} NIV ${cards.length===1?'passage':'passages'}`
   results.scrollTop=0
   feed.innerHTML=cards.length?'':'<p>No new passages match. Try another book, topic, or search.</p>'
@@ -310,11 +298,10 @@ function browse(){
  }
  search.oninput=topic.onchange=book.onchange=order.onchange=list
  list()
- bindSource(catalog,()=>{render();browse()})
 }
 function study(){
  const cards=queue(),c=current()
- if(!c&&!page&&!state.cards.length)return `<div class="card welcome" style="background-image:url('./0.webp')"><div><h2>Start with a verse</h2><p>${catalog.some(c=>c.words)?'Read a passage and tap + to practice it.':'Choose a reference and paste the NIV wording once.'} ${account?'Abide saves your progress to your account.':'Abide remembers your progress in this browser.'}</p>${btn('more','Browse verses',icon('compass')+'Browse verses','reveal')}</div></div>${quickActions()}`
+ if(!c&&!page&&!state.cards.length)return `<div class="card welcome" style="background-image:url('./0.webp')"><div><h2>Start with a verse</h2><p>Read a passage and tap + to practice it. ${account?'Abide saves your progress to your account.':'Abide remembers your progress in this browser.'}</p>${btn('more','Browse verses',icon('compass')+'Browse verses','reveal')}</div></div>${quickActions()}`
  if(!c)return `<section class="empty">${icon(page?'rotate-ccw':'book-open')}<h2>${page?'No verses to review yet':'Your practice queue is clear'}</h2><p>${page?'Get a verse right three times in a row to move it here.':'Add a verse or revisit a memorized one in Review.'}</p>${btn(page?'page:0':'new',page?'Practice':'Add verse',page?'Go to practice':'Add verse','primary')}</section>${page===0?quickActions():''}`
  const showWords=state.reverse!==back
  return `<div class="study"><div class="deck">
@@ -379,9 +366,9 @@ function confirmPractice(reference,saveCard){
  }
  warning.querySelector('.option').onclick=()=>warning.close()
 }
-function custom(preset){
+function custom(){
  const pane=overlay('custom-verse',`<div class="modalTitle"><h2>Add verse</h2><button aria-label="Close">${icon('x')}</button></div>
- <form><label>Verse reference<input required maxlength="60" placeholder="e.g. Matthew 5:9"></label><a target="_blank" rel="noopener">Find in the NIV on Bible Gateway ${icon('external-link')}</a><label>Verse text (NIV)<textarea required maxlength="1500" rows="5" placeholder="Paste the New International Version text here"></textarea></label><small>${catalog.some(c=>c.words)?'Available NIV passages fill automatically. Check other passages against the NIV before saving.':'Copy the verse from the NIV link above and paste it here.'} ${account?'Your text syncs to your account.':'Your text stays in this browser.'}</small><button class="primary">Add to practice</button></form>`)
+ <form><label>Verse reference<input required maxlength="60" placeholder="e.g. Matthew 5:9"></label><a target="_blank" rel="noopener">Find in the NIV on Bible Gateway ${icon('external-link')}</a><label>Verse text (NIV)<textarea required maxlength="1500" rows="5" placeholder="Paste the New International Version text here"></textarea></label><small>Recommended NIV passages fill automatically. Check other passages against the NIV before saving. ${account?'Your text syncs to your account.':'Your text stays in this browser.'}</small><button class="primary">Add to practice</button></form>`)
  pane.querySelector('.modalTitle button').onclick=()=>pane.close()
  const r=pane.querySelector('input'),t=pane.querySelector('textarea')
  let match
@@ -392,11 +379,10 @@ function custom(preset){
   r.setCustomValidity(state.cards.some(c=>ref===refKey(c.ref))?'Already in My verses.':reference?'':'Enter a valid reference using the full book name, like Matthew 5:9 or Romans 8:38–39.')
   t.setCustomValidity('')
   if(match)t.value=''
-  match=catalog.find(c=>c.words&&normalize(c.ref)===ref)
+  match=catalog.find(c=>normalize(c.ref)===ref)
   t.readOnly=!!match
   if(match)t.value=match.words
  }
- if(preset)r.value=preset.ref
  r.oninput()
  t.oninput=()=>t.setCustomValidity('')
  pane.querySelector('form').onsubmit=e=>{
@@ -416,7 +402,6 @@ function custom(preset){
 function pick(k){
  const card=available().find(v=>v.id===k)
  if(!card)return
- if(!card.words)return custom(card)
  const feed=modal.open
  const button=$(feed?`#results [data-do="pick:${k}"]`:`.recs [data-do="pick:${k}"]`)
  if(!button)return
@@ -470,7 +455,7 @@ function act(action){
  }
  if(a==='settings')return dialog('Settings',`${accountSettings()}<p>Choose how cards start in Practice and Review.</p>${['Alternate each card','Always show reference first','Always show verse text first'].map((s,i)=>btn('mode:'+i,s,s+(i===(state.alternate?0:1+Number(state.reverse))?icon('check'):''),'option')).join('')}<p>${account?'Changes sync to your signed-in account.':'Use Move progress to back up your library.'}</p>${standalone()?'':btn('install','Add to Home screen','Add to Home screen'+icon('plus'),'option')}${btn('transfer','Move progress','Move progress'+icon('arrow-right'),'option')}`)
  if(a==='streak')return showStreak()
- if(a==='copyright')return dialog('New International Version','<p>Scripture quotations taken from The Holy Bible, New International Version® NIV® Copyright © 1973, 1978, 1984, 2011 by Biblica, Inc.® All rights reserved worldwide.</p>')
+ if(a==='copyright')return dialog('New International Version',`<p>${esc(niv.copyright)}</p>`)
  if(a==='delete')return dialog('Remove '+esc(v.ref)+'?',`<p>This will delete the card and its progress.</p>${btn('remove:'+k,'Remove','Remove','primary')}`)
  switch(a){
  case 'page':clearTimeout(timer);$('aside').textContent='';window.scrollTo(0,0);page=k;id=k===0?state.last:undefined;filter=false;back=false;render();return

@@ -10,10 +10,11 @@ This is the standing scope. Check marks in PROGRESS.md record the evidence for e
 
 ## Library
 - [x] L1. Offer 1,000 intentionally selected, distinct Bible passages with NIV references. Keep existing identifiers stable. Count the individual verse numbers separately when a card spans a range.
-- [x] L2. Let people read the full NIV wording before choosing a verse, including daily recommendations. Separate inline text coverage from external NIV links. Use only authorized sources.
+- [x] L2. Let people read the full NIV wording before choosing a verse, including daily recommendations. Check wording against the NIV. Track licensing separately.
 - [x] L3. Browse all 66 books and topics, search and sort, combine filters, and keep Marriage, Family, Parenting and Relationships distinct. Exclude saved recommendations.
 - [x] L4. Append unsaved suggestions on scroll without repeats, search loaded text and keep the current reading position after tapping plus. Test daily and Discover additions, saved state and the ten-card warning.
-- [x] L5. Provide inline NIV previews with direct addition across the catalog. Check coverage independently of the reference count. A personal import supplies all 1,000 previews. Keep wording outside the public build. Test a complete file and two non-overlapping sets.
+- [x] L5. Include all 1,000 passages in the public repository and app. Verify complete inline previews with no import on fresh installs and after resetting browser storage. Preserve existing saved cards.
+- [ ] L6. Resolve NIV redistribution licensing with the rights holder.
 
 ## People and privacy
 - [x] A1. Let guests start without a login. Keep verses, bookmarks, ratings and streaks local to the browser profile unless the user chooses to transfer them. Sharing must never include personal progress.
