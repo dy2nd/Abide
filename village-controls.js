@@ -1,18 +1,25 @@
-import {mapSVG,landmarks} from './village.js'
+import {mapSVG,landmarks,growth} from './village.js'
 import {createElement,Minus,Plus,Pause,Play,Map as MapIcon,MapPin,ChevronDown,Grape,Trees,Store,X,ArrowRight} from 'lucide'
 import './village.css'
 
 const icon=node=>createElement(node,{'aria-hidden':'true'}).outerHTML
 const places=[
- {name:'Vineyard',icon:Grape,x:1200,y:500,width:1000},
- {name:'Orchards',icon:Trees,x:350,y:1280,width:700},
- {name:'Market',icon:Store,x:1840,y:1130,width:780},
- {name:'Full map',icon:MapIcon,x:1200,y:900,width:2400}
+ {name:'Vineyard',icon:Grape,x:1110,y:741,width:280},
+ {name:'Orchards',icon:Trees,x:165,y:1150,width:700},
+ {name:'Market',icon:Store,x:1910,y:1145,width:780,goal:250},
+ {name:'Full map',icon:MapIcon}
 ]
+function availableDistricts(n){
+ const {x,y,width,height}=growth(n)
+ return places.slice(0,3).map((place,i)=>{
+  const inside=place.x>=x&&place.x<=x+width&&place.y>=y&&place.y<=y+height
+  return inside&&n>=(place.goal||0)?placeButton(place,i):''
+ }).join('')
+}
 const verses=n=>n+(n===1?' verse':' verses')
-const placeButton=(place,i)=>`<button data-place="${i}" aria-pressed="${i===0}">${icon(place.icon)}${place.name}</button>`
+const placeButton=(place,i)=>`<button data-place="${i}" aria-pressed="${i===3}">${icon(place.icon)}${place.name}</button>`
 const motion=matchMedia('(prefers-reduced-motion: reduce)')
-let paused=motion.matches
+let paused=motion.matches,lastLevel
 motion.addEventListener('change',()=>{
  paused=motion.matches
  const root=document.querySelector('.village')
@@ -35,7 +42,7 @@ export function village(n,days){
  const done=landmarks.filter(site=>site.goal<=n)
  const next=landmarks[done.length]
  const previous=done.at(-1)?.goal||0
- return `<div class="village">
+ return `<div class="village" data-level="${n}">
  <section class="v-view" aria-label="Explore the valley">
   <div class="v-map" tabindex="0" role="group" aria-label="Village map" aria-describedby="v-help">${mapSVG(n,days)}</div>
   <div class="v-totals"><span><b>${n}</b> ${n===1?'verse':'verses'} learned</span><span><b>${days}</b> daily ${days===1?'tree':'trees'}</span></div>
@@ -46,8 +53,8 @@ export function village(n,days){
    ${placeButton(places[3],3)}
    <button data-motion aria-label="Pause animations">${icon(Pause)}</button>
   </div>
-  <div class="v-shortcuts" role="group" aria-label="Districts">${places.slice(0,3).map(placeButton).join('')}</div>
-  <small id="v-help">Drag to explore. Pinch to zoom.<span> Use arrow keys to pan.</span></small>
+  <div class="v-shortcuts" role="group" aria-label="Districts">${availableDistricts(n)}</div>
+  <small id="v-help">Pinch to zoom in, then drag to explore.<span> Use arrow keys to pan.</span></small>
  </section>
  <div class="v-info">
   <section class="v-reward">
@@ -61,26 +68,70 @@ export function village(n,days){
    `<button data-find="${site.goal}" aria-label="Find ${site.name} on the map">${site.name}<span>${icon(MapPin)}Find</span></button>`:
    `<div>${site.name}<span>${verses(site.goal)}</span></div>`}</li>`).join('')}</ol>
   </details>
-  <p class="v-note">${icon(Trees)}<span>Rate a card each day to plant a tree. ${days>1000?'The groves represent your whole forest. The tally includes every tree.':'Your lamb keeps watch on days you rest.'}</span></p>
+  <p class="v-note">${icon(Trees)}<span>Rate a card each day to plant a tree. ${days>2182?'The groves represent your whole forest. The tally includes every tree.':n<1000?'Your valley expands as you learn verses. Some trees grow beyond the current view.':'Your lamb keeps watch on days you rest.'}</span></p>
  </div></div>`
 }
 
-const clamp=(n,max)=>Math.max(0,Math.min(max,n))
+const clamp=(n,min,max)=>Math.max(min,Math.min(max,n))
 export function mountVillage(root){
  const map=root.querySelector('.v-map'),svg=map.querySelector('.valley')
  const focus=root.querySelector('.v-focus')
- let view
+ const n=Number(root.dataset.level),bounds=growth(n)
+ const {width:maxWidth,height:maxHeight}=bounds
+ const widthFor=w=>clamp(w,210,maxWidth)
+ // Keep close-ups square and expand to the full aspect ratio near overview.
+ const heightFor=w=>Math.min(maxHeight,Math.max(w,maxHeight-2*(maxWidth-w)))
+ const closer=root.querySelector('[data-zoom="in"]')
+ const farther=root.querySelector('[data-zoom="out"]')
+ const shortcuts=root.querySelectorAll('[data-place]')
+ let view,frame
  setMotion(root)
- function draw(x,y,width,place){
-  const height=Math.min(width,1800)
-  view={x:clamp(x,2400-width),y:clamp(y,1800-height),width,height}
+ // All inputs share the same boundary, including the initial reveal.
+ function draw(x,y,w,place,height=heightFor(widthFor(w))){
+  const width=widthFor(w)
+  height=Math.min(height,maxHeight)
+  view={
+   x:clamp(x,bounds.x,bounds.x+maxWidth-width),
+   y:clamp(y,bounds.y,bounds.y+maxHeight-height),
+   width,height
+  }
   svg.setAttribute('viewBox',[view.x,view.y,width,height].join(' '))
   map.style.aspectRatio=width+'/'+height
-  root.querySelector('[data-zoom="in"]').disabled=width<=360
-  root.querySelector('[data-zoom="out"]').disabled=width>=2400
-  for(const button of root.querySelectorAll('[data-place]')){
-   button.setAttribute('aria-pressed',Number(button.dataset.place)===(width===2400?3:place))
+  map.style.setProperty('--map-ratio',width/height)
+  map.toggleAttribute('data-overview',width===maxWidth)
+  closer.disabled=width<=210
+  farther.disabled=width>=maxWidth
+  for(const button of shortcuts){
+   button.setAttribute('aria-pressed',Number(button.dataset.place)===(width===maxWidth?3:place))
   }
+ }
+ function overview(){
+  draw(bounds.x,bounds.y,maxWidth,3,maxHeight)
+ }
+ function reveal(){
+  const previous=lastLevel??landmarks.filter(site=>site.goal<=n).at(-2)?.goal??0
+  lastLevel=n
+  const start=growth(previous)
+  if(paused||motion.matches||previous>=n||start.width===maxWidth&&start.height===maxHeight)return overview()
+  let lastFrame,elapsed=0
+  const duration=clamp(650+Math.log(maxWidth/start.width)*400,680,1450)
+  function tick(now){
+   if(!map.isConnected)return
+   // Exclude initial SVG layout and limit jumps after a delayed paint.
+   if(lastFrame!==undefined)elapsed+=Math.min(now-lastFrame,120)
+   lastFrame=now
+   if(paused||motion.matches||elapsed>=duration)return overview()
+   const t=elapsed/duration
+   // A logarithmic zoom keeps the early frames gentle across several stages.
+   const eased=t*t*(3-2*t)
+   const ratio=maxWidth/start.width
+   const progress=ratio===1?eased:(ratio**eased-1)/(ratio-1)
+   const lerp=key=>start[key]+(bounds[key]-start[key])*progress
+   draw(lerp('x'),lerp('y'),lerp('width'),undefined,lerp('height'))
+   frame=requestAnimationFrame(tick)
+  }
+  draw(start.x,start.y,start.width,undefined,start.height)
+  frame=requestAnimationFrame(tick)
  }
  function unfocus(){
   svg.querySelector('.v-chosen')?.classList.remove('v-chosen')
@@ -88,12 +139,15 @@ export function mountVillage(root){
  }
  function go(i){
   unfocus()
+  if(i===3)return overview()
   const {x,y,width}=places[i]
-  draw(x-width/2,y-Math.min(1800,width)/2,width,i)
+  const w=widthFor(width)
+  draw(x-w/2,y-heightFor(w)/2,w,i)
  }
  function locate(site){
   unfocus()
-  draw(site.x-260,site.y-80-260,520)
+  const w=widthFor(390)
+  draw(site.x-w/2,site.y-80-heightFor(w)/2,w)
   svg.querySelector(`[data-site="${site.goal}"]`)?.classList.add('v-chosen')
   focus.innerHTML=`<div><strong>${site.name}</strong><p>${site.description}</p></div><button aria-label="Close landmark details" data-dismiss>${icon(X)}</button>`
   focus.hidden=false
@@ -101,13 +155,14 @@ export function mountVillage(root){
   map.scrollIntoView({block:'start'})
  }
  function zoom(factor){
-  const w=clamp(view.width*factor-360,2040)+360
-  draw(view.x+(view.width-w)/2,view.y+(view.height-Math.min(w,1800))/2,w)
+  const w=widthFor(view.width*factor)
+  draw(view.x+(view.width-w)/2,view.y+(view.height-heightFor(w))/2,w)
  }
  root.addEventListener('click',e=>{
   const b=e.target.closest('button')
   if(!b)return
   const {place,zoom:direction,find,motion,dismiss}=b.dataset
+  cancelAnimationFrame(frame)
   if(place!==undefined){
    go(Number(place))
    if(map.getBoundingClientRect().top<0)map.scrollIntoView({block:'start'})
@@ -118,6 +173,8 @@ export function mountVillage(root){
   if(dismiss!==undefined){unfocus();map.focus({preventScroll:true})}
  })
  map.addEventListener('keydown',e=>{
+  if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','+','=','-','Home'].includes(e.key))return
+  cancelAnimationFrame(frame)
   const step=view.width/6
   const direction={ArrowLeft:[-step,0],ArrowRight:[step,0],ArrowUp:[0,-step],ArrowDown:[0,step]}[e.key]
   if(direction)draw(view.x+direction[0],view.y+direction[1],view.width)
@@ -140,6 +197,7 @@ export function mountVillage(root){
  }
  map.addEventListener('pointerdown',e=>{
   if(e.button!==0||pointers.size===2)return
+  cancelAnimationFrame(frame)
   map.setPointerCapture(e.pointerId)
   pointers.set(e.pointerId,e)
   tapped=pointers.size===1?e.target.closest('[data-site]')?.dataset.site:null
@@ -151,8 +209,8 @@ export function mountVillage(root){
   const p=gesture(),v=start.view
   if(pointers.size===1&&Math.hypot(p.x-start.x,p.y-start.y)<.015&&tapped)return
   tapped=null
-  const w=clamp(v.width*start.distance/p.distance-360,2040)+360
-  draw(v.x+start.x*v.width-p.x*w,v.y+start.y*v.height-p.y*Math.min(w,1800),w)
+  const w=widthFor(v.width*start.distance/p.distance)
+  draw(v.x+start.x*v.width-p.x*w,v.y+start.y*v.height-p.y*heightFor(w),w)
  })
  function release(e){
   if(!pointers.delete(e.pointerId))return
@@ -161,5 +219,5 @@ export function mountVillage(root){
   tapped=null
  }
  for(const type of ['pointerup','pointercancel','lostpointercapture'])map.addEventListener(type,release)
- go(0)
+ reveal()
 }

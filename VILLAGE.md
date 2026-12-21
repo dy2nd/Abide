@@ -14,17 +14,19 @@ John 15:1–8 inspires the valley. A living vine anchors the view from the very 
 
 ## Map layout
 
-The map uses 2400 × 1800 units with the opening view at x=700–1700 and y=0–1000. The skyline ends near y=270. The vineyard rises at the heart of the valley. The river runs down the west, with the orchard beyond it and to the south. The settlement spreads east and south from the vines. Buildings have permanent addresses. Districts remain accessible at all progress levels.
+The first visit frames a single 350 × 350 vineyard. A new property expands the land you can reach, even if you zoom out manually. The camera eases from the previous view to the larger estate on your next visit to Village. With reduced motion or animations paused, it goes straight to the new view. A fresh session can replay the most recent expansion. The original 25 unlock goals and saved totals still apply.
+
+The final region measures 4,200 × 3,000 units. Winding paths connect the cottage, mill, terraces, lakeside inn, market and coastal workshops. The lighthouse sits beyond the southern shore. Find an unlocked building from the landmark list or use the district shortcuts as they appear. Full map always fits the land earned so far.
 
 ## Gallery
 
 These are renders from example totals, separate from your saved village. They are documentation only. They do not ship with the phone app.
 
-| First visit | 21 verses and 30 trees |
-| --- | --- |
-| ![Starting vineyard](docs/first-visit.png) | ![Established vineyard](docs/vineyard.png) |
+| First visit | First cottage | 21 verses and 30 trees |
+| --- | --- | --- |
+| ![Starting vineyard](docs/first-visit.png) | ![First cottage](docs/cottage.png) | ![Established vineyard](docs/vineyard.png) |
 
-![Full valley with 25 landmarks and 1,200 practice trees](docs/valley.png)
+![Full valley with 25 landmarks and 2,182 practice trees](docs/valley.png)
 
 ## Widget handoff
 
@@ -46,4 +48,4 @@ A native client still needs to obtain the current user's two totals, refresh the
 
 ## Growth limits
 
-The vineyard, market and orchard are free to explore at every stage. Each of the first 24 practice dates plants a full-size tree near the paths. Another 288 trees populate the western terraces, 770 fill southern rows and 1,100 form the distant forest. After day 2,182, the exact count continues and the forest represents all earned trees. This keeps the drawing workload bounded. Mature trees stay put across sessions.
+The first 24 practice dates plant detailed trees along the lanes, beginning with citrus near the lamb. Another 2,158 take root in irregular groves around the lake, hills and coast. Some trees are beyond the current boundary until enough verses are learned. Each spot is permanent within this layout. After day 2,182, the exact count continues and the forest represents all earned trees. This keeps the drawing workload bounded.

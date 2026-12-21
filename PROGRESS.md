@@ -45,3 +45,11 @@ The [plan, gallery and widget handoff](VILLAGE.md) describe the new valley and i
 - [x] V7. Verified unique placements through 2,182 dates and the tally beyond the visible limit, existing guest card progress, mocked Google account isolation and a service worker upgrade followed by offline use.
 - [x] V8. Rendered self-contained square and wide stills in Chromium and librsvg. Expanded the camera at later milestones after checking the farm and vineyards. Native installation and physical device testing are outstanding. No change to live Google provider configuration.
 - Existing catalog, practice, Review, progress and database isolation tests passed. Gallery examples contain synthetic totals only. The app build excludes gallery files.
+
+## Growing from one vineyard
+
+Baseline 09545a5. The original map allowed a new user to see all the land immediately. The redesigned map has 26 nested views, starting with one vineyard and ending on the coast. The final area is 2.92 times the old full map area.
+
+- V9. Shared bounds control gestures, Full map, district shortcuts, animated reveals and widget crops. An independent reviewer flagged a scroll trap on a short phone. The worker fixed it and the reviewer retested. Normal and reduced-motion views, access to earned properties, and an offline upgrade preserving the guest library passed in Chromium mobile emulation.
+- V10. Replaced the street grid with curved roads, shifted properties around a lake, river and coast, and redistributed trees into groves. Redrew the citrus, grapevines, lamb, residents and architecture. The team checked property silhouettes and orange and grape detail at close range. After geometry checks, moved trees clear of water, roads and architecture.
+- V11. Automated tests cover the 25 growth steps, widget focus, distinct tree positions, catalog, progress and account isolation. Mobile tests also covered actual card ratings, missed review behavior, guest migration and account switching with simulated authentication. Physical phones, live Google authentication and installed native widgets remain unverified.

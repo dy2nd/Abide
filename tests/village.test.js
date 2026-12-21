@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import {test} from 'node:test'
-import {landmarks,mapSVG,villageSnapshot,widgetSVG} from '../village.js'
+import {growth,landmarks,mapSVG,villageSnapshot,widgetSVG} from '../village.js'
 import {property} from '../village-properties.js'
 import {orchard} from '../valley.js'
 
@@ -10,7 +10,8 @@ test('existing rewards keep their thresholds and every new address has illustrat
  assert.equal(landmarks.at(-1).goal,1000)
  assert.equal(new Set(landmarks.map(({goal})=>property(goal))).size,25)
  for(const [index,{goal,name,x,y}] of landmarks.entries()){
-  assert.ok(x>=116 && x<=2284 && y>=245 && y<=1785)
+  const box=growth(goal)
+  assert.ok(x-116>=box.x && x+116<=box.x+box.width && y-180>=box.y && y+15<=box.y+box.height,name)
   assert.ok(property(goal).length>100,name)
   for(const n of [goal-1,goal]){
    const svg=mapSVG(n,0)
@@ -47,4 +48,34 @@ test('square and wide widget snapshots render offline, without scripts, motion o
   }
  }
  assert.match(mapSVG(1,1),/<animateMotion/)
+})
+
+test('each unlock strictly expands the map and widgets frame the new address',()=>{
+ let prev=growth(0)
+ assert.deepEqual(prev,{x:935,y:566,width:350,height:350})
+ for(const {goal,x,y} of landmarks){
+  assert.deepEqual(growth(goal-1),prev)
+  const box=growth(goal)
+  assert.ok(box.x<=prev.x && box.y<=prev.y)
+  assert.ok(box.width>prev.width && box.height>prev.height)
+  assert.ok(box.x+box.width>=prev.x+prev.width && box.y+box.height>=prev.y+prev.height)
+  const view=svg=>svg.match(/viewBox="([^"]+)"/)[1].split(' ').map(Number)
+  assert.deepEqual(view(mapSVG(goal,0)),Object.values(box))
+  for(const shape of ['square','wide']){
+   const [l,t,w,h]=view(widgetSVG(goal,0,shape))
+   assert.ok(x>=l && x<=l+w && y>=t && y<=t+h,goal+' '+shape)
+   assert.ok(l>=box.x && t>=box.y && l+w<=box.x+box.width && t+h<=box.y+box.height)
+  }
+  prev=box
+ }
+ assert.deepEqual(prev,{x:-900,y:0,width:4200,height:3000})
+ assert.deepEqual(growth(5000),prev)
+})
+
+test('the first daily tree grows inside the opening vineyard and no two planting spots coincide',()=>{
+ const {x,y,width,height}=growth(0)
+ const roots=[...orchard(2182).matchAll(/translate\((-?\d+) (-?\d+)\)/g)]
+ const [,left,base]=roots[0].map(Number)
+ assert.ok(left>=x && left<=x+width && base>=y && base<=y+height)
+ assert.equal(new Set(roots.map(m=>m[0])).size,2182)
 })

@@ -1,7 +1,9 @@
+import {arborCanopy} from './village-vines.js'
+
 // Each landmark uses a local ground anchor. Fronts and returns share an
 // oblique projection so trim, masonry and painted details follow the walls.
-const ink = '#72422f', plank = '#ab6034', light = '#ffe7ac', dark = '#543632'
-const tile = '#d9633c', cream = '#ffedc0', sage = '#438579', leaf = '#608039'
+const ink = '#63362b', plank = '#ab6034', light = '#ffe7ac', dark = '#432a2c'
+const tile = '#d9633c', cream = '#ffedc0', sage = '#438579'
 const seq = (n, paint) => Array.from({ length: n }, (_, i) => paint(i)).join('')
 const path = (d, fill = 'none', width = 1.25, stroke = ink) =>
   `<path d="${d}" fill="${fill}" stroke="${width ? stroke : 'none'}" stroke-width="${width}"/>`
@@ -32,16 +34,6 @@ function cypress() {
     line('M-8 -32L-6 -43M-6 -48L-2 -64M-5 -22L-4 -26','#aaba51',2)
 }
 
-function vine(grapes = false) {
-  return paint('M-21 1Q-24 -10 -13 -10Q-10 -17 -2 -13Q9 -19 13 -11Q25 -11 21 0Q17 10 7 5Q-2 14 -9 6Q-19 11 -21 1','#395e34') +
-    paint('M-22 -2Q-24 -12 -14 -11Q-11 -19 -2 -15Q6 -20 12 -12Q23 -11 19 -4Q10 -7 7 -3L3 -6Q-1 2 -8 -3Q-14 2 -22 -2', leaf) +
-    line('M-18 -6l5 -2m3 -4l5 -1m3 4l6 -4m5 3l3 1M-5 2l3 -1','#b1bc47',3) +
-    (grapes ? seq(2,i=>at(-12+i*22,i?-1:4,
-      path('M-5 0Q0 -4 5 0Q5 7 0 11Q-5 6 -5 0','#593359',.7) +
-      line('M-3 1h1M1 2h1M-1 5h1','#b78ac0',2.5)))
-      : line('M-13 1l1 -1M5 1h1M9 -3h1M-3 3h1','#ff997d',3))
-}
-
 function fence(n) {
   return front(box(0,-19,n*16,4,'#dc9e57') + box(0,-10,n*16,4,'#cf8544') +
     seq(n+1, i=>at(i*16,0,path('M-2 0V-23L0 -26L3 -23V0Z','#cf8645') + line('M-1 -20V-3',light))))
@@ -69,14 +61,6 @@ function door(color = plank) {
     path('M-15 -2H16L13 2H-19Z',light) + box(-19,2,32,3,'#c19872')
 }
 
-function windowPane(color = sage) {
-  return box(-10,-26,20,26,cream) + box(-8,-24,16,22,dark) +
-    paint('M-6 -22H5L-6 -9','#739699') + line('M0 -24V-2M-8 -14H8',light,1.5) +
-    seq(2, i=>at(i?11:-19,0,box(0,-24,8,23,color) +
-      line('M1 -20H7M1 -6H7M4 -23V-2','#345348',1) + line('M1 -22V-3','#fff3b0',.6))) +
-    box(-12,-1,24,4,light) + paint('M-12 3H11L8 7H-7Z','#cd9358')
-}
-
 function stonework(w,h,color) {
   return paint(seq(Math.floor(h/10),i=>{
     const y=-8-i*10
@@ -84,31 +68,188 @@ function stonework(w,h,color) {
   }),color)
 }
 
-// Tile rows are laid in a sheared plane from the ridge toward the viewer.
-function roof(width, straw = false) {
-  const w = width+16, n = Math.ceil(w/10), tileWidth = w/n
+// Paint servers stay local to each property. Include only those used by this
+// particular silhouette, both in the live map and the standalone widget.
+const pigments = {
+  plaster: ['fff7ce','ffe5a9','efb46d'],
+  lime: ['fffde0','ffefca','f5c48e'],
+  clay: ['ffae5c','ef7238','c04126','902f27'],
+  timber: ['eeae5d','ae6032','633326'],
+  glass: ['302a3e','965037','ffb433','fff09c'],
+  teal: ['164746','237875','65af92'],
+  straw: ['ffdf78','eab13f','b86923','79391e'],
+  shade: ['a15b46','cd7e53','92513b'],
+  olive: ['a9bb45','6a8d37','1d5137'],
+  water: ['305064','49aba5','b9efe6'],
+  slate: ['629797','27616b','194057']
+}
+const textures = {
+  courses: [31,15,
+    line('M0 0H31M0 7H31M8 0V7M23 7V15','#7e4636',1.25) +
+    line('M0 1H6M10 1H28M4 8H21M25 8H31','#fff4cd',1.35) +
+    paint('M10 2H24L26 5H10ZM2 9H16V13H3Z','#c38656')],
+  pantiles: [32,18,
+    paint('M0 0H8V8H0ZM16 9H24V17H16Z','#f6843b') +
+    paint('M16 0H24V8H16ZM0 9H8V17H0Z','#c33d24') +
+    line('M0 0V7Q4 10 8 7V0M8 7Q12 10 16 7V0M16 7Q20 10 24 7V0M24 7Q28 10 32 7V0M0 9V16Q4 19 8 16V9M8 16Q12 19 16 16V9M16 16Q20 19 24 16V9M24 16Q28 19 32 16V9','#7c291f',1.6) +
+    line('M2 1V7M10 1V6M18 2V5M26 1V7M2 10V14M10 11V16M18 10V16M26 11V15','#ffb768',1.7) +
+    line('M4 1V6M13 11V15M20 11V16','#ffdf8f',.85)],
+  reed: [14,20,
+    line('M1 0V15M5 0L4 13M9 4V20M13 0V20','#803714',1.35)+
+    line('M3 5V19M7 0V8M11 0V12','#ffde70',1.3)],
+  shingles: [18,14,
+    line('M0 0V4Q4 9 9 4V0M9 4Q14 9 18 4M0 13Q2 13 4 11V7M4 11Q8 16 13 11V7M13 11Q15 13 18 13','#112f41',1.6)+
+    line('M1 2L4 5M10 2L13 5M5 9L8 12','#90c3b4',1.1)]
+}
+
+function rendered(goal, body) {
+  const used = new Set()
+  const shapes = body.replace(/@([a-z]+)/g,(_,name)=>{
+    used.add(name)
+    return `url(#hut-${goal}-${name})`
+  })
+  let defs=''
+  for(const name of used){
+    const id = 'hut-'+goal+'-'+name
+    if (textures[name]){
+      const [w,h,detail] = textures[name]
+      defs += `<pattern id="${id}" width="${w}" height="${h}" patternUnits="userSpaceOnUse">${detail}</pattern>`
+    } else {
+      const colors=pigments[name]
+      defs += `<linearGradient id="${id}" x1=".2" y1="0" x2=".38" y2="1">`+
+        colors.map((color,i)=>`<stop offset="${i/(colors.length-1)}" stop-color="#${color}"/>`).join('')+'</linearGradient>'
+    }
+  }
+  return `<g stroke-linecap="round" stroke-linejoin="round"><defs>${defs}</defs>${shapes}</g>`
+}
+
+function tint(alpha, shapes) {
+  return `<g opacity="${alpha}">${shapes}</g>`
+}
+
+function blossoms(coral='#fc6954') {
+  return paint('M-22 4Q-24 -2 -16 -5Q-17 -10 -10 -9Q-5 -14 0 -9Q10 -16 13 -7Q21 -8 20 -2Q26 5 17 5Q14 10 6 7Q3 16 -6 9Q-17 13 -17 6Z','@olive') +
+    paint('M-24 -3L-20 -9L-16 -5L-12 -12L-9 -6L-15 -1ZM-6 -6L-5 -14L2 -8L-1 -4L8 -7L8 -1ZM11 -6L20 -11L18 -5L23 -4L15 -1','#b5c847') +
+    line('M-14 1L-10 4M-9 0L-8 6M-2 9L2 6M11 4L14 2','#88ab39',2) +
+    line('M-18 -4h1M-7 -8h1M4 -6h2M12 0h1M-4 2h1','#9f3040',6.2) +
+    line('M-19 -5h1M-8 -9h1M3 -7h2M11 -1h1M-5 1h1',coral,4.6) +
+    line('M-19 -6h1M-8 -10h1M3 -8h1M11 -2h1M-5 0h1M-12 -2h1M5 3h1M14 -8h1','#ffedb4',1.6)
+}
+
+function lantern() {
+  return line('M4 -17Q-2 -23 -4 -16Q-4 -12 -1 -14M-2 -16V-11',dark,1.7)+
+    path('M-7 -9L-2 -14L3 -9L1 0H-5Z',dark)+
+    paint('M-5 -9H1L0 -2H-4Z','#ffad2e') + line('M-3 -8V-3','#fff7ad',2)
+}
+
+function chimneyStack() {
+  return path('M-10 0V-42L9 -40V3Z','@plaster') + tint(.64,paint('M-9 0V-40L9 -38V2Z','@courses')) +
+    path('M9 3V-40L18 -44V-2Z','@shade')+
+    path('M-13 -39V-45L-1 -51L21 -48V-41L10 -36Z','@clay')+
+    paint('M-12 -45L0 -50L20 -48L10 -43Z',light)+
+    paint('M-6 -45L0 -48L14 -47L8 -45Z',dark)+
+    line('M-11 -42L8 -39','#fc9550',2)
+}
+
+function smoke() {
+  return tint(.72,paint('M3 0C22 -11 -7 -12 5 -20C15 -26 16 -17 33 -27C45 -35 41 -44 27 -43C39 -35 25 -32 19 -34C-4 -42 -19 -21 -5 -12C3 -7 2 -5 3 0Z','#fff7d8'))
+}
+
+function gardenWindow(color=sage) {
+  return paint('M-19 -26H20L27 8H-10Z','#d18a56')+
+    box(-13,-33,26,34,'#985437')+box(-11,-31,22,29,light)+box(-9,-29,18,26,'@glass')+
+    line('M0 -29V-3M-9 -20H9M-9 -12H9',dark,1.5)+
+    line('M-8 -27L-5 -28M3 -18L6 -18M-7 -18L-5 -19',cream,1.25)+
+    seq(2,i=>at(i?13:-23,0,box(0,-29,10,28,color)+
+      line('M1 -28H8M1 -27V-3','#b0d398',1)+
+      line('M2 -25H8M2 -21H8M2 -17H8M2 -13H8M2 -9H8M2 -5H8','#22423f',1.9)))+
+    box(-17,-3,34,7,'@timber') + at(0,-2,blossoms(),.86)
+}
+
+function portico() {
+  return path('M-26 4H23L15 11H-34Z','#b37f62') + line('M-31 9H13L20 5',cream,2) +
+    path('M-21 0H20L15 6H-27Z','#d79e6d') + line('M-24 4H14L18 1',cream,2) +
+    arch(17,53,dark,'#c48551') + arch(15,51,dark,'#fff4cc') +
+    path('M-12 0V-34A13 13 0 0 1 14 -34V0Z','@teal') +
+    path('M-10 -34A11 11 0 0 1 12 -34Z','@glass')+
+    line('M1 -34V-45M1 -34L-7 -41M1 -34L8 -41M-12 -33H13M-9 -32V-1M-4 -32V-1M2 -32V-1M8 -32V-1','#1a3c39',1.3)+
+    line('M-11 -25H-6M-11 -8H-6M12 -25H7M12 -8H7',dark,2.6)+
+    line('M-10 -30V-11M-6 -31V-19M11 -29V-19','#7ab69c',.8) +
+    oval(7,-16,2.8,2.8,dark,1)+oval(6,-17,1.8,1.8,'#ffda5c')
+}
+
+function loft(){
+  return oval(0,0,12,12,'@timber',1.2)+oval(0,0,9,9,'@glass',1)+
+    line('M-8 0H8M0 -8V8',dark,2)+line('M-7 -5Q-4 -10 3 -9',cream,1.5)
+}
+
+// The tiles are laid in roof-plane coordinates. The ridge, drip edge
+// and exposed ends of the rafters have separate light and shadow.
+function roof(width, straw = false, blue = false) {
+  const w = width+16
+  const n = Math.floor(w/11)
   return front(
-    path(`M${w-8} 0l24 -43l24 10v6l-24 -9l-24 43Z`,ink) +
-    box(-8,0,w,6,'#8e4928') +
+    path(`M${w-8} 0l24 -43l24 10v6l-24 -9l-24 43Z`,dark) +
+    box(-8,0,w,7,'@timber') +
+    line(seq(n,i=>`M${i*11-2} 3v5`),dark,3.6) +
+    line(seq(n,i=>`M${i*11-3} 4v2`),'#ec9450',1.3) +
     group('matrix(1 0 -.6 1 -8 0)',
-      box(0,-40,w,40,straw ? '#dfad43':tile,1.7) +
-      (straw ? line(seq(n*3,i=>`M${i*tileWidth/3} ${i%2?-35:-21}V2`),'#a86829',1.1)
-        : seq(5,j=>at(0,-j*8,
-          line(seq(n,i=>`M${i*tileWidth} -7V0q${tileWidth/2} 3 ${tileWidth} 0`),'#a94028',1.3) +
-          line(seq(n,i=>`M${i*tileWidth+2} -6v5`),'#ffab62',1.7) +
-          line(seq(Math.floor(n/4),i=>`M${(i*4+j%3)*tileWidth+5} -5v3`),j%2?'#b8492b':'#f98a43',3)
-        ))) +
-      box(-2,-43,w+4,5,straw?'#ffcf69':'#ed8649') +
-      line(`M0 -42h${w}`,light)
+      box(0,-43,w,44,straw?'@straw':blue?'@slate':'@clay',1.7) +
+      tint(.75,box(0,-40,w,41,straw?'@reed':blue?'@shingles':'@pantiles',0)) +
+      line(`M0 1h${w}`,dark,1.8) +
+      (straw ? line(seq(n*3,i=>`M${i*3.6} -4v${6+i%4}`),'#d78d32',2.6) :
+        line(seq(n,i=>`M${i*11} 1q4 5 9 0`),blue?'#6d8d8d':'#fa8746',1.8)) +
+      box(-2,-45,w+4,6,straw?'@straw':blue?'@slate':'@clay') +
+      line(`M0 -44h${w}`,light,1.6) +
+      line(seq(n,i=>`M${i*11} -44v4`),ink,1.5)
     )
   )
 }
 
+// An outward-facing roof, including a visible return on the viewer's
+// right. The peak and the facade height vary independently.
+function gable(width, height, rise, face, {wall='@lime', blue=false, timber=false, depth=34}={}) {
+  const r=width/2, e=-height, peak=e-rise, end=r+8
+  const wallShape=`M${-r} 0V${e}L0 ${peak}L${r} ${e}V0Z`
+  const trim=`M${-end} ${e+5}L0 ${peak-3}L${end} ${e+5}`
+  return front(
+    path(`M${r} 0l${depth} ${-depth*.69}v${e}l${-depth} ${depth*.69}Z`,'@shade')+
+    at(r,0,group('matrix(1 -.69 0 1 0 0)',
+      tint(.4,box(0,e,depth,height,'@courses',0))+
+      paint(`M0 ${e}h${depth}v17H5V0H0Z`,'#8a4c3a')+
+      at(depth*.56,-height*.31,arch(5,18,dark,'#dea472')+line('M0 -15V0M-5 -8H5','#ce8d54',1.5))))+
+    path(wallShape,wall,1.5)+
+    (timber?line(`M${-r+2} 0v${e}M${r-2} 0v${e}M${-r} ${e}h${width}M0 ${e}v${-rise}M${-r+4} ${e}l${r-4} ${-rise*.66}l${r-4} ${rise*.66}`,ink,5):'')+
+    paint(`M${-r} ${e}L0 ${peak}L${r} ${e}v18L0 ${peak+16}L${-r} ${e+8}Z`,'#c48251')+
+    box(-r,-12,width,12,'#c88951',.6)+tint(.74,box(-r,-12,width,12,'@courses',0))+
+    face +
+    group(`matrix(1 -.69 ${end/(rise+8)} 1 0 ${peak-3})`,
+      box(0,0,depth+4,rise+8,blue?'@slate':'#a63828')+
+      tint(.5,box(0,0,depth+4,rise+8,blue?'@shingles':'@pantiles',0))+
+      line(`M0 0h${depth+4}`,dark,5)+line(`M0 -1h${depth+3}`,blue?'#86aba0':'#ff974b',3))+
+    line(trim,dark,10)+line(trim,blue?'#346679':'#c84721',6)+
+    line(`M${-end} ${e+3}L0 ${peak-5}L${end} ${e+3}`,blue?'#86b5a6':'#ffbe66',2.5)+
+    oval(0,peak-3,5,5,blue?sage:tile,1.25)+oval(-1,peak-4,2,2,light)
+  )
+}
+
+function cottage() {
+  return at(-89,-32,cypress(),1.52)+at(-99,-26,cypress(),1.04)+
+    at(43,-146,smoke(),1.11)+at(42,-103,chimneyStack())+
+    at(-59,-25,house(113,77,at(89,-30,gardenWindow('@teal'),.9),{wall:'@plaster'}))+
+    at(-41,-7,gable(67,68,46,at(0,-1,portico())+at(0,-74,loft())+at(25,-32,lantern(),.84)))+
+    line('M-83 -20Q-65 -33 -76 -62Q-82 -83 -63 -84Q-42 -84 -51 -105',ink,3.4)+
+    at(-56,-99,blossoms(),.75)+at(-69,-86,blossoms())+at(-77,-72,blossoms(),.86)+
+    at(-71,-51,blossoms(),.61)+at(-75,-35,blossoms(),.47)+
+    at(48,-19,fence(3)) + at(83,-38,blossoms(),.78)+at(71,-18,blossoms(),1.16)+
+    at(-88,-6,flowerpot('#ffd437'),1.23)+at(-13,-5,flowerpot('#f35e65'),.94)+
+    at(21,-4,front(box(-17,-14,45,4,'@timber')+box(-14,-10,4,10,ink)+box(19,-10,4,10,ink)))+
+    at(29,-15,amphora('@clay'),.54)+at(28,-32,blossoms('#ffc342'),.48)
+}
+
 function house(w, h, facade, options = {}) {
-  const { wall = '#ffdb91', shade = '#cd865a', straw = false, chimney = false }=options
+  const { wall = '@plaster', shade = '@shade', straw = false, blue = false }=options
   return shadow(w*.6, -4, w*.6+15,16) +
-    (chimney ? at(w*.66,-h-54,front(box(0,-18,15,41,cream)+box(-2,-21,19,6,plank)) +
-      at(15,2,side(box(0,-18,9,40,shade)+box(0,-21,11,6,ink)))) : '') +
     at(w,w*.14,side(
       path(`M0 0V${-h}L24 ${-h-26}L44 ${-h}V0Z`,shade) +
       paint(`M0 ${-h}l24 -23l20 23v9l-20 -20l-18 24v${h-13}H0Z`,'#ac6141') +
@@ -117,14 +258,15 @@ function house(w, h, facade, options = {}) {
     )) +
     front(box(0,-h,w,h,wall,1.5) + stonework(w,h,'#eeb575') +
       box(0,-7,w,7,'#d59961') + paint(`M0 ${-h}h${w}v16L0 ${11-h}Z`,'#cd8c51') +
-      facade) + at(0,-h,roof(w,straw))
+      facade) + at(0,-h,roof(w,straw,blue))
 }
 
 const sites = {}
 export function property(goal) {
   if (!sites[goal]) return ''
-  return '<g stroke-linecap="round" stroke-linejoin="round">' +
-    shadow(10,-17,101,22) + sites[goal]() + '</g>'
+  if (goal===12) return rendered(goal,sites[goal]())
+  return rendered(goal, tint(.26,paint('M-89 -22Q-60 -42 25 -50L85 -42Q114 -32 110 -19L84 -12L103 -8Q78 3 19 4L-29 2L-41 -5L-88 -11Z','#4c3726'))+
+    shadow(3,-18,79,16) + sites[goal]())
 }
 
 function homestead(w,h,faces,options) {
@@ -137,36 +279,39 @@ function bell() {
     line('M-5 -12Q-5 -20 -1 -20M-8 -6H7','#fff3a5',2)
 }
 
-function tower(isBell) {
+function tower(isBell, sentry=false) {
   const h = isBell?144:113
   return at(-43,-9,
-    at(52,7,side(box(0,-h,38,h,'#ae7552') + stonework(38,h,'#8e5945') +
+    at(52,7,side(box(0,-h,38,h,'@shade')+tint(.56,box(0,-h,38,h,'@courses',0)) + stonework(38,h,'#8e5945') +
       box(12,-80,6,20,dark) + box(0,-h,38,10,'#855038'))) +
     (isBell ? '' : paint('M-4 -116L34 -136L94 -128L56 -107Z','#72422f')) +
-    front(box(0,-h,52,h,'#f7cd8c') + stonework(52,h,'#dea56f') +
+    front(box(0,-h,52,h,'@plaster')+tint(.48,box(0,-h,52,h,'@courses',0)) + stonework(52,h,'#dea56f') +
       box(-2,-7,56,7,'#b68661') + at(26,0,door()) +
-      at(26,-58,arch(6,21,dark)) + box(-4,-h,60,10,light) +
+      (sentry ? at(26,-55,banner('#a63839'),1.26) : at(26,-58,arch(6,21,'@glass'))+at(26,-54,blossoms(),.54)) + box(-4,-h,60,10,light) +
       (isBell ? at(26,-99,arch(15,40,dark)+bell()+box(-19,0,38,4,light)) :
         box(-4,-h-8,60,10,'#efc48a') +
         seq(4,i=>box(i*16-4,-h-19,12,13,cream)))) +
     (isBell ? at(0,-h,paint('M52 9L69 -32L90 -16V-4H52Z','#ad6940')+roof(52)) :
       at(56,-h+8,side(box(0,-8,38,18,'#a8644b') +
         seq(3,i=>box(i*13,-19,12,13,'#bf8559')))) +
-      at(34,-h-12,line('M0 0V-65',ink,3)+
+      (sentry ? '' : at(34,-h-12,line('M0 0V-65',ink,3)+
         path('M1 -65C15 -76 24 -53 44 -65L34 -55L44 -49Q29 -40 16 -48Q7 -54 1 -48Z','#c84730') +
-        line('M6 -59L10 -55L6 -52','#ffdd73',2))))
+        line('M6 -59L10 -55L6 -52','#ffdd73',2)))))
 }
 
 function mill() {
-  return path('M-49 -17L-30 -137H30L49 -17Q0 3 -49 -17Z',cream) +
+  return path('M-49 -17L-30 -137H30L49 -17Q0 3 -49 -17Z','@lime') + tint(.28,paint('M-49 -17L-44 -51Q0 -39 44 -51L49 -17Q0 3 -49 -17Z','@courses'))+
     paint('M12 -132L21 -9Q39 -12 48 -17L30 -132Z','#c28a5e') +
     line('M-40 -39l10 3m-3 -8l9 2m48 -14l15 -3m-11 8l12 -3m-71 -28l8 2','#dbac73',4) +
-    at(-7,-9,door(sage)) + at(27,-63,arch(6,18,dark,'#e7b47a')) +
-    path('M-38 -125Q-28 -174 0 -174Q26 -174 38 -125Q0 -111 -38 -125Z',tile) +
+    at(-7,-9,door('@teal')) + at(-32,-23,lantern()) + at(27,-63,arch(6,18,dark,'#e7b47a')) +
+    path('M-38 -125Q-28 -174 0 -174Q26 -174 38 -125Q0 -111 -38 -125Z','@clay') +
     paint('M0 -173Q10 -164 11 -119L37 -125Q25 -170 0 -173','#ac3d29') +
     line('M-30 -134Q-19 -166 0 -172M-19 -128Q-12 -162 0 -172','#ffaf56',3) +
+    path('M-38 -76Q0 -61 38 -76L43 -70Q0 -52 -43 -70Z','@timber')+
+    line('M-42 -70V-87Q0 -69 42 -87V-70M-29 -82V-66M-14 -79V-64M0 -79V-63M14 -79V-64M29 -82V-66',ink,2.8)+
+    line('M-42 -88Q0 -70 42 -88',light,1.4)+
     at(-4,-122,seq(4,i=>group(`rotate(${i*90+31})`,
-      path('M0 -28L-20 -36L-26 -104L0 -104Z',cream) +
+      path('M0 -28L-20 -36L-26 -104L0 -104Z','@lime') + paint('M0 -106L-26 -105L-25 -95L0 -95Z','#bf4c2f') + line('M-24 -99H0','#ffe483',2) +
       line('M-20 -39H0M-21 -52H0M-22 -65H0M-23 -78H0M-24 -91H0M-12 -35L-14 -104','#c28e57',1.5) +
       line('M0 0V-107',ink,5) + line('M-1 -10V-107','#dd9353',2))) +
       oval(0,0,10,10,plank,2) + oval(-1,-1,5,5,'#ecb563',1))
@@ -183,52 +328,51 @@ function basin(w,h,water) {
 }
 
 function well() {
-  return at(0,-19,basin(44,38,'#285763') +
+  return at(0,-19,basin(44,38,'@water') +
     at(-44,0,front(seq(2,i=>box(81*i,-101,7,69,plank)) +
       box(-8,-73,105,6,'#8d542f') + line('M-8 -70V-60H-15',ink,5) +
       line('M42 -69V-48','#f8be64',2) +
       line('M36 -73V-66M40 -73V-66M44 -73V-66M48 -73V-66','#ffce74',3))) +
-    at(-46,-91,roof(92)) + at(20,-31,barrel(),.66) + at(-53,-78,vine(),.75))
+    at(-46,-91,roof(92)) + at(20,-31,barrel(),.66) + at(-46,-88,blossoms(),1.12)+at(-42,-68,blossoms(),.8)+at(22,-32,line('M-8 -14Q0 -38 7 -14',ink,1.6)))
+}
+
+// The surrounding vineyard supplies these shapes once for the whole map.
+function harvest(i) {
+  return `<use href="#vine-leaf0" transform="translate(-5 -11) rotate(62)"/>
+    <use href="#vine-bunch${i%2}" transform="translate(3 -3) scale(.8)"/>
+    <use href="#vine-leaf${1+i%2}" transform="translate(5 -13) rotate(-48) scale(.91)"/>`
 }
 
 function grapes(n,scale=1) {
   return at(0,0,line(`M0 -10L${n*34} -10M0 -26L${n*34} -26`,ink,3) +
     seq(n+1,i=>box(i*34-2,-37,4,37,plank)) +
-    seq(n,i=>at(16+i*34,-25+i%2*3,vine(true))),scale)
+    seq(n,i=>at(16+i*34,-25+i%2*3,harvest(i))),scale)
 }
 
-function arbor() {
+function arbor(canopy=false) {
   return shadow(-65,-21,18,5) + shadow(56,-4,20,5) + at(-71,-22,front(
-    seq(2,i=>at(i*122,0,box(-3,-94,14,94,'#bd7844') +
+    seq(2,i=>at(i*122,0,box(-3,-94,14,94,'@timber') +
       box(-6,-12,20,12,light)+line('M0 -16V-75','#ffbf73',2) +
       line(`M4 -56l${i?-33:33} -34`,ink,8))) +
     box(-17,-99,167,11,'#cf9152') +
     line('M-16 -97H147',light,2) +
     seq(6,i=>at(-11+i*30,-99,box(0,-11,9,17,plank))) +
-    seq(5,i=>at(-1+i*33,-102+(i%2)*6,vine(true),1.25)) +
-    seq(2,i=>at(3+i*122,-71,vine(true),.86)) +
-    at(3,-42,vine(true),.72) + at(129,-22,vine(true),.66)
-  ))
+    (canopy?'':seq(5,i=>at(-1+i*33,-102+(i%2)*6,blossoms('#ed90b3'),1.25))) +
+    (!canopy ? seq(2,i=>at(3+i*122,-71,blossoms('#ed90b3'),.86)) +
+    at(3,-42,blossoms('#ed90b3'),.72) + at(129,-22,blossoms('#ed90b3'),.66) : '')
+  )) + (canopy ? arborCanopy() : '')
 }
 
 Object.assign(sites,{
-  1: () => at(-87,-31,cypress(),1.28) + at(-99,-26,cypress(),.87) +
-    homestead(108,75,at(31,0,door(sage))+at(76,-29,windowPane())+
-      at(76,-22,vine(),.75),{chimney:true,wall:cream}) +
-    at(-69,-79,vine()) + at(-75,-60,vine(),.68) +
-    at(-78,-10,flowerpot(),1.32) + at(-28,-8,flowerpot('#ffe06a')) +
-    at(45,-11,fence(3)) + at(62,0,vine(),.87),
-  3: () => at(-83,-33,cypress())+well()+at(54,-4,flowerpot(),1.32)+at(-64,-12,vine()),
-  5: () => mill() + at(-92,-20,fence(3))+at(53,-11,barrel())+at(76,-11,barrel(),.8)+at(-52,-7,vine()),
-  8: () => at(70,-40,cypress()) + homestead(82,61,at(22,0,door())+at(59,-17,windowPane('#c27a33')),{straw:true}) +
-    at(-102,-18,fence(3)) + at(21,-15,fence(5)) + at(72,-7,line('M0 0L-6 -54Q-6 -68 1 -67Q10 -65 5 -57',ink,4)) +
-    at(-68,-6,vine(),.8),
-  12: () => at(-97,-36,cypress(),1.35)+at(83,-31,cypress(),1.15)+arbor()+
-    at(-85,-8,barrel())+at(-56,-6,flowerpot())+at(76,-5,barrel(),1.2),
-  16: () => at(67,-42,cypress(),1.21)+tower(false)+at(-51,-8,vine())+at(55,-9,fence(3)),
-  28: () => at(-53,-36,cypress(),1.55)+at(-73,-32,cypress(),.95)+tower(true)+at(48,-9,flowerpot(),1.3)+at(-54,-7,vine()),
+  1: cottage,
+  3: () => at(-83,-33,cypress())+well()+at(54,-4,flowerpot(),1.32)+at(-59,-9,blossoms(),1.2)+at(74,-13,amphora('@teal'),.91),
+  5: () => mill() + at(-92,-20,fence(3))+at(53,-11,barrel())+at(76,-11,barrel(),.8)+at(-52,-7,blossoms()),
+  8: shepherd,
+  12: () => arbor(true),
+  16: () => at(67,-42,cypress(),1.21)+tower(false)+at(-51,-8,blossoms())+at(55,-9,fence(3)),
+  28: () => at(-53,-36,cypress(),1.55)+at(-73,-32,cypress(),.95)+tower(true)+at(48,-9,flowerpot(),1.3)+at(-54,-7,blossoms()),
   35: () => seq(3,i=>at(-69-i*14,-81+i*34,front(grapes(5))))+at(80,-8,barrel()),
-  60: () => seq(4,i=>at(-95+40*i,-7,line('M0 -8L71 -98M0 -22L71 -112',ink,2)+seq(5,j=>at(68-j*17,-88+j*22,box(-2,-31,4,31,plank)+at(0,-22,vine(true),.77)))))+at(-53,-8,barrel())+at(66,-6,flowerpot())
+  60: () => seq(4,i=>at(-86+35*i,-7,line('M0 -8L71 -98M0 -22L71 -112',ink,2)+seq(5,j=>at(68-j*17,-88+j*22,box(-2,-31,4,31,plank)+at(0,-22,harvest(i+j),.77)))))+at(-53,-8,barrel())+at(66,-6,flowerpot())
 })
 
 function awning(w, hue) {
@@ -261,8 +405,8 @@ function amphora(color) {
 }
 
 function hive() {
-  return shadow(4,0,23,5) + box(-19,-5,38,5,ink) +
-    seq(6,i=>oval(0,-7-i*6,19-i*i*.48,7,i%2?'#eca13b':'#f8bd45',1)) +
+  return shadow(4,0,23,5) + box(-19,-5,38,5,'@timber') +
+    seq(6,i=>oval(0,-7-i*6,19-i*i*.48,7,'@straw',1)) +
     oval(0,-10,4,5,dark) + line('M-14 -12L-12 -23L-6 -33',light,2)
 }
 
@@ -283,39 +427,22 @@ function log() {
 }
 
 Object.assign(sites,{
-  21: () => homestead(126,87,at(25,0,door())+at(51,-16,box(0,-46,58,45,dark)),{chimney:true})+
-    at(-30,-17,stand('#d3492c',true),.92)+at(-85,-7,flowerpot())+
-    at(61,-4,amphora('#be5535'))+at(76,-7,amphora('#dd7f4b'),.7),
-  45: () => at(76,-47,cypress(),1.45)+homestead(122,124,
-    at(31,-76,windowPane())+at(90,-76,windowPane())+at(3,-61,balcony(114))+
-    at(30,0,door('#7d4227'))+at(87,-19,windowPane())+at(93,-13,vine(),.9),
-    {wall:cream,chimney:true})+
-    at(-44,-80,awning(104,sage)) + at(-90,-11,barrel())+at(-31,-6,flowerpot(),1.2)+at(75,-6,barrel(),1.3),
-  75: () => at(-99,-27,house(69,92,at(35,-47,windowPane())+at(28,0,door()),{chimney:true})) +
-    at(-13,-19,house(72,66,box(9,-45,54,45,plank)+line('M36 -45V0M10 -44L62 -2M62 -44L10 -2',light,2),{straw:true}))+
-    at(-99,-10,fence(4))+at(29,-4,fence(5))+at(78,-2,hive(),.86)+at(-8,-6,vine()),
-  125: () => at(-91,-23,cypress(),1.35) + homestead(92,77,
-    at(22,0,door())+at(64,-21,windowPane('#a14430')),{wall:'#ffd5a1',chimney:true})+
-    seq(5,i=>at(i*22-18,-5+i%2*6,amphora([sage,'#d77143','#c15637'][i%3]),i%2?.7:1.2))+
-    at(-75,-6,amphora('#c0522f'),1.4),
+  21: bakery,
+  45: inn,
+  75: farm,
+  125: pottery,
   150: () => at(70,-38,cypress())+at(-49,-52,house(69,57,at(32,0,door(sage)),{straw:true}),.91) +
     at(-94,-31,fence(11)) + seq(3,i=>at(-52+i*50,-6,hive(),1.1-i*.1)) +
     at(-87,-8,flowerpot('#ffcd2e'))+at(80,-8,flowerpot('#ffcd2e')),
-  215: () => at(-83,-36,cypress(),1.15)+homestead(110,101,at(23,0,door(sage))+
-    at(62,-29,windowPane())+at(30,-58,windowPane())+at(78,-58,windowPane()),{wall:cream})+
-    at(-36,-68,front(line('M0 0Q48 12 108 0',ink,3)+seq(4,i=>at(14+i*24,40+(i%2)*6,banner(['#cf5138',sage,'#e69c3b','#974657'][i])))))+
-    at(-83,-7,flowerpot(),1.25)+at(62,-6,barrel()),
+  215: weaver,
   250: () => at(-18,-75,stand('#d98b29',true),.89)+at(70,-56,cypress(),1.23)+at(-85,-16,stand(sage))+
     at(22,-13,stand('#c34632'))+at(5,-6,amphora('#d47239'))+at(-79,-4,flowerpot()),
   300: () => at(-88,-27,cypress(),1.68)+at(80,-24,cypress())+
-    homestead(118,104,seq(4,i=>at(17+i*28,-60,arch(8,28,dark)))+at(59,0,door())+
+    homestead(118,104,seq(4,i=>at(17+i*28,-60,arch(8,28,'@glass')))+at(59,0,door())+
       at(23,0,banner('#975064'))+at(95,0,banner('#975064')),{wall:cream})+
     at(33,-42,line('M0 0L35 -45',ink,3)+path('M4 -8Q-6 -44 41 -58Q41 -24 4 -8',cream)+line('M0 0L35 -48M17 -22L17 -34M14 -18L32 -29'))+
-    at(-52,-9,vine())+at(56,-9,flowerpot()),
-  450: () => at(-76,-36,house(94,73,box(14,-49,66,49,dark)+
-    line('M14 -48L38 -25M80 -48L57 -24M47 -49V0','#c8874c',6)))+
-    at(-95,-11,fence(3))+seq(3,i=>at(33+i*8,-7-i*12,log(),1.26))+
-    at(-39,-22,line('M0 0L29 -48',ink,5)+path('M20 -41L41 -36L49 -50L23 -50Z','#a9b2af')),
+    at(-52,-9,blossoms())+at(56,-9,flowerpot()),
+  450: carpenter,
 })
 
 function gate() {
@@ -323,25 +450,25 @@ function gate() {
     line('M-38 -31V-51A38 38 0 0 1 38 -51V-12',cream,9)+
     line('M-42 -49h9M42 -49h-9M-38 -68l8 4M38 -68l-8 4M-20 -88l5 9M20 -88l-5 9M0 -94v10')+
     box(-62,-118,124,11,light)+seq(7,i=>box(-61+18*i,-129,13,13,cream))+
-    seq(2,i=>at(i?69:-65,-9,tower(false),.87))+
-    at(1,-99,vine(true),1.13)+at(74,-5,vine())+at(-72,-6,vine())
+    seq(2,i=>at(i?69:-65,-9,tower(false,true),.87))+
+    at(1,-99,rosette(),.97)+at(74,-5,blossoms())+at(-72,-6,blossoms())
 }
 
 function press() {
   return at(-1,-18,basin(46,43,'#692e54')+
-    seq(2,i=>at(i?53:-53,0,box(-5,-106,10,106,plank)+line('M-3 -104V-6','#ecab68',2)))+
+    seq(2,i=>at(i?53:-53,0,box(-5,-106,10,106,'@timber')+line('M-3 -104V-6','#ecab68',2)))+
     box(-34,-57,68,10,'#a65e30')+box(-8,-143,16,86,'#d8944d')+
     line(seq(9,i=>`M-8 ${-64-i*8}l16 -5`),ink,3)+
-    box(-64,-110,128,14,plank)+box(-42,-136,84,6,plank)+
+    box(-64,-110,128,14,'@timber')+box(-42,-136,84,6,plank)+
     line('M-58 -76L-24 -102M58 -76L24 -102',ink,7)+
-    at(-52,-94,vine(true))+at(52,-94,vine(true)))+
-    at(-72,-6,barrel())+at(69,-6,barrel(),1.22)+at(76,-45,vine(true),.82)
+    at(-52,-94,harvest(1))+at(52,-94,harvest(2)))+
+    at(-72,-6,barrel())+at(69,-6,barrel(),1.22)+at(76,-45,harvest(1),.82)
 }
 
 function fountain() {
-  return at(0,-20,basin(72,24,'#439b9b')+
+  return at(0,-20,basin(72,24,'@water')+
     oval(0,-23,53,7,'#83d8c5')+oval(0,-22,24,6,'#2f878e')+
-    path('M-19 -22Q-7 -26 -9 -59H9Q7 -26 19 -22Q0 -15 -19 -22Z',light)+
+    path('M-19 -22Q-7 -26 -9 -59H9Q7 -26 19 -22Q0 -15 -19 -22Z','@plaster')+
     path('M-46 -72Q0 -23 46 -72Z','#d99d64')+
     oval(0,-72,46,10,cream,1.5)+oval(0,-72,40,7,'#439b9b',1.2)+
     box(-6,-104,12,34,light)+oval(0,-105,11,11,'#e5ae70',1.5)+
@@ -357,7 +484,7 @@ function pavilion() {
     basin(78,13,'#ecb679')+
     seq(4,i=>at([-65,-40,40,65][i],i===0||i===3?-8:-19,
       box(-5,-89,10,89,cream)+box(-9,-8,18,10,light)+line('M3 -84V-9','#d2995a',3)))+
-    path('M-88 -103Q-41 -119 0 -162Q32 -128 88 -103Q49 -75 -88 -103Z',tile)+
+    path('M-88 -103Q-41 -119 0 -162Q32 -128 88 -103Q49 -75 -88 -103Z','@clay')+
     paint('M0 -161L37 -93Q66 -93 87 -103Q37 -126 0 -161','#ae452c')+
     line('M-86 -103L-31 -94L0 -161L37 -93L87 -103M0 -161V-173',ink,3)+
     line('M-82 -105L-33 -97L-2 -156M-56 -102L-8 -149M0 -153V-98M3 -149L19 -98','#ffb359',3)+
@@ -380,17 +507,179 @@ Object.assign(sites,{
   375: () => at(-85,-29,cypress(),1.27)+fountain()+at(79,-7,flowerpot(),1.2)+at(-78,-6,flowerpot()),
   550: () => at(-85,-57,cypress(),1.48)+at(81,-58,cypress(),1.25)+at(3,-69,arbor(),.9)+
     at(0,-9,fountain(),.62)+seq(2,i=>at(i?67:-80,-13,flowerpot(),1.6))+
-    at(-95,-8,vine(),.82)+at(86,-5,vine()),
+    at(-95,-8,blossoms(),.82)+at(86,-5,blossoms()),
   675: () => pavilion()+at(-74,-4,flowerpot('#ffc830'))+at(78,-5,flowerpot()),
-  825: () => homestead(147,134,seq(5,i=>at(17+i*28,-87,arch(8,28,dark)))+
-    at(73,0,door(),1.47)+at(31,-3,banner('#a93d34'),1.47)+at(115,-3,banner('#a93d34'),1.47),
-    {wall:cream})+
-    at(-97,-68,roof(143),.96)+seq(4,i=>at([-91,-55,-1,37][i],-15+5*i,
-      box(-5,-50,10,50,light)+box(-8,-8,16,8,cream)+box(-8,-50,16,7,cream)))+
-    at(62,-7,flowerpot(),1.36)+at(-89,-6,vine()),
-  1000: () => at(-94,-40,cypress(),1.66)+at(62,-48,tower(true),.82)+
-    homestead(104,97,at(47,0,door(),1.2)+at(47,-72,rosette())+
-      at(15,-21,arch(5,29,sage))+at(80,-21,arch(5,29,sage)),{wall:cream})+
-    at(-27,-149,line('M0 0V-48M-14 -34H14',ink,8)+line('M0 0V-48M-14 -34H14','#efb04f',4))+
-    at(-69,-9,flowerpot(),1.35)+at(14,-5,flowerpot(),1.3)+at(67,-10,vine()),
+  825: greatHall,
+  1000: chapel,
 })
+
+function thatch() {
+  const cap='M-72 -59Q-40 -65 -12 -122L8 -122Q36 -76 71 -57Q55 -40 17 -42Q-31 -37 -72 -59Z'
+  return path(cap,'@straw',2)+tint(.52,paint(cap,'@reed'))+
+    paint('M7 -121Q19 -66 55 -49L71 -57Q38 -74 7 -121','#a95020')+
+    line('M-64 -61Q-23 -74 -9 -120M-31 -53Q-12 -69 -4 -121M2 -51L0 -121M38 -50Q9 -74 4 -119','#ffe481',2)+
+    line('M-52 -73Q-17 -57 47 -72M-28 -99Q0 -91 29 -94','#8d4422',2)+
+    line('M-56 -71Q-20 -54 50 -69M-29 -97Q0 -89 30 -92','#f3b848',2)+
+    line('M-12 -122L-19 -134M-7 -122L-10 -139M-2 -122V-136M4 -121L10 -138M8 -123L17 -133','#a65825',5)+
+    line('M-13 -124L-17 -134M-5 -125L-8 -138M3 -126L10 -138','#ffd265',2)+
+    box(-14,-124,26,7,'@timber')+line('M-12 -122H10',light,1.7)
+}
+
+function shepherd() {
+  const hut='M-57 -64V-5Q0 16 57 -5V-66Z'
+  return at(73,-32,cypress(),1.36)+at(88,-26,cypress(),.92)+
+    at(-7,-17,path(hut,'@plaster')+tint(.68,paint(hut,'@courses'))+
+    paint('M-57 -61V-43Q-15 -28 29 -34V2L56 -6V-59Z','#a36342')+
+    at(-9,6,door())+at(37,-12,front(arch(6,17,dark,'#ca8a55')+line('M0 -15V0M-6 -9H6',light)))+
+    thatch())+
+    at(-101,-12,fence(4)) + at(13,-16,fence(5))+
+    at(70,-6,line('M0 0L-10 -68C-13 -89 9 -84 4 -72Q3 -67 -1 -68',dark,5)+
+      line('M-1 -2L-11 -69Q-11 -81 -3 -80','#e2a35a',2)+
+      path('M-4 -52Q3 -57 12 -49L2 -48L7 -40Q-5 -43 -8 -48Z','#d1462a'))+
+    at(-76,-6,blossoms('#ffca29'))+at(-45,-4,flowerpot())+at(25,-7,blossoms(),.78)
+}
+
+function oven(){
+  return box(-28,-42,56,42,'@shade')+tint(.7,box(-28,-42,56,42,'@courses',0))+
+    path('M-34 -25Q-34 -76 0 -78Q35 -76 35 -25Z','@clay')+
+    line('M-31 -50Q-15 -43 32 -50M-24 -64Q0 -59 23 -65M-22 -47L-20 -62M0 -62V-78M21 -48L18 -62','#973420',1.8)+
+    line('M-29 -52Q-13 -46 29 -52M-20 -66L-6 -64','#ffae59',1.6)+
+    at(0,-23,arch(22,33,dark,'#ffc580'))+
+    paint('M-14 -24Q-20 -30 -13 -37L-10 -31Q-3 -39 -5 -48Q6 -42 6 -32L11 -40Q21 -29 13 -24Z','#ff6321')+
+    paint('M-9 -23Q-5 -28 -3 -37L3 -30L6 -35L8 -23Z','#ffe667')+
+    box(-36,-25,72,6,cream)+
+    box(-20,-16,40,16,dark)+seq(4,i=>oval(-14+9*i,-5,4,4,'#d99052',1))+
+    seq(3,i=>oval(-9+9*i,-11,4,4,'#eeb465',1))
+}
+
+function bakery(){
+  return at(-89,-38,cypress())+
+    at(-90,-29,house(102,97,at(23,0,door())+at(68,-27,arch(19,33,dark)),{wall:'@lime'}))+
+    at(62,-142,smoke())+at(60,-86,chimneyStack(),1.26)+at(62,-13,oven(),1.09)+
+    at(-39,-18,stand('#d13d2c',true),.92)+
+    at(-82,-90,line('M12 -3H-27M0 7L-10 -3M-21 -3V9M-2 -3V9',dark,2.5)+
+      oval(-11,17,19,12,'@teal',2)+at(-11,22,bread(),1.04))+
+    at(-88,-4,flowerpot('#fc9643'))+at(23,-3,amphora('@clay'),.93)+
+    at(25,-30,group('rotate(12)',seq(3,i=>at(-6+i*6,i%2?-3:1,
+      oval(0,-11,3.3,17,'#ed9e37',.7)+line('M-2 -21l4 3M-2 -14l4 3M-2 -7l4 3',cream,1.4)))))
+}
+
+function inn() {
+  return at(72,-41,cypress(),1.7)+at(-90,-41,cypress(),1.38)+
+    at(-81,-30,house(126,130,box(0,-72,126,6,'@timber')+
+      at(25,-20,gardenWindow())+at(27,-84,gardenWindow('@teal'))+
+      at(81,0,door())+at(91,-84,gardenWindow('@teal')),{blue:true,wall:'@lime'}))+
+    at(-53,-150,gable(31,9,20,at(0,-7,loft(),.64),{depth:18,blue:true}),.91)+
+    at(-80,-91,front(balcony(57)+at(18,-12,blossoms(),.71)))+
+    at(8,-16,gable(74,99,47,
+      at(0,-70,gardenWindow('#a73629'),.94)+at(-2,0,portico())+
+      at(-27,-30,lantern())+at(24,-31,lantern())+
+      box(-37,-62,74,5,'@timber'),{timber:true,blue:true}))+
+    at(-86,-75,awning(60,'#28766a'))+
+    at(-83,-12,barrel(),1.17)+at(55,-6,flowerpot(),1.28)+
+    at(-31,-4,flowerpot('#ffcc44'))+at(79,-6,barrel())
+}
+
+function wheel() {
+  return oval(0,0,17,17,'none',5)+line('M17 0a17 17 0 1 1 -34 0a17 17 0 1 1 34 0',light,1.2)+
+    seq(6,i=>group(`rotate(${i*30})`,line('M0 -16V16','#834027',2)))+
+    oval(0,0,5,5,'@timber',1.6)+oval(-1,-1,2,2,cream)
+}
+
+function farm() {
+  return at(-60,-38,
+    path('M-30 -111V0Q0 14 30 0V-111Z','@plaster')+
+    tint(.53,paint('M-30 -111V0Q0 14 30 0V-111Z','@courses'))+
+    tint(.37,paint('M10 -102V4L30 0V-111Z',ink))+
+    line('M-30 -35Q0 -21 30 -35M-30 -96Q0 -82 30 -96',ink,3)+
+    path('M-38 -109Q-2 -140 0 -151Q10 -130 38 -109Q0 -91 -38 -109Z','@teal')+
+    line('M-31 -109Q-5 -127 0 -148L-10 -103','#9cce99',2)+
+    at(-3,-58,arch(9,23,dark))+
+    line('M-21 -88V0M-13 -87V1M-21 -78H-13M-21 -64H-13M-21 -48H-13M-21 -32H-13M-21 -16H-13','#754422',2.7))+
+    at(12,-18,gable(98,76,56,
+      at(1,-87,loft())+box(-35,-55,70,55,dark)+box(-32,-53,63,53,'@timber')+
+      line(seq(9,i=>`M${i*7-28} -51V-2`),ink,1.4)+
+      line('M-30 -50L29 -2M30 -50L-30 -2M0 -50V-2M-31 -52H30',cream,4.2)+
+      box(-43,-61,86,5,ink),{wall:'#b3422b'}))+
+    at(-84,-8,box(-17,-27,56,26,'@straw')+tint(.65,box(-17,-27,56,26,'@reed',0))+
+      line('M-9 -26V-1M18 -26V-1',ink,2.7))+
+    at(-39,-21,wheel())+at(41,-13,fence(4))+at(79,-12,blossoms('#ffd436'))
+}
+
+function weaver(){
+  return at(-84,-42,cypress(),1.44)+at(-61,-26,house(95,125,
+    at(53,-78,gardenWindow('#ab5031'))+at(66,0,door('@teal')),
+    {wall:'@lime',blue:true}))+
+    at(-90,-9,front(box(0,-82,70,82,'@plaster')+
+      box(-3,-88,76,13,'@lime')+box(-4,-90,78,5,'@teal')+
+      seq(4,i=>box(2+i*19,-104,10,15,'@lime'))+
+      box(6,-69,58,63,'@timber')+box(10,-65,50,54,dark)+
+      line(seq(12,i=>`M${13+i*4} -64v21`),cream,1.9)+
+      box(11,-46,48,43,'#a5343b')+
+      line('M13 -40H56M13 -10H56M35 -41L49 -26L35 -10L21 -26Z',light,2)+
+      path('M35 -35L43 -26L35 -17L27 -26Z',sage,.8)+
+      line(seq(12,i=>`M${13+i*4} -6v8`),light,1.4)))+
+    at(-63,-100,blossoms(),.85)+
+    at(25,-80,line('M0 0Q41 17 70 -4',dark,2)+at(18,44,banner('#db8c28'))+
+      at(42,52,banner('@teal'),1.2)+at(65,37,banner('#993859')))+
+    at(53,-23,wheel(),1.25)+at(-91,-3,flowerpot())
+}
+
+function greatHall(){
+  return at(-14,-22,front(
+    box(-84,-106,168,106,'@plaster')+tint(.37,box(-84,-106,168,106,'@courses',0))+
+    path('M-84 -100L-88 -116L-52 -138H55L91 -115L83 -98Z','@clay')+
+    line('M-78 -104L-52 -135H52L84 -105M-59 -108L-46 -135M-36 -109L-29 -135M64 -104L44 -135M38 -108L31 -135','#ffc15f',2.5)+
+    box(-88,-103,176,11,'@timber')+line('M-86 -100H86',light,2)+
+    seq(5,i=>at(-64+i*32,-29,arch(13,53,'@glass',cream)+line('M0 -49V0M-12 -34H12M-12 -19H12',dark,2)))+
+    box(-91,-3,182,6,'@plaster')+box(-95,3,190,6,'@shade')+line('M-93 4H94',cream,2)+
+    at(-62,-12,banner('#a02f37'),1.38)+at(63,-12,banner('#a02f37'),1.38)+
+    box(-48,-99,96,97,'@lime')+at(0,-3,portico(),1.32)+
+    seq(4,i=>at([-48,-32,32,48][i],-2,
+      box(-5,-83,10,83,'@plaster')+line('M-2 -75V-7M2 -75V-7','#c1804e',1.3)+
+      box(-7,-6,14,7,cream)+box(-7,-86,14,8,light)))+
+    box(-55,-93,110,8,'@timber')+box(-59,-100,118,7,'@lime')+
+    path('M-58 -100L0 -143L58 -100Z','@plaster')+
+    line('M-63 -98L0 -147L63 -98',ink,9)+line('M-63 -100L0 -149L63 -100','#ffc168',4)+
+    at(0,-116,rosette(),.81)+
+    seq(2,i=>at(i?80:-80,0,flowerpot(),1.14))))+
+    at(-96,-27,blossoms(),.69)+at(77,-6,blossoms(),.84)
+}
+
+function chapel(){
+  return at(-91,-27,cypress(),1.8)+at(-74,-40,cypress(),1.27)+
+    at(66,-28,tower(true),.72)+
+    at(-34,-13,gable(99,93,48,
+      at(0,-2,portico(),1.22)+at(0,-92,rosette(),1.26)+
+      seq(2,i=>at(i?40:-40,-24,arch(7,47,'@teal',cream)+
+        line('M0 -45V-1M-7 -33H7M-7 -17H7',light,1.3)+
+        path('M0 -32L6 -25L0 -18L-6 -25Z','#f5b84c')))+
+      line('M-48 -90V0M48 -90V0','#d9a866',6)+
+      line('M-49 -90V0M47 -90V0',cream,2.7),
+      {depth:29}))+
+    at(-34,-157,line('M0 0V-35M-11 -24H11',ink,7)+line('M0 0V-35M-11 -24H11','#ffbb39',4)+
+      line('M-1 0V-34M-11 -25H10',light,1.6))+
+    at(-80,-5,flowerpot(),1.35)+at(24,-5,flowerpot(),1.3)+at(69,-9,blossoms(),1.24)
+}
+
+function pottery(){
+  return at(-95,-31,cypress(),1.47)+
+    at(48,-33,box(-17,-107,34,103,'@shade')+tint(.54,box(-17,-107,34,103,'@courses',0))+
+      box(-21,-112,42,9,'@timber')+
+      path('M-41 0Q-50 -72 0 -95Q47 -78 42 1Z','@clay')+
+      tint(.45,paint('M-41 0Q-50 -72 0 -95Q47 -78 42 1Z','@courses'))+
+      at(0,-8,arch(19,40,dark)))+
+    at(-53,-17,gable(76,63,36,at(0,-61,loft(),.87)+at(0,-5,door('@teal')),{wall:'@plaster'}))+
+    seq(5,i=>at(i*22-11,-5+i%2*6,amphora(['@teal','@clay','#c15637'][i%3]),i%2?.7:1.2))+
+    at(-88,-6,amphora('@clay'),1.4)+at(-86,-49,blossoms('#feb02e'),.65)
+}
+
+function carpenter(){
+  return at(-87,-36,cypress(),1.3)+
+    at(-77,-34,house(103,74,box(8,-54,87,54,dark)+
+      line('M8 -54L31 -36M95 -54L71 -36M49 -54V0','#c8874c',6)+
+      line('M32 -1L39 -37M26 0L32 -27M17 0L25 -33','#f8bb64',4.5),{straw:true}))+
+    at(-92,-18,wheel(),1.09)+seq(3,i=>at(33+i*8,-7-i*12,log(),1.26))+
+    at(-48,-10,line('M0 0L31 -58',ink,6)+line('M-1 0L30 -57','#ffc56b',2)+
+      path('M20 -49L41 -41L49 -56L23 -58Z','#819396')+line('M39 -43L46 -53',cream,2))
+}

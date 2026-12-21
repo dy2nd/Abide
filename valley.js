@@ -1,3 +1,5 @@
+import {treeDefs} from './village-trees.js'
+export {vines} from './village-vines.js'
 // Deterministic vector landscape. Every path uses the same world coordinates in
 // the live map and the two still compositions. No web fonts or linked images.
 const repeat=(count,f)=>Array.from({length:count},(_,i)=>f(i)).join('')
@@ -5,26 +7,11 @@ const noise=i=>Math.abs(Math.sin(i*86.917+1.51)*3579.1)%1
 const use=(what,x,y,s=1)=>`<use href="#land-${what}" transform="translate(${Math.round(x)} ${Math.round(y)}) scale(${+s.toFixed(3)})"/>`
 const ramp=(id,...colors)=>`<linearGradient id="land-${id}" x1=".2" x2=".42" y2="1">${colors.map((c,i)=>`<stop offset="${i/(colors.length-1)}" stop-color="#${c}"/>`).join('')}</linearGradient>`
 
-function tree(id,palette){
- const [shade,medium,light,glint]=palette
- return `<g id="land-${id}">
- <path fill="#616238" opacity=".33" d="M-16 0Q-33-9-2-10Q44-19 58-6Q82 7 45 9Q8 14-16 0"/>
- <path fill="#6b482e" d="M-12 2Q-3-13-9-36L-26-58L-4-44L-1-73L5-45L29-62L10-37L5-10L14 1L1-1Z"/>
- <path fill="#c77c3c" d="M-5 0L-4-28L-16-47L-1-34L-2-8Z"/>
- ${[[5,-72,1.3],[32,-60,.86],[-30,-63,.91],[5,-49,.72],[-15,-89,.87],[16,-86,.8],[-2,-104,.61]].map(([x,y,s])=>`<g transform="translate(${x} ${y}) scale(${s})">
- <path fill="#${shade}" d="M-29 7Q-35-4-26-12Q-22-28-4-26Q16-36 24-13Q40 5 26 14Q24 29 7 26Q-4 35-17 21Q-30 21-29 7"/>
- <path fill="#${medium}" d="M-30 4Q-36-7-24-15Q-21-30-1-26Q10-33 20-19Q31-18 30-2Q24-7 22 5Q10 2 9 12Q-6 5-11 14L-21 8Q-32 11-30 4"/>
- <path fill="#${light}" d="M-31-5Q-34-16-22-18Q-21-30-6-27Q8-35 18-19L7-18L11-10Q-7-16-5-5Q-20-10-21 3Z"/>
- <path fill="#${glint}" d="M-23-19q4-7 10-6l-1 4 9-1-8 6-1-4-7 5ZM-3-28l7-1-3 5-7 1Z"/>
- <path fill="#${shade}" d="M16-4l7-3-1 6-8 3ZM-17 6l-8-5 1 7Z"/>
- </g>`).join('')}
- ${id==='fruit'?repeat(12,i=>`<circle cx="${Math.round(noise(i)*70-35)}" cy="-${40+Math.floor(noise(i*5)*60)}" r="4" fill="#e57c28" stroke="#f6b839"/>`):''}</g>`
-}
 const definitions=`<defs>
 ${ramp('sky','ec916d','ffcb88','fff1bd','ffe8a0')}
-${ramp('green','d2c978','b8c067','9fb961','7e9d58')}
+${ramp('green','b6c965','94b551','7ba553','427c59')}
 ${ramp('cliff','eeb96f','c67c4b','955339')}
-${ramp('water','77b6a4','3e9693','76c6b8','317b80')}
+${ramp('water','69cdbb','128d93','40b7aa','216b86')}
 ${ramp('field','e7cf7c','ebc064','d3a751')}
 ${ramp('wall','ffde98','ce8955')}
 <radialGradient id="land-glow"><stop stop-color="#fffadd"/><stop offset="1" stop-color="#ffe89a" stop-opacity="0"/></radialGradient>
@@ -32,171 +19,287 @@ ${ramp('wall','ffde98','ce8955')}
 ${repeat(46,i=>`<path d="M${~~(169*noise(i))} ${~~(137*noise(i+144))}l${3+~~(noise(i+22)*13)} -1" stroke="${i%3?'#ffec99':'#717e32'}" stroke-width="${i%3+1}" opacity=".26"/>`)}
 <path fill="#647e3d" opacity=".59" d="M30 78l-9-9 8 4 1-11 4 12 6-6-4 10ZM124 28l-4-7 5 3 5-8-1 9Z"/>
 </pattern>
-<pattern id="land-field-lines" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="skewX(-35)"><path d="M3 0V14" stroke="#a37931" stroke-width="4" opacity=".34"/><path d="M7 0V14" stroke="#ffea94" stroke-width="3"/></pattern>
 <pattern id="land-rock" width="42" height="20" patternUnits="userSpaceOnUse"><path d="M0 1H42M0 11H42M10 1V11M31 11V21" stroke="#824c34" stroke-width="2" opacity=".32"/><path d="M12 3H33M3 13H17" stroke="#fff3c8" opacity=".7"/></pattern>
-<pattern id="land-leaves" width="38" height="39" patternUnits="userSpaceOnUse">
-<path fill="#3b6334" d="M0 0H38V39H0Z"/><path fill="#65883a" d="M0 0H38V19L33 29 24 23 12 31 0 25Z"/>
-<path fill="#99b341" d="M0 0H38V12L30 18 19 13 12 22 6 15 0 16Z"/>
-<path fill="#d5cc54" d="M3 6L13 1 22 5 14 8 12 14ZM24 8L36 5 31 13Z"/>
-<path fill="#b9cb55" d="M29 20l8-4-6 9-7-1Z"/><g fill="#572f51" stroke="#a87592" stroke-width=".75"><circle cx="12" cy="33" r="4"/><circle cx="9" cy="27" r="4"/><circle cx="16" cy="27" r="4"/></g></pattern>
-${tree('fruit',['425c32','668534','a1b23e','e6d056'])}
-${tree('olive',['284e41','487859','829d58','c6c96c'])}
-${tree('gold',['915127','c8782e','eca535','ffdb63'])}
-<g id="land-cypress">
-<ellipse cx="15" rx="30" ry="6" fill="#54452c" opacity=".28"/>
-<path d="M0 0V-37" stroke="#854d32" stroke-width="8"/>
-<path fill="#224d40" d="M-2-158C7-138 8-102 14-86L12-79Q31-5 2-12Q-23-8-16-47L-19-41L-10-106Z"/>
-<path fill="#406944" d="M-2-158L2-109L6-97L2-92L8-65L4-69L8-28L2-36L1-15Q-18-12-16-45L-18-41L-8-103Z"/>
-<path fill="#839541" d="M-3-142L-5-91L-2-95L-8-55L-5-58L-11-28L-14-46L-11-72Z"/></g>
+${treeDefs}
 <g id="land-bush"><path fill="#556933" d="M-35 0Q-38-17-22-17Q-17-36 0-23Q12-29 17-14Q33-20 34 0Z"/><path fill="#8ca13f" d="M-37-7Q-35-21-22-20Q-16-33-1-25L-12-17L-10-11L-24-13ZM3-16L12-23L19-12L10-15Z"/>
 <path fill="#c4bc51" d="M-25-17l11-8 5 3-6 5ZM-29-11l6-6 2 3Z"/>
 <g fill="#fff1b1"><circle cx="-16" cy="-10" r="3"/><circle cx="-4" cy="-19" r="3"/><circle cx="15" cy="-8" r="3"/></g></g>
+
+${ramp('ocean','52d1c7','27a9b2','147c9e','174f75')}
+${ramp('dune','ffe699','e8b867','bc7753')}
+${ramp('chalk','a69183','775850','48394c')}
+${ramp('honey','ffe47a','eba230','c06a29')}
+${ramp('lavender','b798c3','826298','544271')}
+${ramp('parcels','bdcb51','9bb743','56823a')}
+${ramp('turf','dbe377','b8ce57','83ac43')}
+<pattern id="land-spray" width="186" height="103" patternUnits="userSpaceOnUse">
+${repeat(18,i=>`<path d="M${~~(182*noise(i))} ${~~(100*noise(i+500))}q8 3 ${~~(noise(i+11)*17)+9} 0" stroke="white" fill="none" stroke-width="${1+i%3}" opacity=".21"/>`)}
+</pattern>
+<g id="land-poppy"><path d="M0 0q-8-11 0-21q-4 14 5 8l-4 7Z" fill="#365936"/>
+<path fill="#bc392b" d="M0-17q-12-1-7-10l6 2q0-6 6-3q8 12-5 11"/><path fill="#ff7848" d="M-8-25q-3-6 6-4l3 5 5-5 3 4-10 5Z"/><circle cy="-22" r="2" fill="#55232d"/></g>
 <g id="land-flowers">
-${repeat(11,i=>`<path d="M${i*6} 0l-2 -${10+i%4*4}" stroke="#627d3c" stroke-width="2"/><circle cx="${i*6-2}" cy="-${10+i%4*4}" r="4" fill="${['#fcf4c9','#da5737','#ffca42','#f78042'][i%4]}"/>`)}
+${repeat(9,i=>`<g transform="translate(${i*7} ${~~(noise(i)*6)}) rotate(${~~(noise(i+6)*56)-24}) scale(${.3+noise(i+3)*.62})">${i%3?`<path d="M0 1l-3-8 3 2V-21L2-9L8-13Z" fill="#527c2e"/><path d="M0-20v-6m0 6h6m-6 0v6m0-6h-6" stroke="#fff6c2" stroke-width="6"/><circle cy="-20" r="3" fill="#ffab17"/>`:use('poppy',0,0)}</g>`)}
 </g>
-<g id="land-little"><path d="M0 0v-19" stroke="#785137" stroke-width="4"/><ellipse cy="-18" rx="12" ry="15" fill="#396449"/><ellipse cx="-3" cy="-23" rx="10" ry="11" fill="#6f913a"/><ellipse cx="-6" cy="-28" rx="6" ry="5" fill="#bdc650"/></g>
+<g id="land-rocks"><ellipse rx="34" ry="7" fill="#334932" opacity=".38"/><path d="M-29 0l-5-11 15-13 16 3 9 18Z" fill="#805e4e"/><path d="M-34-11l15-13 14 3-12 12Z" fill="#f4d294"/><path d="M-34-11l17 2 5 8-17 1Z" fill="#c58e61"/><path fill="#a07554" d="M-2-2l7-10 19 1 5 12-26 1Z"/><path fill="#fed990" d="M-2-2l7-10 19 1-6 4Z"/></g>
+<g id="land-yacht">
+ <ellipse rx="71" ry="12" opacity=".42" fill="#164459"/>
+ <path d="M-69-20Q0-5 72-28L42 0Q-13 9-57-2Z" fill="#854132" stroke="#4f3030" stroke-width="3"/>
+ <path d="M-66-18Q1-4 66-25" stroke="#f8bc61" stroke-width="6" fill="none"/>
+ <path d="M-5-12V-132" stroke="#754435" stroke-width="5"/>
+ <path d="M-9-119Q-78-59-59-30L-10-25Z" fill="currentColor"/><path d="M-9-116L-43-44L-10-25Z" fill="#efd09a"/>
+ <path d="M0-114L3-28L54-34Q19-58 0-114Z" fill="#fef8df"/>
+ <path d="M-3-132l43 9-44 6Z" fill="#c94727"/><path d="M-77 2q23 9 53 4M35 5l50-8" fill="none" stroke="#cfffee" stroke-width="4"/>
+</g>
 </defs>`
 
-const sky=`<path fill="url(#land-sky)" d="M0 0H2400V320H0Z"/>
+// One continuous waterline links the mountain spring, lake and harbor.
+const coast='M-920 1630Q-667 1709-521 1586Q-325 1481-221 1684C-216 1800 46 1899 238 1784Q398 1708 539 1830C658 1913 374 2208 644 2363S1298 2521 1475 2284C1588 2086 1275 2063 1341 1894Q1440 1773 1587 1954C1728 2136 1968 2207 2160 2009S2447 1844 2567 2010Q2685 2227 2991 2072T3350 1754'
+const island=coast+'V218H-920Z'
+const stream='M554 265C689 381 271 472 362 653Q442 814 307 975C143 1229 569 1194 460 1418C379 1583 201 1618 250 1829'
+const lake='M268 770C-23 770 6 904 124 985S-56 1151 162 1205S352 1070 412 1015S505 753 268 770Z'
+const outline=(d,c,w,opacity=1)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" opacity="${opacity}"/>`
+const water=`<path d="M-910 0H3310V3010H-910Z" fill="url(#land-ocean)"/>
+<path d="M-910 1290H3310V3010H-910Z" fill="url(#land-spray)"/>
+${outline(coast,'#80e1ca',258,.32)}${outline(coast,'#81e5c6',183,.55)}${outline(coast,'#fcfff1',114,.82)}
+<path d="${island}" fill="url(#land-green)" stroke="#fbd38d" stroke-width="102"/>
+${outline(coast,'#c28c54',39)}${outline(coast,'#e7bf68',21)}
+<path d="${island}" fill="url(#land-green)"/><path d="${island}" fill="url(#land-grass)"/>
+${[[lake,32],[stream,90]].map(([path,w])=>outline(path,'#527348',w+34)+outline(path,'#93633d',w+25)+outline(path,'#f7d68d',w+12)+outline(path,'url(#land-water)',w)).join('')}
+<path d="${lake}" fill="url(#land-water)"/><path d="${lake}" fill="url(#land-spray)"/>
+${outline('M226 1771q-6 82 53 120M342 1138q-22 28-47 34M576 316Q583 362 509 405','white',4,.45)}
+${[[260,1004,.62],[-405,2044,1.14],[106,2025,.7],[1700,2339,.77],[2393,2178,.63],[2840,2677,1.36]].map(([x,y,s],i)=>`<g transform="translate(${x} ${y}) scale(${i%2?-s:s} ${s})" color="${['#fff6cc','#ef9746','#92cccd','#fff2b5','#f1cda6','#ffda87'][i]}">${use('yacht',0,0)}</g>`).join('')}`
+
+const sky=`<path d="M-910 0H3310V225H-910Z" fill="url(#land-sky)"/>
 <circle cx="1262" cy="144" r="237" fill="url(#land-glow)"/>
 <circle cx="1262" cy="144" r="80" fill="#fff9ca"/>
-<g fill="#fff1cb" opacity=".8">${repeat(9,i=>`<path transform="translate(${i*308-120} ${44+~~(noise(i)*102)}) scale(${.5+noise(2*i)*.65})" d="M-49 9q70-5 97-16q13-23 40-19q28-48 79-16q12 9 15 22q36-4 40 14l81 7-84 3-106-1-76 6 45-9Z"/>`)}</g>
-<path fill="#e9986c" d="M0 54L264 148L520 82L727 143L878 98L991 142L1030 121L1248 199L1424 129L1480 153L1600 77L1719 137L1910 75L2200 145L2400 62V310H0Z"/>
-<path fill="#fbc985" d="M878 98l-23 48-30-6-8 10-85-7ZM1030 121l90 32-25 6-65-18-18 4ZM1424 129l-11 35-18-7-79 18ZM1600 77l-38 66-13-7-46 4Z"/>
-<path fill="#c9795e" d="M0 136Q267 103 472 182T739 140Q828 136 979 201L1114 157L1209 191L1344 215L1520 155L1700 113L2040 193L2400 121V309H0Z"/>
-<path fill="#aa6451" d="M0 216L380 128L575 188L719 149Q907 164 1072 235L1327 212Q1423 189 1512 201Q1660 145 1850 164Q2181 223 2400 148V287H0Z"/>
-<path fill="#dd9b54" d="M0 261Q370 151 666 225Q886 166 1120 240Q1373 173 1548 235Q1711 183 1855 202Q2113 122 2400 247V293H0Z"/>
-<path fill="#f5cc72" d="M0 244Q741 191 948 265Q1103 212 1380 239T1772 242Q1962 188 2400 218V287H0Z"/>
-${repeat(82,i=>use('cypress',~~(i/5)*151+noise(i)*72,248+noise(i+66)*24,.10+noise(i+20)*.29))}
-<path fill="url(#land-green)" d="M0 235Q476 266 723 236T1237 261Q1481 223 1714 236T2080 250Q2299 209 2400 247V1800H0Z"/>
-<path fill="url(#land-grass)" d="M0 255H2400V1800H0Z"/>`
+<g fill="#fff1cb" opacity=".82">${repeat(14,i=>`<path transform="translate(${i*317-845} ${44+~~(noise(i)*102)}) scale(${.5+noise(2*i)*.65})" d="M-49 9q70-5 97-16q13-23 40-19q28-48 79-16q12 9 15 22q36-4 40 14l81 7-84 3-106-1-76 6 45-9Z"/>`)}</g>
+<path fill="#d17a61" d="M-920 116L-732 6L-501 152L-306 94L-80 175L97 68L264 148L520 82L727 143L878 98L991 142L1030 121L1248 199L1424 129L1480 153L1600 77L1719 137L1910 75L2200 145L2400 62L2590 144L2877 36L3047 143L3200 51L3330 106V225H-920Z"/>
+<path fill="#ffc27b" d="M-732 6l-100 107 53-17-11 27 40-38ZM878 98l-23 48-30-6-8 10-85-7ZM1030 121l90 32-25 6-65-18L1012 145ZM1424 129l-11 35-18-7-79 18ZM1600 77l-38 66-13-7-46 4ZM2877 36l-81 113-55-31-136 24Z"/>
+<path fill="#894952" d="M-920 98L-520 179L-288 89L-34 199L380 128L575 188L719 149Q907 164 1072 235L1327 212Q1423 189 1512 201Q1660 145 1850 164Q2181 223 2400 148L2818 172L3201 112L3310 144V252L2580 216L1834 228L1445 249L987 261L675 223L261 262L-920 289Z"/>
+<path fill="#ea9a4f" d="M-920 200Q-468 110 0 221Q370 151 666 225Q886 166 1120 240Q1373 173 1548 235Q1711 183 1855 202Q2113 122 2400 236Q2715 137 3310 204V228Q2841 178 2220 250Q1916 179 1514 242L1139 269Q942 207 532 236Q288 198 32 258L-920 247Z"/>
+${repeat(86,i=>use('cypress',~~(i/5)*247+noise(i)*81-825,240+noise(i+66)*26,.1+noise(i+20)*.37))}
+`
 
-const river='M404 326C432 355 360 437 398 553S460 723 388 851S299 1086 387 1180S376 1427 421 1553Q447 1633 366 1830'
-const water=`<g fill="none">
-${[['#829549',119],['#a77843',99],['#fdd78e',92],['url(#land-water)',78]].map(([c,w])=>`<path stroke="${c}" stroke-width="${w}" d="${river}"/>`).join('')}
-<path d="M365 326C356 260 429 269 395 228Q465 238 443 326Z" fill="#bbceb0"/>
-<path d="M411 271Q399 319 389 338M380 547T412 696M390 785Q296 972 335 1031M383 1332Q372 1432 408 1570" stroke="#c7ede0" stroke-width="6" opacity=".58"/>
-</g>
-${repeat(73,i=>{
- const y=297+i*21
- const x=([405,397,389,407,430,413,359,330,341,402,418,406,413,433,430,392][~~((y-290)/100)])
- return `<path d="M${x+~~(noise(i)*30)-21} ${y}h${~~(noise(i*3)*24)+5}" stroke="#d5f3da" stroke-width="3" opacity=".68"/>`
-})}
-${[530,828,1123,1434].map((y,i)=>`<g transform="translate(${[390,400,356,409][i]} ${y})">
- <path d="M-102 44Q0 10 103 44" stroke="#473c27" stroke-width="12" fill="none" opacity=".44"/>
+const roads=[
+ // Main vineyard loop and windmill bend. These align with the walking paths.
+ 'M777 712Q886 712 936 785T1070 853Q1134 866 1204 833C1333 756 1424 899 1510 842C1580 787 1431 653 1530 498Q1400 574 1290 557C1213 543 1175 529 1130 520Q1020 497 921 568T777 712',
+ 'M1510 842C1556 932 1630 995 1767 958C1908 922 2111 766 2056 653S1901 532 1873 417Q1738 488 1530 498',
+ 'M921 568C791 494 681 540 694 428S843 389 920 272',
+ 'M1873 417Q2005 361 2117 445T2422 519Q2501 406 2752 552T3380 328',
+ 'M777 712C608 860 511 682 338 672S131 582-12 744S-359 1012-450 786Q-490 622-687 622T-939 643',
+ 'M699 748Q513 794 611 1042Q648 1134 807 1119T1001 1132Q1164 1190 1220 1035Q1234 881 1150 850',
+ 'M1001 1132Q1147 1340 1208 1409Q1367 1439 1537 1358Q1659 1319 1770 1225Q1919 1153 2100 1193Q2472 1264 2461 998',
+ 'M1220 1035Q1380 1258 1628 952',
+ 'M1767 958Q1885 1016 1770 1225M1987 1010Q2189 1014 2370 969Q2422 969 2461 998C2536 1040 2753 953 2740 841Q2632 638 2422 519',
+ 'M2100 1193Q1988 1142 1987 1010',
+ 'M611 1042Q626 1225 428 1283Q201 1328 81 1369T-403 1363C-616 1335-633 1057-450 786',
+ 'M807 1119Q963 1379 628 1328Q480 1343 452 1284M628 1328Q634 1596 904 1638T1208 1409',
+ 'M904 1638Q1007 1810 863 2022Q761 2203 903 2412',
+ 'M1537 1358Q1472 1573 1642 1690Q1883 1804 1920 2050',
+ 'M1642 1690Q1904 1460 2187 1584T2778 1775L2874 1856Q3112 1900 3360 1565',
+ 'M2461 998C2693 1101 2440 1418 2778 1775'
+]
+const lanes=[['#784823',42,.32],['#f3c170',36,1],['#ffe3a2',23,.72]].map(([color,width,opacity])=>
+ outline(roads.slice(1).join(' '),color,width,opacity)+outline(roads[0],color,width*1.36,opacity)
+).join('')
+
+function bridge(x,y,angle,w){
+ return `<g transform="translate(${x} ${y}) rotate(${angle}) scale(${w/170} 1)">
+ <path d="M-95 41Q0 14 95 41" stroke="#173736" stroke-width="18" fill="none" opacity=".55"/>
  <path d="M-97 42Q0 6 96 42V-31Q0-61-97-31Z" fill="#884b2c" stroke="#704129" stroke-width="4"/>
- ${repeat(15,k=>`<rect x="${k*13-96}" y="${-51+Math.round((k-7)**2*.38)}" width="12" height="66" fill="${['#cb8749','#eab268','#de9651'][k%3]}"/>`)}
- ${[-34,34].map(h=>`<g transform="translate(0 ${h})"><path d="M-99-25Q0-59 99-25" stroke="#834729" stroke-width="9" fill="none"/><path d="M-99-29Q0-63 99-29" stroke="#f8bf6d" stroke-width="3" fill="none"/>${repeat(5,k=>`<rect x="${k*48-101}" y="${-55+5*(k-2)**2}" width="11" height="40" fill="#905133" stroke="#623a23" stroke-width="2"/>`)}</g>`).join('')}</g>`).join('')}`
-
-function lane(d,w){
- return `<path d="${d}" stroke="#b6944f" stroke-width="${w+8}" opacity=".22"/><path d="${d}" stroke="#f4d092" stroke-width="${w}"/><path d="${d}" stroke="#ffe1a1" stroke-width="${w*.58}" opacity=".67"/>`
-}
-const paths=`<g fill="#f1cb88">
-${[703,954,1254,1528,1790,2076,2341].map((x,i)=>`<path transform="translate(${x} 0)" d="M-16 530Q${i%2?13:-60} 403 -40 244Q${i%2?42:-40} 403 14 530Z"/>`).join('')}</g><g fill="none">
-${repeat(4,i=>`<g transform="translate(0 ${i*300})">${lane('M-15 552 Q130 519 465 532 Q750 511 970 539 T1500 533 T2000 530 L2420 533',56)}</g>`)}
-${[703,954,1254,1528,1790,2076,2341].map((x,i)=>lane(`M${x-2} 530c-41 198 61 241 7 408s-52 290 3 488q40 62 16 99`,29)).join('')}
-${lane('M470 1548 Q550 1542 610 1537T1254 1546T1900 1542T2425 1560',36)}
-</g>`
-
-const stone=(x,y,w)=>`<g transform="translate(${x} ${y})"><path d="M0 0H${w}V17H0Z" fill="url(#land-wall)" stroke="#b6854f" stroke-width="2"/><path fill="url(#land-rock)" d="M0 0H${w}V17H0Z"/><path d="M0 0H${w}" stroke="#ffe3a5" stroke-width="5"/></g>`
-const vineRow=(x,y,w)=>`<g transform="translate(${x} ${y})"><path d="M-6 4H${w+10}" stroke="#815a30" stroke-width="9" opacity=".38"/><path d="M0-7H${w}" stroke="#663c24" stroke-width="3"/>
-${repeat(1+Math.floor(w/44),i=>`<path d="M${i*44} 2l-1-49" stroke="#804425" stroke-width="6"/><path d="M${i*44-2} 2l-1-49" stroke="#efac5d" stroke-width="2"/>`)}
-<rect y="-39" width="${w}" height="37" rx="12" fill="url(#land-leaves)"/></g>`
-
-export function vines(n){
- // A working vineyard predates the village. The arbor opens in its center.
- return `<g transform="translate(1088 758) skewY(-5)">
- ${repeat(3,i=>vineRow(-105,-123+i*53,91)+vineRow(78,-123+i*53,64))}
- ${n<12?vineRow(-4,-123,77)+vineRow(-4,-70,77):''}
- ${stone(-109,-6,116)}${stone(77,-6,75)}
- </g>
- <g transform="translate(1655 1335) skewY(-4)">${repeat(3,k=>vineRow(-106,-129+k*54,217))}</g>
- ${use('flowers',992,785)}${use('flowers',1188,772)}
- ${repeat(3,i=>use('cypress',983+i*18,647+i*7,.68-i*.1))}
- ${use('bush',975,671,.82)}${use('bush',959,676,.64)}`
+ ${repeat(15,k=>`<rect x="${k*13-96}" y="${-49+Math.round((k-7)**2*.38)}" width="12" height="66" fill="${['#ba6d3c','#f3bc76','#d78647'][k%3]}"/>`)}
+ ${[-34,34].map(h=>`<g transform="translate(0 ${h})"><path d="M-99-25Q0-59 99-25" stroke="#834729" stroke-width="9" fill="none"/><path d="M-99-29Q0-63 99-29" stroke="#f8bf6d" stroke-width="3" fill="none"/>${repeat(5,k=>`<rect x="${k*48-101}" y="${-55+5*(k-2)**2}" width="11" height="40" fill="#905133" stroke="#623a23" stroke-width="2"/>`)}</g>`).join('')}</g>`
 }
 
-const fields=`<g>
-${repeat(8,i=>`<g transform="translate(${i*235+492} 1503) scale(.76)">${vineRow(0,0,198)}</g>`)}
-${[297,593,894,1195].map((y,i)=>`<g transform="translate(15 ${y})">
- <rect width="260" height="179" rx="40" fill="#98a857" opacity=".76"/>
- ${repeat(8,k=>`<path d="M20 ${10+k*22}h221" stroke="#708941" opacity=".4" stroke-width="6"/>`)}
- ${stone(7,178,241)}${use('bush',242,206)}${use('flowers',10,209)}</g>`).join('')}
-${repeat(9,i=>stone(486+i*218,1589,202)+use('bush',483+i*218,1607,.8))}
-${repeat(16,i=>use('cypress',480+i*125,1790,.51+noise(i)*.49)+use('bush',500+i*125,1797,1.5))}
-</g>`
-const accents=[[891,477],[1323,488],[1503,776],[773,779],[999,473],[1480,466],[1289,755],[913,718],[1572,479],[881,414],[1576,751],[1195,430],[1734,749],[1330,405],[651,714],[1009,1037],[944,1021],[1295,1063],[716,1337],[735,1345],[1803,1049],[2016,1320],[2140,435],[709,462]]
-// The first days plant larger fruit trees by the lanes. Then 288 trees fill
-// four rows of western terraces and another 770 line the southern boundary.
-export function orchard(days){
- const large=accents.slice(0,days).map(([x,y],i)=>use(['fruit','olive','gold'][i%3],x,y,.7+.25*noise(i))).join('')
- const rest=Math.min(1058,Math.max(0,days-accents.length))
- const terraces=repeat(rest,i=>{
-  if(i<288){
-   const row=Math.floor(i/9)
-   return use('little',31+i%9*28+(row%2)*6,315+Math.floor(row/8)*300+row%8*22,.84+.26*noise(i))
-  }
-  const k=i-288
-  return use('little',498+k%70*27,1627+Math.floor(k/70)*15+noise(i)*3,.68+noise(i)*.31)
- })
- // Additional years fill the distant horizon in smaller clusters.
- const extra=Math.min(Math.max(days-1082,0),1100)
- const ridge=repeat(extra,i=>use('little',4+i%220*10.9,237+Math.floor(i/220)*5,.27+.14*noise(i)))
- return `<g data-orchard="${days}">${large}${terraces}${ridge}</g>`
-}
-function meadow(x,y,i){
- const field='M-96-14Q-116-39-87-100Q-60-140 65-119Q106-110 96-52L75-2Q-59 12-96-14Z'
- return `<g transform="translate(${x} ${y})">
- ${(i%3===0||i===1)?`<path d="${field}" fill="url(#land-field)"/><path d="${field}" fill="url(#land-field-lines)"/>`:
- `<path d="${field}" fill="#e5d678" opacity=".42"/>${repeat(4,k=>use('flowers',-80+noise(k+i)*119,-12-noise(k+i+29)*76,.42+noise(i*k)*.54))}`}
- ${i%3===1?use('olive',i%2?-28:29,-46,.94)+use('bush',-11,-38,.6):''}
+const dock=(x,y,r)=>`<g transform="translate(${x} ${y}) rotate(${r})">
+ <path fill="#1c4745" d="M-27 7H45V167H-27Z" opacity=".61"/>
+ ${repeat(13,i=>`<rect x="-36" y="${12*i}" width="72" height="12" rx="2" stroke="#814328" stroke-width="1.5" fill="${i%2?'#c98a50':'#f0ac61'}"/>`)}
+ ${repeat(8,i=>`<g transform="translate(${i%2?33:-33} ${12+Math.floor(i/2)*44})"><path d="M0 0v-17" stroke="#753e2b" stroke-width="12"/><ellipse rx="6" ry="4" cy="-17" fill="#ffd982"/></g>`)}
  </g>`
+
+function slope(x,y,w,h,angle,kind,rows){
+ const edge=kind==='lavender'?'M-101 9Q-5-144 108-44L96 37Q37 109-81 64Z':
+  kind==='honey'?'M-97-4Q-22-126 107-42L82 56Q10 103-81 68Z':'M-100 10Q-119-37-33-78Q45-117 112-39L88 50Q45 98-79 70Z'
+ return `<g transform="translate(${x} ${y}) rotate(${angle}) scale(${w/206} ${h/164})">
+ <path fill="#4b672d" d="${edge}" opacity=".4" transform="translate(6 7)"/><path d="${edge}" fill="url(#land-${kind==='olive'?'parcels':kind})"/>
+ ${repeat(rows,i=>{
+ const t=i/(rows-1)
+ return outline(`M${-92+17*t} ${4+55*t}Q-12 ${-132+t*208} ${99-t*16} ${-37+76*t}`,'#593a33',7,.32)+outline(`M${-93+17*t} ${t*55}Q-12 ${-136+t*208} ${99-t*16} ${-41+76*t}`,kind==='lavender'?'#c4a5e2':'#fee991',4,.65)+
+   `<path d="M${-93+17*t} ${t*55}Q-12 ${-136+t*208} ${99-t*16} ${-41+76*t}" fill="none" stroke="${kind==='lavender'?'#ead0f6':kind==='honey'?'#ffc436':'#7c9d30'}" stroke-width="6" stroke-dasharray="2 7"/>`
+ })}
+ </g>`
+}
+const fields=[
+ [686,296,110,78,-24,'honey',6],[1066,286,187,65,-6,'olive',5],[1345,305,186,72,-13,'honey',5],
+ [1726,708,178,124,32,'lavender',7],[1652,573,81,132,41,'olive',5],
+ [2268,663,300,137,24,'honey',8],[2493,341,236,137,-14,'olive',6],[2375,777,218,86,12,'lavender',4],
+ [88,446,261,157,27,'lavender',6],[-146,480,186,113,-9,'honey',7],[-268,1156,220,116,19,'honey',6],
+ [793,899,230,167,38,'olive',6],[760,1016,136,77,4,'honey',5],
+ [1067,1322,130,212,-31,'lavender',5],[869,1446,256,104,-15,'honey',8],
+ [764,1710,267,116,24,'olive',6],[1002,1820,168,110,-26,'lavender',6],
+ [1445,1600,176,215,-30,'olive',7],[1399,1750,257,152,24,'honey',9],
+ [2223,1333,289,143,-13,'lavender',6],[2285,1465,321,102,-7,'olive',6],[1804,1476,200,132,-23,'honey',7],
+ [2158,1759,367,150,16,'honey',7],[2590,1857,201,127,20,'olive',8],
+ [2773,1099,237,176,-23,'olive',6],[3010,1390,356,126,-31,'lavender',7]
+].map(p=>slope(...p)).join('')
+
+function grove(x,y,rx,ry,k,species,scale=1){
+ const points=Array.from({length:k},(_,i)=>{
+  const r=Math.sqrt((i+.4)/k),a=i*2.39996+x*.006
+  return [x+rx*r*Math.cos(a),y+ry*r*Math.sin(a),i]
+ })
+ return points.sort((a,b)=>a[1]-b[1]).map(([u,v,i])=>use(species[i%species.length],u,v,scale*(.63+.49*noise(i+x)))).join('')
+}
+const conifers=['pine','pine','olive','cypress']
+const woods=[
+ [-859,373,217,133,26,conifers,1.2],[-552,470,126,74,13,conifers],[-696,780,141,57,15,conifers],
+ [-37,270,194,37,19,conifers,.52],[201,564,115,34,9,['gold','fig','olive'],.8],
+ [-664,1438,175,90,19,conifers,1.33],[-155,1569,71,39,6,['fig','olive']],
+ [338,376,85,36,8,['cypress','olive'],.76],[526,674,49,37,5,['olive','gold'],.76],
+ [720,562,51,23,4,['cypress','olive'],.84],[951,413,28,32,3,['cypress','olive'],.7],
+ [1236,395,78,45,6,['olive','gold','cypress'],.7],[1591,367,34,23,3,['cypress','cypress','olive'],.7],
+ [750,1486,50,23,5,['olive','fig','gold'],.86],[572,1748,107,62,10,['palm','olive'],1.11],
+ [990,2245,95,64,10,['palm','fig','blossom'],.92],[674,2283,48,31,6,['palm','olive'],.87],
+ [1499,1174,86,36,6,['cypress','olive'],.91],[1598,1259,31,22,3,['gold','fig'],.9],
+ [1850,810,85,50,10,['blossom','fig','cypress'],.89],[2250,880,105,39,7,['fig','olive','gold']],
+ [2040,484,64,41,7,['olive','cypress'],.8],[2882,383,68,73,12,conifers],
+ [3033,1018,260,95,28,conifers,1.1],[3100,1464,137,56,14,conifers],
+ [2462,1488,74,54,11,['blossom','pine','fig']],[2181,1903,100,39,7,['palm','fig']],
+ [1950,1835,53,33,8,['palm','olive','fig']],[3000,1936,121,43,9,['palm','gold']]
+].map(g=>grove(...g)).join('')
+
+
+const accents=[[1250,905],[967,879],[1183,475],[929,684],[1268,739],[1390,510],[923,439],[1502,785],[733,683],[1310,443],[1550,400],[704,312],[1756,914],[1621,393],[1087,1051],[686,1002],[1240,1114],[1856,651],[1828,376],[2080,361],[1508,1304],[907,1258],[603,524],[1129,1233]]
+const orchardSites=[
+ // Uneven rings follow the slope and the river bank. A fixed spiral keeps
+ // every previous planting in place when a new practice date is earned.
+ [-26,1263,142,72,60],
+ [-16,1050,76,96,42],
+ [-186,1005,76,55,28],
+ [111,1513,155,96,80],
+ [60,1699,99,59,42],
+ [96,360,141,53,36],
+ [-388,1037,113,86,86],
+ [-261,399,150,106,105],
+ [-730,1020,113,163,112],
+ [-799,1257,72,55,78],
+ [693,2005,103,129,110],
+ [602,2165,45,39,18],
+ [1165,1998,139,123,95],
+ [1260,2254,153,85,87],
+ [1306,1786,125,49,38],
+ [546,1555,72,74,35],
+ [1053,1496,78,60,32],
+ [1677,1093,79,73,46],
+ [1905,1665,108,59,45],
+ [2117,1389,97,54,28],
+ [2263,1101,108,58,40],
+ [2710,1260,84,155,89],
+ [2999,764,161,109,122],
+ [2830,1507,108,112,120],
+ [3091,1637,76,68,36],
+ [3088,371,107,96,81],
+ [3151,1227,121,104,147],
+ [2348,1773,88,65,75],
+ [2658,1907,78,54,27],
+ [2414,654,86,60,35],
+ [1951,308,57,38,26],
+ [795,1782,68,108,60],
+ [1660,1846,88,66,42],
+ [3192,638,82,62,55]
+]
+const small=['little','little2','little3','little4']
+export function orchard(days){
+ const large=accents.slice(0,days).map(([x,y],i)=>use(['fruit','blossom','olive','gold','fig','palm'][i%6],x,y,i===0?.91:.62+.24*noise(i))).join('')
+ let remaining=Math.min(2158,Math.max(0,days-24))
+ const trees=orchardSites.map(([x,y,rx,ry,count],j)=>{
+  const k=Math.min(count,remaining)
+  remaining-=k
+  return repeat(k,i=>{
+   const a=i*2.39996+j,r=Math.sqrt((i+.35)/count)
+   return use(small[(j+Math.floor(noise(i)*1.45))%4],x+r*rx*Math.cos(a),y+r*ry*Math.sin(a),.73+noise(i+j)*.31)
+  })
+ }).join('')
+ return `<g data-orchard="${days}">${large}${trees}</g>`
+}
+
+const gates={
+ 1:'M1080 459q-6 29 27 57',3:'M1390 761l-16 46',5:'M1452 455q20 41-3 77',
+ 8:'M810 666l-10 48',16:'M811 339l-51 52',21:'M1646 913l27 54',
+ 28:'M1698 352l-6 115',35:'M976 1055l27 78',45:'M604 985l8 65',
+ 60:'M1910 620l140 31',75:'M2188 430l-12 51',100:'M1380 1338l23 70',
+ 125:'M776 1254l-11 56',150:'M-185 759l49 72',180:'M1314 1078l-10 34',
+ 215:'M2540 945l4 55',250:'M1910 1145l9 46',300:'M-415 1305l12 58',
+ 375:'M2078 922l3 79',450:'M1925 1984l-6 64',550:'M2745 485l6 67',
+ 675:'M920 2370l-17 42',825:'M2900 1800l-26 55',1000:'M-685 579l-2 43'
 }
 export function plot({x,y,goal},built){
- const side=goal%2?-1:1
- const outside=x+side*85
- return `<g>
- ${built?`<path fill="#e9c784" opacity=".76" d="M${x-110} ${y-1}q14-105 127-90t87 104q-111 33-214-14"/><path d="M${x} ${y}q-17 39 17 76" stroke="#ffdd9b" stroke-width="26" fill="none"/>`:
- (goal===12?'':meadow(x,y,goal))}
- ${goal%4!==0?use('cypress',outside,y-82,.73+noise(goal)*.62)+use('cypress',outside-side*22,y-78,.55+noise(goal)*.31):''}
- ${use('bush',outside,y+9,.7+noise(goal)*.4)}
- ${use('flowers',x-side*64-25,y+26,.7)}
- ${goal%3===0?stone(x+24,y+15,72):''}</g>`
+ if(goal===12)return ''
+ const side=goal%2?1:-1
+ return built?`<ellipse cx="${x}" cy="${y-15}" rx="108" ry="43" fill="#edc477" opacity=".62"/>${outline(gates[goal],'#f6d696',22)}
+ ${use('bush',x+96*side,y+4,.71)}${use('flowers',x-69*side-19,y+18,.76)}`:
+ `${goal%3===1?slope(x,y-54,161,84,goal%37-15,goal===1?'lavender':'honey',5):grove(x,y-38,65,44,goal%4+2,['gold','fig','olive'],.64)}
+ ${use('flowers',x-23,y-3,.65)}`
 }
-const banks=repeat(17,i=>use('bush',473+noise(i)*26,302+i*85,.65)+use('cypress',288+noise(i)*18,362+i*85,.45+noise(i+6)*.49))
-
-export const terrain=()=>landscape
-
-
-const terraces=`<g>
-${repeat(7,i=>`<g transform="translate(${[480,711,951,1265,1527,1790,2082][i]} ${275+Math.sin(i)*12}) scale(${i===3?1.13:1} .86)">
- <path d="M0 3Q72-47 198-4L217 62Q87 27 0 71Z" fill="#9aab51"/>
- ${repeat(4,j=>`<path d="M4 ${j*16+8}Q90 ${j*16-34} ${195+j*5} ${j*16+7}" fill="none" stroke="#5f7638" stroke-width="11"/><path d="M3 ${j*16+4}Q90 ${j*16-38} ${195+j*5} ${j*16+3}" fill="none" stroke="#d3cb58" stroke-width="5" stroke-dasharray="10 5"/>`)}
- <path d="M0 72Q91 25 217 67" stroke="#ac7741" stroke-width="12" fill="none"/><path d="M0 67Q91 20 217 62" stroke="#ffde8e" stroke-width="6" fill="none" stroke-dasharray="11 2"/>
- </g>`)}
-</g>`
-
-const fence=(x,y,width,slant)=>`<g transform="translate(${x} ${y}) skewY(${slant})">
- <path d="M0-14h${width}M0-28h${width}" stroke="#82452c" stroke-width="7"/>
- <path d="M0-16h${width}M0-30h${width}" stroke="#ebb169" stroke-width="2"/>
- ${repeat(4,i=>`<path d="M${width*i/3} 0v-36" stroke="#864927" stroke-width="9"/><path d="M${width*i/3-2} -2v-34" stroke="#ce8c46" stroke-width="4"/>`)}
- </g>`
-const details=`
-<g fill="#b28648" opacity=".32">
- ${repeat(210,i=>`<ellipse cx="${~~(noise(i)*1900)+490}" cy="${522+i%4*300+~~(noise(i*3)*27)}" rx="${3+i%9}" ry="${i%3+1}"/>`)}
-</g>
-${[[741,480,96,-2],[979,486,69,6],[1314,491,99,-4],[1583,487,79,-3],[792,788,92,-5],[1584,788,130,2],[976,1092,83,4],[1835,1379,140,-3],[2144,784,90,4],[561,1372,98,3]].map(p=>fence(...p)).join('')}
-${repeat(9,i=>use('bush',498+225*i,886+noise(i)*32,.7+noise(i+77)*.72)+use('flowers',509+i*225,908+noise(i)*30,.77))}
-${[[726,980],[743,954],[1220,978],[1291,932],[1499,957],[1724,908],[1863,967],[2025,924],[2330,991],[497,1290],[1555,1375],[2290,1331],[505,427],[718,729],[1771,427],[658,1329],[85,1639],[248,1682],[181,1723],[39,1760]].map(([x,y],i)=>use(i%3===0?'fruit':'olive',x,y,.72+noise(i)*.68)+use('bush',x-25,y+7,.95)).join('')}
-<g transform="translate(1062 787)">
- <ellipse rx="32" ry="6" fill="#754823" opacity=".34"/>
- <path d="M-31-29H31L22 0H-21Z" fill="#cb8041" stroke="#7a4827" stroke-width="3"/>
- <path d="M-28-22H29M-26-14H25M-24-5H23" stroke="#ffce79" stroke-width="4"/>
- ${repeat(18,i=>`<circle cx="${i%6*9-23}" cy="-${26+Math.floor(i/6)*7+~~(noise(i)*4)}" r="5.3" fill="${i%2?'#673c59':'#502e4d'}" stroke="#b47792" stroke-width="1"/>`)}
- <path d="M0-41q-11-14-29-9q14 14 29 9q10-16 19-15q-1 14-19 15" fill="#54853d"/>
-</g>
-${use('flowers',1002,792,.65)}
-${use('bush',1231,769,.61)}
-${use('bush',1193,785,.47)}
+const edge=`${use('fruit',987,690,.89)}${use('bush',966,693,.69)}
+ ${use('flowers',944,703,.67)}${use('flowers',1187,806,.5)}
+ ${use('rocks',1013,885,.41)}${use('flowers',1042,901,.85)}
+ ${use('poppy',1135,916,.8)}${use('bush',1265,660,.69)}
+ ${use('bush',954,910,.97)}
+ ${use('cypress',1272,673,.7)}
+ ${repeat(15,i=>use('poppy',971+noise(i)*42,733+i*4,.28+noise(i+200)*.41))}
+ ${repeat(33,i=>`<ellipse cx="${960+~~(noise(i)*285)}" cy="${838+~~(noise(i+62)*38)}" rx="${i%4+1}" ry="1.5" opacity=".35" fill="#ab7741"/>`)}
 `
-const landscape=definitions+sky+terraces+paths+water+fields+banks+details
+const crossings=outline('M2874 1856Q2775 1874 2760 1956T2680 2053','#f3c170',24)+
+ use('rocks',2643,2047,.94)+use('bush',2653,2024,.78)+bridge(372,682,9,153)+bridge(421,1278,-18,200)+dock(517,986,87)+dock(1925,2050,-4)+dock(2680,2053,-33)
+
+// Sandstone shelves follow the peninsula, with light on their upper faces.
+function shelf(x,y,w,h,angle,shade='cliff'){
+ const shape='M-164-30L-109-63L-64-53L-18-72L53-65L99-43L160-32L127 20L37 46L-28 39L-65 56L-131 29Z'
+ return `<g transform="translate(${x} ${y}) rotate(${angle}) scale(${w/324} ${h/160})">
+ <path d="M-164-30L-131 29L-65 56L-28 39L37 46L127 20L160-32L143 59L109 83L41 86L8 103L-36 85L-72 97L-150 55Z" fill="url(#land-${shade})" stroke="#864a35" stroke-width="3"/>
+ <path d="M-164-30l33 59 28 13 4 33-41-22ZM-72 95l10-45 27-8 18 51-19-8ZM37 46l90-26-12 41-48 5-6 15-20 4Z" fill="#582f3c" opacity=".37"/>
+ <path d="M-139 32l8 15 2-18 12 7-6 18 20 3-28 1ZM-85 41l18 10-9 31ZM17 43l14 1 4 28-6-5-7 20ZM121 24l9-2-7 29Z" fill="#ffdf97"/>
+ <path d="${shape}" stroke="#e9b974" stroke-width="8" fill="url(#land-oliveTop)"/>
+ <path d="M-145-27L-86-47L-99-34L-45-37L-26-58L54-54L89-38L-19-32L-60-11L-99-19Z" fill="#dce46c" opacity=".6"/>
+ <path d="M-112 79l43 25 23-12m22 11 43 9 47-18 69-6" fill="none" stroke="#ecfdf0" stroke-width="6"/>
+ </g>`
+}
+const shore=`<defs><linearGradient id="land-tide" x2="0" y2="1"><stop stop-color="#216b86"/><stop offset=".68" stop-color="#20979e"/><stop offset="1" stop-color="#20979e" stop-opacity="0"/></linearGradient>${ramp('oliveTop','b9c957','668f3d')}</defs>
+<path d="M199 1794Q200 1872 155 1918Q240 1968 369 1949Q290 1896 290 1796Z" fill="url(#land-tide)"/>
+${outline('M183 1897Q227 1885 272 1907M248 1921l56 14M309 1905l48 8','white',5,.62)}
+${outline('M-900 1711Q-682 1822-540 1719M-191 1901Q-90 1989 77 1938M579 2430Q895 2644 1283 2554M1518 2049Q1720 2282 2053 2200M2690 2240Q2932 2325 3203 2047','#efffde',4,.55)}
+${[[-747,1617,326,151,12],[-485,1565,210,118,-16],[464,1811,208,137,25],
+ [537,2198,205,107,77],[747,2427,318,105,17],[1050,2472,248,93,-5],[1440,2290,276,114,-58],
+ [1645,1981,190,131,32],[2056,2070,251,83,-26],[2538,1983,244,87,44],[2896,2085,366,150,-12],[3181,1937,261,126,-37]
+].map(p=>shelf(...p)).join('')}
+${[[-288,1637],[-161,1757],[408,1817],[561,1973],[541,2043],[692,2396],[842,2458],[1109,2446],[1495,2085],[1777,2074],[1994,2093],[2230,1948],[2477,1935],[2624,2036],[2822,2088],[3208,1881]].map(([x,y],i)=>use('rocks',x,y,1+noise(i))+use('bush',x-24,y-19,.95)).join('')}
+${[[26,2335,295,139,-8],[-215,2391,126,89,8],[324,2629,193,113,24],[2073,2703,418,167,-11],[2280,2591,141,126,-18],[2471,2802,182,93,3],[3155,2434,249,176,-20],[-816,2745,365,191,14]].map(([x,y,w,h,r],i)=>`<ellipse cx="${x}" cy="${y+50}" rx="${w*.67}" ry="${h*.53}" fill="#68cebf" opacity=".55"/>${shelf(x,y,w,h,r,i%3?'chalk':'cliff')}${use('rocks',x-30,y,1)}${use('bush',x+15,y,.9)}${i%2?'':use('palm',x,y,1.17)+use('palm',x+42,y+5,.77)}`).join('')}
+<g transform="translate(2070 2705)">
+ <ellipse cx="29" cy="1" rx="107" ry="22" fill="#46372d" opacity=".42"/>
+ <path d="M-54 0L-31-201H31L54 0Q2 14-54 0" stroke="#603e34" stroke-width="4" fill="#ffefca"/>
+ <path fill="#bc4f31" d="M-36-153Q0-144 36-153L42-101Q0-89-42-101ZM-51-42Q0-31 51-42L54-2Q0 9-54-2Z"/>
+ <path d="M2-200H31L54 0L13 6Z" fill="#6e3730" opacity=".33"/>
+ <path d="M-17 6V-26A14 14 0 0 1 11-26V6Z" fill="#362934" stroke="#db8a4b" stroke-width="4"/>
+ <path d="M-43-201H43L41-185Q0-177-41-185ZM-34-245L0-278L34-245Z" fill="#99442e" stroke="#64322c" stroke-width="5"/>
+ <path d="M-26-244H26V-202H-26Z" fill="#ffcb4e" stroke="#623e35" stroke-width="5"/>
+ <circle cy="-221" r="55" fill="url(#land-glow)"/><path d="M-10-245V-201M12-245V-201M0-276V-301" stroke="#562f2b" stroke-width="5"/>
+ </g>`
+
+// Stone escarpments, stepped hills and scattered wildflower banks soften
+// the edges of parcels. They remain in place as the map reveals more land.
+function ridge(x,y,scale,turn){
+ return `<g transform="translate(${x} ${y}) rotate(${turn}) scale(${scale})">
+ <path d="M-180-20L-124-30L-49-12L71-64L154-20L186-21L158 17L122 22L47-4L-56 37L-125 11L-173 20Z" fill="url(#land-cliff)" stroke="#94613a" stroke-width="2"/>
+ <path d="M-124-30L-118 12L-92 26L-95 8L-61 27L-46-10ZM-24-19L-11 22L8 13L-3-25ZM71-64L52-5L94 15L92-39ZM140-25L123 23L143 1Z" fill="#955538"/>
+ <path d="M-180-20L-124-30L-49-12L71-64L154-20L186-21L138-49L53-91L-55-35L-134-56Z" fill="#b6c445"/>
+ ${outline('M-180-20L-124-30L-49-12L71-64L154-20L186-21','#ffe392',6)}
+ ${use('rocks',-54,41,.9)}${use('bush',42,8,1.2)}${use('flowers',98,36,.82)}</g>`
+}
+const terrainDetail=`
+${[[-729,518,.87,14],[-346,700,.66,-26],[0,516,.57,29],[734,397,.46,-16],[1650,479,.45,-17],[2274,532,.74,11],[2696,365,1.11,11],[3024,909,.88,-4],[2756,1604,.74,14],[2199,1505,.88,-9],[923,1544,.51,17],[150,1588,.63,-8],[1323,1660,.52,-12],[1910,718,.42,13]].map(p=>ridge(...p)).join('')}
+${[[726,782],[873,684],[940,764],[1023,587],[1249,580],[1319,776],[1386,659],[1494,600],[1106,977],[1356,959],[545,777],[910,1154],[1181,1274],[1365,1210],[1596,1197],[1981,1254],[2100,613],[2273,822],[2296,1037],[2401,1472],[2423,1656],[2201,1830],[1851,1483],[1701,1606],[1112,1794],[609,1144],[595,1807],[58,567],[-290,775],[-574,1183],[-758,574],[363,702],[582,515],[1121,2312],[814,1953],[3051,1840],[3000,585],[2809,1002]].map(([x,y],i)=>use('bush',x,y,.6+noise(i)*.62)+use('flowers',x-18,y+8,.62+noise(i+6)*.6)).join('')}
+${[[448,554],[479,491],[312,556],[290,732],[104,805],[146,1020],[62,1112],[141,1196],[354,1177],[404,1042],[498,881],[424,787],[326,1481],[214,1588],[426,1558]].map(([x,y],i)=>use('rocks',x,y,.61+noise(i)*.83)).join('')}
+`
+const landscape=definitions+water+sky+shore+fields+terrainDetail+lanes+crossings+woods+edge
+export const terrain=()=>landscape
