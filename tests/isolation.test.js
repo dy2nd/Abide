@@ -21,6 +21,8 @@ test('database isolates two members, rejects stale writes and cascades deletion'
  const save=(id,v)=>query(`select public.abide_save('${id}',${v},'{"cards":[{"ref":"private"}],"days":["2025-01-01"]}',true,true) as result`)
  await db.exec('set role anon')
  await assert.rejects(get(a))
+ await assert.rejects(query(`select public.abide_delete('${a}',0)`))
+ await assert.rejects(query('select * from public.abide_libraries'))
  await login(a)
  assert.equal((await get(a))[0].timezone,'America/Denver')
  assert.equal((await save(a,0))[0].result.revision,1)

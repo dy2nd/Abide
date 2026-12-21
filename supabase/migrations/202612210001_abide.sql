@@ -57,7 +57,12 @@ begin
   return jsonb_build_object('revision',expected_revision+1,'days',practice_days);
 end $$;
 
-create function public.abide_delete(expected_id uuid, expected_revision bigint)
+-- Restrict privileged deletion to the current Auth user. Only the invoker
+-- wrapper belongs to the PostgREST-exposed schema.
+create schema if not exists abide_private;
+revoke all on schema abide_private from public,anon;
+grant usage on schema abide_private to authenticated;
+create function abide_private.remove_self(expected_id uuid, expected_revision bigint)
 returns boolean language plpgsql security definer set search_path = '' as $$
 begin
   if auth.uid() is null or expected_id is distinct from auth.uid() then raise insufficient_privilege; end if;
@@ -66,5 +71,12 @@ begin
   delete from auth.users where id=auth.uid();
   return found;
 end $$;
+revoke all on function abide_private.remove_self(uuid,bigint) from public,anon;
+grant execute on function abide_private.remove_self(uuid,bigint) to authenticated;
+
+create function public.abide_delete(expected_id uuid, expected_revision bigint)
+returns boolean language sql security invoker set search_path = '' as $$
+  select abide_private.remove_self(expected_id,expected_revision);
+$$;
 revoke all on function public.abide_library(uuid,text), public.abide_save(uuid,bigint,jsonb,boolean,boolean), public.abide_delete(uuid,bigint) from public,anon;
 grant execute on function public.abide_library(uuid,text), public.abide_save(uuid,bigint,jsonb,boolean,boolean), public.abide_delete(uuid,bigint) to authenticated;
