@@ -2,8 +2,16 @@ import {createClient} from '@supabase/supabase-js'
 
 const url=import.meta.env.VITE_SUPABASE_URL
 const publicKey=import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY
-export const client=url&&publicKey?createClient(url,publicKey,{
- auth:{storageKey:'abide-auth-'+new URL('./',location.href).pathname,detectSessionInUrl:false,flowType:'pkce'}
+// The preview switch only controls the UI. Supabase authenticates every user
+// and enforces row ownership independently of the browser.
+const storageKey='abide-auth-'+new URL('./',location.href).pathname
+const preview=new URLSearchParams(location.search).get('accounts')==='preview'
+const enabled=import.meta.env.VITE_EMAIL_READY==='true'||preview||hasSession()
+function hasSession(){
+ try{return !!localStorage.getItem(storageKey)}catch{return false}
+}
+export const client=enabled&&url&&publicKey?createClient(url,publicKey,{
+ auth:{storageKey,detectSessionInUrl:false,flowType:'pkce'}
 }):null
 
 export async function currentUser(){
@@ -21,6 +29,7 @@ export async function logout(){
 }
 export function emailDialog(dialog){
  dialog('Sign in to Abide',`<form class="signin">
+ ${preview?'<small>Preview · The default email service only delivers to project team members.</small>':''}
  <p>Use your email to save your verses and streak across devices. Your first sign-in creates a free account.</p>
  <label>Email address<input type="email" inputmode="email" autocomplete="email" autocapitalize="none" required maxlength="254" placeholder="you@example.com"></label>
  <small role="status" aria-live="polite"></small>

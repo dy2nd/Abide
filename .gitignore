@@ -6,3 +6,4 @@ pages/
 
 .env
 .env.*
+!.env.pages
