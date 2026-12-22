@@ -33,15 +33,15 @@ Work in order. An open item can contain implemented pieces awaiting verification
 - [x] Evaluate free web push. Explain the rest day, celebrate milestones, show the next unlock and highlight the daily tree.
 
 ## 7 · Mobile and release quality
-- [x] Check navigation, onboarding, touch targets, type, screen readers, settings, animations, narrow and large screens.
-- [x] Measure and improve loading, offline cache, package size and responsiveness. Improve share previews and installation guidance on Android and iPhone.
+- [x] Check navigation, onboarding, touch targets, type, screen reader labels, settings, animations, narrow and large screens.
+- [x] Check loading, offline cache, package size and responsiveness. Improve share previews and installation guidance on Android and iPhone.
 - [x] Check web updates and signed Android upgrades, one-link sharing, automated regressions and documentation.
 
 ## 8 · Independent audit
 - [x] Exercise each phase in a clean production build and with legacy progress. Return findings for correction and retest.
 
 ## 9 · Release
-- [ ] Match web and APK, verify signing identity, tests, GitHub Actions, live app, shared URL, update metadata and downloaded bytes. Document remaining external checks.
+- [x] Match web and APK, verify signing identity, tests, GitHub Actions, live app, shared URL, update metadata and downloaded bytes. Document remaining external checks.
 
 Deferred by owner preference or pending a new decision — partners, shared streaks, visiting other villages, audio, native iPhone widget and mascot naming. No forced limits or app blocking.
 

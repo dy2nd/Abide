@@ -118,3 +118,9 @@ The prior 2.2 release deployed successfully. Version 4 download bytes and 1,000 
 7. Fixed small-screen celebration interception and keyboard focus after review. Improved share metadata, installation guidance, recommendation variety and font payload. Android APK decreased from 1,895,740 to 1,743,001 bytes. All 14 Node test files passed, as did the 320×568, 390×844 and 768×1024 build smoke tests. Python mobile smoke tests run separately from GitHub CI.
 8. Independent release audit checked all 17 extracted web assets from the signed APK against the installer, then exercised them with the paired web bundle. Mocked web practice produced two learned verses and one day in the Android background job. No blocking failures after corrections. The manager also verified 1,000 extracted study views, offline service-worker reload with a saved bookmark, signing certificate continuity and the local download.
 9. Release candidate code 5. Post-push gates are Actions completion, public metadata, share link, all 1,000 published notes and signed download byte comparison. The external checks in ROADMAP.md remain open.
+
+### 2.3 live verification
+
+[GitHub Actions 51004619870](https://github.com/dy2nd/Abide/actions/runs/51004619870) published b5e7573 successfully. The original URL served the matching production bundle, version 5, identical preview image and byte-identical signed APK. Mobile Chromium verified the original shared URL, mastery, voluntary early review, demotion, reward retention and 1,000 of 1,000 published context panels against the catalog. No real user records were used. Accessibility checks covered names, focus, reduced motion and mobile layout. No real screen reader or device battery measurement was available.
+
+Next external steps are provider configuration with the Google credentials, paired-device acceptance and written distribution rights. The Android installation and notification prompts remain under the phone owner's control.
