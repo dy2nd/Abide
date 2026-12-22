@@ -59,11 +59,12 @@ async function renderLatest(){
    const square=await png(job,false)
    if(job!==latest)continue
    const wide=await png(job,true)
-   if(job===latest&&(!job.canPublish||job.canPublish())){
-    android.publish(square,wide,job.verses,job.days)
-   }
+   if(job!==latest)continue
+   if(job.canPublish&&!job.canPublish()){latest=undefined;continue}
+   android.publish(square,wide,job.verses,job.days)
   }catch{
-   // Preserve the previous widget until progress changes or the next launch.
+   // Keep the last good widget but allow a retry with identical totals.
+   if(latest===job)latest=undefined
    console.warn('Could not refresh the village widget')
   }
  }

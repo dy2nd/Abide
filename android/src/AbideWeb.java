@@ -210,6 +210,19 @@ final class AbideWeb {
     private final class Bridge {
         @JavascriptInterface public boolean openVillageOnStart(){return village.getAndSet(false);}
 
+        @JavascriptInterface public String reminderTime(){
+            return closed || activity == null ? "" : DailyReminder.current(app);
+        }
+
+        @JavascriptInterface public boolean setReminder(String time){
+            return !closed && activity instanceof MainActivity &&
+                    ((MainActivity) activity).setReminder(time);
+        }
+
+        @JavascriptInterface public void practiceToday(boolean done){
+            if(!closed) DailyReminder.practiced(app, done);
+        }
+
         @JavascriptInterface public int currentVersion(){return installedVersion();}
 
         // Only the packaged foreground page can request these fixed actions.
@@ -250,6 +263,11 @@ final class AbideWeb {
                 login().edit().remove("started").apply();
                 return false;
             }
+        }
+
+        @JavascriptInterface public boolean hasSnapshot(int verses,int days){
+            // Foreground pages always seed the widget for the current release.
+            return !closed && activity==null && VillageWidget.hasSnapshot(app,verses,days);
         }
 
         @JavascriptInterface public void publish(String square,String wide,int verses,int days){

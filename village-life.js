@@ -47,6 +47,7 @@ function florist(motion,period){
     wash('#943431','M-11-28Q-9-23-14-13L-8-12L-4-23L-4-11L0-10L5-29Z')+
     shape(ivory,'M2-29H9Q10-22 14-15Q8-11 0-14Z','#ad5434')+
     line(gold,'M-15-14L-2-12M-11-29L8-30',1.8)+
+    line(ivory,'M-13 -16l2 -2 1 2 2 -1 1 2 2 -1 1 2M3 -17l2 -2 2 2 2 -3',1.15)+
     shape('#fcdd87','M-12-39L8-40L5-34Q-4-31-12-39Z')+
     swing(motion,period,'-6 -11 -46;6 -11 -46;-6 -11 -46',
       shape('#5c3027','M-9-50Q-19-48-15-42Q-21-39-17-35Q-22-30-18-27L-22-20Q-13-20-15-28Q-11-30-13-35Q-9-38-11-42Q-6-44-9-50Z')+
@@ -78,6 +79,8 @@ function shepherd(motion,period){
     shape('#347472','M-8-42Q5-46 10-37L14-13Q2-9-13-13L-11-31Z')+
     wash('#224b4d','M-11-35L-5-31L-7-16L-2-24L-2-13L-13-14Z')+
     line('#ffcf68','M-10-16Q-2-14 12-16M4-16L5-35',1.7)+
+    line('#cf7555','M-19 -15l3 -5 2 2 3 -5M-18 -18l3 -5 2 2 2 -5',1.2)+
+    line('#fff3bd','M-8 -18l3 -2 2 2 2 -2 2 2M7 -18l1 -2 2 2')+
     line('#713e24','M-9-28H11',4)+
     shape('#844329','M-11-28H0L-1-20H-10Z')+oval(gold,-5,-25,1.2)+
     shape('#af6740','M-6-56Q7-63 13-56L14-51Q22-47 14-46L12-38L-4-40L-6-46Q-12-47-10-51L-6-50Z')+
@@ -108,6 +111,8 @@ function picker(motion,period){
     curls.map(([x,y])=>oval('#36212a',x,y,5.7)+oval('#643735',x-2,y-2,2.3,1.4)).join('')+
     oval('#cb8154',-7,-40,2.6)+
     shape('#397c76','M-14-49Q-8-56 6-54L8-50Q-6-52-13-46Z')+
+    shape('#28716c','M-11 -50L-21 -53L-18 -48L-24 -45Q-17 -42-11 -50Z')+
+    line('#98d1a6','M-12 -49l-6 3M-8 -52l5 -1',1.25)+
     swing(motion,period,'22 -7 -29;-14 -7 -29;22 -7 -29',
       line('#b86f42','M-7-29L-15-17',5)+oval('#cb8154',-15,-17,3.2)+
       shape('#ffcf68','M-11-33Q-5-34-5-29L-8-23L-16-26Z'))+
@@ -122,6 +127,7 @@ function baker(motion,period){
   return shape('#a94c2c','M-8-40Q-18-34-14-15Q1-12 15-16Q20-42-8-40Z')+
     shape('#fff2ca','M-3-38L6-39Q17-33 17-13L-5-12L-2-28Z','#ae774b')+
     line('#e5c08b','M-1-20Q7-18 11-21L12-16L0-15Z',1.4)+
+    line('#af4a26','M-3 -14l17 -1M11 -30l3 9M12 -26l-3 -1m4 3l2 -3',1.3)+
     shape('#d38a58','M-11-53Q5-62 13-53L15-49Q23-44 15-44Q15-35 3-36Q-11-37-11-53Z')+
     wash('#522824','M-12-51L-2-52L-4-47L-4-40Q-13-41-12-51Z')+
     oval('#e5a577',-5,-45,3.2)+oval('#bf6142',2,-44,3,2)+
@@ -152,6 +158,7 @@ function angler(motion,period){
     shape('#b6462d','M-13-61Q-9-74 5-66L12-58L-11-54Z')+
     line('#fc9d52','M-9-62L-6-65M-4-63L-2-66',1.4)+
     shape('#d65631','M-13-60L10-62L13-57L-13-54Z')+
+    line('#ffbb70','M-9 -58l3 -1 2 2 2 -3 2 2 2 -3 2 2 2 -2 2 1',1.2)+
     swing(motion,period,'-3 -4 -36;4 -4 -36;-3 -4 -36',
       line('#754626','M-33-62L17-27',3)+line('#f0ac4d','M-33-63L17-28',1.1)+
       line(ink,'M-32-61L-27-36M-32-61L-21-36')+
@@ -189,6 +196,7 @@ function reader(motion,period){
     line('#eca959','M-15-13L-5-12L11-13',1.8)+
     shape('#536942','M-14-36Q-9-43 3-41L12-33L6-24L-17-22Z')+
     line('#afbd6e','M-15-25L2-27L-10-35',2)+
+    oval(ink,-3,-31,3.2)+oval(gold,-3,-31,2.5)+oval('#337371',-3,-31,1.4)+
     oval('#77675e',-13,-57,7.7)+oval('#d3b8a3',-15,-59,4)+
     shape('#e4a576','M-5-53Q7-56 12-46L14-42L10-42Q7-35-1-38L-8-46Z')+
     shape('#a6988b','M-9-38Q-20-53-6-59Q7-64 14-51Q9-47 1-53L-5-44L-8-46Z')+
@@ -247,6 +255,19 @@ function walker([,path,cycles,period,phase,size,portrait,x,y], animated) {
   </g>`
 }
 
+// At the end of the grazing motion a butterfly settles beside the lamb.
+// The moving map, paused map and still widget share the opening pose.
+function butterfly(animated){
+  const wing=shape('#377473','M0 0C-4 -11 -13 -11 -8 -3L-6 -1Q-11 5 -4 5L0 1Z',coal,1)+
+    wash('#8ae0c4','M-1 -1Q-8 -12 -8 -6Q-8 -3 -1 -1M-2 1L-7 1Q-6 6 -2 1')+
+    line('#fdf8d9','M-8 -5L-7 -4M-6 3L-5 3',1.25)
+  const flutter=animated?'<animateTransform attributeName="transform" type="scale" values="1 1;.42 1;1 1" dur=".48s" repeatCount="indefinite"/>':''
+  const drift=animated?'<animateMotion path="M0 0C-16 -14 -22 -4 -9 10Q-2 16 -1 19C-8 18 -28 1 0 0" dur="8.1s" keyTimes="0;.35;.47;.76;1" keyPoints="0;.40;.55;.55;1" calcMode="linear" repeatCount="indefinite"/>':''
+  return group('translate(-61 -32) rotate(-14)',
+    '<g>'+drift+'<g>'+flutter+wing+group('scale(-1 1)',wing)+'</g>'+
+    line(coal,'M0 -3V4',2.1)+line(coal,'M0 -2L-2 -7M0 -2L2 -6',.85)+'</g>')
+}
+
 function lamb(animated) {
   const wool='#fff4ce', outline='#865036'
   const hoof=(x,y,far)=>group(`translate(${x} ${y})`,
@@ -298,7 +319,7 @@ function lamb(animated) {
     shape('#be3927','M-18-31L-3-41Q6-29 15-25L9-23L8-17L-10-26Z','#893124',1.25)+
     wash('#ec6030','M-8-32L-3-39L11-26L7-24Z')+
     line('#ffc359','M3-22L6-28M0-24L3-30',1.65)+
-    swing(animated,8.1,'0 10 -23;0 10 -23;-14 10 -23;-45 10 -23;-42 10 -23;-45 10 -23;-43 10 -23;-7 10 -23;0 10 -23',face))
+    swing(animated,8.1,'0 10 -23;0 10 -23;-14 10 -23;-45 10 -23;-42 10 -23;-45 10 -23;-43 10 -23;-7 10 -23;0 10 -23',face)+butterfly(animated))
 }
 
 function flock(animated) {

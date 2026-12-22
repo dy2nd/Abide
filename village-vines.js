@@ -27,6 +27,7 @@ const berryDefs=[
  <g id="vine-bunch${i}">
  <path d="M3-12Q-7-8 1 3L-7 6M0 1L7 5" stroke="#63401c" stroke-width="2.3" fill="none"/>
  ${[[0,23,.91],[-4,18,.96],[4,17,.93],[7,10,1],[-8,10,1],[-2,11,1.13],[0,15,1],[4,9,1],[-6,4,.95],[7,4,1.01],[0,3,1.11],[-3,9,1]].map(([x,y,s],k)=>stamp('berry'+(i===1&&k%4===2?0:i),x,y,s,k%3*14-14)).join('')}
+ <path fill="#fff5dc" opacity=".75" d="M-9 3q1-3 3-2l-2 2ZM-3 1q1-3 3-2l-2 2ZM-6 8q1-3 3-2l-2 2ZM4 3q1-3 3-2l-2 2ZM-7 17q1-3 3-2l-2 2Z"/>
  </g>`).join('')
 
 const definitions=`<defs>
@@ -136,6 +137,8 @@ const ground=`<path d="M968 729Q1011 658 1032 601Q1194 579 1215 613Q1231 642 123
  </g>
  <path d="M1104 754h6m11-1h3m-9 25h4m-9 4h3m15-6h4m-7-17h6m-25-34h2m14-5h3m-9-23h3m10 3h5" stroke="#c58048" stroke-width="1.5" fill="none"/>
  ${each(30,i=>`<ellipse cx="${1119+((i*31)%27)+Math.round(8*Math.cos(i))}" cy="${799+(i*19)%42}" rx="${1+i%4}" ry=".9" fill="${i%3?'#cb8843':'#fff1b2'}" opacity=".75"/>`)}
+ <path fill="#ad662f" d="M1010 691l4-3 6 1-4 3ZM1082 671l7-3 2 3ZM1176 665l2-3 4 3ZM1202 681l6-1 3 3h-10ZM1026 734l6-3 4 3ZM1056 736l4-2 4 3Z"/>
+ <path fill="#fff0a7" d="M1012 689l3-2 5 1-4 2ZM1084 669l4-2 2 2ZM1204 680l4-1 3 2ZM1028 732l5-2 1 2Z"/>
  ${stamp('lavender',1042,632,.7)}${stamp('herbs',1180,615,.81)}
  ${stamp('lavender',1211,656,.94)}
  ${stamp('herbs',1226,668,.6)}
@@ -155,6 +158,8 @@ const props=`<g transform="translate(1068 792)">
  ${each(7,i=>`<path d="M${i*7-21} -21L${i*5-15}-2" stroke="#964418" stroke-width="1.6"/>`)}
  ${each(4,i=>`<path d="M${-24+i*2} ${-22+i*5}q${24-i*2} 8 ${48-i*4} 0" stroke="#f3b350" fill="none" stroke-width="2.8" stroke-dasharray="5 1"/>`)}
  <path d="M-24-23Q0-15 24-23" fill="none" stroke="#ffd075" stroke-width="2.4"/>
+ <path d="M-24 -22L-14 -21L-17 -6L-20 -9L-24 -6L-26 -15Z" fill="#33777a" stroke="#493420" stroke-width="1.2"/>
+ <path d="M-24 -13L-17 -12M-24 -10L-18 -9M-21 -20L-22 -14" stroke="#ffdfa0" stroke-width="1.2"/>
  ${stamp('berry1',22,0,.82)}${stamp('berry0',28,-2,.73)}
  </g>
  <ellipse cx="1033" cy="790" rx="19" ry="4" fill="#6f4220" opacity=".46"/>

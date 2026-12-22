@@ -1,0 +1,96 @@
+"""Offline mobile release smoke tests. Run with Playwright after npm run build."""
+import json
+import shutil
+from pathlib import Path
+from urllib.parse import urlparse
+from playwright.sync_api import sync_playwright
+
+
+def check(browser, width, height, native=False):
+    host = 'appassets.androidplatform.net' if native else 'localhost'
+    page = browser.new_page(viewport=dict(width=width, height=height), is_mobile=True,
+                            has_touch=True, reduced_motion='reduce', service_workers='block')
+    errors = []
+    page.on('pageerror', lambda error: errors.append(str(error)))
+    page.set_default_timeout(9000)
+
+    def serve(route):
+        url = urlparse(route.request.url)
+        if url.hostname == host:
+            path = Path('pages') / (url.path.removeprefix('/Abide/') or 'index.html')
+            assert path.resolve().is_relative_to(Path('pages').resolve())
+            return route.fulfill(path=path)
+        return route.fulfill(json={'external': {'google': False}},
+                             headers={'Access-Control-Allow-Origin': '*'})
+
+    page.route('**/*', serve)
+    if native:
+        page.add_init_script("""window.clock=''
+        window.AbideAndroid={
+            reminderTime:()=>window.clock, setReminder:t=>{window.clock=t; return true},
+            practiceToday:v=>window.practiced=v, publish:()=>{}, clearWidget:()=>{}
+        }""")
+    page.goto('https://' + host + '/Abide/')
+
+    def tap(action):
+        page.locator(f'[data-do="{action}"]:visible').first.tap()
+
+    def fits():
+        assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+
+    def progress():
+        return json.loads(page.evaluate("localStorage.getItem('abide-pages-v1:/Abide/')"))
+
+    page.wait_for_selector('.top .study-link')
+    fits()
+    if native:
+        tap('settings')
+        tap('reminders')
+        page.fill('#reminder', '09:30')
+        page.tap('#schedule')
+        assert page.evaluate("window.clock==='09:30'")
+        page.tap('#cancel-reminder')
+        assert page.evaluate("window.clock===''")
+        tap('close')
+    for i in range(3):
+        tap('flip')
+        tap('right')
+        assert progress()['cards'][0]['n'] == i+1
+        fits()
+    assert len(progress()['mastered']) == 2
+    if native:
+        assert page.evaluate('window.practiced')
+    due = progress()['cards'][0]['due']
+    tap('page:1')
+    tap('flip')
+    tap('right')
+    assert progress()['cards'][0]['due'] == due
+    tap('flip')
+    tap('miss')
+    assert progress()['cards'][0]['n'] == 0
+    assert len(progress()['mastered']) == 2
+    tap('page:3')
+    page.tap('[data-sapling]')
+    assert page.locator('.tree-pin').count() == 1
+    fits()
+    tap('new')
+    page.fill('.find input', 'Jhon 3:16')
+    page.tap('.feed .study-link')
+    assert page.inner_text('#study-ref') == 'John 3:16'
+    page.tap('.context-sheet button')
+    tap('pick:0')
+    assert len(progress()['cards']) == 2
+    page.reload()
+    page.wait_for_selector('.top .study-link')
+    assert len(progress()['cards']) == 2
+    assert not errors, errors
+    page.close()
+    print('Mobile OK', width, height, 'mock Android' if native else 'web')
+
+
+with sync_playwright() as playwright:
+    browser = playwright.chromium.launch(executable_path=shutil.which('chromium') or shutil.which('google-chrome'))
+    check(browser, 320, 568, True)
+    check(browser, 390, 844)
+    check(browser, 768, 1024)
+    browser.close()

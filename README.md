@@ -41,3 +41,13 @@ Guest data is copied only on confirmation. Abide removes the guest copy after a 
 Share https://dy2nd.github.io/Abide/ on every platform. Visitors can practice immediately. Android visitors can tap Get Android app for the home-screen widget. Android handles installation approval. Beginning with 2.1, the Android app checks for a newer release on launch and offers Update Abide when available. Earlier installs need to visit the original link once to upgrade.
 
 For a release affecting the app, increment the Android version code, follow android/README.md to set up signing, and run `npm run release:android` before `npm test` and `npm run build`. Include both files under release/ in the commit. The Pages build checks the source fingerprint and package checksum, then publishes the signed download at Abide.apk and its code at android-version.txt. Neither file enters the offline cache.
+
+## Learning and backup in 2.3
+
+Start with Romans 8:38–39 or add a card. Recall the missing side, reveal it, and rate your answer. Three consecutive correct ratings move a card to Review. Reviews are scheduled after 1, 3, 7, 14, 30, 60 and then 90 calendar days. Extra early practice keeps the due date. A miss sends the card back to Practice while preserving earned landmarks. Older Review cards without a schedule are due immediately.
+
+Discover supports partial references, common book abbreviations and remembered words. Read the [source notes](docs/Study-sources.md) for the study aids. A link preview uses a sample landscape and never includes user progress.
+
+Settings → Move progress lets you copy a private backup. Merge adds missing cards and combines earned rewards while keeping the current library’s settings and scores on duplicates. Replace restores the backup’s library and settings. Keep the code private. Existing signed-in sessions can queue changes during temporary connectivity loss. A fresh launch needs connectivity to verify identity. Keep a separate backup if you see a storage warning or conflict. If another device saved a newer revision, copy the local changes before reloading. Merge missing cards and check scores on duplicates. Clearing site data can erase unsynced changes.
+
+For release checks run npm test and npm run build. With Playwright for Python and Chromium installed, run python tests/mobile.py. It opens disposable mobile profiles with a simulated Android bridge, blocks external services and exercises the built app under /Abide/. See [release constraints](docs/Release-notes.md).

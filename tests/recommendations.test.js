@@ -73,3 +73,9 @@ test('invalid dates and duplicate or unknown suggestions cannot break the feed',
  assert.equal(new Set(result.picks.map(c=>c.id)).size,3)
  assert.deepEqual(Object.values(result.history.seen),Array(3).fill(date(0)))
 })
+test('a second favorite-topic pick can explore a different book',()=>{
+ const pool=['Mark 1:1','Mark 1:2','Mark 1:3','Matthew 1:1','Luke 1:1'].map((ref,id)=>({id,ref,topic:'Hope'}))
+ const {picks}=recommend(pool,[pool[0]],date(0))
+ assert.equal(book(picks[0]),'Mark')
+ assert.notEqual(book(picks[1]),'Mark')
+})

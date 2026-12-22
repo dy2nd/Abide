@@ -41,10 +41,11 @@ export function villageSnapshot(verses,trees){
 
 function draw(snapshot,box,animated){
  const {verses,trees}=snapshot
+ const bounds=growth(verses)
  const sites=landmarks.filter(p=>p.goal<=verses)
  const buildings=sites.map(({goal,name,x,y})=>
   `<g transform="translate(${x} ${y})" data-site="${goal}"><title>${name}</title>${property(goal)}</g>`).join('')
- return `<svg class="valley" xmlns="http://www.w3.org/2000/svg" viewBox="${box}" role="img" aria-label="The vineyard valley with ${sites.length} landmarks and ${trees} daily trees" stroke-width="1" stroke-linecap="round" stroke-linejoin="round">${terrain()}${landmarks.map(p=>plot(p,verses>=p.goal)).join('')}${vines(verses)}${orchard(trees)}${buildings}${life(verses,animated)}</svg>`
+ return `<svg class="valley" xmlns="http://www.w3.org/2000/svg" viewBox="${box}" role="img" aria-label="The vineyard valley with ${sites.length} landmarks and ${trees} daily trees" stroke-width="1" stroke-linecap="round" stroke-linejoin="round">${terrain()}${landmarks.filter(p=>p.x>=bounds.x-240&&p.x<=bounds.x+bounds.width+240&&p.y>=bounds.y-240&&p.y<=bounds.y+bounds.height+240).map(p=>plot(p,verses>=p.goal)).join('')}${vines(verses)}${orchard(trees,bounds)}${buildings}${life(verses,animated)}</svg>`
 }
 
 // One opening frame, then one nested region for every earned property.

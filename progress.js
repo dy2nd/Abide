@@ -1,3 +1,4 @@
+import {readSchedule} from './learning.js'
 import counts,{omitted} from './counts.js'
 
 // Streaks use one calendar per account, independent of the device's current zone.
@@ -71,10 +72,10 @@ export function addMastery(mastered,reference){
 export function cleanProgress(data){
  if(!Array.isArray(data.cards)||typeof data.reverse!=='boolean')throw Error('Invalid library')
  const ids=new Set()
- const cards=data.cards.map(({id,n,ref,words,star})=>{
+ const cards=data.cards.map(({id,n,ref,words,star,due,level})=>{
   if(!Number.isSafeInteger(id)||id<0||ids.has(id)||![0,1,2,3].includes(n)||typeof ref!=='string'||!ref.trim()||ref.length>60||typeof words!=='string'||!words.trim()||words.length>1500)throw Error('Invalid card')
   ids.add(id)
-  return {id,n,ref,words,star:!!star}
+  return {id,n,ref,words,star:!!star,...readSchedule(n,due,level)}
  })
  const history=data.mastered===undefined?[]:data.mastered
  if(!Array.isArray(history)||history.length>32000)throw Error('Invalid mastery history')
@@ -85,4 +86,26 @@ export function cleanProgress(data){
  }
  for(const card of cards)if(card.n===3)addMastery(mastered,card.ref)
  return {cards,mastered:[...mastered],days:dayList(data.days),reverse:data.reverse,alternate:data.alternate!==false,romansAdded:true,last:ids.has(data.last)?data.last:undefined}
+}
+
+// Conservative restore. Keep the current queue, scores and settings when
+// references overlap. An older personal card may reuse a new catalog ID.
+export function mergeBackup(current,incoming){
+ const state=cleanProgress(current),backup=cleanProgress(incoming)
+ const key=c=>normalize(canonicalReference(c.ref)||c.ref)
+ const refs=new Set(state.cards.map(key)),ids=new Set(state.cards.map(c=>c.id))
+ let free=1000
+ for(const card of backup.cards){
+  if(refs.has(key(card)))continue
+  if(ids.has(card.id)){
+   while(ids.has(free))free++
+   card.id=free++
+  }
+  state.cards.push(card)
+  ids.add(card.id)
+  refs.add(key(card))
+ }
+ state.days=dayList([...new Set([...state.days,...backup.days])])
+ state.mastered=[...new Set([...state.mastered,...backup.mastered])]
+ return state
 }

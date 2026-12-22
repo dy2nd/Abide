@@ -18,3 +18,9 @@ Use Node 24 with npm ci, JDK 21, zip and the Android SDK with platform 35 and bu
 ## Device acceptance test
 
 Install on a clean test device and check launcher pinning and manual addition. Check cold and warm taps, resize, then rotate and reboot. Verify one new tree after the first practice day, no extra tree after a second rating that day and a new property after mastery. Confirm that importing a test backup refreshes both layouts offline. Install a signed update over an existing copy and confirm progress survives.
+
+## 2.3 changes
+
+Settings → Daily reminder schedules one local, inexact notification at your chosen phone time. Confirm notification access when asked. Turn off cancels it. Practice recorded on this phone, including received sync updates, suppresses the alert for that day. The preference belongs to the installation. No account, paid service, exact alarm permission or network is needed. A phone that has not received practice from another device can still notify. Reboot and time changes reschedule the alarm. Android may delay or prevent delivery.
+
+The foreground app retries failed network saves and protects pending changes through reload where local storage is available. Background widget checks skip profiles with pending edits and reuse unchanged snapshots from the current release. Real launcher and notification checks still require Android hardware.

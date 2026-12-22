@@ -21,6 +21,10 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test
+      - name: Check Android reminder calendar
+        run: |
+          javac -d "$RUNNER_TEMP" android/src/ReminderSchedule.java android/tests/ReminderScheduleTest.java
+          java -cp "$RUNNER_TEMP" app.abide.vineyard.ReminderScheduleTest
       - run: npm run build:pages
       - uses: actions/upload-pages-artifact@v3
         with:

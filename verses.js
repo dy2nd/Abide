@@ -2714,7 +2714,7 @@ export default [
  {
   "id": 452,
   "ref": "1 Peter 5:10",
-  "topic": "Healing",
+  "topic": "Perseverance",
   "n": 0
  },
  {
@@ -2828,7 +2828,7 @@ export default [
  {
   "id": 471,
   "ref": "Revelation 1:8",
-  "topic": "Jesus",
+  "topic": "Worship",
   "n": 0
  },
  {
@@ -3416,7 +3416,7 @@ export default [
  {
   "id": 569,
   "ref": "2 Corinthians 7:10",
-  "topic": "Grief",
+  "topic": "Renewal",
   "n": 0
  },
  {
@@ -4364,7 +4364,7 @@ export default [
  {
   "id": 727,
   "ref": "1 John 1:5",
-  "topic": "Jesus",
+  "topic": "Character",
   "n": 0
  },
  {

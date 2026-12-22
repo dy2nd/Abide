@@ -40,6 +40,24 @@ public final class VillageWidget extends AppWidgetProvider {
         return new AtomicFile(new File(context.getNoBackupFilesDir(), "village-widget.bin"));
     }
 
+    // Read just the headers from the background JS bridge thread. The APK
+    // may contain new artwork even when the user has not practiced since.
+    static synchronized boolean hasSnapshot(Context context, int verses, int days) {
+        AtomicFile file = cache(context);
+        try (DataInputStream in = new DataInputStream(file.openRead())) {
+            long installed = context.getPackageManager()
+                    .getPackageInfo(context.getPackageName(), 0).lastUpdateTime;
+            if (file.getBaseFile().lastModified() < installed || in.readInt() != VERSION
+                    || in.readInt() != verses || in.readInt() != days) return false;
+            int square = in.readInt();
+            if (square <= 0 || square > 8 * 1024 * 1024 || in.skipBytes(square) != square) return false;
+            int wide = in.readInt();
+            return wide > 0 && wide <= 8 * 1024 * 1024 && in.available() == wide;
+        } catch (IOException | android.content.pm.PackageManager.NameNotFoundException error) {
+            return false;
+        }
+    }
+
     // Called on a worker thread. The caller retains ownership of both bitmaps.
     public static synchronized void publish(Context context, Bitmap square, Bitmap wide,
                                             int verses, int days) {
@@ -126,6 +144,7 @@ public final class VillageWidget extends AppWidgetProvider {
             Bitmap wide = readImage(in);
             update(context, manager, ids, square, wide, verses, days);
         } catch (IOException error) {
+            cache(context).delete();
             // Empty or damaged cache. The starter layout still opens the village.
             update(context, manager, ids, null, null, 0, 0);
         }
@@ -154,7 +173,9 @@ public final class VillageWidget extends AppWidgetProvider {
                     int height = Math.max(1, options.getInt(landscape
                             ? AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT
                             : AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 180) - 42);
-                    Bitmap art = width >= height * 1.45f ? wide : square;
+                    // Pick the aspect ratio that fills more of the available
+                    // area without cropping the newest property on resize.
+                    Bitmap art = (double) width * width >= 2d * height * height ? wide : square;
                     views.setImageViewBitmap(R.id.village_art,
                             rounded(art, width, height, context.getResources().getDisplayMetrics()));
                     views.setViewVisibility(R.id.village_start, View.GONE);

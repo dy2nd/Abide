@@ -1,16 +1,20 @@
+import {reminderOption,reminders} from './reminders.js'
+import {searchFor} from './search.js'
+import {rate,practiceRound,earliestReview,isDue,reviewStatus} from './learning.js'
 import {studyNote} from './context.js'
 import './context.css'
 import apkManifest from './android/AndroidManifest.xml?raw'
 import {recommend,recommendationKey} from './recommendations.js'
 import {client,googleAvailable,finishGoogle,googleDialog,logout} from './auth.js'
 import {requestAccount,libraryFor,writer} from './account.js'
-import {calendarDay,countStreak,dayList,cleanProgress,normalize,canonicalReference,addMastery} from './progress.js'
+import {mergeBackup,calendarDay,countStreak,dayList,cleanProgress,normalize,canonicalReference,addMastery} from './progress.js'
 import '@fontsource-variable/dm-sans'
-import '@fontsource/lora/600.css'
+import '@fontsource/lora/latin-600.css'
 import './style.css'
 import references from './verses'
 import niv from './niv-catalog.json'
 import counts from './counts.js'
+import {landmarks} from './village.js'
 import {village,mountVillage} from './village-controls.js'
 import {runWidgetRefresh} from './widget-refresh.js'
 import {android,updateWidget,clearWidget,widgetGeneration} from './android-widget.js'
@@ -44,23 +48,40 @@ let state
 let page=0,id,back=false,filter=false,timer
 const tabs=['Practice','Review','My verses','Village']
 const queue=()=>state.cards.filter(c=>(c.n===3)===(page===1))
-const current=()=>queue().find(c=>c.id===id)||queue()[0]
+let nextPractice=practiceRound()
+function current(){
+ const list=queue()
+ return list.find(c=>c.id===id)||(page===1?earliestReview(list):list[0])
+}
 function available(){
  const refs=new Set(state.cards.map(v=>refKey(v.ref)))
  return catalog.filter(c=>!refs.has(normalize(c.ref)))
+}
+function celebrate(message,rewards){
+ const bar=$('aside')
+ clearTimeout(timer)
+ bar.innerHTML='<div>'+esc(message)+'</div><div class="earned">'+icon('sprout')+esc(rewards.join(' · '))+'</div>'
+ timer=setTimeout(()=>bar.replaceChildren(),2700)
 }
 function toast(msg){
  clearTimeout(timer);$('aside').textContent=msg;timer=setTimeout(()=>$('aside').textContent='',2800)
 }
 let account,sync,oldLibrary,syncStatus='saved',importing=false,checking=false
-const feedback={saving:'Saving…',saved:'Synced',offline:'Changes not saved. Check your connection.',conflict:'Another device saved changes. Your changes are not synced.',session:'Sign-in changed. Reload to continue.'}
+const feedback={saving:'Saving…',saved:'Synced',
+ offline:'Changes saved on this device. Abide will retry syncing automatically.',
+ unsaved:'Storage unavailable. Copy progress before leaving this screen.',
+ conflict:'Another device saved changes. Copy your changes before reloading.',
+ otherTab:'Another tab has pending edits. Copy your changes before reloading.',
+ rejected:'The server could not save this library. Copy progress before reloading.',
+ invalid:'Pending changes could not be read. Reload to discard the damaged copy.',
+ session:'Your session expired. Copy progress before reloading.'}
 function status(value){
  syncStatus=value
  const banner=$('#sync')
  const label=$('#status')
  if(label)label.textContent=feedback[value]
  banner.hidden=['saved','saving'].includes(value)
- banner.innerHTML=banner.hidden?'':feedback[value]+' '+(value==='offline'?btn('retry','Retry','Retry'):btn('reload','Reload','Reload'))+' '+btn('transfer','Back up changes','Copy progress')
+ banner.innerHTML=banner.hidden?'':feedback[value]+' '+(['offline','unsaved'].includes(value)?btn('retry','Retry','Retry'):btn('reload','Reload','Reload'))+' '+btn('transfer','Back up changes','Copy progress')
 }
 function save(rated=false,importDays=false){
  if(!account){
@@ -169,6 +190,11 @@ async function start(){
     toast('Progress imported')
    }
   })
+  const recovered=sync.resume()
+  if(recovered){
+   state=recovered
+   sync.retry()
+  }
   try{
    originalGuest=localStorage.getItem(key)
    if(originalGuest){
@@ -179,7 +205,7 @@ async function start(){
  }
  id=state.last
  render()
- if(oldLibrary)claim()
+ if(oldLibrary&&!sync.dirty())claim()
  if(notice)dialog('Google sign-in','<p>'+esc(notice)+'</p>')
  if(android){
   window.refreshAbideWidget=async()=>{
@@ -205,6 +231,7 @@ async function start(){
  client?.auth.onAuthStateChange((event,session)=>{
   if(event==='INITIAL_SESSION')return
   if((session?.user.id||null)!==(account?.id||null)){
+   sync?.stop()
    sync=null
    clearWidget()
    modal.close()
@@ -238,7 +265,11 @@ window.addEventListener('storage',event=>{
 async function refresh(){
  refreshDay()
  if(!account){refreshGuest();return checkGoogle()}
- if(checking||!sync||sync.dirty())return
+ if(checking||!sync)return
+ if(sync.dirty()){
+  if(navigator.onLine)sync.retry()
+  return
+ }
  checking=true
  try{
   const latest=await requestAccount()
@@ -257,7 +288,7 @@ setInterval(()=>{
  if(account&&!document.hidden&&!document.querySelector('dialog[open]'))refresh()
 },60000)
 window.addEventListener('online',()=>{
- if(syncStatus==='offline'&&sync)sync.retry()
+ if(sync?.dirty())sync.retry()
  else refresh()
 })
 window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()})
@@ -296,10 +327,9 @@ function openContext(card){
  <h3>Who wrote it?</h3><p>${esc(writer)}</p>
  <h3>Who was it for, and why?</h3><p>${esc(audience)}</p>
  ${background===reading?'':link('Explore',background)}
- <details><summary>About these notes</summary><p>The explanations are study aids. Only the passage labeled NIV is Scripture quoted from the New International Version. Reading links open Bible Gateway. Traditional attributions and scholarly debates are identified where relevant.</p></details>
+ <details><summary>About these notes</summary><p>The explanations are study aids. Only the passage labeled NIV is Scripture quoted from the New International Version. Reading links open Bible Gateway. Names like Paul and Peter can refer to the voice of a letter. The writer section describes disputed authorship.</p></details>
  </div>`
  const pane=overlay('context-sheet',body)
- pane.setAttribute('aria-labelledby','study-ref')
  pane.querySelector('button').onclick=()=>pane.close()
 }
 function pickButton(c,added){
@@ -332,9 +362,9 @@ function recs(keep){
  return `<div class="recs">${dailyCards.map(c=>passage(c)).join('')}</div>`
 }
 function matches(pool,topic,query,book='',order='book'){
- const term=normalize(query)
- return pool.filter(c=>(!topic||c.topic===topic)&&(!book||bookOf(c)===book)&&
-  (!term||[c.ref,c.words,c.topic].some(s=>normalize(s).includes(term))))
+ const subset=pool.filter(c=>(!topic||c.topic===topic)&&(!book||bookOf(c)===book))
+ const exact=subset.filter(searchFor(query,false))
+ return (exact.length?exact:subset.filter(searchFor(query)))
   .sort((a,b)=>(order==='topic'&&a.topic.localeCompare(b.topic))||bibleOrder(a,b))
 }
 function browse(){
@@ -376,29 +406,41 @@ function browse(){
 }
 function study(){
  const cards=queue(),c=current()
+ const reviewReady=!page&&!c&&state.cards.some(v=>isDue(v,displayedDay))
  if(!c&&!page&&!state.cards.length)return `<div class="card welcome" style="background-image:url('./0.webp')"><div><h2>Start with a verse</h2><p>Read a passage and tap + to practice it. ${account?'Abide saves your progress to your account.':android?'Abide remembers your progress in this app.':'Abide remembers your progress in this browser.'}</p>${btn('more','Browse verses',icon('compass')+'Browse verses','reveal')}</div></div>${quickActions()}`
- if(!c)return `<section class="empty">${icon(page?'rotate-ccw':'book-open')}<h2>${page?'No verses to review yet':'Your practice queue is clear'}</h2><p>${page?'Get a verse right three times in a row to move it here.':'Add a verse or revisit a memorized one in Review.'}</p>${btn(page?'page:0':'new',page?'Practice':'Add verse',page?'Go to practice':'Add verse','primary')}</section>${page===0?quickActions():''}`
+ if(!c)return `<section class="empty">${icon(page?'rotate-ccw':'book-open')}<h2>${page?'No verses to review yet':'Practice complete!'}</h2><p>${page?'Get a verse right three times in a row to move it here. Your first review is the next day.':'Your cards are in Review. Revisit them anytime or add a new verse.'}</p>${reviewReady?btn('page:1','Start reviews','Start reviews','primary'):btn(page?'page:0':'new',page?'Practice':'Add verse',page?'Go to practice':'Add verse','primary')}</section>${page===0?quickActions():''}`
  const showWords=state.reverse!==back
+ const dateFormat=page===1?new Intl.DateTimeFormat('en',{month:'short',day:'numeric',timeZone:'UTC'}):null
  return `<div class="study"><div class="deck">
  <div class="card ${back?'back':''} ${showWords?'words':''}" style="background-image:url('./${c.id%5}.webp')">
  <div class="top"><span>NIV</span>${contextButton(c,'saved-study')}${btn('bookmark',c.star?'Remove bookmark':'Bookmark verse',icon('bookmark'),c.star?'marked':'')}</div>
- <div class="face" aria-live="polite">${showWords?`<p>${esc(c.words)}</p>`:`<h2>${esc(c.ref)}</h2>`}
+ <div class="face" aria-live="polite">${showWords?`<p id="card-prompt">${esc(c.words)}</p>`:`<h2 id="card-prompt">${esc(c.ref)}</h2>`}
  ${back?`<div class="ratings">${btn('miss','Missed it',icon('x')+'Missed it')}${btn('right','Got it',icon('check')+'Got it')}</div>`:btn('flip','Reveal '+(showWords?'reference':'verse'),icon('refresh-cw')+'Reveal '+(showWords?'reference':'verse'),'reveal')}</div></div>
- <div class="controls">${btn('shuffle','Shuffle queue',icon('shuffle'))}<div>${btn('prev','Previous verse',icon('chevron-left'))}<span>${cards.indexOf(c)+1} <em>of</em> ${cards.length}</span>${btn('next','Next verse',icon('chevron-right'))}</div>${btn('reverse','Switch recall direction',icon('arrow-right-left'),state.reverse?'active':'')}</div>${page===0?quickActions():''}</div>
+ <div class="controls">${btn('shuffle','Shuffle queue',icon('shuffle'))}<div>${btn('prev','Previous verse',icon('chevron-left'))}<span>${cards.indexOf(c)+1} <em>of</em> ${cards.length}</span>${btn('next','Next verse',icon('chevron-right'))}</div>${btn('reverse','Switch recall direction',icon('arrow-right-left'),state.reverse?'active':'')}</div>${page===0?quickActions():'<p role="status">'+reviewStatus(cards,displayedDay)+'</p>'}</div>
  <section class="queue"><h2>${page?'Review':'Practice'} queue <b>${cards.length}</b></h2><div class="rows">${cards.map((v,i)=>{
  const label=state.reverse&&!back?'Card '+(i+1):esc(v.ref)
- return btn('select:'+v.id,label,badge(v)+`<span>${label}</span>`+dots(v),v===c?'selected':'')
+ const due=page===1?(isDue(v,displayedDay)?'Due':dateFormat.format(new Date(v.due))):''
+ return btn('select:'+v.id,due?label+' · '+due:label,badge(v)+`<span>${label}</span>`+(due?`<small class="dots">${due}</small>`:dots(v)),v===c?'selected':'')
  }).join('')}</div>
- <div class="tip">${icon('lightbulb')}<span>${page?'Miss a verse to return it to Practice.':'Get a verse right <strong>3 times in a row</strong> to move it to Review.'}</span></div></section></div>`
+ <div class="tip">${icon('lightbulb')}<span>${page?'Correct reviews space out over time. A miss returns the card to Practice.':'Get a verse right <strong>3 times in a row</strong> to move it to Review.'}</span></div></section></div>`
 }
 function library(){
  return `<div class="filters">${btn('all','All verses','All verses',!filter?'active':'')}${btn('stars','Bookmarked',icon('bookmark')+'Bookmarked',filter?'active':'')}</div>`+
  (state.cards.filter(c=>!filter||c.star).map(c=>`<section class="item">${badge(c)}<div><strong>${esc(c.ref)}</strong> · NIV<p>${esc(c.words)}</p>${contextButton(c,'saved-study')}${btn('open:'+c.id,c.n===3?'Review':'Practice',(c.n===3?'Review':'Practice')+icon('arrow-right'))}</div>${btn('star:'+c.id,c.star?'Remove bookmark':'Bookmark',icon('bookmark'),c.star?'marked':'')}${btn('delete:'+c.id,'Remove verse',icon('trash-2'))}</section>`).join('')||'<p>No verses here yet.</p>')
 }
 function renderHeader(){
- $('header').innerHTML=`<div class="wrap"><div class="brand"><img src="./logo.svg">Abide</div><nav>${tabs.map((t,k)=>btn('page:'+k,t,icon(['layers','rotate-ccw','book-open','house'][k])+t,k===page?'chosen':'')).join('')}${btn('more','Discover',icon('compass')+'Discover','discover')}</nav><div class="tools">${btn('streak','Daily streak',icon('flame')+streak()+' day'+(streak()===1?'':'s'),'streak')}${googleReady&&!account?btn('signin','Sign in with Google',icon('user-round'),'account-btn'):''}${btn('settings','Settings',icon('settings'))}</div></div>`
+ const control=$('header :focus-visible')?.dataset.do
+ $('header').innerHTML=`<div class="wrap"><div class="brand"><img src="./logo.svg" alt="">Abide</div><nav>${tabs.map((t,k)=>btn('page:'+k,t,icon(['layers','rotate-ccw','book-open','house'][k])+t,k===page?'chosen':'')).join('')}${btn('more','Discover',icon('compass')+'Discover','discover')}</nav><div class="tools">${btn('streak','Daily streak',icon('flame')+streak()+' day'+(streak()===1?'':'s'),'streak')}${googleReady&&!account?btn('signin','Sign in with Google',icon('user-round'),'account-btn'):''}${btn('settings','Settings',icon('settings'))}</div></div>`
+ $('nav .chosen')?.setAttribute('aria-current','page')
+ if(control)$(`header [data-do="${control}"]`)?.focus({preventScroll:true})
+}
+function focusCard(){
+ $('.ratings button, .card .reveal, .empty button')?.focus()
 }
 function render(keepDaily=false){
+ // Only restore keyboard focus. A touchscreen flip should keep the
+ // beginning of a long passage in view, even when ratings are below it.
+ const control=$('main :focus-visible')?.dataset.do
  displayedDay=day()
  renderHeader()
  $('main').innerHTML=`<div class="title"><h1>${['Daily practice','Review','My verses','My village'][page]}</h1>${btn('new','Add verse',icon('plus')+'Add verse','primary')}</div>`+(page===3?village(state.mastered.length,state.days.length):page===2?library():study())+
@@ -407,13 +449,27 @@ function render(keepDaily=false){
   mountVillage($('.village'))
   if(android)$('.v-reward').insertAdjacentHTML('beforeend',btn('widget','Add home screen widget',icon('plus')+'Add home screen widget','option'))
  }
- if(android)updateWidget(state.mastered.length,state.days.length)
+ if(android){
+  android.practiceToday?.(state.days.includes(displayedDay))
+  updateWidget(state.mastered.length,state.days.length)
+ }
  if(page===0&&queue().length>1)enableSwipe($('.study .card'))
  const rows=$('.rows'),selected=$('.rows .selected')
  if(selected)rows.scrollTop=selected.getBoundingClientRect().top-rows.getBoundingClientRect().top-(rows.clientHeight-selected.clientHeight)/2
+ for(const button of document.querySelectorAll('.face button'))button.setAttribute('aria-describedby','card-prompt')
+ if(control){
+  const action=control.split(':')[0]
+  if(['flip','right','miss','select','open'].includes(action))focusCard()
+  else if(action==='page')$('nav .chosen')?.focus({preventScroll:true})
+  else $(`main [data-do="${control}"]`)?.focus({preventScroll:true})
+ }
 }
 function dialog(title,body){
- modal.innerHTML=`<div class="modalTitle"><h2>${title}</h2>${btn('close','Close',icon('x'))}</div>${body}`;modal.showModal();modal.scrollTop=0
+ modal.innerHTML=`<div class="modalTitle"><h2 id="dialog-title" tabindex="-1">${title}</h2>${btn('close','Close',icon('x'))}</div>${body}`
+ modal.setAttribute('aria-labelledby','dialog-title')
+ if(modal.open)$('#dialog-title').focus({preventScroll:true})
+ else modal.showModal()
+ modal.scrollTop=0
 }
 const refKey=value=>normalize(canonicalReference(value)||value)
 function cardId(preferred){
@@ -429,6 +485,9 @@ function overlay(cls,body){
  const pane=document.createElement('dialog')
  pane.className=cls
  pane.innerHTML=body
+ const heading=pane.querySelector('h2')
+ heading.id||=cls+'-title'
+ pane.setAttribute('aria-labelledby',heading.id)
  const host=$('dialog[open].custom-verse')|| (modal.open?modal:document.body)
  host.append(pane)
  pane.onclose=()=>pane.remove()
@@ -514,7 +573,7 @@ function act(action){
  if(a==='claim')return claim()
  if(a==='migrate')return migrate()
  if(a==='retry')return sync.retry()
- if(a==='reload'){if(confirm('Discard unsynced changes and load the current account?')){sync=null;location.reload()}return}
+ if(a==='reload'){if(confirm('Discard unsynced changes and load the current account?')){sync?.discard();sync=null;location.reload()}return}
  if(a==='erase')return dialog('Delete Abide account?',`<p>Delete all synced verses, bookmarks, streak history for ${esc(account.email)}? This cannot be undone. Signing in again starts a new library.</p>${btn('destroy','Permanently delete','Permanently delete','primary')}`)
  if(a==='destroy')return erase()
  if(a==='custom')return custom()
@@ -533,7 +592,7 @@ function act(action){
  if(a==='transfer')return transfer()
  if(a==='copy')return copyProgress()
  if(a==='restore')return restore()
- if(a==='confirm'){state=pending;page=0;id=state.last;back=false;modal.close();update(false,true);return toast('Progress imported')}
+ if(a==='confirm'||a==='merge'){state=a==='merge'?mergeBackup(state,pending):pending;page=0;id=state.last;back=false;modal.close();update(false,true);return toast('Progress imported')}
  if(a==='install'){
   modal.close()
   if(installPrompt){
@@ -543,7 +602,8 @@ function act(action){
   }else installHelp()
   return
  }
- if(a==='settings')return dialog('Settings',`${accountSettings()}<p>Choose how cards start in Practice and Review.</p>${['Alternate each card','Always show reference first','Always show verse text first'].map((s,i)=>btn('mode:'+i,s,s+(i===(state.alternate?0:1+Number(state.reverse))?icon('check'):''),'option')).join('')}<p>${account?'Changes sync to your signed-in account.':'Use Move progress to back up your library.'}</p>${downloadAction('option')}${standalone()?'':btn('install','Add to Home screen','Add to Home screen'+icon('plus'),'option')}${btn('transfer','Move progress','Move progress'+icon('arrow-right'),'option')}`)
+ if(a==='reminders'&&android?.reminderTime)return reminders(dialog)
+ if(a==='settings')return dialog('Settings',`${accountSettings()}${reminderOption()}<p>Choose how cards start in Practice and Review.</p>${['Alternate each card','Always show reference first','Always show verse text first'].map((s,i)=>btn('mode:'+i,s,s+(i===(state.alternate?0:1+Number(state.reverse))?icon('check'):''),'option')).join('')}<p>${account?'Changes sync to your signed-in account.':'Use Move progress to back up your library.'}</p>${downloadAction('option')}${standalone()?'':btn('install','Add to Home screen','Add to Home screen'+icon('plus'),'option')}${btn('transfer','Move progress','Move progress'+icon('arrow-right'),'option')}`)
  if(a==='streak')return showStreak()
  if(a==='copyright')return dialog('New International Version',`<p>${esc(niv.copyright)}</p>`)
  if(a==='delete')return dialog('Remove '+esc(v.ref)+'?',`<p>This will delete the card and its progress.</p>${btn('remove:'+k,'Remove','Remove','primary')}`)
@@ -557,13 +617,17 @@ function act(action){
  if(a==='select'&&c.id!==k&&state.alternate)state.reverse=!state.reverse
  id=k;if(innerWidth<=800)window.scrollTo(0,0);break
  case 'bookmark':case 'star':{const card=v||c;card.star=!card.star;toast(card.star?'Bookmarked in My verses':'Bookmark removed');update();return}
- case 'flip':back=!back;render();showCard();return
+ case 'flip':clearTimeout(timer);$('aside').replaceChildren();back=!back;render();showCard();return
  case 'miss':case 'right':
  if(!back)return
  if(state.alternate)state.reverse=!state.reverse
- id=next(1)
- c.n=a==='miss'?0:Math.min(3,c.n+1)
  const today=day()
+ rate(c,a==='miss',today)
+ if(page===1){
+  const due=earliestReview(list)
+  id=due&&isDue(due,today)?due.id:next(1)
+  if(a==='miss')state.last=c.id
+ }else id=nextPractice(list,c,a==='miss')
  const planted=!state.days.includes(today)
  if(planted)state.days.push(today)
  const rewards=[]
@@ -572,12 +636,20 @@ function act(action){
   const earned=addMastery(mastered,c.ref)
   if(earned){
    state.mastered=[...mastered]
-   rewards.push('Village grew')
+   const built=landmarks.filter(l=>l.goal>mastered.size-earned&&l.goal<=mastered.size)
+   const nextSite=landmarks.find(l=>l.goal>mastered.size)
+   if(built.length)rewards.push(built.at(-1).name+' unlocked'+(built.length>1?' +'+(built.length-1):''))
+   else if(nextSite)rewards.push((nextSite.goal-mastered.size)+' to '+nextSite.name)
+   else rewards.push(mastered.size+' verses learned')
   }
  }
- if(planted)rewards.push('Tree planted')
+ if(planted){
+  const days=streak()
+  rewards.push(days%7===0||[3,10,30,100,365].includes(days)?days+' day streak!':'Tree '+state.days.length+' planted')
+ }
  const result='Card'+(a==='miss'?(page?' returned to Practice':' · Keep practicing'):page?' reviewed':c.n===3?' moved to Review':' · '+c.n+' of 3 correct')
- toast([result,...rewards].join(' · '))
+ if(rewards.length)celebrate(result,rewards)
+ else toast(result)
  break
  case 'pick':return pick(k)
  case 'remove':state.cards=state.cards.filter(c=>c!==v);modal.close();break
@@ -587,6 +659,7 @@ function act(action){
  for(let i=list.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[list[i],list[j]]=[list[j],list[i]]}
  if(list[0]===c)list.push(list.shift())
  if(state.alternate)state.reverse=!state.reverse
+ nextPractice=practiceRound()
  id=list[0].id;state.cards=[...list,...state.cards.filter(c=>!list.includes(c))];toast('Queue shuffled');break
  case 'mode':
  state.alternate=k===0
@@ -640,9 +713,11 @@ document.onclick=e=>{
  else if(e.target.closest('.card:not(.welcome)'))act('flip')
 }
 document.onkeydown=e=>{
- if(!state||$('dialog[open]')||page>=2||!current()||e.target.closest('button'))return
+ if(!state||$('dialog[open]')||page>=2||!current())return
+ if(e.repeat&&['Enter',' '].includes(e.key)&&e.target.closest('.face')){e.preventDefault();return}
+ if(e.target.closest('button')&&!(e.target.closest('.face')&&['ArrowLeft','ArrowRight'].includes(e.key)))return
  const action={ArrowLeft:'prev',ArrowRight:'next',' ':'flip'}[e.key]
- if(action){e.preventDefault();act(action)}
+ if(action){e.preventDefault();act(action);focusCard()}
 }
 if(android&&new URLSearchParams(location.search).get('widgetRefresh')==='1'){
  runWidgetRefresh()
@@ -650,6 +725,7 @@ if(android&&new URLSearchParams(location.search).get('widgetRefresh')==='1'){
  if(android)window.refreshAbideWidget=runWidgetRefresh
  $('main').innerHTML='<div class="loading"><h1>Abide</h1><p>Could not load your account. Check your connection and sign-in.</p><button id="restart">Try again</button> · <button data-do="signout">Sign out</button></div>'
  $('#restart').onclick=()=>location.reload()
+ window.addEventListener('online',()=>location.reload(),{once:true})
 })
 function transfer(){
  dialog('Move progress',`<p>On your old device or app address, copy your progress. Then open Settings → Move progress in the new app and paste it below.</p>${btn('copy','Copy progress','Copy progress','option')}<textarea placeholder="Paste progress here" aria-label="Progress code" rows="4"></textarea><small id="hint">The code includes your personal verses. Keep it private.</small><br>${btn('restore','Import progress','Import progress','primary')}`)
@@ -679,7 +755,8 @@ function restore(){
  if(refs.size!==pending.cards.length||pending.days.some(date=>date>tomorrow))throw Error()
  pending.days=dayList([...state.days,...pending.days])
  pending.mastered=[...new Set([...state.mastered,...pending.mastered])]
- dialog('Replace progress?',`<p>Your library will be replaced. Practice days and mastered verses will be combined. The copy contains ${pending.cards.length} verses.</p>${btn('confirm','Replace progress','Replace progress','primary')}`)
+ const additions=mergeBackup(state,pending).cards.length-state.cards.length
+ dialog('Import progress?',`<p>This backup has ${pending.cards.length} cards. Both options keep all practice days and earned village rewards.</p><p>Merge adds ${additions} new cards and keeps your current settings and scores for matching verses.</p>${btn('merge','Merge progress','Merge progress','primary')}<p>Replace removes your current ${state.cards.length} cards and restores the backup’s library and settings instead.</p>${btn('confirm','Replace progress','Replace progress','option')}`)
  }catch{$('#hint').textContent='Invalid progress code. Copy the entire code and check the dates and references.'}
 }
 
@@ -690,12 +767,13 @@ function standalone(){
 function installHelp(){
  const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)
  const android=/Android/i.test(navigator.userAgent)
- const steps=ios?['Open Abide in Safari.','Tap Share, then Add to Home Screen.','Turn on Open as Web App if shown, then tap Add.']:android?['Open Abide in Chrome.','Tap ⋮, then Add to Home screen.','Choose Install or Create shortcut and confirm.']:['Open this link on your phone in Safari or Chrome.','In Safari, tap Share. In Chrome, tap the ⋮ menu.','Choose Add to Home Screen and confirm.']
+ const steps=ios?['Open this link in Safari.','Tap Share and scroll to Add to Home Screen.','Turn on Open as Web App if shown, then tap Add.']:android?['Open Abide in Chrome.','Tap ⋮, then Add to Home screen.','Choose Install or Create shortcut and confirm.']:['Open this link on your phone in Safari or Chrome.','In Safari, tap Share. In Chrome, tap the ⋮ menu.','Choose Add to Home Screen and confirm.']
  dialog('Save Abide',`<div class="install"><img src="./icon-192.png" alt=""><strong>Abide</strong><small>Open from your home screen</small></div>
+ ${androidBrowser?'<p>For the village widget and reminders, choose Get Android app. A Chrome shortcut opens the web version.</p>':''}
  <ol class="steps">${steps.map(s=>`<li>${s}</li>`).join('')}</ol>
  ${btn('install','Install Abide','Install Abide','primary native-install')}
  ${btn('link','Copy app link',icon('link')+'Copy link','option')}
- <small>Already in a chat app? Copy the link and open it in your phone’s browser.</small>`)
+ <small>If you opened Abide inside a message, copy the link and open it in your phone’s browser.</small>`)
  $('dialog .native-install').hidden=!installPrompt
 }
 function appUrl(){return pages||android?publicHome:new URL('./',location.href).href}

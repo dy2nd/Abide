@@ -65,3 +65,6 @@ See [the vineyard plan and gallery](VILLAGE.md).
 
 ## One-link distribution
 - [x] D4. Share only the original GitHub Pages address. Let people practice there immediately, offer a direct Android download, and keep the installer matched to future applicable updates. Test clean visits, shared URLs, signed APK identity, update notices, and stale build rejection.
+
+## Owner-approved follow-up
+Track the reliability, village, learning, discovery, reminder, mobile quality and release acceptance checks in [ROADMAP.md](ROADMAP.md). Preserve all earlier requirements above. The later request includes optional reminders and spaced review without restricting access.

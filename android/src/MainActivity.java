@@ -13,9 +13,53 @@ public final class MainActivity extends Activity {
     // this WebView while the activity exists, even when it is behind another app.
     static AbideWeb live;
     private AbideWeb page;
+    private static final int NOTIFY = 603;
+    private String requestedTime;
+
+    // Called by the foreground JS bridge. Only an explicit opt-in may ask
+    // Android for permission. Cancelling before the callback voids the request.
+    synchronized boolean setReminder(String time){
+        if ("".equals(time)){
+            requestedTime = null;
+            return DailyReminder.set(this, "");
+        }
+        if (!ReminderSchedule.valid(time)) return false;
+        if (android.os.Build.VERSION.SDK_INT >= 33 &&
+                checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS)
+                        != android.content.pm.PackageManager.PERMISSION_GRANTED){
+            boolean ask = requestedTime == null;
+            requestedTime = time;
+            if (ask) runOnUiThread(() -> {
+                if (!isFinishing() && !isDestroyed() && requestedTime != null) {
+                    requestPermissions(new String[]{android.Manifest.permission.POST_NOTIFICATIONS}, NOTIFY);
+                }
+            });
+            return true;
+        }
+        requestedTime = null;
+        return DailyReminder.set(this, time);
+    }
+
+    @Override protected synchronized void onSaveInstanceState(Bundle state){
+        state.putString("requestedTime", requestedTime);
+        super.onSaveInstanceState(state);
+    }
+
+    @Override public synchronized void onRequestPermissionsResult(int code, String[] permissions, int[] grants){
+        super.onRequestPermissionsResult(code, permissions, grants);
+        if (code != NOTIFY || requestedTime == null) return;
+        String time = requestedTime;
+        requestedTime = null;
+        boolean granted = grants.length > 0 && grants[0] == android.content.pm.PackageManager.PERMISSION_GRANTED;
+        DailyReminder.set(this, granted ? time : "");
+        if (!isDestroyed()) page.web.evaluateJavascript("window.dispatchEvent(new Event('abide-reminder'))",null);
+    }
+
 
     @Override protected void onCreate(Bundle state){
         super.onCreate(state);
+        if (state != null) requestedTime = state.getString("requestedTime");
+        DailyReminder.refresh(this, null);
         WidgetRefreshService.finishActive();
         page=new AbideWeb(this);
         live=page;

@@ -42,7 +42,7 @@ export function village(n,days){
  const done=landmarks.filter(site=>site.goal<=n)
  const next=landmarks[done.length]
  const previous=done.at(-1)?.goal||0
- return `<div class="village" data-level="${n}">
+ return `<div class="village" data-level="${n}" data-days="${days}">
  <section class="v-view" aria-label="Explore the valley">
   <div class="v-map" tabindex="0" role="group" aria-label="Village map" aria-describedby="v-help">${mapSVG(n,days)}</div>
   <div class="v-totals"><span><b>${n}</b> ${n===1?'verse':'verses'} learned</span><span><b>${days}</b> daily ${days===1?'tree':'trees'}</span></div>
@@ -63,6 +63,7 @@ export function village(n,days){
   <p>${n===0?'Memorize your first verse to build a cottage.':`Memorize ${next.goal-n} more ${next.goal-n===1?'verse':'verses'} to build it.`} Your own verses count too.</p>`:'<h2>All landmarks built</h2><p>Your trees and verse count keep growing with you.</p>'}
   <button class="primary" data-do="page:0">Go to practice ${icon(ArrowRight)}</button>
   </section>
+  ${days?'<button data-sapling hidden>Find newest tree</button>':''}
   <details class="v-index"><summary>Landmarks <span>${done.length} of ${landmarks.length}</span>${icon(ChevronDown)}</summary>
    <ol>${landmarks.map(site=>`<li>${site.goal<=n?
    `<button data-find="${site.goal}" aria-label="Find ${site.name} on the map">${site.name}<span>${icon(MapPin)}Find</span></button>`:
@@ -76,8 +77,18 @@ const clamp=(n,min,max)=>Math.max(min,Math.min(max,n))
 export function mountVillage(root){
  const map=root.querySelector('.v-map'),svg=map.querySelector('.valley')
  const focus=root.querySelector('.v-focus')
+ const sapling=root.querySelector('[data-sapling]')
  const n=Number(root.dataset.level),bounds=growth(n)
  const {width:maxWidth,height:maxHeight}=bounds
+ const tree=Array.from(svg.querySelectorAll('[data-tree]')).reverse().find(t=>{
+  const p=t.transform.baseVal.getItem(0).matrix
+  return p.e>=bounds.x&&p.f>=bounds.y&&p.e<=bounds.x+maxWidth&&p.f<=bounds.y+maxHeight
+ })
+ const point=tree?.transform.baseVal.getItem(0).matrix
+ if(point){
+  sapling.hidden=false
+  sapling.innerHTML=icon(Trees)+(tree.dataset.tree===root.dataset.days?'Find newest tree':'Find latest visible tree')+' · '+tree.dataset.tree
+ }
  const widthFor=w=>clamp(w,210,maxWidth)
  // Keep close-ups square and expand to the full aspect ratio near overview.
  const heightFor=w=>Math.min(maxHeight,Math.max(w,maxHeight-2*(maxWidth-w)))
@@ -135,6 +146,7 @@ export function mountVillage(root){
  }
  function unfocus(){
   svg.querySelector('.v-chosen')?.classList.remove('v-chosen')
+  svg.querySelector('.tree-pin')?.remove()
   focus.hidden=true
  }
  function go(i){
@@ -168,6 +180,17 @@ export function mountVillage(root){
    if(map.getBoundingClientRect().top<0)map.scrollIntoView({block:'start'})
   }
   if(direction)zoom(direction==='in'?1/1.4:1.4)
+  if(b===sapling&&point){
+   unfocus()
+   draw(point.e-120,point.f-155,240)
+   tree.classList.add('v-chosen')
+   const height=tree.getBBox().height*point.d
+   const y=Math.max(bounds.y+19,point.f-height)
+   const x=clamp(point.e,bounds.x+10,bounds.x+maxWidth-10)
+   svg.insertAdjacentHTML('beforeend',`<g class="tree-pin" pointer-events="none" transform="translate(${x} ${y})"><path fill="#87352d" stroke="#fff7df" stroke-width="1.5" d="M0 0Q-8 -7 -8 -11A8 8 0 1 1 8 -11Q8 -7 0 0Z"/><circle cy="-11" r="3.3" fill="#ffdf87"/></g>`)
+   map.focus({preventScroll:true})
+   map.scrollIntoView({block:'center'})
+  }
   if(find)locate(landmarks.find(site=>site.goal===Number(find)))
   if(motion!==undefined){paused=!paused;setMotion(root)}
   if(dismiss!==undefined){unfocus();map.focus({preventScroll:true})}

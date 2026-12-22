@@ -55,3 +55,6 @@ fs.writeFileSync(outDir+'/.nojekyll','')
 
 // Distribute the installer separately from the offline app cache.
 await import("./android-release.mjs")
+
+// The share preview is for social clients only. Keep it outside the offline cache and APK.
+fs.copyFileSync('server/abide-share.jpg',outDir+'/abide-share.jpg')

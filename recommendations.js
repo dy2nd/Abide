@@ -50,7 +50,10 @@ export function recommend(catalog,savedCards,today,history={}){
    const variety=Number(!chosen.some(c=>c.topic===card.topic))+Number(!chosen.some(c=>bookOf(c.ref)===book))
    // The third slot explores unfamiliar topics. Vary books and topics on
    // equal scores, including the first visit before any cards are saved.
-   const score=i===2?-topicWeight:2*topicWeight+bookWeight
+   // When two passages fit the same favorite topic, prefer another
+   // book for the second pick, even if the favorite book is very strong.
+   const repeat=i===1&&book===bookOf(chosen[0]?.ref||'')
+   const score=i===2?-topicWeight:2*topicWeight+(repeat?0:bookWeight)
    const tie=Math.imul((card.id+1)^day,2654435761)>>>0
    return {card,last:seen[card.id]||'',score,variety,tie}
   })

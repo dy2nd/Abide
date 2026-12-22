@@ -209,15 +209,25 @@ const orchardSites=[
  [3192,638,82,62,55]
 ]
 const small=['little','little2','little3','little4']
-export function orchard(days){
- const large=accents.slice(0,days).map(([x,y],i)=>use(['fruit','blossom','olive','gold','fig','palm'][i%6],x,y,i===0?.91:.62+.24*noise(i))).join('')
+export function orchard(days,bounds){
+ // Skip distant groves without changing any planting positions or counts.
+ const visible=(x,y,rx=0,ry=0)=>!bounds||(
+  x+rx+120>=bounds.x&&x-rx-120<=bounds.x+bounds.width&&
+  y+ry+50>=bounds.y&&y-ry-180<=bounds.y+bounds.height)
+ const plant=(i,type,x,y,scale)=>visible(x,y)?use(type,x,y,scale).replace('<use ',`<use data-tree="${i+1}" `):''
+
+ const large=accents.slice(0,days).map(([x,y],i)=>plant(i,['fruit','blossom','olive','gold','fig','palm'][i%6],x,y,i===0?.91:.62+.24*noise(i))).join('')
  let remaining=Math.min(2158,Math.max(0,days-24))
+ let offset=24
  const trees=orchardSites.map(([x,y,rx,ry,count],j)=>{
   const k=Math.min(count,remaining)
   remaining-=k
+  const first=offset
+  offset+=k
+  if(!k||!visible(x,y,rx,ry))return ''
   return repeat(k,i=>{
    const a=i*2.39996+j,r=Math.sqrt((i+.35)/count)
-   return use(small[(j+Math.floor(noise(i)*1.45))%4],x+r*rx*Math.cos(a),y+r*ry*Math.sin(a),.73+noise(i+j)*.31)
+   return plant(first+i,small[(j+Math.floor(noise(i)*1.45))%4],x+r*rx*Math.cos(a),y+r*ry*Math.sin(a),.73+noise(i+j)*.31)
   })
  }).join('')
  return `<g data-orchard="${days}">${large}${trees}</g>`

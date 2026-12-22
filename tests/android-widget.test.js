@@ -50,3 +50,20 @@ test('clearing a profile cancels its in-flight render and resets duplicate detec
  await app.updateWidget(11,4,()=>false)
  assert.deepEqual(calls,['clear','publish'])
 })
+
+test('failed and revoked renders do not suppress a retry with identical counters',async()=>{
+ const calls=[]
+ globalThis.window={AbideAndroid:{publish:(s,w,v,d)=>calls.push([v,d])}}
+ window.top=window
+ globalThis.location={origin:'https://appassets.androidplatform.net',pathname:'/Abide/'}
+ globalThis.document={createElement:()=>({getContext:()=>({drawImage(){}}),toDataURL:()=> 'data:image/png;base64,abc'})}
+ let fail=true
+ globalThis.Image=class {async decode(){if(fail)throw Error('Temporary decode failure')}}
+ const app=await import('../android-widget.js?retry')
+ await app.updateWidget(8,2)
+ fail=false
+ await app.updateWidget(8,2,()=>false)
+ assert.deepEqual(calls,[])
+ await app.updateWidget(8,2,()=>true)
+ assert.deepEqual(calls,[[8,2]])
+})

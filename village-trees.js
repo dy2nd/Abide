@@ -29,6 +29,7 @@ const citrusDefs=`<radialGradient id="bot-peel" cx=".29" cy=".25" r=".79">
  mark('leaf',path('194f2d','M0 0Q5-9 15-6Q10 4 0 0')+path('@leafshade','M0 0Q4-10 15-6Q11 0 8 0L9-2Q5 1 0 0')+path('d3dc6d','M1-1Q6-5 11-5Q6-4 1-1'))+
  mark('fruit',`<ellipse fill="#173923" opacity=".62" cx="2" cy="2" rx="7.5" ry="8"/>`+
  path('@peel','M0-7C8-8 10 1 5 6C2 9-5 8-7 3C-9-2-6-7 0-7')+
+ path('ffba41','M-4 5Q3 9 7 2Q5 9 -2 7Z')+
  path('ffe88a','M-6 1Q-7-3-3-5L-3-4L-5-2L-5 0ZM-3-2q1-2 2 0q-1 1-2 0')+
  path('cf460e','M3 2h1v1H3ZM5 0h1v1H5ZM0 4h.8v1H0ZM2 5h1v.8H2Z')+
  path('674119','M-1-6L-1-11L.2-12L1-6Z')+
@@ -64,10 +65,13 @@ const olive=mark('silvers',
  stamps('silvers',[[-30,-56,.75,-3],[-21,-77,1.03,-11],[28,-60,.86,7],[25,-83,.84,15],[0,-94,1.03,-7],[-4,-67,.83,2]]),stones)
 
 // Spreading, fan-like leaves and hanging aubergine fruit.
-const fig=mark('fan',path('144132','M0 0Q-6 2-12-3L-9-7Q-17-11-12-17L-5-14Q-7-21 0-26Q6-21 6-15Q15-20 16-15L9-8L13-7Q10 1 0 0')+
+const fig=grad('plum','ec9e94','98426d','49234e')+
+ mark('fan',path('144132','M0 0Q-6 2-12-3L-9-7Q-17-11-12-17L-5-14Q-7-21 0-26Q6-21 6-15Q15-20 16-15L9-8L13-7Q10 1 0 0')+
  path('548c32','M-2-1L-12-7L-7-8Q-17-12-12-17L-4-14Q-5-22 0-26L5-14L15-18L8-8L12-8L5-3L5-7Z')+
  path('b1bb3b','M0-5L-11-14L-3-11L0-24L2-11L12-15L1-7L0 0Z'))+
- mark('fig',path('612e52','M0 0C-1 6-9 10-4 15Q0 18 4 15C9 10 1 7 0 0')+path('c56879','M-2 8Q-2 15-4 12Z'))+
+ mark('fig',path('4a2339','M-1 -1C-2 6-10 9-5 15Q0 20 5 15C10 10 1 7 1 0Z')+
+ path('@plum','M0 1C-2 7-8 10-4 14Q0 18 4 14C8 10 1 7 0 1')+
+ path('ffd29c','M-1 6Q-4 11-3 14Q-6 12-1 6M-1 1V-3H1V2Z'))+
  tree('fig',path('214a2b','M-38-53Q-55-93-30-94Q-21-116 6-107Q38-110 41-72L28-43L10-53L-11-50Z')+
  root+path('5f3727','M-5-15Q-11-28-33-41L-39-60L-27-44L-18-41L-25-70L-13-44L-8-47L-13-81L0-52L14-79L11-49L29-66L41-80L35-54L24-49L3-18L-1-31L8-37L-3-36Z')+
  stamps('fan',Array.from({length:22},(_,i)=>[Math.round(31*Math.cos(i*1.47)),Math.round(-75+23*Math.sin(i*1.47)),.72+(i%4)/13,i*43-120]))+
@@ -103,7 +107,8 @@ const palm=mark('frond',path('184b36','M0 0C14-26 42-21 54 12L43 5L41-4L39 3L31-
  path('b56719','M-5-83Q-16-65-6-63Q4-67-5-83M7-83Q5-65 14-67Q21-72 7-83')+path('f1be44','M-7-78L-6-68L-10-71ZM10-77L12-69L15-75Z'))
 const pine=mark('bough',path('123f37','M-3-27Q-9-7-36-3L-29 1L-40 8L-24 7L-26 11L-8 9L-13 15L5 14L13 9L22 12L21 8L40 10L29 2L36 0L22-6L24-9L6-16L1-31Z')+
  path('2c7451','M0-24L-14-5L-29-1L-23 2L-33 5L-13 3L-15 8L-3 3L4 8L14 4L30 7L22-1L27 0L9-6Z')+
- path('84aa4a','M-3-21L-15-9L-16-6L-30-2L-22 0L-24 3L-11-2L-11 2L-3-6L-4-2L4-9L6-4L13-6Z'))+
+ path('84aa4a','M-3-21L-15-9L-16-6L-30-2L-22 0L-24 3L-11-2L-11 2L-3-6L-4-2L4-9L6-4L13-6Z')+
+ path('cfdb73','M-26 -3L-14 -9L-15 -6L-9 -8L-16 -3L-15 -5ZM-5 -18L-2 -26L0 -16L-3 -19L-7 -12ZM0 -10L7 -9L3 -7Z'))+
  tree('pine',root+stamps('bough',[[0,-34,1.15],[2,-54,.93],[0,-72,.78],[2,-87,.64],[0,-102,.4,0,.7]]),grass)
 const cypress=`<g id="land-cypress"><ellipse cx="13" rx="24" ry="4" fill="#43371f" opacity=".26"/>`+
  path('6d3721','M-3 0L-4-25L4-26L3 0Z')+

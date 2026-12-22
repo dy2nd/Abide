@@ -1,3 +1,4 @@
+import {createOutbox} from './outbox.js'
 import {cleanProgress} from './progress.js'
 import {client,currentUser} from './auth.js'
 const localZone=Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC'
@@ -25,38 +26,11 @@ export function libraryFor(account,catalog){
  if(account.progress)return cleanProgress(account.progress)
  return cleanProgress({cards:catalog.filter(c=>c.ref==='Romans 8:38–39'&&c.words),days:[],reverse:false})
 }
-// Serialize writes. Keep the most recent snapshot plus outstanding activity
-// until the server acknowledges that revision.
 export function writer(account,notify,ack){
- let pending,busy=false,paused=false
- async function flush(){
-  if(busy||!pending||paused)return
-  busy=true
-  const job=pending
-  pending=null
-  try{
-   const result=await requestAccount('PUT',account,job)
-   account.revision=result.revision
-   ack(result.days,job.importDays)
-  }catch(error){
-   pending={progress:pending?.progress||job.progress,rated:pending?.rated||job.rated,importDays:pending?.importDays||job.importDays}
-   paused=true
-   notify(error.status===409?'conflict':error.status===403||error.status===401?'session':'offline')
-  }finally{
-   busy=false
-   if(!paused){
-    if(pending)flush()
-    else notify('saved')
-   }
-  }
- }
- return {
-  queue(progress,rated=false,importDays=false){
-   pending={progress:structuredClone(progress),rated:rated||!!pending?.rated,importDays:importDays||!!pending?.importDays}
-   if(!paused)notify('saving')
-   flush()
-  },
-  retry(){paused=false;notify('saving');flush()},
-  dirty(){return busy||!!pending}
- }
+ let store
+ try{store=localStorage}catch{}
+ return createOutbox({
+  account,notify,ack,store,path:new URL('./',location.href).pathname,
+  send:job=>requestAccount('PUT',account,job)
+ })
 }

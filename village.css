@@ -89,3 +89,6 @@
  .v-tools button{font-size:13px}
  .v-shortcuts svg{display:none}
 }
+.village [data-sapling]:not([hidden]){display:flex;align-items:center;justify-content:center;gap:8px;color:#385727;background:#e8efd9;width:100%;border-radius:16px;margin:12px 0;font-weight:650}
+.village [data-sapling] svg{width:20px}
+.village use.v-chosen{filter:drop-shadow(0 0 2px white) drop-shadow(0 0 5px #ffc036)}

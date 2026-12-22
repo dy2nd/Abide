@@ -233,10 +233,30 @@ function gable(width, height, rise, face, {wall='@lime', blue=false, timber=fals
   )
 }
 
+// A hand-forged rooster on the cottage ridge and a brass crescent
+// hanging under the inn's eaves give the roofs different silhouettes.
+function weathercock(){
+  return line('M0 1V-21M-15 -10H16',dark,2.3)+
+    path('M14 -14L22 -10L14 -6ZM-12 -10L-18 -14L-22 -14L-19 -10L-22 -6H-17Z','#f2a539')+
+    path('M-4 -12V-7H4V-12M-9 3L-4 -2H4L8 3Z','@teal')+
+    path('M-5 -15Q-9 -30 -20 -19Q-19 -33 -8 -28L-12 -33Q-3 -34 -2 -23Q4 -21 4 -30Q5 -35 10 -31L14 -29L10 -27Q14 -14 2 -14Z','#c05928',1.4)+
+    paint('M3 -20L7 -29L8 -24L10 -26Q10 -16 1 -16ZM-15 -26Q-8 -31 -7 -24Z','#ffb844')+
+    path('M-5 -22Q-2 -14 5 -20Q4 -25 -5 -22Z','@teal')+
+    oval(8,-30,1,1,dark)+line('M-4 -15L-4 -11M2 -15L2 -11',ink,1.6)
+}
+
+function moonSign(){
+  return line('M7 -7H-28Q-33 -7 -30 -2Q-27 0 -26 -3M2 -6L-9 4M-22 -7V5M-7 -7V5',dark,2.8)+
+    oval(-15,15,17,14,'#1b434b',2)+oval(-15,15,14.6,12,'none',1)+
+    paint('M-14 6C-28 9 -24 28 -9 23L-6 20Q-21 21 -14 6M-8 7L-6 11L-3 12L-6 13L-8 17L-9 13L-12 12L-9 11Z','#ffdc73')+
+    line('M-29 11Q-24 1 -13 3M-28 21Q-24 28 -14 27','#f2ac54',1.5)
+}
+
 function cottage() {
   return at(-89,-32,cypress(),1.52)+at(-99,-26,cypress(),1.04)+
     at(43,-146,smoke(),1.11)+at(42,-103,chimneyStack())+
     at(-59,-25,house(113,77,at(89,-30,gardenWindow('@teal'),.9),{wall:'@plaster'}))+
+    at(7,-132,weathercock(),.91)+
     at(-41,-7,gable(67,68,46,at(0,-1,portico())+at(0,-74,loft())+at(25,-32,lantern(),.84)))+
     line('M-83 -20Q-65 -33 -76 -62Q-82 -83 -63 -84Q-42 -84 -51 -105',ink,3.4)+
     at(-56,-99,blossoms(),.75)+at(-69,-86,blossoms())+at(-77,-72,blossoms(),.86)+
@@ -438,7 +458,9 @@ Object.assign(sites,{
   250: () => at(-18,-75,stand('#d98b29',true),.89)+at(70,-56,cypress(),1.23)+at(-85,-16,stand(sage))+
     at(22,-13,stand('#c34632'))+at(5,-6,amphora('#d47239'))+at(-79,-4,flowerpot()),
   300: () => at(-88,-27,cypress(),1.68)+at(80,-24,cypress())+
-    homestead(118,104,seq(4,i=>at(17+i*28,-60,arch(8,28,'@glass')))+at(59,0,door())+
+    homestead(118,104,seq(4,i=>at(17+i*28,-60,arch(8,28,'@glass')+
+      line('M-8 -17H8M0 -27V-1',dark,1.6)+
+      path('M0 -22L5 -16L0 -10L-5 -16Z',i%2?'#e9a255':'#89c2b1')))+at(59,0,door())+
       at(23,0,banner('#975064'))+at(95,0,banner('#975064')),{wall:cream})+
     at(33,-42,line('M0 0L35 -45',ink,3)+path('M4 -8Q-6 -44 41 -58Q41 -24 4 -8',cream)+line('M0 0L35 -48M17 -22L17 -34M14 -18L32 -29'))+
     at(-52,-9,blossoms())+at(56,-9,flowerpot()),
@@ -575,6 +597,7 @@ function inn() {
       at(0,-70,gardenWindow('#a73629'),.94)+at(-2,0,portico())+
       at(-27,-30,lantern())+at(24,-31,lantern())+
       box(-37,-62,74,5,'@timber'),{timber:true,blue:true}))+
+    at(-79,-132,moonSign(),.91)+
     at(-86,-75,awning(60,'#28766a'))+
     at(-83,-12,barrel(),1.17)+at(55,-6,flowerpot(),1.28)+
     at(-31,-4,flowerpot('#ffcc44'))+at(79,-6,barrel())
@@ -597,7 +620,9 @@ function farm() {
     at(-3,-58,arch(9,23,dark))+
     line('M-21 -88V0M-13 -87V1M-21 -78H-13M-21 -64H-13M-21 -48H-13M-21 -32H-13M-21 -16H-13','#754422',2.7))+
     at(12,-18,gable(98,76,56,
-      at(1,-87,loft())+box(-35,-55,70,55,dark)+box(-32,-53,63,53,'@timber')+
+      at(1,-87,oval(0,0,17,17,'#e99840',1.2)+
+        paint('M-14 0L-4 -4L0 -15L4 -4L14 0L4 4L0 15L-4 4Z',cream)+
+        path('M-9 -9L0 -4L9 -9L4 0L9 9L0 4L-9 9L-4 0Z','#2c6664')+oval(0,0,3,3,'#faad43',.9))+box(-35,-55,70,55,dark)+box(-32,-53,63,53,'@timber')+
       line(seq(9,i=>`M${i*7-28} -51V-2`),ink,1.4)+
       line('M-30 -50L29 -2M30 -50L-30 -2M0 -50V-2M-31 -52H30',cream,4.2)+
       box(-43,-61,86,5,ink),{wall:'#b3422b'}))+

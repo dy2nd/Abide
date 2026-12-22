@@ -1,3 +1,4 @@
+import {calendarDay} from './progress.js'
 import {requestAccount,libraryFor} from './account.js'
 import {android,updateWidget,widgetGeneration} from './android-widget.js'
 
@@ -14,13 +15,22 @@ export async function runWidgetRefresh(){
   const owner=storedOwner()
   if(!owner)return
   const generation=widgetGeneration
-  const current=()=>generation===widgetGeneration&&storedOwner()===owner
+  // An unsent practice day or a conflict can make the server's snapshot
+  // older than the widget. Never read or upload private drafts in a job.
+  const pending='abide-pending-v1:'+new URL('./',location.href).pathname+':'+owner
+  const current=()=>generation===widgetGeneration&&storedOwner()===owner&&localStorage.getItem(pending)===null
+  if(!current())return
   // getSession() in requestAccount refreshes an expired access token even if
   // this WebView is hidden. A second refresh could rotate the same token.
   const account=await requestAccount()
   if(account?.id!==owner||!current())return
   const state=libraryFor(account,[])
-  await updateWidget(state.mastered.length,state.days.length,current)
+  // A background WebView starts empty on every scheduled run. Compare
+  // the two aggregate counters before generating two large SVGs and PNGs.
+  const verses=state.mastered.length,days=state.days.length
+  android.practiceToday?.(state.days.includes(calendarDay(account.zone)))
+  if(android.hasSnapshot?.(verses,days))return
+  await updateWidget(verses,days,current)
  }catch{
   // Never replace a saved village with guest data on an auth or network error.
   console.warn('Could not refresh the signed-in village')
