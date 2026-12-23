@@ -70,3 +70,12 @@ The following introductions were used to cross-check setting, authorship traditi
 - [3 John](https://www.biblestudytools.com/3-john/)
 - [Jude](https://www.esv.org/resources/esv-global-study-bible/introduction-to-jude/)
 - [Revelation](https://www.esv.org/resources/esv-global-study-bible/introduction-to-revelation/)
+
+## Reading the author notes
+
+The notes use an author’s traditional name when telling the story. The writer paragraph distinguishes what a book says about itself from later tradition. An unnamed writer, a speaker in the story and the person who recorded their words can be different people.
+
+- [Matthew 9:9–13](https://www.biblegateway.com/passage/?search=Matthew+9%3A9-13&version=NIV) describes Matthew at the tax booth. The Gospel itself does not identify its writer.
+- [Mark 1:14–20](https://www.biblegateway.com/passage/?search=Mark+1%3A14-20&version=NIV) distinguishes the imprisoned John from the fisherman John son of Zebedee. [John 21:20–24](https://www.biblegateway.com/passage/?search=John+21%3A20-24&version=NIV) refers to the disciple Jesus loved without naming him. [John 20:30–31](https://www.biblegateway.com/passage/?search=John+20%3A30-31&version=NIV) explains the Gospel’s purpose.
+- The Psalm notes follow the individual song headings. The Proverbs notes distinguish the collections introduced at 10:1, 22:17, 24:23, 25:1, 30:1 and 31:1 from the closing poem at 31:10–31.
+- John 15:4 and Matthew 7:20 have their own opening notes outside the 1,000-entry catalog. John 15:5 is in the catalog. John 15:1–12 connects Jesus’ picture of the vine to his command to love one another. Matthew 7:15–20 places the fruit image in his warning about false prophets.

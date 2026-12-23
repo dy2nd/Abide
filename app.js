@@ -363,7 +363,7 @@ function openContext(card){
  <h3>Who wrote it?</h3><p>${esc(writer)}</p>
  <h3>Who was it for, and why?</h3><p>${esc(audience)}</p>
  ${background===reading?'':link('Explore',background)}
- <details><summary>About these notes</summary><p>The explanations are study aids. Only the passage labeled NIV is Scripture quoted from the New International Version. Reading links open Bible Gateway. Names like Paul and Peter can refer to the voice of a letter. The writer section describes disputed authorship.</p></details>
+ <details><summary>About these notes</summary><p>The explanations are study aids. Only the passage labeled NIV is Scripture quoted from the New International Version. Reading links open Bible Gateway. Some books name their writers. When the writer is uncertain, the notes sometimes use the traditional name. See “Who wrote it?” for details.</p></details>
  </div>`
  const pane=overlay('context-sheet',body)
  pane.querySelector('button').onclick=()=>pane.close()

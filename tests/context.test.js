@@ -41,3 +41,41 @@ test('context uses canonical references, keeps Romans together and avoids guessi
  assert.equal(studyNote('Genesis 1:1-5').reading,'Genesis 1')
  assert.equal(studyNote('wrong'),undefined)
 })
+
+test('the introduction and catalog cover 1,002 passages with clear, distinct notes',async()=>{
+ const {starters}=await import('../starters.js')
+ const refs=new Set([...starters,...catalog].map(c=>c.ref))
+ assert.equal(refs.size,1002)
+ const all=Array.from(refs,studyNote)
+ for(const field of ['scene','meaning']){
+  assert.equal(new Set(all.map(n=>n[field])).size,refs.size)
+ }
+ for(const n of all){
+  for(const field of ['scene','meaning','writer','audience'])assert.ok(n[field]?.length>40,n.ref)
+  assert.equal(canonicalReference(n.reading),n.reading)
+  assert.doesNotMatch(n.audience,/no single original congregation/i)
+ }
+ for(const ref of ['John 15:4','John 15:5']){
+  const n=studyNote(ref)
+  assert.match(n.writer,/John, son of Zebedee/)
+  assert.match(n.writer,/tradition/i)
+  assert.match(n.writer,/Baptist was a different person/)
+  assert.match(n.scene,/vine/)
+  assert.match(n.audience,/Messiah/)
+ }
+ assert.match(studyNote('John 15:4').meaning,/abide/)
+ assert.match(studyNote('John 15:5').meaning,/love/)
+ const matthew=studyNote('Matthew 7:20')
+ assert.match(matthew.scene,/false prophets/)
+ assert.match(matthew.writer,/tax collector/)
+ assert.match(studyNote('John 1:29').scene,/John the Baptist/)
+})
+
+test('authorship follows a song or collection when a heading identifies it',()=>{
+ for(const [ref,name] of Object.entries({
+  'Psalm 23:4':'David','Psalm 42:1':'Korah','Psalm 73:26':'Asaph','Psalm 90:12':'Moses',
+  'Psalm 119:11':'doesn’t name','Psalm 127:1':'Solomon','Proverbs 30:5':'Agur',
+  'Proverbs 31:8–9':'mother','Proverbs 31:10–12':'poem','Proverbs 24:16':'wise',
+  'Hebrews 11:1':'don’t know','Romans 8:38–39':'Paul wrote'
+ }))assert.ok(studyNote(ref).writer.includes(name),ref)
+})
