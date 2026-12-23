@@ -79,3 +79,9 @@ The notes use an author’s traditional name when telling the story. The writer 
 - [Mark 1:14–20](https://www.biblegateway.com/passage/?search=Mark+1%3A14-20&version=NIV) distinguishes the imprisoned John from the fisherman John son of Zebedee. [John 21:20–24](https://www.biblegateway.com/passage/?search=John+21%3A20-24&version=NIV) refers to the disciple Jesus loved without naming him. [John 20:30–31](https://www.biblegateway.com/passage/?search=John+20%3A30-31&version=NIV) explains the Gospel’s purpose.
 - The Psalm notes follow the individual song headings. The Proverbs notes distinguish the collections introduced at 10:1, 22:17, 24:23, 25:1, 30:1 and 31:1 from the closing poem at 31:10–31.
 - John 15:4 and Matthew 7:20 have their own opening notes outside the 1,000-entry catalog. John 15:5 is in the catalog. John 15:1–12 connects Jesus’ picture of the vine to his command to love one another. Matthew 7:15–20 places the fruit image in his warning about false prophets.
+
+## People who share a name
+
+- [Revelation 1:1–11](https://www.biblegateway.com/passage/?search=Revelation+1%3A1-11&version=NIV) names John and places him on Patmos. John of Patmos is a way to identify him from the text. The book does not identify his father or say he wrote the Gospel.
+- [Mark 1:9–20](https://www.biblegateway.com/passage/?search=Mark+1%3A9-20&version=NIV) distinguishes John the Baptist from the brothers James and John, sons of Zebedee. [Acts 12:1–17](https://www.biblegateway.com/passage/?search=Acts+12%3A1-17&version=NIV) mentions James the brother of John, John also called Mark, and another James. See also Galatians 1:19, James 1:1, Jude 1:1 and Mark 6:3.
+- For alternative names, see John 1:42 (Simon, Cephas and Peter), Acts 13:9 (Saul and Paul) and Daniel 1:7 (Daniel and Belteshazzar). Compare Matthew 9:9 and Mark 2:14 for the traditional identification of Matthew with Levi.

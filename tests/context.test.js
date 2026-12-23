@@ -79,3 +79,37 @@ test('authorship follows a song or collection when a heading identifies it',()=>
   'Hebrews 11:1':'don’t know','Romans 8:38–39':'Paul wrote'
  }))assert.ok(studyNote(ref).writer.includes(name),ref)
 })
+
+test('the five books associated with John explain what each writer says about himself',()=>{
+ const refs=[...catalog.map(c=>c.ref),'John 15:4','Matthew 7:20']
+ const notes=refs.map(studyNote)
+ assert.equal(notes.filter(n=>n.book==='Revelation').length,13)
+ for(const {book,writer} of notes){
+  if(book==='Revelation'){
+   assert.match(writer,/John of Patmos/)
+   assert.match(writer,/John the apostle/)
+   assert.match(writer,/book doesn’t say|know for sure/)
+  }
+  if(book==='John'){
+   assert.match(writer,/brother of James/)
+   assert.match(writer,/disciple Jesus loved/)
+   assert.match(writer,/baptized Jesus/)
+  }
+  if(book==='1 John')assert.match(writer,/no name/)
+  if(['2 John','3 John'].includes(book))assert.match(writer,/the elder/)
+ }
+})
+
+test('names and recipients are explained where readers might confuse them',()=>{
+ for(const [book,clues] of Object.entries({
+  James:['brother of Jesus','son of Zebedee'],Jude:['Judas Iscariot','brother of James'],
+  Mark:['John Mark','John the apostle'],Romans:['Saul of Tarsus','Tertius'],
+  '1 Peter':['Simon','Cephas'],'2 Peter':['Simon','Cephas'],
+  '1 Timothy':['Paul','received'],'2 Timothy':['Paul','Timothy'],
+  Zechariah:['Berekiah','father of John the Baptist'],'2 Kings':['Elijah','Elisha']
+ })){
+  for(const clue of clues)assert.ok(books[book][0].includes(clue),book+' '+clue)
+ }
+ assert.match(studyNote('John 11:35').scene,/Mary of Bethany/)
+ assert.match(studyNote('Mark 10:45').scene,/sons of Zebedee/)
+})
