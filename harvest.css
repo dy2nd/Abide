@@ -30,3 +30,6 @@
 .rec div>span:not(.badge){min-width:0;overflow-wrap:anywhere}
 .rec button.fruit-price .bunch{width:17px;height:20px}
 @media(max-width:360px){.rec .badge{display:none}}
+.building-types{display:flex;background:#f4efe7;gap:4px;padding:4px;border-radius:14px;margin:14px 0}
+.building-types button{flex:1;min-height:44px;color:#6c5d50;border-radius:11px}
+.building-types [aria-pressed=true]{background:white;box-shadow:0 1px 4px #51382622;color:#633567}

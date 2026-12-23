@@ -333,12 +333,12 @@ const gates={
  375:'M2078 922l3 79',450:'M1925 1984l-6 64',550:'M2745 485l6 67',
  675:'M920 2370l-17 42',825:'M2900 1800l-26 55',1000:'M-685 579l-2 43'
 }
-export function plot({x,y,goal},built){
- if(goal===12)return ''
- const side=goal%2?1:-1
- return built?`<ellipse cx="${x}" cy="${y-15}" rx="108" ry="43" fill="#edc477" opacity=".62"/>${outline(gates[goal],'#f6d696',22)}
+export function plot({x,y,artId},built){
+ if(artId===12)return ''
+ const side=artId%2?1:-1
+ return built?`<ellipse cx="${x}" cy="${y-15}" rx="108" ry="43" fill="#edc477" opacity=".62"/>${outline(gates[artId],'#f6d696',22)}
  ${use('bush',x+96*side,y+4,.71)}${use('flowers',x-69*side-19,y+18,.76)}`:
- `${goal%3===1?slope(x,y-54,145,72,goal%37-15,'grapes'):grove(x,y-38,65,44,2,['fig','olive'],.68)}
+ `${artId%3===1?slope(x,y-54,145,72,artId%37-15,'grapes'):grove(x,y-38,65,44,2,['fig','olive'],.68)}
  ${use('flowers',x-23,y-3,.65)}`
 }
 const edge=`${use('fruit',987,690,.89)}${use('bush',966,693,.69)}

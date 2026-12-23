@@ -75,10 +75,11 @@ Track the reliability, village, learning, discovery, reminder, mobile quality an
 - [x] F2. Spend fruit to add new Discover and recommended passages after preview. Keep existing and restored cards, re-adds and personal passages outside the catalog free. Preserve the ten-card warning before charging.
 - [x] F3. Reward new memorization including personal verse numbers and periodic bonuses. Offer meaningful permanent farm upgrades that improve production and appear in the village and widget artwork.
 - [x] F4. Preserve existing practice, trees, accounts, backups and the original share link. Exercise offline and simulated sync paths. Physical acceptance remains under W2 and W3.
-- [ ] Next village phase. One connected map with the starting vineyard always accessible. Rebalance the final landmark to 250 memorized verses. Preserve existing landmark and widget data and adjust all relevant tests and labels together.
+- [x] F5. Require a correct self-rated Practice or Review card for each calendar day's harvest. One newly memorized verse pays more than the maximum daily harvest. Preserve prior balances and credit prior mastery.
+- [x] F6. Keep the connected map and original vineyard. All 25 landmarks open through memorization by 250 verses. Optional fruit purchases add homes without expanding land or generating income. Verify both widget layouts and every landmark.
 
 ## Usability and feedback
 
 - [x] U1. Show fruit costs with a minus sign before spending and after a purchase, positive rewards with a plus sign, and free additions explicitly. Check Discover, recommendations, manual entry, re-adding, the full queue warning and upgrades.
-- [x] U2. Show the remaining time after daily collection, following the existing practice calendar across midnight and daylight saving changes. Refresh without reopening the app.
+- [x] U2. Explain how to unlock each harvest and show the remaining time after daily collection, following the existing practice calendar across midnight and daylight saving changes. Refresh without reopening the app.
 - [x] U3. Make tapping the vineyard and buildings discoverable at phone scale without covering the map with markers. Provide visible practice and review guidance and optional help for deeper features.

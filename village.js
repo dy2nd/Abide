@@ -3,34 +3,35 @@ import {property} from './village-properties.js'
 import {life} from './village-life.js'
 
 // The positions describe the base of each property in the permanent map.
-// A stored village never depends on catalog order or an individual verse ID.
+// Each row starts with the mastery goal and a permanent art ID. Art IDs
+// select the same grounds, artwork and residents as before the rebalance.
 export const landmarks=[
- [1,'Hillside cottage',1080,465,'The first keeper of the vines settles beside the path.'],
- [3,'Stone well',1390,764,'Water for the vines and a place to rest on the vineyard trail.'],
- [5,'Olive mill',1452,460,'A mill catches the breeze over the olive terraces.'],
- [8,'Shepherd’s hut',810,672,'The lamb has a home at the edge of the pasture.'],
- [12,'Vineyard',1110,759,'A shaded arbor marks the heart of the vineyard.'],
- [16,'Watchtower',811,343,'A lookout above the western crossing.'],
- [21,'Bakery',1646,915,'Fresh bread brings neighbors to the eastern lane.'],
- [28,'Bell tower',1698,357,'A bell calls across the hills and terraces.'],
- [35,'Lower vineyard',976,1055,'New vines take root below the old arbor.'],
- [45,'Lakeside inn',604,994,'Travelers find a place to stay above the water.'],
- [60,'Upper vineyard',1910,622,'Sunlit rows spread toward the eastern ridge.'],
- [75,'Hilltop farm',2188,433,'The farmstead tends the fields beyond the mill.'],
- [100,'Village gate',1380,1338,'Pass between stone walls and grapevines from the southern road into the vineyard.'],
- [125,'Pottery workshop',776,1254,'The potter supplies jars for the harvest.'],
- [150,'Honey farm',-185,760,'Bees visit the wildflowers along the river.'],
- [180,'Grape press',1314,1078,'The growers bring in their baskets at harvest.'],
- [215,'Weaver’s house',2540,945,'The weaver prepares cloth for the market.'],
- [250,'Market square',1910,1145,'The eastern lanes come together for market day.'],
- [300,'Scriptorium',-415,1305,'A quiet room for copying and studying the Scriptures.'],
- [375,'Water fountain',2078,922,'A cool stop between the ridge and the market.'],
- [450,'Carpenter’s yard',1925,1990,'Timber for bridges, trellises and the village roofs.'],
- [550,'Courtyard garden',2745,485,'A sheltered garden on the eastern ridge.'],
- [675,'Music pavilion',920,2370,'Musicians gather above the orchard.'],
- [825,'Great hall',2900,1800,'A gathering place for all the families of the valley.'],
- [1000,'Hilltop chapel',-685,579,'A place for prayer at the end of a long walk through the vines.']
-].map(([goal,name,x,y,description])=>({goal,name,x,y,description}))
+ [1,1,'Hillside cottage',1080,465,'The first keeper of the vines settles beside the path.'],
+ [3,3,'Stone well',1390,764,'Water for the vines and a place to rest on the vineyard trail.'],
+ [5,5,'Olive mill',1452,460,'A mill catches the breeze over the olive terraces.'],
+ [8,8,'Shepherd’s hut',810,672,'The lamb has a home at the edge of the pasture.'],
+ [12,12,'Vineyard',1110,759,'A shaded arbor marks the heart of the vineyard.'],
+ [15,16,'Watchtower',811,343,'A lookout above the western crossing.'],
+ [18,21,'Bakery',1646,915,'Fresh bread brings neighbors to the eastern lane.'],
+ [21,28,'Bell tower',1698,357,'A bell calls across the hills and terraces.'],
+ [25,35,'Lower vineyard',976,1055,'New vines take root below the old arbor.'],
+ [30,45,'Lakeside inn',604,994,'Travelers find a place to stay above the water.'],
+ [35,60,'Upper vineyard',1910,622,'Sunlit rows spread toward the eastern ridge.'],
+ [40,75,'Hilltop farm',2188,433,'The farmstead tends the fields beyond the mill.'],
+ [45,100,'Village gate',1380,1338,'Pass between stone walls and grapevines from the southern road into the vineyard.'],
+ [50,125,'Pottery workshop',776,1254,'The potter supplies jars for the harvest.'],
+ [60,150,'Honey farm',-185,760,'Bees visit the wildflowers along the river.'],
+ [70,180,'Grape press',1314,1078,'The growers bring in their baskets at harvest.'],
+ [80,215,'Weaver’s house',2540,945,'The weaver prepares cloth for the market.'],
+ [85,250,'Market square',1910,1145,'The eastern lanes come together for market day.'],
+ [100,300,'Scriptorium',-415,1305,'A quiet room for copying and studying the Scriptures.'],
+ [115,375,'Water fountain',2078,922,'A cool stop between the ridge and the market.'],
+ [130,450,'Carpenter’s yard',1925,1990,'Timber for bridges, trellises and the village roofs.'],
+ [150,550,'Courtyard garden',2745,485,'A sheltered garden on the eastern ridge.'],
+ [175,675,'Music pavilion',920,2370,'Musicians gather above the orchard.'],
+ [200,825,'Great hall',2900,1800,'A gathering place for all the families of the valley.'],
+ [250,1000,'Hilltop chapel',-685,579,'A place for prayer at the end of a long walk through the vines.']
+].map(([goal,artId,name,x,y,description])=>({goal,artId,name,x,y,description}))
 
 function amount(value){
  return Number.isSafeInteger(value)&&value>0?value:0
@@ -44,9 +45,9 @@ function draw(snapshot,box,animated,upgrades){
  const {verses,trees}=snapshot
  const bounds=growth(verses)
  const sites=landmarks.filter(p=>p.goal<=verses)
- const buildings=sites.map(({goal,name,x,y})=>
-  `<g transform="translate(${x} ${y})" data-site="${goal}"><title>${name}</title>${property(goal,built)}</g>`).join('')
- return `<svg class="valley" xmlns="http://www.w3.org/2000/svg" viewBox="${box}" role="img" aria-label="The vineyard valley with ${sites.length} landmarks and ${trees} practice days" stroke-width="1" stroke-linecap="round" stroke-linejoin="round">${terrain()}${landmarks.filter(p=>p.x>=bounds.x-240&&p.x<=bounds.x+bounds.width+240&&p.y>=bounds.y-240&&p.y<=bounds.y+bounds.height+240).map(p=>plot(p,verses>=p.goal)).join('')}${vines(verses,built.has('vines'))}${orchard(trees,bounds)}${buildings}${life(verses,animated)}</svg>`
+ const buildings=sites.map(({goal,artId,name,x,y})=>
+  `<g transform="translate(${x} ${y})" data-site="${goal}"><title>${name}</title>${property(artId,built)}</g>`).join('')
+ return `<svg class="valley" xmlns="http://www.w3.org/2000/svg" viewBox="${box}" role="img" aria-label="The vineyard valley with ${sites.length} landmarks and ${trees} practice days" stroke-width="1" stroke-linecap="round" stroke-linejoin="round">${terrain()}${landmarks.filter(p=>p.x>=bounds.x-240&&p.x<=bounds.x+bounds.width+240&&p.y>=bounds.y-240&&p.y<=bounds.y+bounds.height+240).map(p=>plot(p,verses>=p.goal)).join('')}${vines(verses,built.has('vines'))}${orchard(trees,bounds)}${buildings}${life(new Set(sites.map(p=>p.artId)),animated)}</svg>`
 }
 
 // One opening frame, then one nested region for every earned property.
@@ -54,7 +55,7 @@ function draw(snapshot,box,animated,upgrades){
 const edges=[
  [935,566,1285,916], [819,225,1450,942], [812,208,1540,954],
  [795,162,1582,964], [674,155,1590,995], [646,117,1610,1025],
- [624,42,1640,1050], [576,34,1810,1080], [537,0,1850,1090],
+ [624,42,1640,1050], [576,34,1836,1080], [537,0,1850,1090],
  [490,0,1880,1170], [361,0,1905,1220], [314,0,2074,1280],
  [260,0,2350,1340], [118,0,2400,1460], [0,0,2435,1520],
  [-325,0,2450,1565], [-350,0,2470,1660], [-365,0,2700,1720],

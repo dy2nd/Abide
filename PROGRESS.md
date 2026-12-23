@@ -150,3 +150,10 @@ All 60 tests passed with Node 24. Tested phones at 320 and 390 pixels and a 768-
 - U2. Chose a visible countdown for the existing calendar harvest. Simulated a New York midnight with the shop open and verified one refill, upgrade cost and persistence. Tested 23-hour, 25-hour and skipped-midnight dates. The mobile suite checks an automatic refill and collection in UTC.
 - U3. A first-time reviewer navigated a 360px phone independently and found that the locked feed did not explain the price. Added this and checked the corrected production UI. Map marker clipping and overlap were corrected and checked across all 26 stages at 320px. Added a practice counter, action labels and short help in Settings and Upgrades.
 - Passed 64 Node checks, production web and signed APK builds, mobile Chromium at 320, 390 and 768 pixels, original sharing and matching download checks. Android was simulated. Live sign-in and physical device tests remain outstanding.
+
+## 2.8 · Practice and village rewards
+
+- Every new verse number earns 10 fruit, including previous mastery, with a further 5 every fifth. Harvest requires a correct self-rating today and pays 2–8 once. A 30-day simulation with one new verse daily produces 330 from mastery and at most 240 from harvesting. No idle harvest. Review-only practice still qualifies.
+- Kept the 25 distinct property reveals on one map and brought the chapel to 250. Added two optional homes and locator buttons. Homes provide no passive income. Preserved old yields and upgrade IDs. Update older Android clients before using new purchases on multiple devices.
+- 68 automated tests passed. Built signed Android code 10 and Pages, tested packaged web assets and sharing, and exercised 320, 390 and 768 px viewports. Simulated two-client login, synced harvest and home, and checked account isolation. Independent reviewer verified midnight, missed answers, daily limits, homes and the final threshold. Fixed and retested empty-library Discover navigation. Adjusted stage 18 framing after a clipping check.
+- Release checks follow the push. Physical Android upgrade, widget refresh and real Google sign-in still require device verification.

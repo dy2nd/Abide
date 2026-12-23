@@ -20,7 +20,7 @@ import {runWidgetRefresh} from './widget-refresh.js'
 import {android,updateWidget,clearWidget,widgetGeneration} from './android-widget.js'
 import './practice.css'
 import './discover.css'
-import {balance,price,harvest,harvestAmount,purchase,upgrade,masteryFruit,mergeFruit,grant,upgrades} from './fruit.js'
+import {balance,price,harvest,harvestAmount,qualifyHarvest,needsPractice,purchase,upgrade,masteryFruit,mergeFruit,grant,upgrades} from './fruit.js'
 import {harvestCountdown} from './harvest-clock.js'
 import {wallet,workshop,grapes,costLabel} from './harvest-ui.js'
 import {createIcons,Layers,House,UserRound,Download,Share2,Link,Compass,BookOpen,RotateCcw,Settings,Plus,ChevronLeft,ChevronRight,Shuffle,Bookmark,ArrowRightLeft,Check,X,Lightbulb,ArrowRight,RefreshCw,Sun,Mountain,Leaf,Waves,Flower2,Heart,Flame,Sprout,Shield,Trash2,ExternalLink} from 'lucide'
@@ -106,6 +106,10 @@ function save(rated=false,importDays=false){
 const practiceZone=()=>account?.zone||Intl.DateTimeFormat().resolvedOptions().timeZone
 function day(offset=0){return calendarDay(practiceZone(),new Date(),offset)}
 function countdown(){return harvestCountdown(practiceZone())}
+function harvestStatus(){
+ const today=day()
+ return needsPractice(state,today)?-1:harvestAmount(state,today)
+}
 function fruitBar(village=false,shop=false){
  return wallet(state,day(),countdown(),village,shop)
 }
@@ -368,15 +372,15 @@ function pickButton(c,added,spent=0){
  return `<button class="fruit-price" data-do="pick:${c.id}" aria-label="${label}" title="${label}" ${added?'disabled':''}>${added?'Added':'Add'}${cost?' · −'+cost+grapes:' free'}</button>`
 }
 function refreshWallet(){
- $('.village')?.dispatchEvent(new CustomEvent('harvestchange',{detail:harvestAmount(state,day())}))
+ $('.village')?.dispatchEvent(new CustomEvent('harvestchange',{detail:harvestStatus()}))
  for(const bar of document.querySelectorAll('.harvest-bar')){
   bar.outerHTML=fruitBar(bar.classList.contains('farm'),bar.classList.contains('shop'))
  }
 }
 function afford(ref){
  if(balance(state)>=price(state,ref))return true
- const ripe=harvestAmount(state,day())
- const pane=overlay('queue-warning',`<h2>More fruit needed</h2><p>A new passage costs 2 fruit. You have ${balance(state)}. ${ripe?'Collect your fruit, then tap Add again.':`Your next harvest is in <b data-countdown>${countdown()}</b>. You can also earn fruit by memorizing new verses.`}</p>${ripe?'<button class="primary">Harvest +'+ripe+'</button>':''}<button class="option">Close</button>`)
+ const ripe=harvestAmount(state,day()),locked=needsPractice(state,day())
+ const pane=overlay('queue-warning',`<h2>More fruit needed</h2><p>A new passage costs 2 fruit. You have ${balance(state)}. ${ripe?'Collect your fruit, then tap Add again.':locked?'Get one card right in Practice or Review to unlock today’s harvest.':`Your next harvest is in <b data-countdown>${countdown()}</b>. You can also earn fruit by memorizing new verses.`}</p>${ripe?'<button class="primary">Harvest +'+ripe+'</button>':''}<button class="option">Close</button>`)
  pane.querySelector('.option').onclick=()=>pane.close()
  if(ripe)pane.querySelector('.primary').onclick=()=>{pane.close();act('collect')}
  return false
@@ -426,6 +430,8 @@ function browse(){
  const search=$('.find input'),topic=$('#topic'),book=$('#book'),order=$('#order'),results=$('#results'),feed=$('.feed')
  function list(){
   const cards=matches(available(),topic.value,search.value,book.value,order.value)
+  // A returning learner may have spent every fruit and removed every card.
+  if(!state.cards.length&&balance(state)<2)cards.sort((a,b)=>price(state,a.ref)-price(state,b.ref))
   $('#count').textContent=`${cards.length} NIV ${cards.length===1?'passage':'passages'}`
   results.scrollTop=0
   feed.innerHTML=cards.length?'':'<p>No new passages match. Try another book, topic, or search.</p>'
@@ -493,9 +499,9 @@ function render(keepDaily=false){
  (page===0&&!starterLocked(state)&&(keepDaily||available().length)?`<div class="subtitle"><h2>Recommended for you</h2>${btn('more','View all','View all'+icon('arrow-right'))}</div>${fruitBar()}${recs(keepDaily)}`:'')+`<footer>New International Version (NIV) · ${btn('copyright','Copyright information','Copyright information')}</footer>`
  if(page===3){
   mountVillage($('.village'),()=>{
-   if(harvestAmount(state,day()))act('collect')
-   else act('farm')
-  },harvestAmount(state,day()))
+   const status=harvestStatus()
+   act(status<0?'earn':status?'collect':'farm')
+  },harvestStatus())
   if(android)$('.v-reward').insertAdjacentHTML('beforeend',btn('widget','Add home screen widget',icon('plus')+'Add home screen widget','option'))
  }
  if(android){
@@ -625,25 +631,40 @@ function act(action){
  const [a,num]=action.split(':'),k=Number(num),c=current(),list=queue(),v=state.cards.find(c=>c.id===k)
  const next=delta=>list[(list.indexOf(c)+delta+list.length)%list.length]?.id
  if(starterLocked(state)&&['custom','pick','remove','delete'].includes(a))return
- if(a==='farm')return dialog('Vineyard upgrades',workshop(state,day(),countdown()))
+ if(a==='farm'||a==='homes')return dialog('Village upgrades',workshop(state,day(),countdown(),a==='homes'))
+ if(a==='earn'){
+  if(!state.cards.length){
+   if(!modal.open||!$('#results .find input'))browse()
+   $('#results .find input').focus()
+   return
+  }
+  modal.close()
+  const review=state.cards.some(card=>isDue(card,day()))||state.cards.every(card=>card.n===3)
+  act(review?'page:1':'page:0')
+  return toast('Get one card right to unlock today’s harvest')
+ }
  if(a==='collect'){
   const amount=harvest(state,day())
   if(amount){
    save()
    refreshWallet()
-   if($('.workshop'))act('farm')
+   if(modal.open&&$('.workshop'))act($('.workshop').dataset.shop)
    if(!modal.open)toast('Harvested +'+amount+' fruit')
   }
   return
  }
- if(a==='upgrade'){
+ if(a==='upgrade'||a==='locate'){
   const item=upgrades.find(u=>u.id===num)
-  if(!item||!upgrade(state,num))return
+  if(!item||page!==3)return
+  if(a==='locate'){
+   if(!item.home||!state.fruit.upgrades.includes(num))return
+  }else if(!upgrade(state,num))return
   modal.close()
-  update()
+  if(a==='upgrade')update()
   $(item.goal?`[data-find="${item.goal}"]`:'[data-place="0"]')?.click()
   $('.v-map')?.scrollIntoView({block:'center'})
-  return toast(item.name+' · '+costLabel(item.cost)+' · +1 daily')
+  if(a==='locate')return
+  return toast(item.name+' · '+costLabel(item.cost)+(item.home?'':' · +1 daily'))
  }
  if(a==='study')return openContext(catalog.find(card=>card.id===k))
  if(a==='saved-study')return openContext(v)
@@ -687,7 +708,7 @@ function act(action){
  <details class="quick-guide"><summary>How to use Abide</summary>
  <h3>Practice &amp; Review</h3><p>Recall the hidden side, tap Reveal, then rate yourself. Switch changes which side comes first. Swipe up or down on a fully visible practice card to move between cards. Three correct answers in a row move a card into Review. A miss brings it back to Practice. Your village keeps its rewards.</p>
  <h3>Discover &amp; My verses</h3><p>Once you’ve learned your first three verses, tap Add to spend 2 fruit on a new passage. Reading and adding a passage again are free. Tap the bookmark on a card, then find it under My verses → Bookmarked.</p>
- <h3>Village</h3><p>Tap the vines to harvest. Upgrades increase your daily crop. Tap a building or find it in Landmarks. Memorizing unlocks land, and practicing on different days grows trees. Tap the flame to check your streak and rest day.</p>
+ <h3>Village</h3><p>Earn +10 fruit per new verse and +5 extra every fifth verse. One correct Practice or Review answer unlocks today’s harvest. Tap the vines to collect it. Visit Upgrades to improve your farm or build homes. Tap a building or find it in Landmarks. Memorizing opens the whole valley by 250 verses. Practicing on different days grows trees. Tap the flame to check your streak and rest day.</p>
  </details>${reminderOption()}<p>Choose how cards start in Practice and Review.</p>${['Alternate each card','Always show reference first','Always show verse text first'].map((s,i)=>btn('mode:'+i,s,s+(i===(state.alternate?0:1+Number(state.reverse))?icon('check'):''),'option')).join('')}<p>${account?'Changes sync to your signed-in account.':'Use Move progress to back up your library.'}</p>${downloadAction('option')}${standalone()?'':btn('install','Add to Home screen','Add to Home screen'+icon('plus'),'option')}${btn('transfer','Move progress','Move progress'+icon('arrow-right'),'option')}`)
  if(a==='streak')return showStreak()
  if(a==='copyright')return dialog('New International Version',`<p>${esc(niv.copyright)}</p>`)
@@ -716,6 +737,7 @@ function act(action){
  const planted=!state.days.includes(today)
  if(planted)state.days.push(today)
  const rewards=[]
+ if(a==='right'&&qualifyHarvest(state,today))rewards.push('Harvest ready in Village')
  const starting=starterLocked(state)
  if(!page&&c.n===3){
   const mastered=new Set(state.mastered)
@@ -841,7 +863,7 @@ function restore(){
  pending=cleanProgress(data)
  const refs=new Set(pending.cards.map(c=>refKey(c.ref)))
  const tomorrow=day(-1)
- if(Object.keys(pending.fruit.harvests).some(date=>date>tomorrow)||refs.size!==pending.cards.length||pending.days.some(date=>date>tomorrow))throw Error()
+ if(pending.fruit.qualified>tomorrow||Object.keys(pending.fruit.harvests).some(date=>date>tomorrow)||refs.size!==pending.cards.length||pending.days.some(date=>date>tomorrow))throw Error()
  pending.days=dayList([...state.days,...pending.days])
  pending.mastered=[...new Set([...state.mastered,...pending.mastered])]
  mergeFruit(pending,state)

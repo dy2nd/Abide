@@ -1,4 +1,4 @@
-// Milestone, road, cycles per crossing, seconds per cycle, phase, size,
+// Property art ID, road, cycles per crossing, seconds per cycle, phase, size,
 // portrait, then the stationary pose sampled along the road at that phase.
 // Keeping explicit coordinates allows static exports without a DOM.
 const walks = [
@@ -334,10 +334,10 @@ function flock(animated) {
   </g>`
 }
 
-export function life(n,animated=false) {
+export function life(siteIds,animated=false) {
   return `<g pointer-events="none" stroke-linecap="round" stroke-linejoin="round">
     ${flock(animated)}
-    ${walks.filter(([goal])=>n>=goal).map(route=>walker(route,animated)).join('')}
+    ${walks.filter(([artId])=>siteIds.has(artId)).map(route=>walker(route,animated)).join('')}
     ${lamb(animated)}
   </g>`
 }

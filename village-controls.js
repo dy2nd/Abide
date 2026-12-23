@@ -1,12 +1,13 @@
 import {mapSVG,landmarks,growth} from './village.js'
-import {createElement,Minus,Plus,Pause,Play,Map as MapIcon,MapPin,ChevronDown,Grape,Hand,Hammer,Trees,Store,X,ArrowRight} from 'lucide'
+import {upgrades as improvements} from './fruit.js'
+import {createElement,Minus,Plus,Pause,Play,Map as MapIcon,MapPin,ChevronDown,Grape,BookOpen,Hand,Hammer,Trees,Store,X,ArrowRight} from 'lucide'
 import './village.css'
 
 const icon=node=>createElement(node,{'aria-hidden':'true'}).outerHTML
 const places=[
  {name:'Vineyard',icon:Grape,x:1110,y:741,width:280},
  {name:'Orchards',icon:Trees,x:165,y:1150,width:700},
- {name:'Market',icon:Store,x:1910,y:1145,width:780,goal:250},
+ {name:'Market',icon:Store,x:1910,y:1145,width:780,goal:landmarks.find(site=>site.artId===250).goal},
  {name:'Full map',icon:MapIcon}
 ]
 function availableDistricts(n){
@@ -101,18 +102,19 @@ export function mountVillage(root,onHarvest,ready=0){
  const shortcuts=root.querySelectorAll('[data-place]')
  let view,frame
  const pick=root.querySelector('.v-pick'),visit=root.querySelector('.v-visit')
- const visits=landmarks.filter(site=>site.goal<=n&&site.goal!==12).reverse()
+ const visits=landmarks.filter(site=>site.goal<=n&&site.artId!==12).reverse()
  let marker,showingTree=false
  const help=root.querySelector('#v-help')
  function harvestCue(amount){
   ready=amount
-  const action=ready?'Harvest +'+ready:'Upgrades'
-  pick.setAttribute('aria-label',ready?'Harvest '+ready+' fruit':'Open vineyard upgrades')
+  const needsPractice=ready===-1
+  const action=needsPractice?'Practice':ready?'Harvest +'+ready:'Upgrades'
+  pick.setAttribute('aria-label',needsPractice?'Practice to unlock today’s harvest':ready?'Harvest '+ready+' fruit':'Open vineyard upgrades')
   pick.title=pick.getAttribute('aria-label')
   const extra=focus.querySelector('.v-harvest')
   if(extra)extra.textContent=action
-  pick.innerHTML=icon(ready?Grape:Hammer)+'<span>'+action+'</span>'
-  help.textContent=(ready?'Tap vines to harvest.':'Tap vines for upgrades.')+(visits.length?' Tap buildings to visit.':'')
+  pick.innerHTML=icon(needsPractice?BookOpen:ready?Grape:Hammer)+'<span>'+action+'</span>'
+  help.textContent=(needsPractice?'Get one card right to harvest.':ready?'Tap vines to harvest.':'Tap vines for upgrades.')+(visits.length?' Tap buildings to visit.':'')
  }
  harvestCue(ready)
  root.addEventListener('harvestchange',e=>harvestCue(e.detail))
@@ -211,11 +213,12 @@ export function mountVillage(root,onHarvest,ready=0){
  }
  function locate(site){
   unfocus()
-  const w=widthFor(390)
+  const home=improvements.find(item=>item.home&&item.goal===site.goal&&svg.querySelector(`[data-upgrade="${item.id}"]`))
+  const w=widthFor(home?530:390)
   focus.hidden=false
   draw(site.x-w/2,site.y-80-heightFor(w)/2,w)
   svg.querySelector(`[data-site="${site.goal}"]`)?.classList.add('v-chosen')
-  focus.innerHTML=`<div><strong>${site.name}</strong><p>${site.description}</p>${[12,35,60,75].includes(site.goal)?'<button class="v-harvest">Visit harvest</button>':''}</div><button aria-label="Close landmark details" data-dismiss>${icon(X)}</button>`
+  focus.innerHTML=`<div><strong>${site.name}</strong><p>${site.description}${home?' Nearby · '+home.name:''}</p>${[12,35,60,75].includes(site.artId)?'<button class="v-harvest">Visit harvest</button>':''}</div><button aria-label="Close landmark details" data-dismiss>${icon(X)}</button>`
   const collect=focus.querySelector('.v-harvest')
   if(collect){
    collect.onclick=onHarvest

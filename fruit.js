@@ -3,12 +3,17 @@ import {canonicalReference} from './references.js'
 export const upgrades=[
  {id:'vines',name:'Harvest cart',cost:12,goal:0},
  {id:'well',name:'Irrigation trough',cost:20,goal:3},
- {id:'mill',name:'Harvest awning',cost:30,goal:5}
+ {id:'mill',name:'Harvest awning',cost:30,goal:5},
+ {id:'growerHome',name:'Grower’s cottage',cost:30,goal:1,home:true},
+ {id:'bakerHome',name:'Baker’s cottage',cost:90,goal:18,home:true}
 ]
 const starter=20,verseCost=2
-export const masteryFruit=count=>count+5*Math.floor(count/5)
-export const harvestGoals=[12,35,75]
-const yieldFor=(count,items)=>4+harvestGoals.filter(goal=>count>=goal).length+items.length
+export const masteryFruit=count=>10*count+5*Math.floor(count/5)
+export const harvestGoals=[12,25,40]
+const farmBonus=items=>upgrades.filter(item=>!item.home&&items.includes(item.id)).length
+const yieldFor=(count,items)=>2+harvestGoals.filter(goal=>count>=goal).length+farmBonus(items)
+// Retain older collections even though a fully developed farm now yields 8.
+const legacyYield=(count,items)=>4+[12,35,75].filter(goal=>count>=goal).length+farmBonus(items)
 const sum=record=>Object.values(record).reduce((total,n)=>total+n,0)
 const spent=fruit=>sum(fruit.owned)+upgrades.reduce((n,item)=>n+(fruit.upgrades.includes(item.id)?item.cost:0),0)
 const amount=(fruit,count)=>starter+masteryFruit(count)+sum(fruit.harvests)+(fruit.overlap||0)-spent(fruit)
@@ -26,9 +31,13 @@ export function cleanFruit(raw={owned:{},harvests:{},upgrades:[]},cards=[],count
  for(const id of fruit.upgrades){
   if(!upgrades.some(item=>item.id===id&&count>=item.goal))invalid()
  }
- const maximum=yieldFor(count,fruit.upgrades)
+ if(raw.qualified!==undefined){
+  if(!validDay(raw.qualified))invalid()
+  fruit.qualified=raw.qualified
+ }
+ const maximum=Math.max(legacyYield(count,fruit.upgrades),yieldFor(count,fruit.upgrades))
  for(const [date,value] of Object.entries(raw.harvests)){
-  if(!validDay(date)||!Number.isInteger(value)||value<4||value>maximum)invalid()
+  if(!validDay(date)||!Number.isInteger(value)||value<2||value>maximum)invalid()
   fruit.harvests[date]=value
  }
  for(const [ref,value] of Object.entries(raw.owned)){
@@ -63,8 +72,17 @@ export function purchase(state,ref){
  return true
 }
 export const dailyYield=state=>yieldFor(state.mastered.length,state.fruit.upgrades)
+// A streak day may include only misses. Only a correct rating earns this flag.
+export function needsPractice(state,today){
+ return validDay(today)&&!Object.hasOwn(state.fruit.harvests,today)&&state.fruit.qualified!==today
+}
+export function qualifyHarvest(state,today){
+ if(!needsPractice(state,today))return false
+ state.fruit.qualified=today
+ return true
+}
 export function harvestAmount(state,today){
- return !validDay(today)||Object.hasOwn(state.fruit.harvests,today)?0:dailyYield(state)
+ return validDay(today)&&state.fruit.qualified===today&&!Object.hasOwn(state.fruit.harvests,today)?dailyYield(state):0
 }
 export function harvest(state,today){
  const amount=harvestAmount(state,today)
@@ -83,6 +101,7 @@ export function upgrade(state,id){
 // Forgive only that shortfall once so a merge never creates harvest debt.
 export function mergeFruit(state,other){
  const a=state.fruit,b=other.fruit
+ if(b.qualified&&(!a.qualified||b.qualified>a.qualified))a.qualified=b.qualified
  for(const key of ['owned','harvests']){
   for(const [id,value] of Object.entries(b[key]))a[key][id]=Math.max(a[key][id]||0,value)
  }

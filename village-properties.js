@@ -286,7 +286,9 @@ export function property(goal,built=new Set()) {
   if (!sites[goal]) return ''
   if (goal===12) return rendered(goal,sites[goal]())
   return rendered(goal, tint(.26,paint('M-89 -22Q-60 -42 25 -50L85 -42Q114 -32 110 -19L84 -12L103 -8Q78 3 19 4L-29 2L-41 -5L-88 -11Z','#4c3726'))+
-    shadow(3,-18,79,16) + sites[goal](built))
+    shadow(3,-18,79,16) + sites[goal](built) +
+    (goal===1 && built.has('growerHome') ? growerHome() : '') +
+    (goal===21 && built.has('bakerHome') ? bakerHome() : ''))
 }
 
 function homestead(w,h,faces,options) {
@@ -779,4 +781,40 @@ function oliveStore(){
       line('M1 0H8',i%2?'#dfa760':'#73c7ab',1.6)))+
     line('M42 -63H105',ink,3)+line('M42 -64H105',light,1.2)+
     at(98,-2,blossoms('#ffe88c'),.67)+'</g>'
+}
+
+
+// A pair of optional homes share each landmark’s lane and material palette.
+// Their sites stay clear of the permanent trees and expanding orchard.
+function growerHome() {
+  return '<g data-upgrade="growerHome">'+
+    line('M174 27Q171 45 149 56','#e5b779',11)+
+    line('M174 27Q171 45 149 56','#f6d28b',8)+
+    line('M168 36l6 1M160 46l5 2','#c18e60',1.6)+
+    at(131,21,
+      oval(65,-3,87,18,'#d0b864')+
+      at(100,-76,chimneyStack(),.82)+
+      house(100,72,at(36,-28,gardenWindow('#bd6740'),.87)+
+         at(78,-4,door('@teal'))+at(58,-29,lantern(),.76),{wall:'@lime',blue:true})+
+      at(0,-4,flowerpot('#ffe175'))+at(105,10,barrel(),.9)+
+      at(126,5,blossoms(),.84)+at(15,5,grapes(1),.65),.54)+
+    '</g>'
+}
+
+function bakerHome() {
+  return '<g data-upgrade="bakerHome">'+
+    line('M127 -13Q127 3 110 29','#dfac70',9)+
+    line('M127 -13Q127 3 110 29','#f4cd8a',6)+
+    at(127,-12,
+      oval(19,-3,68,16,'#d3b564')+shadow(20,-6,66,10)+
+      at(37,-99,chimneyStack(),.79)+
+      gable(77,99,42,at(0,-4,door('#a94a2e'))+
+        at(0,-51,gardenWindow('#4b8d81'),.89)+
+        at(0,-105,loft(),.76)+at(25,-25,lantern(),.89),
+        {timber:true,depth:31,wall:'@plaster'})+
+      at(-30,-1,flowerpot('#f9b268'))+
+      at(32,2,box(-13,-14,29,4,'@timber')+
+        line('M-10 -10V0M12 -10V0',ink,3)+at(0,-14,bread(),.88))+
+      at(56,-3,blossoms(),.8),.49)+
+    '</g>'
 }

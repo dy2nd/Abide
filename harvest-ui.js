@@ -1,4 +1,4 @@
-import {balance,harvestAmount,upgrades,dailyYield,harvestGoals} from './fruit.js'
+import {balance,harvestAmount,upgrades,dailyYield,harvestGoals,needsPractice} from './fruit.js'
 import './harvest.css'
 
 // Hand-drawn bunch shared by the orchard, wallet and Discover.
@@ -11,31 +11,37 @@ export const grapes=`<svg class="bunch" aria-hidden="true" viewBox="0 0 46 50">
 export const costLabel=amount=>amount?'−'+amount+' fruit':'Free'
 
 export function wallet(state,today,countdown,village=false,shop=false){
- const ripe=harvestAmount(state,today)
+ const ripe=harvestAmount(state,today),locked=needsPractice(state,today)
+ const action=locked?(state.cards.length?'Practice':'Find a verse'):'Harvest +'+ripe
  return `<div class="harvest-bar${village?' farm':shop?' shop':''}">
  <strong aria-live="polite" title="Fruit balance">${grapes}${balance(state)} fruit</strong>
- <button data-do="collect" ${ripe?'':'disabled'}>${ripe?'Harvest +'+ripe:
+ <button data-do="${locked?'earn':'collect'}" ${ripe||locked?'':'disabled'}>${ripe||locked?action:
  `<span>Next harvest</span><b data-countdown>${countdown}</b>`}</button>
- ${village?'<button data-do="farm">Upgrades</button>':shop?'':'<small>New passages cost 2 fruit. Re-adds are free.</small>'}
+ ${village?'<button data-do="farm">Upgrades</button>':''}
+ ${locked?`<small>Get one card right in Practice or Review to harvest +${dailyYield(state)} fruit today.</small>`:!village&&!shop?'<small>New passages cost 2 fruit. Re-adds are free.</small>':''}
  </div>`
 }
-export function workshop(state,today,countdown){
- const descriptions={vines:'A handcart brings more grapes in from the vines.',well:'A stone trough carries water to the vineyard.',mill:'An awning shelters the olive harvest.'}
+
+export function workshop(state,today,countdown,homes=false){
+ const descriptions={vines:'A handcart brings more grapes in from the vines.',well:'A stone trough carries water to the vineyard.',mill:'An awning shelters the olive harvest.',growerHome:'Build a home beside the hillside cottage for a vineyard worker.',bakerHome:'Build a home beside the bakery for the baker’s family.'}
  const next=harvestGoals.find(n=>n>state.mastered.length)
- return `<div class="workshop">${wallet(state,today,countdown,false,true)}
- <p><strong>${dailyYield(state)} fruit per harvest</strong> · Collect once a day. ${next?'Reach '+next+' verses for +1 more per day.':''}</p>
+ return `<div class="workshop" data-shop="${homes?'homes':'farm'}">${wallet(state,today,countdown,false,true)}
+ <div class="building-types">${['Farm','Homes'].map((name,i)=>`<button data-do="${name.toLowerCase()}" aria-pressed="${!!i===homes}">${name}</button>`).join('')}</div>
+ ${homes?'<p>Homes appear on your map and widget. They’re optional and don’t increase your harvest. Learn verses to expand your land.</p>':
+ `<p><strong>${dailyYield(state)} fruit per harvest</strong> · Once a day. ${next?'Reach '+next+' verses for +1 more per day.':''}</p>`}
  <details><summary>How fruit works</summary>
- <p>Tap the grapes on the map or use Harvest. Your crop refills at midnight in your practice time zone. Uncollected crops don’t stack. Collected fruit stays yours.</p>
- <p>Earn +1 fruit per new verse memorized and +5 extra every fifth verse. Your daily crop grows by 1 at 12, 35 and 75 verses.</p>
- <p>A new Discover passage costs 2 fruit. Upgrades always leave at least 2 fruit for a passage.</p></details>
- ${upgrades.map(({name,id,goal,cost})=>{
+ <p>Memorize a new verse for +10 fruit. Every fifth verse earns +5 extra. Each verse counts once, including your own passages.</p>
+ <p>Get one card right in Practice or Review, then tap Harvest. This resets at midnight in your practice time zone. Your daily crop grows by 1 at 12, 25 and 40 verses, up to 8 with all farm upgrades.</p>
+ <p>A new Discover passage costs 2 fruit. Purchases here always leave at least 2 fruit for a passage.</p></details>
+ ${upgrades.filter(item=>!!item.home===homes).map(({name,id,goal,cost})=>{
   const bought=state.fruit.upgrades.includes(id)
   const locked=state.mastered.length<goal
   const short=cost+2-balance(state)
-  const caption=bought?'Installed':locked?'Learn '+(goal-state.mastered.length)+' more '+(goal-state.mastered.length===1?'verse':'verses'):short>0?'Need '+short+' more fruit':'Upgrade · '+costLabel(cost)
+  const disabled=bought ? !homes : locked||short>0
+  const caption=bought?(homes?'View on map':'Installed'):locked?'Learn '+(goal-state.mastered.length)+' more '+(goal-state.mastered.length===1?'verse':'verses'):short>0?'Need '+short+' more fruit':(homes?'Build':'Upgrade')+' · '+costLabel(cost)
   return `<section><h3>${name}</h3><p>${descriptions[id]}</p>
-  <p class="yield">+1 fruit per day${bought?'':locked||short>0?' · Cost '+costLabel(cost):' · Next harvest '+(dailyYield(state)+1)+' fruit'}</p>
-  <button class="option" data-do="upgrade:${id}" ${bought||locked||short>0?'disabled':''}>${caption}</button>
+  <p class="yield">${homes?(bought?'Built':'Available at '+goal+(goal===1?' verse':' verses')):'+1 fruit per day'}${bought?'':locked||short>0?' · Cost '+costLabel(cost):homes?'':' · Next harvest '+(dailyYield(state)+1)+' fruit'}</p>
+  <button class="option" data-do="${bought&&homes?'locate':'upgrade'}:${id}" ${disabled?'disabled':''}>${caption}</button>
   ${!bought&&!locked&&short>0?'<small>Includes 2 fruit set aside for a passage.</small>':''}</section>`
  }).join('')}</div>`
 }
