@@ -65,3 +65,9 @@ Discover opens every preview and context note for free. A new catalog passage co
 Upgrades leave 2 fruit available for a verse. All upgrades together with 75 learned yield 10 per day. Balances are derived from unique purchases, harvests and existing mastery history. A merge of independent libraries retains both sets of purchases, counting a shared day once and forgiving only a shortfall. The local clock and editable backups are trusted for personal play.
 
 These are initial tuning choices. The first implementation uses the current connected map. The planned 250-verse final landmark and wider art changes are separate.
+
+## Finding the harvest
+
+The vineyard marker collects the daily yield when it is ready. It opens Upgrades once collected. A second marker points to an unlocked landmark when space permits. Other buildings remain tappable and the Landmarks list provides an alternative way to visit them. The map is still one continuous valley.
+
+The harvest countdown follows the same midnight as the practice calendar. No fruit or rewards are changed by the timer itself. An uncollected day does not increase storage. The wallet, upgrade panel and shortage message all use the same remaining time.

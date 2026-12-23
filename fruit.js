@@ -7,7 +7,8 @@ export const upgrades=[
 ]
 const starter=20,verseCost=2
 export const masteryFruit=count=>count+5*Math.floor(count/5)
-const yieldFor=(count,items)=>4+[12,35,75].filter(goal=>count>=goal).length+items.length
+export const harvestGoals=[12,35,75]
+const yieldFor=(count,items)=>4+harvestGoals.filter(goal=>count>=goal).length+items.length
 const sum=record=>Object.values(record).reduce((total,n)=>total+n,0)
 const spent=fruit=>sum(fruit.owned)+upgrades.reduce((n,item)=>n+(fruit.upgrades.includes(item.id)?item.cost:0),0)
 const amount=(fruit,count)=>starter+masteryFruit(count)+sum(fruit.harvests)+(fruit.overlap||0)-spent(fruit)
@@ -61,8 +62,9 @@ export function purchase(state,ref){
  state.fruit.owned[key]=verseCost
  return true
 }
+export const dailyYield=state=>yieldFor(state.mastered.length,state.fruit.upgrades)
 export function harvestAmount(state,today){
- return !validDay(today)||Object.hasOwn(state.fruit.harvests,today)?0:yieldFor(state.mastered.length,state.fruit.upgrades)
+ return !validDay(today)||Object.hasOwn(state.fruit.harvests,today)?0:dailyYield(state)
 }
 export function harvest(state,today){
  const amount=harvestAmount(state,today)

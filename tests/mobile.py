@@ -9,7 +9,7 @@ from playwright.sync_api import sync_playwright
 def check(browser, width, height, native=False):
     host = 'appassets.androidplatform.net' if native else 'localhost'
     page = browser.new_page(viewport=dict(width=width, height=height), is_mobile=True,
-                            has_touch=True, reduced_motion='reduce', service_workers='block')
+                            has_touch=True, reduced_motion='reduce', service_workers='block', timezone_id='UTC')
     errors = []
     page.on('pageerror', lambda error: errors.append(str(error)))
     page.set_default_timeout(9000)
@@ -30,6 +30,8 @@ def check(browser, width, height, native=False):
             reminderTime:()=>window.clock, setReminder:t=>{window.clock=t; return true},
             practiceToday:v=>window.practiced=v, publish:()=>{}, clearWidget:()=>{}
         }""")
+    if native:
+        page.clock.set_fixed_time('2026-08-01T23:59:05Z')
     page.goto('https://' + host + '/Abide/')
 
     def tap(action):
@@ -83,6 +85,11 @@ def check(browser, width, height, native=False):
     assert sorted(c['n'] for c in progress()['cards']) == [0,3,3]
     assert len(progress()['mastered']) == 3
     tap('page:3')
+    assert page.locator('.v-pick').is_visible()
+    assert 'Harvest +4' in page.text_content('.v-pick')
+    page.tap('.v-visit')
+    assert page.locator('.v-focus').is_visible()
+    page.tap('[data-dismiss]')
     page.tap('[data-sapling]')
     assert page.locator('.tree-pin').count() == 1
     assert page.evaluate('''() => {
@@ -97,11 +104,15 @@ def check(browser, width, height, native=False):
     assert page.inner_text('#study-ref') == 'John 3:16'
     page.tap('.context-sheet button')
     assert '23 fruit' in page.inner_text('#results .harvest-bar')
+    assert '−2' in page.inner_text('.feed .fruit-price')
     tap('pick:0')
+    assert '−2' in page.inner_text('.feed .fruit-price:disabled')
     assert '21 fruit' in page.inner_text('#results .harvest-bar')
     tap('close')
     tap('farm')
+    assert '−12 fruit' in page.inner_text('[data-do="upgrade:vines"]')
     tap('upgrade:vines')
+    assert '−12 fruit' in page.inner_text('aside')
     assert page.locator('[data-upgrade=vines]').count() == 1
     assert '9 fruit' in page.inner_text('.farm')
     # Harvest directly from the map at a grape trellis in vineyard coordinates.
@@ -113,6 +124,8 @@ def check(browser, width, height, native=False):
     page.touchscreen.tap(*target)
     assert '14 fruit' in page.inner_text('.farm')
     assert page.locator('.farm [data-do=collect]').is_disabled()
+    assert page.inner_text('.farm [data-countdown]')
+    assert 'Upgrades' in page.text_content('.v-pick')
     assert len(progress()['cards']) == 4
     page.reload()
     page.wait_for_selector('.top .study-link')
@@ -120,6 +133,15 @@ def check(browser, width, height, native=False):
     tap('page:3')
     assert '14 fruit' in page.inner_text('.farm')
     assert page.locator('[data-upgrade=vines]').count() == 1
+    if native:
+        assert page.inner_text('.farm [data-countdown]') == '55s'
+        page.clock.set_fixed_time('2026-08-01T23:59:59Z')
+        page.wait_for_selector('.farm [data-countdown]:text-is("1s")')
+        page.clock.set_fixed_time('2026-08-02T00:00:00Z')
+        page.wait_for_selector('.farm [data-do=collect]:enabled')
+        page.tap('.v-pick')
+        assert '19 fruit' in page.inner_text('.farm')
+        assert '24h' in page.inner_text('.farm')
     assert not errors, errors
     page.close()
     print('Mobile OK', width, height, 'mock Android' if native else 'web')

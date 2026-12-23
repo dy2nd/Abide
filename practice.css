@@ -6,3 +6,14 @@
 .first-vines strong{margin-left:auto;font-size:13px}
 .first-vines p{font-size:14px;line-height:1.4;margin:5px 0 0;color:#475835}
 #results .first-vines{margin:0 0 10px}
+.controls .named-control{display:flex;flex-direction:column;gap:2px;min-width:50px;font-size:11px;border-radius:12px;color:#5b5149}
+.controls .named-control.active{color:#a03914}
+.controls .named-control svg{height:20px}
+.quick-guide{border-bottom:1px solid var(--line);padding:6px 0 12px}
+.quick-guide summary{color:#91401f;font-weight:700;cursor:pointer;line-height:44px}
+.quick-guide h3{margin:12px 0 4px;font-size:16px}
+.quick-guide p{margin:0;font-size:15px;line-height:1.45}
+.controls .position{white-space:nowrap;font-size:14px}
+.practice-count{display:flex;align-items:center;justify-content:center;gap:8px;color:#645745;font-size:13px;margin:9px auto 0}
+.practice-count .dots{margin:0}
+@media(max-width:365px){.controls div{gap:3px}.controls .position{font-size:13px}}

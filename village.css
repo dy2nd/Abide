@@ -43,7 +43,7 @@
 .v-shortcuts [aria-pressed=true]{color:#fffefa;background:var(--olive)}
 .v-shortcuts [aria-pressed=true]:hover{background:#47502f}
 .v-shortcuts svg{width:18px}
-#v-help{margin:10px 0 14px;text-align:center;font-size:13px;color:#756853}
+.v-hint{margin:10px 0 14px;text-align:center;font-size:13px;color:#756853}
 .v-info{min-width:0}
 .v-reward{padding:clamp(18px,3vw,29px)}
 .v-reward>div,.v-index summary,.v-index li>*{display:flex;align-items:center;justify-content:space-between}
@@ -74,7 +74,7 @@
  .v-totals{padding:13px 0}
  .v-tools,.v-shortcuts{margin:0 10px;gap:4px}
  .v-tools button,.v-shortcuts button{font-size:14px;gap:5px}
- #v-help span{position:absolute;clip-path:inset(100%);width:1px;height:1px;overflow:hidden}
+ .v-hint span{position:absolute;clip-path:inset(100%);width:1px;height:1px;overflow:hidden}
 }
 @media(max-width:390px){
  .v-tools,.v-shortcuts{margin:0 8px;gap:2px}
@@ -92,3 +92,25 @@
 .village [data-sapling]:not([hidden]){display:flex;align-items:center;justify-content:center;gap:8px;color:#385727;background:#e8efd9;width:100%;border-radius:16px;margin:12px 0;font-weight:650}
 .village [data-sapling] svg{width:20px}
 .village use.v-chosen{filter:drop-shadow(0 0 2px white) drop-shadow(0 0 5px #ffc036)}
+
+/* Map cues stay legible and tappable as the village itself gets smaller. */
+.v-map{overflow:hidden}
+.v-guide{display:flex;align-items:center;justify-content:center;gap:6px;padding:10px 8px;color:#56402d;background:#faf3e8}
+.v-guide svg{width:16px;height:16px}
+#v-help{font-size:13px;line-height:1.35;margin:0;color:inherit;font-weight:600}
+.v-marker{position:absolute;--edge:61px;left:clamp(var(--edge),var(--px),100% - var(--edge));top:max(46px,var(--py));z-index:1;transition:none;min-width:44px;transform:translate(-50%,-100%);padding:0 11px;gap:5px;font-size:13px;font-weight:750;color:#5b3166;isolation:isolate}
+.v-marker::before,.v-marker::after{content:"";position:absolute;background:#fffcf4;z-index:-1}
+.v-marker::before{inset:4px 0;border:2px solid currentColor;border-radius:19px;box-shadow:0 2px 6px #40251360}
+.v-marker::after{width:9px;height:9px;bottom:0;left:50%;transform:translateX(-50%) rotate(45deg);border-right:2px solid currentColor;border-bottom:2px solid currentColor}
+.v-marker svg{width:18px;height:18px;stroke-width:2.3}
+.v-marker:active{transform:translate(-50%,-100%) scale(.96)}
+.v-marker:hover{color:#471c51}
+.v-pick span{white-space:nowrap}
+.v-marker.v-compact,.v-marker.v-visit{padding:0;--edge:23px}
+.v-compact span{display:none}
+.v-compact::before,.v-visit::before{inset:5px}
+.v-compact::after,.v-visit::after{bottom:1px}
+.v-visit{color:#a33e1c}
+@media(max-width:390px){#v-help{font-size:12px}.v-guide svg{display:none}}
+.v-visit.v-below{top:min(calc(100% - 2px),calc(var(--py) + 44px))}
+.v-visit.v-below::after{top:1px;bottom:auto;transform:translateX(-50%) rotate(225deg)}

@@ -143,3 +143,10 @@ Independent review verified rollover, tier boundaries, queue cancellation, perma
 L9 now gives new libraries three free NIV starters, John 15:4, John 15:5 and Matthew 7:20. Added context for the two supplemental passages and retained the original thousand catalog IDs. Discover supports reading from the beginning. Adding and removing unlock permanently after the three have been learned. Existing libraries retain their previous access.
 
 All 60 tests passed with Node 24. Tested phones at 320 and 390 pixels and a 768-pixel tablet, with a mock Android bridge, signed installer assets and the web bundle. Independent reviewer checked an interrupted starter sequence, a later miss, purchasing and empty and populated legacy libraries. Simulated accounts verified cross-session completion and separation. Added validation for incomplete starter backups. Physical Android and live Google sign-in remain unverified.
+
+## Discoverability and fruit feedback · Android 2.7
+
+- U1. Signed costs and receipts across the feed, manual form, upgrade shop and recommendations. Production checks covered the ten-card confirmation, cancel, paid addition, removal and free re-add.
+- U2. Chose a visible countdown for the existing calendar harvest. Simulated a New York midnight with the shop open and verified one refill, upgrade cost and persistence. Tested 23-hour, 25-hour and skipped-midnight dates. The mobile suite checks an automatic refill and collection in UTC.
+- U3. A first-time reviewer navigated a 360px phone independently and found that the locked feed did not explain the price. Added this and checked the corrected production UI. Map marker clipping and overlap were corrected and checked across all 26 stages at 320px. Added a practice counter, action labels and short help in Settings and Upgrades.
+- Passed 64 Node checks, production web and signed APK builds, mobile Chromium at 320, 390 and 768 pixels, original sharing and matching download checks. Android was simulated. Live sign-in and physical device tests remain outstanding.

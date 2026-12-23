@@ -21,7 +21,8 @@ import {android,updateWidget,clearWidget,widgetGeneration} from './android-widge
 import './practice.css'
 import './discover.css'
 import {balance,price,harvest,harvestAmount,purchase,upgrade,masteryFruit,mergeFruit,grant,upgrades} from './fruit.js'
-import {wallet,workshop,grapes} from './harvest-ui.js'
+import {harvestCountdown} from './harvest-clock.js'
+import {wallet,workshop,grapes,costLabel} from './harvest-ui.js'
 import {createIcons,Layers,House,UserRound,Download,Share2,Link,Compass,BookOpen,RotateCcw,Settings,Plus,ChevronLeft,ChevronRight,Shuffle,Bookmark,ArrowRightLeft,Check,X,Lightbulb,ArrowRight,RefreshCw,Sun,Mountain,Leaf,Waves,Flower2,Heart,Flame,Sprout,Shield,Trash2,ExternalLink} from 'lucide'
 import {starters,starterLocked,starterCount} from './starters.js'
 const catalog=references.map(card=>({...card,words:niv.verses[card.ref]}))
@@ -102,18 +103,33 @@ function save(rated=false,importDays=false){
  }
  sync.queue(state,rated,importDays)
 }
-function day(offset=0){return calendarDay(account?.zone||Intl.DateTimeFormat().resolvedOptions().timeZone,new Date(),offset)}
+const practiceZone=()=>account?.zone||Intl.DateTimeFormat().resolvedOptions().timeZone
+function day(offset=0){return calendarDay(practiceZone(),new Date(),offset)}
+function countdown(){return harvestCountdown(practiceZone())}
+function fruitBar(village=false,shop=false){
+ return wallet(state,day(),countdown(),village,shop)
+}
 function streak(){return countStreak(state.days,day())}
 let displayedDay
 function refreshDay(){
  if(!state||displayedDay===day())return
  render()
  refreshWallet()
+ document.querySelector('.queue-warning[open]:has([data-countdown])')?.close()
  if(modal.open&&modal.querySelector('[data-streak]'))showStreak()
 }
 function showStreak(){
  dialog(streak()+' day streak','<p data-streak>Rate a card to grow your streak. Your first 100 practice days earn trees across the valley. Your first missed day each week (Monday through Sunday) is an automatic rest day. It protects your streak without adding a practice day.</p><strong>'+(state.days.includes(day())?'You practiced today!':'Practice today to build your streak.')+'</strong>')
 }
+// Tick only the visible text. Rebuilding the map would reset zoom and focus.
+setInterval(()=>{
+ if(document.hidden||!state)return
+ const labels=document.querySelectorAll('[data-countdown]')
+ if(!labels.length)return
+ if(displayedDay!==day())return refreshDay()
+ const left=countdown()
+ for(const label of labels)if(label.textContent!==left)label.textContent=left
+},1000)
 setInterval(()=>{if(!document.hidden)refreshDay()},30000)
 function accountSettings(){
  if(!account)return `<div class="profile"><strong>On this device</strong><small>${android?'Progress stays in this app. Clearing app data removes it.':'Progress stays in this browser. Clearing site data removes it.'}</small>${googleReady?btn('signin','Sign in with Google',icon('user-round')+'Sign in with Google','primary sign-in'):''}</div>`
@@ -341,25 +357,26 @@ function openContext(card){
  const pane=overlay('context-sheet',body)
  pane.querySelector('button').onclick=()=>pane.close()
 }
-function firstVines(){
+function firstVines(browsing=false){
  return `<div class="first-vines"><div>${icon('sprout')}First fruits <strong>${starterCount(state)} of 3 learned</strong></div>
- <p>Learn your first three verses to add your own picks. Get each right three times in a row.</p></div>`
+ <p>${browsing?'Read freely. Learn your first three in Practice to add passages for 2 fruit each.':'Recall the hidden side, then tap Reveal. Get each verse right 3 times in a row to unlock adding verses.'}</p></div>`
 }
-function pickButton(c,added){
+function pickButton(c,added,spent=0){
  if(starterLocked(state))return ''
- const cost=added?0:price(state,c.ref)
- const label=(added?'Added ':'Add ')+esc(c.ref)+(added?'':cost?' for '+cost+' fruit':' for free')
- return `<button class="fruit-price" data-do="pick:${c.id}" aria-label="${label}" title="${label}" ${added?'disabled':''}>${icon(added?'check':'plus')}${added?'':cost?grapes+cost:'Free'}</button>`
+ const cost=added?spent:price(state,c.ref)
+ const label=(added?'Added ':'Add ')+esc(c.ref)+(cost?' for '+cost+' fruit':' for free')
+ return `<button class="fruit-price" data-do="pick:${c.id}" aria-label="${label}" title="${label}" ${added?'disabled':''}>${added?'Added':'Add'}${cost?' · −'+cost+grapes:' free'}</button>`
 }
 function refreshWallet(){
+ $('.village')?.dispatchEvent(new CustomEvent('harvestchange',{detail:harvestAmount(state,day())}))
  for(const bar of document.querySelectorAll('.harvest-bar')){
-  bar.outerHTML=wallet(state,day(),bar.classList.contains('farm'),bar.classList.contains('shop'))
+  bar.outerHTML=fruitBar(bar.classList.contains('farm'),bar.classList.contains('shop'))
  }
 }
 function afford(ref){
  if(balance(state)>=price(state,ref))return true
  const ripe=harvestAmount(state,day())
- const pane=overlay('queue-warning',`<h2>More fruit needed</h2><p>A new passage costs 2 fruit. You have ${balance(state)}. ${ripe?'Collect today’s fruit, then tap + again.':'Your next harvest is tomorrow. You can also earn fruit by memorizing new verses.'}</p>${ripe?'<button class="primary">Harvest +'+ripe+'</button>':''}<button class="option">Close</button>`)
+ const pane=overlay('queue-warning',`<h2>More fruit needed</h2><p>A new passage costs 2 fruit. You have ${balance(state)}. ${ripe?'Collect your fruit, then tap Add again.':`Your next harvest is in <b data-countdown>${countdown()}</b>. You can also earn fruit by memorizing new verses.`}</p>${ripe?'<button class="primary">Harvest +'+ripe+'</button>':''}<button class="option">Close</button>`)
  pane.querySelector('.option').onclick=()=>pane.close()
  if(ripe)pane.querySelector('.primary').onclick=()=>{pane.close();act('collect')}
  return false
@@ -398,14 +415,14 @@ function matches(pool,topic,query,book='',order='book'){
 function browse(){
  const options=items=>items.map(t=>`<option value="${t}">${t==="Psalm"?"Psalms":t}</option>`).join('')
  dialog('Discover',`<div id="results">
- <div class="feed-filter">${starterLocked(state)?firstVines():wallet(state,day())}<div class="find">
+ <div class="feed-filter">${starterLocked(state)?firstVines(true):fruitBar()}<div class="find">
  <input type="search" placeholder="Search words, reference, topic" aria-label="Search verses">
  <select id="topic" aria-label="Filter by topic"><option value="">All topics</option>${options(topics)}</select>
  <select id="book" aria-label="Filter by book"><option value="">All books</option><optgroup label="Old Testament">${options(books.slice(0,39))}</optgroup><optgroup label="New Testament">${options(books.slice(39))}</optgroup></select>
  </div><div class="ordering"><small role="status" id="count"></small>
  <select id="order" aria-label="Sort verses"><option value="book">Bible order</option><option value="topic">By topic</option></select></div></div>
  <div class="feed"></div></div>`)
- if(!starterLocked(state))$('dialog .modalTitle h2').insertAdjacentHTML('afterend',btn('custom','Add your own verse',icon('plus')+'Your own verse','custom-button'))
+ if(!starterLocked(state))$('dialog .modalTitle h2').insertAdjacentHTML('afterend',btn('custom','Add your own verse','Your own verse','custom-button'))
  const search=$('.find input'),topic=$('#topic'),book=$('#book'),order=$('#order'),results=$('#results'),feed=$('.feed')
  function list(){
   const cards=matches(available(),topic.value,search.value,book.value,order.value)
@@ -435,7 +452,7 @@ function browse(){
 function study(){
  const cards=queue(),c=current()
  const reviewReady=!page&&!c&&state.cards.some(v=>isDue(v,displayedDay))
- if(!c&&!page&&!state.cards.length)return `<div class="card welcome" style="background-image:url('./0.webp')"><div><h2>Start with a verse</h2><p>Read a passage and tap + to practice it. ${account?'Abide saves your progress to your account.':android?'Abide remembers your progress in this app.':'Abide remembers your progress in this browser.'}</p>${btn('more','Browse verses',icon('compass')+'Browse verses','reveal')}</div></div>${quickActions()}`
+ if(!c&&!page&&!state.cards.length)return `<div class="card welcome" style="background-image:url('./0.webp')"><div><h2>Start with a verse</h2><p>Read a passage and tap Add to practice it. ${account?'Abide saves your progress to your account.':android?'Abide remembers your progress in this app.':'Abide remembers your progress in this browser.'}</p>${btn('more','Browse verses',icon('compass')+'Browse verses','reveal')}</div></div>${quickActions()}`
  if(!c)return `<section class="empty">${icon(page?'rotate-ccw':'book-open')}<h2>${page?'No verses to review yet':'Practice complete!'}</h2><p>${page?'Get a verse right three times in a row to move it here. Your first review is the next day.':'Your cards are in Review. Revisit them anytime or add a new verse.'}</p>${reviewReady?btn('page:1','Start reviews','Start reviews','primary'):btn(page?'page:0':'new',page?'Practice':'Add verse',page?'Go to practice':'Add verse','primary')}</section>${page===0?quickActions():''}`
  const showWords=state.reverse!==back
  const dateFormat=page===1?new Intl.DateTimeFormat('en',{month:'short',day:'numeric',timeZone:'UTC'}):null
@@ -444,13 +461,13 @@ function study(){
  <div class="top"><span>NIV</span>${contextButton(c,'saved-study')}${btn('bookmark',c.star?'Remove bookmark':'Bookmark verse',icon('bookmark'),c.star?'marked':'')}</div>
  <div class="face" aria-live="polite">${showWords?`<p id="card-prompt">${esc(c.words)}</p>`:`<h2 id="card-prompt">${esc(c.ref)}</h2>`}
  ${back?`<div class="ratings">${btn('miss','Missed it',icon('x')+'Missed it')}${btn('right','Got it',icon('check')+'Got it')}</div>`:btn('flip','Reveal '+(showWords?'reference':'verse'),icon('refresh-cw')+'Reveal '+(showWords?'reference':'verse'),'reveal')}</div></div>
- <div class="controls">${btn('shuffle','Shuffle queue',icon('shuffle'))}<div>${btn('prev','Previous verse',icon('chevron-left'))}<span>${cards.indexOf(c)+1} <em>of</em> ${cards.length}</span>${btn('next','Next verse',icon('chevron-right'))}</div>${btn('reverse','Switch recall direction',icon('arrow-right-left'),state.reverse?'active':'')}</div>${page===0?quickActions():'<p role="status">'+reviewStatus(cards,displayedDay)+'</p>'}</div>
+ <div class="controls">${btn('shuffle','Shuffle queue',icon('shuffle')+'Shuffle','named-control')}<div>${btn('prev','Previous verse',icon('chevron-left'))}<span class="position">Card ${cards.indexOf(c)+1} / ${cards.length}</span>${btn('next','Next verse',icon('chevron-right'))}</div>${btn('reverse','Switch recall direction',icon('arrow-right-left')+'Switch','named-control'+(state.reverse?' active':''))}</div>${page===0?`<div class="practice-count">${dots(c)} ${c.n} of 3 correct in a row</div>`+quickActions():'<p role="status">'+reviewStatus(cards,displayedDay)+'</p>'}</div>
  <section class="queue"><h2>${page?'Review':'Practice'} queue <b>${cards.length}</b></h2><div class="rows">${cards.map((v,i)=>{
  const label=state.reverse&&!back?'Card '+(i+1):esc(v.ref)
  const due=page===1?(isDue(v,displayedDay)?'Due':dateFormat.format(new Date(v.due))):''
  return btn('select:'+v.id,due?label+' · '+due:label,badge(v)+`<span>${label}</span>`+(due?`<small class="dots">${due}</small>`:dots(v)),v===c?'selected':'')
  }).join('')}</div>
- <div class="tip">${icon('lightbulb')}<span>${page?'Correct reviews space out over time. A miss returns the card to Practice.':'Get a verse right <strong>3 times in a row</strong> to move it to Review.'}</span></div></section></div>`
+ <div class="tip">${icon('lightbulb')}<span>${page?'Correct reviews space out over time. A miss returns the card to Practice.':'Get a verse right <strong>3 times in a row</strong> to move it to Review. Switch changes which side appears first.'}</span></div></section></div>`
 }
 function library(){
  return `<div class="filters">${btn('all','All verses','All verses',!filter?'active':'')}${btn('stars','Bookmarked',icon('bookmark')+'Bookmarked',filter?'active':'')}</div>`+
@@ -471,14 +488,14 @@ function render(keepDaily=false){
  const control=$('main :focus-visible')?.dataset.do
  displayedDay=day()
  renderHeader()
- $('main').innerHTML=`<div class="title"><h1>${['Daily practice','Review','My verses','My village'][page]}</h1>${starterLocked(state)?btn('more','Browse verses',icon('compass')+'Browse','primary'):btn('new','Add verse',icon('plus')+'Add verse','primary')}</div>`+
- (page===0&&starterLocked(state)?firstVines():'')+(page===3?wallet(state,day(),true)+village(state.mastered.length,state.days.length,state.fruit.upgrades):page===2?library():study())+
- (page===0&&!starterLocked(state)&&(keepDaily||available().length)?`<div class="subtitle"><h2>Recommended for you</h2>${btn('more','View all','View all'+icon('arrow-right'))}</div>${wallet(state,day())}${recs(keepDaily)}`:'')+`<footer>New International Version (NIV) · ${btn('copyright','Copyright information','Copyright information')}</footer>`
+ $('main').innerHTML=`<div class="title"><h1>${['Daily practice','Review','My verses','My village'][page]}</h1>${starterLocked(state)?btn('more','Browse verses',icon('compass')+'Browse','primary'):btn('new','Add verse','Add verse','primary')}</div>`+
+ (page===0&&starterLocked(state)?firstVines():'')+(page===3?fruitBar(true)+village(state.mastered.length,state.days.length,state.fruit.upgrades):page===2?library():study())+
+ (page===0&&!starterLocked(state)&&(keepDaily||available().length)?`<div class="subtitle"><h2>Recommended for you</h2>${btn('more','View all','View all'+icon('arrow-right'))}</div>${fruitBar()}${recs(keepDaily)}`:'')+`<footer>New International Version (NIV) · ${btn('copyright','Copyright information','Copyright information')}</footer>`
  if(page===3){
   mountVillage($('.village'),()=>{
    if(harvestAmount(state,day()))act('collect')
    else act('farm')
-  })
+  },harvestAmount(state,day()))
   if(android)$('.v-reward').insertAdjacentHTML('beforeend',btn('widget','Add home screen widget',icon('plus')+'Add home screen widget','option'))
  }
  if(android){
@@ -526,10 +543,10 @@ function overlay(cls,body){
  pane.showModal()
  return pane
 }
-function confirmPractice(reference,saveCard){
+function confirmPractice(reference,saveCard,cost){
  const active=state.cards.filter(c=>c.n<3).length
  if(active<10)return saveCard()
- const warning=overlay('queue-warning',`<h2>Grow your queue?</h2><p>You already have ${active} cards in Practice. We recommend 10 or fewer at a time. Add ${esc(reference)} anyway?</p><button class="primary">Add anyway</button><button class="option" autofocus>Cancel</button>`)
+ const warning=overlay('queue-warning',`<h2>Grow your queue?</h2><p>You already have ${active} cards in Practice. We recommend 10 or fewer at a time. Add ${esc(reference)} anyway?</p><button class="primary">Add anyway · ${costLabel(cost)}</button><button class="option" autofocus>Cancel</button>`)
  warning.querySelector('.primary').onclick=()=>{
   warning.close()
   saveCard()
@@ -538,7 +555,7 @@ function confirmPractice(reference,saveCard){
 }
 function custom(){
  const pane=overlay('custom-verse',`<div class="modalTitle"><h2>Add verse</h2><button aria-label="Close">${icon('x')}</button></div>
- <form><label>Verse reference<input required maxlength="60" placeholder="e.g. Matthew 5:9"></label><a target="_blank" rel="noopener">Find in the NIV on Bible Gateway ${icon('external-link')}</a><label>Verse text (NIV)<textarea required maxlength="1500" rows="5" placeholder="Paste the New International Version text here"></textarea></label><small>Recommended NIV passages fill automatically. Check other passages against the NIV before saving. ${account?'Your text syncs to your account.':'Your text stays in this browser.'}</small><button class="primary">Add to practice</button></form>`)
+ <form><label>Verse reference<input required maxlength="60" placeholder="e.g. Matthew 5:9"></label><a target="_blank" rel="noopener">Find in the NIV on Bible Gateway ${icon('external-link')}</a><label>Verse text (NIV)<textarea required maxlength="1500" rows="5" placeholder="Paste the New International Version text here"></textarea></label><small>Catalog passages fill automatically and cost 2 fruit the first time. Other passages are free. Check other passages against the NIV before saving. ${account?'Your text syncs to your account.':'Your text stays in this browser.'}</small><button class="primary">Add to practice</button></form>`)
  pane.querySelector('.modalTitle button').onclick=()=>pane.close()
  const r=pane.querySelector('input'),t=pane.querySelector('textarea')
  let match
@@ -551,7 +568,7 @@ function custom(){
   if(match)t.value=''
   match=catalog.find(c=>normalize(c.ref)===ref)
   const cost=match?price(state,match.ref):0
-  pane.querySelector('.primary').textContent='Add to practice · '+(cost?cost+' fruit':'Free')
+  pane.querySelector('.primary').textContent='Add to practice · '+costLabel(cost)
   t.readOnly=!!match
   if(match)t.value=match.words
  }
@@ -562,6 +579,7 @@ function custom(){
   if(!t.value.trim()){t.setCustomValidity('Enter the NIV text.');t.reportValidity();return}
   const reference=canonicalReference(r.value)
   const suggested=catalog.find(c=>normalize(c.ref)===normalize(reference))
+  const cost=suggested?price(state,suggested.ref):0
   if(suggested&&!afford(suggested.ref))return
   confirmPractice(reference,()=>{
    if(state.cards.some(c=>refKey(c.ref)===normalize(reference))){r.oninput();r.reportValidity();return}
@@ -569,9 +587,9 @@ function custom(){
    if(!suggested)grant(state,reference)
    state.cards.unshift({id:cardId(suggested?.id),ref:suggested?.ref||reference,words:t.value.trim(),n:0})
    page=0;id=state.cards[0].id;back=false;pane.close();modal.close();update()
-   toast('Verse added to Practice')
+   toast('Added to Practice · '+costLabel(cost))
    window.scrollTo(0,0)
-  })
+  },cost)
  }
 }
 function pick(k){
@@ -580,6 +598,7 @@ function pick(k){
  const feed=modal.open
  const button=$(feed?`#results [data-do="pick:${k}"]`:`.recs [data-do="pick:${k}"]`)
  if(!button||!afford(card.ref))return
+ const cost=price(state,card.ref)
  confirmPractice(card.ref,()=>{
   if(!button.isConnected||!available().includes(card))return
   if(!purchase(state,card.ref))return
@@ -589,13 +608,14 @@ function pick(k){
   save()
   render(!feed)
   if(feed){
-   button.outerHTML=pickButton(card,true)
+   button.outerHTML=pickButton(card,true,cost)
    refreshWallet()
   }else{
    const saved=$(`.recs [data-do="pick:${k}"]`)
    window.scrollBy(0,saved.getBoundingClientRect().top-top)
+   toast('Added to Practice · '+costLabel(cost))
   }
- })
+ },cost)
 }
 function update(rated=false,importDays=false){
  if(!page)state.last=current()?.id
@@ -605,14 +625,14 @@ function act(action){
  const [a,num]=action.split(':'),k=Number(num),c=current(),list=queue(),v=state.cards.find(c=>c.id===k)
  const next=delta=>list[(list.indexOf(c)+delta+list.length)%list.length]?.id
  if(starterLocked(state)&&['custom','pick','remove','delete'].includes(a))return
- if(a==='farm')return dialog('Vineyard upgrades',workshop(state,day()))
+ if(a==='farm')return dialog('Vineyard upgrades',workshop(state,day(),countdown()))
  if(a==='collect'){
   const amount=harvest(state,day())
   if(amount){
    save()
    refreshWallet()
    if($('.workshop'))act('farm')
-   if(!modal.open)toast('Harvested '+amount+' fruit')
+   if(!modal.open)toast('Harvested +'+amount+' fruit')
   }
   return
  }
@@ -623,7 +643,7 @@ function act(action){
   update()
   $(item.goal?`[data-find="${item.goal}"]`:'[data-place="0"]')?.click()
   $('.v-map')?.scrollIntoView({block:'center'})
-  return toast(item.name+' · +1 fruit each day')
+  return toast(item.name+' · '+costLabel(item.cost)+' · +1 daily')
  }
  if(a==='study')return openContext(catalog.find(card=>card.id===k))
  if(a==='saved-study')return openContext(v)
@@ -663,7 +683,12 @@ function act(action){
   return
  }
  if(a==='reminders'&&android?.reminderTime)return reminders(dialog)
- if(a==='settings')return dialog('Settings',`${accountSettings()}${reminderOption()}<p>Choose how cards start in Practice and Review.</p>${['Alternate each card','Always show reference first','Always show verse text first'].map((s,i)=>btn('mode:'+i,s,s+(i===(state.alternate?0:1+Number(state.reverse))?icon('check'):''),'option')).join('')}<p>${account?'Changes sync to your signed-in account.':'Use Move progress to back up your library.'}</p>${downloadAction('option')}${standalone()?'':btn('install','Add to Home screen','Add to Home screen'+icon('plus'),'option')}${btn('transfer','Move progress','Move progress'+icon('arrow-right'),'option')}`)
+ if(a==='settings')return dialog('Settings',`${accountSettings()}
+ <details class="quick-guide"><summary>How to use Abide</summary>
+ <h3>Practice &amp; Review</h3><p>Recall the hidden side, tap Reveal, then rate yourself. Switch changes which side comes first. Swipe up or down on a fully visible practice card to move between cards. Three correct answers in a row move a card into Review. A miss brings it back to Practice. Your village keeps its rewards.</p>
+ <h3>Discover &amp; My verses</h3><p>Once you’ve learned your first three verses, tap Add to spend 2 fruit on a new passage. Reading and adding a passage again are free. Tap the bookmark on a card, then find it under My verses → Bookmarked.</p>
+ <h3>Village</h3><p>Tap the vines to harvest. Upgrades increase your daily crop. Tap a building or find it in Landmarks. Memorizing unlocks land, and practicing on different days grows trees. Tap the flame to check your streak and rest day.</p>
+ </details>${reminderOption()}<p>Choose how cards start in Practice and Review.</p>${['Alternate each card','Always show reference first','Always show verse text first'].map((s,i)=>btn('mode:'+i,s,s+(i===(state.alternate?0:1+Number(state.reverse))?icon('check'):''),'option')).join('')}<p>${account?'Changes sync to your signed-in account.':'Use Move progress to back up your library.'}</p>${downloadAction('option')}${standalone()?'':btn('install','Add to Home screen','Add to Home screen'+icon('plus'),'option')}${btn('transfer','Move progress','Move progress'+icon('arrow-right'),'option')}`)
  if(a==='streak')return showStreak()
  if(a==='copyright')return dialog('New International Version',`<p>${esc(niv.copyright)}</p>`)
  if(a==='delete')return dialog('Remove '+esc(v.ref)+'?',`<p>This will delete the card and its progress.</p>${btn('remove:'+k,'Remove','Remove','primary')}`)

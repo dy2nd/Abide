@@ -1,5 +1,5 @@
 import {mapSVG,landmarks,growth} from './village.js'
-import {createElement,Minus,Plus,Pause,Play,Map as MapIcon,MapPin,ChevronDown,Grape,Trees,Store,X,ArrowRight} from 'lucide'
+import {createElement,Minus,Plus,Pause,Play,Map as MapIcon,MapPin,ChevronDown,Grape,Hand,Hammer,Trees,Store,X,ArrowRight} from 'lucide'
 import './village.css'
 
 const icon=node=>createElement(node,{'aria-hidden':'true'}).outerHTML
@@ -44,7 +44,11 @@ export function village(n,days,upgrades=[]){
  const previous=done.at(-1)?.goal||0
  return `<div class="village" data-level="${n}" data-days="${days}">
  <section class="v-view" aria-label="Explore the valley">
-  <div class="v-map" tabindex="0" role="group" aria-label="Village map" aria-describedby="v-help">${mapSVG(n,days,upgrades)}</div>
+  <div class="v-map" tabindex="0" role="group" aria-label="Village map" aria-describedby="v-help v-keys">${mapSVG(n,days,upgrades)}
+   <button class="v-marker v-pick" hidden></button>
+   <button class="v-marker v-visit" hidden>${icon(MapPin)}</button>
+  </div>
+  <div class="v-guide">${icon(Hand)}<small id="v-help"></small></div>
   <div class="v-totals"><span><b>${n}</b> ${n===1?'verse':'verses'} learned</span><span><b>${days}</b> practice ${days===1?'day':'days'}</span></div>
   <div class="v-focus" aria-live="polite" hidden></div>
   <div class="v-tools" role="group" aria-label="Map controls">
@@ -54,7 +58,7 @@ export function village(n,days,upgrades=[]){
    <button data-motion aria-label="Pause animations">${icon(Pause)}</button>
   </div>
   <div class="v-shortcuts" role="group" aria-label="Districts">${availableDistricts(n)}</div>
-  <small id="v-help">Tap the vines to harvest. Pinch to zoom, then drag to explore.<span> Use arrow keys to pan.</span></small>
+  <small class="v-hint" id="v-keys">Pinch to zoom, then drag to explore.<span> Use arrow keys to pan.</span></small>
  </section>
  <div class="v-info">
   <section class="v-reward">
@@ -74,7 +78,7 @@ export function village(n,days,upgrades=[]){
 }
 
 const clamp=(n,min,max)=>Math.max(min,Math.min(max,n))
-export function mountVillage(root,onHarvest){
+export function mountVillage(root,onHarvest,ready=0){
  const map=root.querySelector('.v-map'),svg=map.querySelector('.valley')
  const focus=root.querySelector('.v-focus')
  const sapling=root.querySelector('[data-sapling]')
@@ -96,6 +100,53 @@ export function mountVillage(root,onHarvest){
  const farther=root.querySelector('[data-zoom="out"]')
  const shortcuts=root.querySelectorAll('[data-place]')
  let view,frame
+ const pick=root.querySelector('.v-pick'),visit=root.querySelector('.v-visit')
+ const visits=landmarks.filter(site=>site.goal<=n&&site.goal!==12).reverse()
+ let marker,showingTree=false
+ const help=root.querySelector('#v-help')
+ function harvestCue(amount){
+  ready=amount
+  const action=ready?'Harvest +'+ready:'Upgrades'
+  pick.setAttribute('aria-label',ready?'Harvest '+ready+' fruit':'Open vineyard upgrades')
+  pick.title=pick.getAttribute('aria-label')
+  const extra=focus.querySelector('.v-harvest')
+  if(extra)extra.textContent=action
+  pick.innerHTML=icon(ready?Grape:Hammer)+'<span>'+action+'</span>'
+  help.textContent=(ready?'Tap vines to harvest.':'Tap vines for upgrades.')+(visits.length?' Tap buildings to visit.':'')
+ }
+ harvestCue(ready)
+ root.addEventListener('harvestchange',e=>harvestCue(e.detail))
+ // Project the two hints from valley coordinates. They keep their touch size
+ // when zooming, and disappear when their destination leaves the viewport.
+ function placeMarker(button,x,y){
+  button.hidden=x<view.x||x>view.x+view.width||y<view.y||y>view.y+view.height
+  if(button.hidden)return
+  button.style.setProperty('--px',(x-view.x)*100/view.width+'%')
+  button.style.setProperty('--py',(y-view.y)*100/view.height+'%')
+ }
+ function pins(){
+  if(!focus.hidden||showingTree){
+   pick.hidden=visit.hidden=true
+   return
+  }
+  const compact=view.width>850
+  pick.classList.toggle('v-compact',compact)
+  placeMarker(pick,1110,628)
+  // One marker is enough to demonstrate that buildings are interactive.
+  // Prefer the latest site with space for its marker, avoiding the vines.
+  marker=visits.find(site=>{
+   const left=(site.x-view.x)/view.width,top=(site.y-128-view.y)/view.height
+   if(left<0||left>1||top<0||top>1)return false
+   return pick.hidden||Math.abs(site.x-1110)/view.width>(compact?.2:.34)||
+    Math.abs(site.y-128-628)/view.height>.32
+  })
+  if(!marker){visit.hidden=true;return}
+  visit.title='Visit '+marker.name
+  visit.setAttribute('aria-label',visit.title)
+  const below=view.height>1200 && (marker.y-128-view.y)/view.height<.23
+  visit.classList.toggle('v-below',below)
+  placeMarker(visit,marker.x,below?marker.y+32:marker.y-128)
+ }
  setMotion(root)
  // All inputs share the same boundary, including the initial reveal.
  function draw(x,y,w,place,height=heightFor(widthFor(w))){
@@ -110,6 +161,7 @@ export function mountVillage(root,onHarvest){
   map.style.aspectRatio=width+'/'+height
   map.style.setProperty('--map-ratio',width/height)
   map.toggleAttribute('data-overview',width===maxWidth)
+  pins()
   closer.disabled=width<=210
   farther.disabled=width>=maxWidth
   for(const button of shortcuts){
@@ -146,6 +198,7 @@ export function mountVillage(root,onHarvest){
  }
  function unfocus(){
   svg.querySelector('.v-chosen')?.classList.remove('v-chosen')
+  showingTree=false
   svg.querySelector('.tree-pin')?.remove()
   focus.hidden=true
  }
@@ -159,12 +212,15 @@ export function mountVillage(root,onHarvest){
  function locate(site){
   unfocus()
   const w=widthFor(390)
+  focus.hidden=false
   draw(site.x-w/2,site.y-80-heightFor(w)/2,w)
   svg.querySelector(`[data-site="${site.goal}"]`)?.classList.add('v-chosen')
   focus.innerHTML=`<div><strong>${site.name}</strong><p>${site.description}</p>${[12,35,60,75].includes(site.goal)?'<button class="v-harvest">Visit harvest</button>':''}</div><button aria-label="Close landmark details" data-dismiss>${icon(X)}</button>`
   const collect=focus.querySelector('.v-harvest')
-  if(collect)collect.onclick=onHarvest
-  focus.hidden=false
+  if(collect){
+   collect.onclick=onHarvest
+   harvestCue(ready)
+  }
   map.focus({preventScroll:true})
   map.scrollIntoView({block:'start'})
  }
@@ -177,6 +233,8 @@ export function mountVillage(root,onHarvest){
   if(!b)return
   const {place,zoom:direction,find,motion,dismiss}=b.dataset
   cancelAnimationFrame(frame)
+  if(b===pick)onHarvest?.()
+  if(b===visit&&marker)locate(marker)
   if(place!==undefined){
    go(Number(place))
    if(map.getBoundingClientRect().top<0)map.scrollIntoView({block:'start'})
@@ -184,6 +242,7 @@ export function mountVillage(root,onHarvest){
   if(direction)zoom(direction==='in'?1/1.4:1.4)
   if(b===sapling&&point){
    unfocus()
+   showingTree=true
    draw(point.e-120,point.f-188,240)
    tree.classList.add('v-chosen')
    const crown=point.f+tree.getBBox().y*point.d
@@ -195,7 +254,7 @@ export function mountVillage(root,onHarvest){
   }
   if(find)locate(landmarks.find(site=>site.goal===Number(find)))
   if(motion!==undefined){paused=!paused;setMotion(root)}
-  if(dismiss!==undefined){unfocus();map.focus({preventScroll:true})}
+  if(dismiss!==undefined){unfocus();pins();map.focus({preventScroll:true})}
  })
  map.addEventListener('keydown',e=>{
   if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','+','=','-','Home'].includes(e.key))return
@@ -221,7 +280,7 @@ export function mountVillage(root,onHarvest){
    distance:Math.max(1,Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)),view}
  }
  map.addEventListener('pointerdown',e=>{
-  if(e.button!==0||pointers.size===2)return
+  if(e.button!==0||pointers.size===2||e.target.closest('.v-marker'))return
   cancelAnimationFrame(frame)
   map.setPointerCapture(e.pointerId)
   pointers.set(e.pointerId,e)
