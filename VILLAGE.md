@@ -49,3 +49,19 @@ A native client still needs to obtain the current user's two totals, refresh the
 ## Growth limits
 
 Two individual trees grow near the original vineyard on the first two practice dates. Each of the next 98 dates earns two or three trees in open ground. Near and distant groups alternate so that even small regions keep changing. Trees beyond the current boundary appear when that land opens. The full valley holds 222 earned trees plus permanent woods. The snapshot field `trees` continues to carry cumulative practice days for compatibility. Streak and practice totals continue beyond 100 without adding more trees.
+
+## Fruit economy
+
+Fruit is a personal practice reward. There is no real money, trade, or timed crop loss. The starter balance is 20. Tap the vines or Harvest once per account calendar day. The first farm produces 4 fruit. Each threshold at 12, 35 and 75 learned adds 1 per day. A harvest is recorded at collection time. No automatic catch-up or streak changes.
+
+Discover opens every preview and context note for free. A new catalog passage costs 2 once, including through the custom form. Other personal passages are free. Each newly learned verse number earns 1 and every fifth earns an additional 5. Overlapping ranges and repeat mastery cannot double count.
+
+| Property | Available at | Permanent addition | Fruit cost | Daily gain |
+| --- | ---: | --- | ---: | ---: |
+| Vineyard | 0 | Harvest cart | 12 | 1 |
+| Well | 3 | Irrigation trough | 20 | 1 |
+| Mill | 5 | Harvest awning | 30 | 1 |
+
+Upgrades leave 2 fruit available for a verse. All upgrades together with 75 learned yield 10 per day. Balances are derived from unique purchases, harvests and existing mastery history. A merge of independent libraries retains both sets of purchases, counting a shared day once and forgiving only a shortfall. The local clock and editable backups are trusted for personal play.
+
+These are initial tuning choices. The first implementation uses the current connected map. The planned 250-verse final landmark and wider art changes are separate.

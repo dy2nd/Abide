@@ -83,11 +83,30 @@ def check(browser, width, height, native=False):
     page.tap('.feed .study-link')
     assert page.inner_text('#study-ref') == 'John 3:16'
     page.tap('.context-sheet button')
+    assert '22 fruit' in page.inner_text('#results .harvest-bar')
     tap('pick:0')
+    assert '20 fruit' in page.inner_text('#results .harvest-bar')
+    tap('close')
+    tap('farm')
+    tap('upgrade:vines')
+    assert page.locator('[data-upgrade=vines]').count() == 1
+    assert '8 fruit' in page.inner_text('.farm')
+    # Harvest directly from the map at a grape trellis in vineyard coordinates.
+    target=page.evaluate('''() => {
+      const svg=document.querySelector('.valley')
+      const p=new DOMPoint(1060,690).matrixTransform(svg.getScreenCTM())
+      return [p.x,p.y]
+    }''')
+    page.touchscreen.tap(*target)
+    assert '13 fruit' in page.inner_text('.farm')
+    assert page.locator('.farm [data-do=collect]').is_disabled()
     assert len(progress()['cards']) == 2
     page.reload()
     page.wait_for_selector('.top .study-link')
     assert len(progress()['cards']) == 2
+    tap('page:3')
+    assert '13 fruit' in page.inner_text('.farm')
+    assert page.locator('[data-upgrade=vines]').count() == 1
     assert not errors, errors
     page.close()
     print('Mobile OK', width, height, 'mock Android' if native else 'web')

@@ -28,6 +28,9 @@ test('only the packaged page can publish, and rapid changes publish the latest t
  await app.updateWidget(3,3)
  assert.equal(calls.length,2)
  assert.equal(calls[1][3],3)
+ await app.updateWidget(3,3,undefined,["vines"])
+ await app.updateWidget(3,3,undefined,["vines"])
+ assert.equal(calls.length,3)
 })
 
 test('clearing a profile cancels its in-flight render and resets duplicate detection',async()=>{

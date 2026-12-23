@@ -18,7 +18,7 @@ test('database isolates two members, rejects stale writes and cascades deletion'
  const query=async sql=>(await db.query(sql)).rows
  const login=uid=>db.exec(`reset role; set role authenticated; set test.uid='${uid}'`)
  const get=id=>query(`select * from public.abide_library('${id}','America/Denver')`)
- const save=(id,v)=>query(`select public.abide_save('${id}',${v},'{"cards":[{"ref":"private"}],"days":["2025-01-01"]}',true,true) as result`)
+ const save=(id,v)=>query(`select public.abide_save('${id}',${v},'{"cards":[{"ref":"private"}],"fruit":{"owned":{"John 3:16":2},"harvests":{"2025-01-01":4},"upgrades":["vines"]},"days":["2025-01-01"]}',true,true) as result`)
  await db.exec('set role anon')
  await assert.rejects(get(a))
  await assert.rejects(query(`select public.abide_delete('${a}',0)`))
@@ -37,6 +37,7 @@ test('database isolates two members, rejects stale writes and cascades deletion'
  await assert.rejects(query(`select public.abide_delete('${a}',2)`))
  await login(a)
  assert.equal((await get(a))[0].progress.cards[0].ref,'private')
+ assert.deepEqual((await get(a))[0].progress.fruit,{owned:{'John 3:16':2},harvests:{'2025-01-01':4},upgrades:['vines']})
  assert.equal((await query(`select public.abide_delete('${a}',2) as deleted`))[0].deleted,true)
  await db.exec('reset role')
  assert.deepEqual((await query('select owner_id from public.abide_libraries')).map(x=>x.owner_id),[b])

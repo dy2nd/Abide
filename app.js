@@ -20,6 +20,8 @@ import {runWidgetRefresh} from './widget-refresh.js'
 import {android,updateWidget,clearWidget,widgetGeneration} from './android-widget.js'
 import './practice.css'
 import './discover.css'
+import {balance,price,harvest,harvestAmount,purchase,upgrade,masteryFruit,mergeFruit,grant,upgrades} from './fruit.js'
+import {wallet,workshop,grapes} from './harvest-ui.js'
 import {createIcons,Layers,House,UserRound,Download,Share2,Link,Compass,BookOpen,RotateCcw,Settings,Plus,ChevronLeft,ChevronRight,Shuffle,Bookmark,ArrowRightLeft,Check,X,Lightbulb,ArrowRight,RefreshCw,Sun,Mountain,Leaf,Waves,Flower2,Heart,Flame,Sprout,Shield,Trash2,ExternalLink} from 'lucide'
 const catalog=references.map(card=>({...card,words:niv.verses[card.ref]}))
 const icons={Layers,House,UserRound,Download,Share2,Link,Compass,BookOpen,RotateCcw,Settings,Plus,ChevronLeft,ChevronRight,Shuffle,Bookmark,ArrowRightLeft,Check,X,Lightbulb,ArrowRight,RefreshCw,Sun,Mountain,Leaf,Waves,Flower2,Heart,Flame,Sprout,Shield,Trash2,ExternalLink}
@@ -102,6 +104,7 @@ let displayedDay
 function refreshDay(){
  if(!state||displayedDay===day())return
  render()
+ refreshWallet()
  if(modal.open&&modal.querySelector('[data-streak]'))showStreak()
 }
 function showStreak(){
@@ -133,6 +136,7 @@ function migrate(){
   }
   state.days=dayList([...state.days,...oldLibrary.days])
   state.mastered=[...new Set([...state.mastered,...oldLibrary.mastered])]
+  mergeFruit(state,oldLibrary)
  }
  importing=true
  page=0;back=false;id=state.last
@@ -174,7 +178,7 @@ async function start(){
    account.progress=true
    const changed=days.length!==state.days.length
    state.days=days
-   if(changed&&android)updateWidget(state.mastered.length,state.days.length)
+   if(changed&&android)updateWidget(state.mastered.length,state.days.length,undefined,state.fruit.upgrades)
    if(page===3&&changed)render()
    const button=$('.streak')
    if(button)button.lastChild.textContent=streak()+' day'+(streak()===1?'':'s')
@@ -199,7 +203,7 @@ async function start(){
    originalGuest=localStorage.getItem(key)
    if(originalGuest){
     const previous=cleanProgress(JSON.parse(originalGuest))
-    if(previous.cards.length||previous.days.length||previous.mastered.length)oldLibrary=previous
+    if(previous.cards.length||previous.days.length||previous.mastered.length||Object.keys(previous.fruit.owned).length||Object.keys(previous.fruit.harvests).length||previous.fruit.upgrades.length)oldLibrary=previous
    }
   }catch{}
  }
@@ -213,7 +217,7 @@ async function start(){
    try{
     if(account)await refresh()
     if(generation!==widgetGeneration)return
-    await updateWidget(state.mastered.length,state.days.length)
+    await updateWidget(state.mastered.length,state.days.length,undefined,state.fruit.upgrades)
    }finally{android.refreshDone()}
   }
   window.openAbideVillage=()=>{
@@ -333,8 +337,22 @@ function openContext(card){
  pane.querySelector('button').onclick=()=>pane.close()
 }
 function pickButton(c,added){
- const label=(added?'Added ':'Add ')+esc(c.ref)
- return `<button data-do="pick:${c.id}" aria-label="${label}" title="${label}" ${added?'disabled':''}>${icon(added?'check':'plus')}</button>`
+ const cost=added?0:price(state,c.ref)
+ const label=(added?'Added ':'Add ')+esc(c.ref)+(added?'':cost?' for '+cost+' fruit':' for free')
+ return `<button class="fruit-price" data-do="pick:${c.id}" aria-label="${label}" title="${label}" ${added?'disabled':''}>${icon(added?'check':'plus')}${added?'':cost?grapes+cost:'Free'}</button>`
+}
+function refreshWallet(){
+ for(const bar of document.querySelectorAll('.harvest-bar')){
+  bar.outerHTML=wallet(state,day(),bar.classList.contains('farm'),bar.classList.contains('shop'))
+ }
+}
+function afford(ref){
+ if(balance(state)>=price(state,ref))return true
+ const ripe=harvestAmount(state,day())
+ const pane=overlay('queue-warning',`<h2>More fruit needed</h2><p>A new passage costs 2 fruit. You have ${balance(state)}. ${ripe?'Collect today’s fruit, then tap + again.':'Your next harvest is tomorrow. You can also earn fruit by memorizing new verses.'}</p>${ripe?'<button class="primary">Harvest +'+ripe+'</button>':''}<button class="option">Close</button>`)
+ pane.querySelector('.option').onclick=()=>pane.close()
+ if(ripe)pane.querySelector('.primary').onclick=()=>{pane.close();act('collect')}
+ return false
 }
 function passage(c,added=false){
  // A first saved recommendation can also be the active flashcard. Never
@@ -370,7 +388,7 @@ function matches(pool,topic,query,book='',order='book'){
 function browse(){
  const options=items=>items.map(t=>`<option value="${t}">${t==="Psalm"?"Psalms":t}</option>`).join('')
  dialog('Discover',`<div id="results">
- <div class="feed-filter"><div class="find">
+ <div class="feed-filter">${wallet(state,day())}<div class="find">
  <input type="search" placeholder="Search words, reference, topic" aria-label="Search verses">
  <select id="topic" aria-label="Filter by topic"><option value="">All topics</option>${options(topics)}</select>
  <select id="book" aria-label="Filter by book"><option value="">All books</option><optgroup label="Old Testament">${options(books.slice(0,39))}</optgroup><optgroup label="New Testament">${options(books.slice(39))}</optgroup></select>
@@ -443,15 +461,18 @@ function render(keepDaily=false){
  const control=$('main :focus-visible')?.dataset.do
  displayedDay=day()
  renderHeader()
- $('main').innerHTML=`<div class="title"><h1>${['Daily practice','Review','My verses','My village'][page]}</h1>${btn('new','Add verse',icon('plus')+'Add verse','primary')}</div>`+(page===3?village(state.mastered.length,state.days.length):page===2?library():study())+
- (page===0&&(keepDaily||available().length)?`<div class="subtitle"><h2>Recommended for you</h2>${btn('more','View all','View all'+icon('arrow-right'))}</div>${recs(keepDaily)}`:'')+`<footer>New International Version (NIV) · ${btn('copyright','Copyright information','Copyright information')}</footer>`
+ $('main').innerHTML=`<div class="title"><h1>${['Daily practice','Review','My verses','My village'][page]}</h1>${btn('new','Add verse',icon('plus')+'Add verse','primary')}</div>`+(page===3?wallet(state,day(),true)+village(state.mastered.length,state.days.length,state.fruit.upgrades):page===2?library():study())+
+ (page===0&&(keepDaily||available().length)?`<div class="subtitle"><h2>Recommended for you</h2>${btn('more','View all','View all'+icon('arrow-right'))}</div>${wallet(state,day())}${recs(keepDaily)}`:'')+`<footer>New International Version (NIV) · ${btn('copyright','Copyright information','Copyright information')}</footer>`
  if(page===3){
-  mountVillage($('.village'))
+  mountVillage($('.village'),()=>{
+   if(harvestAmount(state,day()))act('collect')
+   else act('farm')
+  })
   if(android)$('.v-reward').insertAdjacentHTML('beforeend',btn('widget','Add home screen widget',icon('plus')+'Add home screen widget','option'))
  }
  if(android){
   android.practiceToday?.(state.days.includes(displayedDay))
-  updateWidget(state.mastered.length,state.days.length)
+  updateWidget(state.mastered.length,state.days.length,undefined,state.fruit.upgrades)
  }
  if(page===0&&queue().length>1)enableSwipe($('.study .card'))
  const rows=$('.rows'),selected=$('.rows .selected')
@@ -518,6 +539,8 @@ function custom(){
   t.setCustomValidity('')
   if(match)t.value=''
   match=catalog.find(c=>normalize(c.ref)===ref)
+  const cost=match?price(state,match.ref):0
+  pane.querySelector('.primary').textContent='Add to practice · '+(cost?cost+' fruit':'Free')
   t.readOnly=!!match
   if(match)t.value=match.words
  }
@@ -528,8 +551,11 @@ function custom(){
   if(!t.value.trim()){t.setCustomValidity('Enter the NIV text.');t.reportValidity();return}
   const reference=canonicalReference(r.value)
   const suggested=catalog.find(c=>normalize(c.ref)===normalize(reference))
+  if(suggested&&!afford(suggested.ref))return
   confirmPractice(reference,()=>{
    if(state.cards.some(c=>refKey(c.ref)===normalize(reference))){r.oninput();r.reportValidity();return}
+   if(suggested&&!purchase(state,suggested.ref))return
+   if(!suggested)grant(state,reference)
    state.cards.unshift({id:cardId(suggested?.id),ref:suggested?.ref||reference,words:t.value.trim(),n:0})
    page=0;id=state.cards[0].id;back=false;pane.close();modal.close();update()
    toast('Verse added to Practice')
@@ -542,9 +568,10 @@ function pick(k){
  if(!card)return
  const feed=modal.open
  const button=$(feed?`#results [data-do="pick:${k}"]`:`.recs [data-do="pick:${k}"]`)
- if(!button)return
+ if(!button||!afford(card.ref))return
  confirmPractice(card.ref,()=>{
   if(!button.isConnected||!available().includes(card))return
+  if(!purchase(state,card.ref))return
   const top=button.getBoundingClientRect().top
   state.cards.push({id:cardId(card.id),ref:card.ref,words:card.words,n:0})
   if(!page)state.last=current()?.id
@@ -552,6 +579,7 @@ function pick(k){
   render(!feed)
   if(feed){
    button.outerHTML=pickButton(card,true)
+   refreshWallet()
   }else{
    const saved=$(`.recs [data-do="pick:${k}"]`)
    window.scrollBy(0,saved.getBoundingClientRect().top-top)
@@ -565,6 +593,26 @@ function update(rated=false,importDays=false){
 function act(action){
  const [a,num]=action.split(':'),k=Number(num),c=current(),list=queue(),v=state.cards.find(c=>c.id===k)
  const next=delta=>list[(list.indexOf(c)+delta+list.length)%list.length]?.id
+ if(a==='farm')return dialog('Vineyard upgrades',workshop(state,day()))
+ if(a==='collect'){
+  const amount=harvest(state,day())
+  if(amount){
+   save()
+   refreshWallet()
+   if($('.workshop'))act('farm')
+   if(!modal.open)toast('Harvested '+amount+' fruit')
+  }
+  return
+ }
+ if(a==='upgrade'){
+  const item=upgrades.find(u=>u.id===num)
+  if(!item||!upgrade(state,num))return
+  modal.close()
+  update()
+  $(item.goal?`[data-find="${item.goal}"]`:'[data-place="0"]')?.click()
+  $('.v-map')?.scrollIntoView({block:'center'})
+  return toast(item.name+' · +1 fruit each day')
+ }
  if(a==='study')return openContext(catalog.find(card=>card.id===k))
  if(a==='saved-study')return openContext(v)
  if(a==='close')return modal.close()
@@ -635,6 +683,7 @@ function act(action){
   const mastered=new Set(state.mastered)
   const earned=addMastery(mastered,c.ref)
   if(earned){
+   rewards.push('+'+(masteryFruit(mastered.size)-masteryFruit(state.mastered.length))+' fruit')
    state.mastered=[...mastered]
    const built=landmarks.filter(l=>l.goal>mastered.size-earned&&l.goal<=mastered.size)
    const nextSite=landmarks.find(l=>l.goal>mastered.size)
@@ -753,9 +802,10 @@ function restore(){
  pending=cleanProgress(data)
  const refs=new Set(pending.cards.map(c=>refKey(c.ref)))
  const tomorrow=day(-1)
- if(refs.size!==pending.cards.length||pending.days.some(date=>date>tomorrow))throw Error()
+ if(Object.keys(pending.fruit.harvests).some(date=>date>tomorrow)||refs.size!==pending.cards.length||pending.days.some(date=>date>tomorrow))throw Error()
  pending.days=dayList([...state.days,...pending.days])
  pending.mastered=[...new Set([...state.mastered,...pending.mastered])]
+ mergeFruit(pending,state)
  const additions=mergeBackup(state,pending).cards.length-state.cards.length
  dialog('Import progress?',`<p>This backup has ${pending.cards.length} cards. Both options keep all practice days and earned village rewards.</p><p>Merge adds ${additions} new cards and keeps your current settings and scores for matching verses.</p>${btn('merge','Merge progress','Merge progress','primary')}<p>Replace removes your current ${state.cards.length} cards and restores the backup’s library and settings instead.</p>${btn('confirm','Replace progress','Replace progress','option')}`)
  }catch{$('#hint').textContent='Invalid progress code. Copy the entire code and check the dates and references.'}
@@ -822,7 +872,7 @@ if(!android){
  if('serviceWorker' in navigator&&!import.meta.env.DEV){
   navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(reg=>{
    document.addEventListener('visibilitychange',()=>{
-    if(!document.hidden)reg.update().catch(()=>{})
+    if(!document.hidden)reg?.update().catch(()=>{})
    })
   }).catch(error=>console.warn('Home screen support unavailable',error))
  }

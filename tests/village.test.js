@@ -93,3 +93,14 @@ test('the first daily tree grows inside the opening vineyard',()=>{
  assert.ok(left>=x && left<=x+width && base>=y && base<=y+height)
  assert.equal(new Set(roots.map(m=>m[0])).size,1)
 })
+
+test('earned farm upgrades are present on both the map and the widget',()=>{
+ const items=['vines','well','mill']
+ for(const [n,count] of [[0,1],[3,2],[5,3],[250,3],[1000,3]]){
+  for(const svg of [mapSVG(n,0,items),widgetSVG(n,0,'square',items),widgetSVG(n,0,'wide',items)]){
+   const visible=[...svg.matchAll(/data-upgrade="(\w+)"/g)].map(m=>m[1])
+   assert.deepEqual(visible.sort(),items.slice(0,count).sort())
+  }
+  assert.doesNotMatch(mapSVG(n,0),/data-upgrade=/)
+ }
+})

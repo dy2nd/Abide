@@ -38,13 +38,13 @@ function setMotion(root){
  button.title=paused?'Play animations':'Pause animations'
  button.setAttribute('aria-label',button.title)
 }
-export function village(n,days){
+export function village(n,days,upgrades=[]){
  const done=landmarks.filter(site=>site.goal<=n)
  const next=landmarks[done.length]
  const previous=done.at(-1)?.goal||0
  return `<div class="village" data-level="${n}" data-days="${days}">
  <section class="v-view" aria-label="Explore the valley">
-  <div class="v-map" tabindex="0" role="group" aria-label="Village map" aria-describedby="v-help">${mapSVG(n,days)}</div>
+  <div class="v-map" tabindex="0" role="group" aria-label="Village map" aria-describedby="v-help">${mapSVG(n,days,upgrades)}</div>
   <div class="v-totals"><span><b>${n}</b> ${n===1?'verse':'verses'} learned</span><span><b>${days}</b> practice ${days===1?'day':'days'}</span></div>
   <div class="v-focus" aria-live="polite" hidden></div>
   <div class="v-tools" role="group" aria-label="Map controls">
@@ -54,7 +54,7 @@ export function village(n,days){
    <button data-motion aria-label="Pause animations">${icon(Pause)}</button>
   </div>
   <div class="v-shortcuts" role="group" aria-label="Districts">${availableDistricts(n)}</div>
-  <small id="v-help">Pinch to zoom in, then drag to explore.<span> Use arrow keys to pan.</span></small>
+  <small id="v-help">Tap the vines to harvest. Pinch to zoom, then drag to explore.<span> Use arrow keys to pan.</span></small>
  </section>
  <div class="v-info">
   <section class="v-reward">
@@ -74,7 +74,7 @@ export function village(n,days){
 }
 
 const clamp=(n,min,max)=>Math.max(min,Math.min(max,n))
-export function mountVillage(root){
+export function mountVillage(root,onHarvest){
  const map=root.querySelector('.v-map'),svg=map.querySelector('.valley')
  const focus=root.querySelector('.v-focus')
  const sapling=root.querySelector('[data-sapling]')
@@ -161,7 +161,9 @@ export function mountVillage(root){
   const w=widthFor(390)
   draw(site.x-w/2,site.y-80-heightFor(w)/2,w)
   svg.querySelector(`[data-site="${site.goal}"]`)?.classList.add('v-chosen')
-  focus.innerHTML=`<div><strong>${site.name}</strong><p>${site.description}</p></div><button aria-label="Close landmark details" data-dismiss>${icon(X)}</button>`
+  focus.innerHTML=`<div><strong>${site.name}</strong><p>${site.description}</p>${[12,35,60,75].includes(site.goal)?'<button class="v-harvest">Visit harvest</button>':''}</div><button aria-label="Close landmark details" data-dismiss>${icon(X)}</button>`
+  const collect=focus.querySelector('.v-harvest')
+  if(collect)collect.onclick=onHarvest
   focus.hidden=false
   map.focus({preventScroll:true})
   map.scrollIntoView({block:'start'})
@@ -223,7 +225,8 @@ export function mountVillage(root){
   cancelAnimationFrame(frame)
   map.setPointerCapture(e.pointerId)
   pointers.set(e.pointerId,e)
-  tapped=pointers.size===1?e.target.closest('[data-site]')?.dataset.site:null
+  const site=e.target.closest('[data-site]')?.dataset.site
+  tapped=pointers.size===1?(site||(e.target.closest('[data-vineyard]')?'harvest':null)):null
   start=gesture()
  })
  map.addEventListener('pointermove',e=>{
@@ -238,6 +241,7 @@ export function mountVillage(root){
  function release(e){
   if(!pointers.delete(e.pointerId))return
   if(pointers.size)start=gesture()
+  else if(tapped==='harvest'&&e.type==='pointerup')onHarvest?.()
   else if(tapped&&e.type==='pointerup')locate(landmarks.find(site=>site.goal===Number(tapped)))
   tapped=null
  }

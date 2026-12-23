@@ -39,13 +39,14 @@ export function villageSnapshot(verses,trees){
  return {version:1,verses:amount(verses),trees:amount(trees)}
 }
 
-function draw(snapshot,box,animated){
+function draw(snapshot,box,animated,upgrades){
+ const built=new Set(Array.isArray(upgrades)?upgrades:[])
  const {verses,trees}=snapshot
  const bounds=growth(verses)
  const sites=landmarks.filter(p=>p.goal<=verses)
  const buildings=sites.map(({goal,name,x,y})=>
-  `<g transform="translate(${x} ${y})" data-site="${goal}"><title>${name}</title>${property(goal)}</g>`).join('')
- return `<svg class="valley" xmlns="http://www.w3.org/2000/svg" viewBox="${box}" role="img" aria-label="The vineyard valley with ${sites.length} landmarks and ${trees} practice days" stroke-width="1" stroke-linecap="round" stroke-linejoin="round">${terrain()}${landmarks.filter(p=>p.x>=bounds.x-240&&p.x<=bounds.x+bounds.width+240&&p.y>=bounds.y-240&&p.y<=bounds.y+bounds.height+240).map(p=>plot(p,verses>=p.goal)).join('')}${vines(verses)}${orchard(trees,bounds)}${buildings}${life(verses,animated)}</svg>`
+  `<g transform="translate(${x} ${y})" data-site="${goal}"><title>${name}</title>${property(goal,built)}</g>`).join('')
+ return `<svg class="valley" xmlns="http://www.w3.org/2000/svg" viewBox="${box}" role="img" aria-label="The vineyard valley with ${sites.length} landmarks and ${trees} practice days" stroke-width="1" stroke-linecap="round" stroke-linejoin="round">${terrain()}${landmarks.filter(p=>p.x>=bounds.x-240&&p.x<=bounds.x+bounds.width+240&&p.y>=bounds.y-240&&p.y<=bounds.y+bounds.height+240).map(p=>plot(p,verses>=p.goal)).join('')}${vines(verses,built.has('vines'))}${orchard(trees,bounds)}${buildings}${life(verses,animated)}</svg>`
 }
 
 // One opening frame, then one nested region for every earned property.
@@ -67,11 +68,11 @@ export function growth(n){
  return {x,y,width:right-x,height:bottom-y}
 }
 
-export function mapSVG(n,days){
+export function mapSVG(n,days,upgrades=[]){
  const {x,y,width,height}=growth(n)
- return draw(villageSnapshot(n,days),[x,y,width,height].join(' '),true)
+ return draw(villageSnapshot(n,days),[x,y,width,height].join(' '),true,upgrades)
 }
-export function widgetSVG(n,days,shape='square'){
+export function widgetSVG(n,days,shape='square',upgrades=[]){
  const {x,y,width,height}=growth(n)
  const wide=shape==='wide'
  // Use the current estate in both formats. Keep the grape harvest in frame
@@ -83,6 +84,6 @@ export function widgetSVG(n,days,shape='square'){
  const centerY=newest?Math.min(newest.y+h/2-245,Math.max(newest.y-h/2+22,(newest.y+640)/2)):787
  const left=Math.max(x,Math.min(x+width-w,centerX-w/2))
  const top=Math.max(y,Math.min(y+height-h,centerY-h/2))
- return draw(villageSnapshot(n,days),[left,top,w,h].join(' '),false)
+ return draw(villageSnapshot(n,days),[left,top,w,h].join(' '),false,upgrades)
   .replace('<svg ',`<svg width="${wide?1200:600}" height="600" `)
 }

@@ -1,0 +1,19 @@
+.harvest-bar{display:flex;align-items:center;justify-content:space-between;gap:5px;flex-wrap:wrap;border-radius:15px;padding:5px 9px;background:#f3edfa;color:#532e5b;font-size:14px;margin:9px 0}
+.harvest-bar strong,.harvest-bar button,.rec button.fruit-price{display:flex;align-items:center;gap:4px;white-space:nowrap}
+.harvest-bar .bunch{width:26px;height:30px}
+.harvest-bar button{min-height:44px;border-radius:12px;background:#65406d;color:white;font-size:14px;padding:6px 11px}
+.harvest-bar button:disabled{background:transparent;color:#614863;opacity:1}
+.harvest-bar [data-do=farm]{color:#573059;background:white}
+.harvest-bar.farm{margin:0 0 14px;padding:7px 10px}
+.rec button.fruit-price{width:auto;border-radius:16px;background:#f3edfa;color:#532e5b;padding:6px 9px;font-size:15px}
+.rec button.fruit-price svg{width:17px;height:20px}
+.rec button.fruit-price .bunch{width:21px;height:24px}
+.workshop section{border:0;box-shadow:none;border-radius:0;border-top:1px solid #e6dfd7;padding:14px 0 8px}
+.workshop section h3,.workshop section p{margin:0 0 6px}
+.workshop p{font-size:15px;line-height:1.45}
+.workshop button.option{background:#65406d;color:white;justify-content:center}
+.workshop button.option:disabled{background:#f3eee8;color:#604b44;opacity:1}
+@media(max-width:390px){.harvest-bar.farm{font-size:13px;padding:5px}.harvest-bar.farm button{font-size:13px;padding:5px 7px}.harvest-bar.farm .bunch{width:21px}.rec button.fruit-price{padding:4px 7px;gap:2px}}
+.village [data-vineyard]{cursor:pointer}
+.v-harvest{color:#663769;font-weight:bold}
+.harvest-bar small{flex-basis:100%;font-size:13px;margin:0 0 4px;color:#593862;text-align:center}

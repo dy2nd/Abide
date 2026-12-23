@@ -21,7 +21,7 @@ test('account calendar follows local midnight across daylight saving changes',()
 test('backup retains review status, bookmarks and direction, rejects duplicate IDs',()=>{
  const card={id:14,ref:'Romans 8:38–39',words:'Sample',n:3,star:true}
  const snapshot={cards:[card],days:[],last:14,reverse:true,alternate:false,romansAdded:true}
- assert.deepEqual(cleanProgress(snapshot),{...snapshot,mastered:['Romans 8:38','Romans 8:39']})
+ assert.deepEqual(cleanProgress(snapshot),{...snapshot,mastered:['Romans 8:38','Romans 8:39'],fruit:{owned:{'Romans 8:38–39':0},harvests:{},upgrades:[]}})
  assert.throws(()=>cleanProgress({...snapshot,cards:[card,card]}))
 })
 test('one automatic rest per Monday–Sunday week preserves actual practiced days',()=>{

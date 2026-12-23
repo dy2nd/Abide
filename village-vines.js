@@ -97,8 +97,8 @@ const definitions=`<defs>
  </g>
 </defs>`
 
-export function vines(n){
- return `<g data-vineyard="">${definitions}${ground}${n<12?backRow+frontRows:wings}${border}${props}${n<12?spade:''}</g>`
+export function vines(n,upgraded=false){
+ return `<g data-vineyard="">${definitions}${ground}${n<12?backRow+frontRows:wings}${border}${props}${n<12?spade:''}${upgraded?harvestCart:''}</g>`
 }
 
 // A planted bed, hand-joined timber rail and a gnarled pair of vines. Offset
@@ -226,3 +226,29 @@ export function arborCanopy(){
   <path d="M-24 1Q-17 12-25 21Q-31 31-24 37Q-16 41-16 33Q-18 28-21 32M26-9Q13-25-2-24Q-11-22-7-16Q-3-12 0-16Q0-19-3-18M54 6Q62 21 51 24T44 33Q49 36 49 30" fill="none" stroke="#405920" stroke-width="1.7"/>
  </g>`
 }
+
+// The cart sits across the garden wall, clear of the path and the later arbor.
+const harvestCart=`<g data-upgrade="vines" transform="translate(1223 788)" stroke="#593222" stroke-width="1.4">
+ <ellipse cx="2" cy="1" rx="38" ry="5" fill="#674524" opacity=".45" stroke="none"/>
+ <path d="M-11-17L35-27L48-34L49-30L37-24L-11-13ZM-13-12L33-20L48-27L49-23L34-16L-13-8Z" fill="#df9442"/>
+ <path d="M21-18L24-16L21-2H17Z" fill="#975027"/>
+ <path d="M-37-33L9-40L28-35L-20-27Z" fill="#713618"/>
+ <path d="M-37-33L-20-27L-17-11L-33-17Z" fill="#a75827"/>
+ <g stroke="none">
+ ${leaf(1,-23,-43,.67,69)}${leaf(1,13,-44,.67,-77)}
+ ${stamp('bunch1',-24,-40,.85)}${stamp('bunch2',8,-47,.92)}
+ ${stamp('bunch0',-9,-49,.98)}${stamp('bunch1',17,-41,.83)}
+ ${stamp('bunch0',2,-39,.87)}
+ </g>
+ <path d="M-20-27L28-35L24-18L-17-11Z" fill="url(#vine-wood)"/>
+ <path d="M-32-27L-20-22L25-29M-31-22L-19-17L24-24" fill="none" stroke="#8d411c"/>
+ <path d="M-36-33L-20-27L27-35M-19-21L24-28M-17-16L23-23" fill="none" stroke="#ffd687" stroke-width="1.5"/>
+ <path d="M-21-27L-18-12M23-33L20-18" fill="none" stroke="#663621" stroke-width="3"/>
+ <g transform="translate(-7 -13)">
+  <circle r="13" fill="#703c21"/><circle r="11.2" fill="#ea9840"/><circle r="9" fill="#553120"/>
+  <path d="M-9 0H9M0 -9V9M-6-6L6 6M-6 6L6-6" stroke="#cb7f3b" stroke-width="1.7"/>
+  <path d="M-10-3Q-7-13 4-10" fill="none" stroke="#ffdb83"/>
+  <circle r="4.2" fill="#b5682b"/><circle r="1.9" fill="#ffce63" stroke="none"/>
+ </g>
+ <g stroke="none">${leaf(0,18,-40,.48,-34)}${leaf(1,-18,-46,.52,63)}</g>
+</g>`

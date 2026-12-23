@@ -6,8 +6,8 @@ export const android=window.top===window &&
  location.origin==='https://appassets.androidplatform.net' &&
  location.pathname.startsWith('/Abide/') && window.AbideAndroid
 
-async function png({verses,days},wide){
- const svg=widgetSVG(verses,days,wide?'wide':'square')
+async function png({verses,days,upgrades},wide){
+ const svg=widgetSVG(verses,days,wide?'wide':'square',upgrades)
  const url=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml'}))
  try{
   const image=new Image()
@@ -41,10 +41,10 @@ export function clearWidget(){
  catch{console.warn('Could not clear the village widget')}
 }
 
-export function updateWidget(verses,days,canPublish){
+export function updateWidget(verses,days,canPublish,upgrades=[]){
  if(!android)return Promise.resolve()
- if(latest?.verses!==verses||latest.days!==days){
-  latest={verses,days,canPublish}
+ if(latest?.verses!==verses||latest.days!==days||latest.upgrades.join()!==upgrades.join()){
+  latest={verses,days,canPublish,upgrades:[...upgrades]}
   running??=Promise.resolve().then(renderLatest)
  }
  // Even callers asking for identical totals must wait for both PNGs.

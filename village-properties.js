@@ -282,11 +282,11 @@ function house(w, h, facade, options = {}) {
 }
 
 const sites = {}
-export function property(goal) {
+export function property(goal,built=new Set()) {
   if (!sites[goal]) return ''
   if (goal===12) return rendered(goal,sites[goal]())
   return rendered(goal, tint(.26,paint('M-89 -22Q-60 -42 25 -50L85 -42Q114 -32 110 -19L84 -12L103 -8Q78 3 19 4L-29 2L-41 -5L-88 -11Z','#4c3726'))+
-    shadow(3,-18,79,16) + sites[goal]())
+    shadow(3,-18,79,16) + sites[goal](built))
 }
 
 function homestead(w,h,faces,options) {
@@ -385,8 +385,10 @@ function arbor(canopy=false) {
 
 Object.assign(sites,{
   1: cottage,
-  3: () => at(-83,-33,cypress())+well()+at(54,-4,flowerpot(),1.32)+at(-59,-9,blossoms(),1.2)+at(74,-13,amphora('@teal'),.91),
-  5: () => mill() + at(-92,-20,fence(3))+at(53,-11,barrel())+at(76,-11,barrel(),.8)+at(-52,-7,blossoms()),
+  3: built => at(-83,-33,cypress())+well()+at(54,-4,flowerpot(),1.32)+
+    (built.has('well')?irrigation():at(-59,-9,blossoms(),1.2))+at(74,-13,amphora('@teal'),.91),
+  5: built => mill() + at(-92,-20,fence(3))+
+    (built.has('mill')?oliveStore():at(53,-11,barrel())+at(76,-11,barrel(),.8))+at(-52,-7,blossoms()),
   8: shepherd,
   12: () => arbor(true),
   16: () => at(67,-42,cypress(),1.21)+tower(false)+at(-51,-8,blossoms())+at(55,-9,fence(3)),
@@ -746,4 +748,35 @@ function carpenter(){
     at(-92,-18,wheel(),1.09)+seq(3,i=>at(33+i*8,-7-i*12,log(),1.26))+
     at(-48,-10,line('M0 0L31 -58',ink,6)+line('M-1 0L30 -57','#ffc56b',2)+
       path('M20 -49L41 -41L49 -56L23 -58Z','#819396')+line('M39 -43L46 -53',cream,2))
+}
+
+// The spout draws from the well into a stepped limestone bed.
+function irrigation(){
+  return '<g data-upgrade="well">'+shadow(-53,-1,49,8)+
+    path('M-100 -16L-27 -23L-14 -15V-2L-87 6L-100 -2Z','@shade')+
+    path('M-87 -8L-14 -15V-2L-87 6Z','@plaster')+
+    seq(4,i=>line(`M${i*17-71} ${-9-i*1.7}v13`,'#ad6b43'))+
+    path('M-100 -16L-27 -23L-14 -15L-87 -8Z',light)+
+    path('M-92 -15L-29 -21L-22 -16L-85 -10Z','@water',1,'#877057')+
+    oval(-31,-36,7,8,'@timber',1.5)+
+    path('M-30 -40L-46 -36V-30L-30 -33Q-26 -36 -30 -40Z','@straw')+
+    oval(-46,-33,3,3.5,dark,1)+
+    line('M-46 -33Q-56 -33 -56 -16','#378792',5)+
+    line('M-46 -34Q-56 -34 -57 -17','#d2ffed',2.3)+
+    line('M-73 -14l9 -1M-48 -17l8 -1M-62 -17Q-56 -14 -50 -17M-59 -19l-3 -2M-53 -20l2 -2','#f3fff6',1.5)+
+    at(-91,1,blossoms(),.76)+'</g>'
+}
+
+function oliveStore(){
+  return '<g data-upgrade="mill">'+shadow(66,-6,42,10)+
+    line('M51 -55V-9M97 -56V-19',ink,5)+
+    at(84,-15,amphora('@olive'),.96)+at(64,-10,amphora('@clay'),1.06)+
+    at(47,-6,amphora('@olive'),.78)+at(80,-5,amphora('@teal'),.72)+
+    line('M38 -46V-5M96 -46V-5',ink,5)+line('M37 -46V-5M95 -46V-5','#e6ab5a',2)+
+    path('M95 -46L101 -57L97 -61L90 -49Z','#2d5644')+
+    seq(7,i=>at(35+i*9,-48,
+      path('M0 0L7 -14H16L9 0V4Q5 11 0 4Z',i%2?'@lime':'@teal',.8)+
+      line('M1 0H8',i%2?'#dfa760':'#73c7ab',1.6)))+
+    line('M42 -63H105',ink,3)+line('M42 -64H105',light,1.2)+
+    at(98,-2,blossoms('#ffe88c'),.67)+'</g>'
 }

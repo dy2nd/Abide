@@ -1,5 +1,8 @@
 import {readSchedule} from './learning.js'
-import counts,{omitted} from './counts.js'
+import {omitted} from './counts.js'
+import {canonicalReference,normalize} from './references.js'
+import {cleanFruit,mergeFruit} from './fruit.js'
+export {canonicalReference,normalize}
 
 // Streaks use one calendar per account, independent of the device's current zone.
 export function calendarDay(zone,now=new Date(),offset=0){
@@ -42,19 +45,6 @@ export function countStreak(days,today){
  bridge(limit) // Today is still open for practice.
  return total
 }
-export const normalize=s=>s.trim().toLowerCase().replace(/[–—]/g,'-').replace(/^psalms/,'psalm').replace(/\s/g,'')
-const books=new Map(Object.keys(counts).map(book=>[normalize(book),book]))
-export function canonicalReference(value){
- const parsed=normalize(value).match(/^([1-3]?[a-z]+)(\d+):(\d+)(?:-(\d+))?$/)
- if(!parsed)return
- const book=books.get(parsed[1])
- const chapter=Number(parsed[2]),start=Number(parsed[3]),end=Number(parsed[4]??start)
- const last=counts[book]?.[chapter-1]
- if(!last||start<1||end<start||end>last)return
- if(omitted.has(book+' '+chapter+':'+start)||omitted.has(book+' '+chapter+':'+end))return
- return book+' '+chapter+':'+start+(end===start?'':'–'+end)
-}
-
 // Store canonical verse numbers so removing a card, missing a review, or
 // mastering overlapping ranges never subtracts or duplicates a reward.
 export function addMastery(mastered,reference){
@@ -85,7 +75,7 @@ export function cleanProgress(data){
   mastered.add(ref)
  }
  for(const card of cards)if(card.n===3)addMastery(mastered,card.ref)
- return {cards,mastered:[...mastered],days:dayList(data.days),reverse:data.reverse,alternate:data.alternate!==false,romansAdded:true,last:ids.has(data.last)?data.last:undefined}
+ return {cards,fruit:cleanFruit(data.fruit,cards,mastered.size),mastered:[...mastered],days:dayList(data.days),reverse:data.reverse,alternate:data.alternate!==false,romansAdded:true,last:ids.has(data.last)?data.last:undefined}
 }
 
 // Conservative restore. Keep the current queue, scores and settings when
@@ -107,5 +97,6 @@ export function mergeBackup(current,incoming){
  }
  state.days=dayList([...new Set([...state.days,...backup.days])])
  state.mastered=[...new Set([...state.mastered,...backup.mastered])]
+ mergeFruit(state,backup)
  return state
 }
