@@ -5,12 +5,15 @@ export const upgrades=[
  {id:'well',name:'Irrigation trough',cost:20,goal:3},
  {id:'mill',name:'Harvest awning',cost:30,goal:5},
  {id:'growerHome',name:'Grower’s cottage',cost:30,goal:1,home:true},
- {id:'bakerHome',name:'Baker’s cottage',cost:90,goal:18,home:true}
+ {id:'bakerHome',name:'Baker’s cottage',cost:90,goal:18,home:true},
+ {id:'bloomGarden',name:'Vineyard blooms',cost:12,goal:1,decor:true},
+ {id:'wellGarden',name:'Well garden',cost:22,goal:3,decor:true},
+ {id:'marketFlags',name:'Festival lights',cost:35,goal:8,decor:true}
 ]
 const starter=20,verseCost=2
 export const masteryFruit=count=>10*count+5*Math.floor(count/5)
 export const harvestGoals=[12,25,40]
-const farmBonus=items=>upgrades.filter(item=>!item.home&&items.includes(item.id)).length
+const farmBonus=items=>upgrades.filter(item=>!item.home&&!item.decor&&items.includes(item.id)).length
 const yieldFor=(count,items)=>2+harvestGoals.filter(goal=>count>=goal).length+farmBonus(items)
 // Retain older collections even though a fully developed farm now yields 8.
 const legacyYield=(count,items)=>4+[12,35,75].filter(goal=>count>=goal).length+farmBonus(items)
@@ -21,6 +24,19 @@ const validDay=date=>typeof date==='string'&&/^\d{4}-\d\d-\d\d$/.test(date)&&
  Number.isFinite(Date.parse(date))&&new Date(date).toISOString().slice(0,10)===date
 const record=value=>value&&typeof value==='object'&&!Array.isArray(value)
 
+const ownsDecor=(fruit,id)=>upgrades.some(item=>item.decor&&item.id===id)&&fruit.upgrades.includes(id)
+// A purchase starts visible. Count changes separately for each decoration
+// so restoring an older hidden copy cannot undo a later decision to show it.
+export const visibleUpgrades=fruit=>(fruit?.upgrades||[]).filter(id=>(fruit.decorToggles?.[id]||0)%2===0)
+export function toggleDecor({fruit},id){
+ if(!ownsDecor(fruit,id))return false
+ const toggles=fruit.decorToggles??={}
+ const next=(toggles[id]||0)+1
+ if(!Number.isSafeInteger(next))return false
+ toggles[id]=next
+ return true
+}
+
 // Keep evidence of each unique reward or expense. A repeated review, restore,
 // or unlock never increments a client-supplied wallet total.
 export function cleanFruit(raw={owned:{},harvests:{},upgrades:[]},cards=[],count=0){
@@ -30,6 +46,14 @@ export function cleanFruit(raw={owned:{},harvests:{},upgrades:[]},cards=[],count
  const fruit={owned:{},harvests:{},upgrades:[...new Set(raw.upgrades)]}
  for(const id of fruit.upgrades){
   if(!upgrades.some(item=>item.id===id&&count>=item.goal))invalid()
+ }
+ if(raw.decorToggles!==undefined){
+  if(!record(raw.decorToggles))invalid()
+  for(const [id,n] of Object.entries(raw.decorToggles)){
+   if(!ownsDecor(fruit,id)||!Number.isSafeInteger(n)||n<1)invalid()
+   fruit.decorToggles??={}
+   fruit.decorToggles[id]=n
+  }
  }
  if(raw.qualified!==undefined){
   if(!validDay(raw.qualified))invalid()
@@ -106,6 +130,10 @@ export function mergeFruit(state,other){
   for(const [id,value] of Object.entries(b[key]))a[key][id]=Math.max(a[key][id]||0,value)
  }
  a.upgrades=[...new Set([...a.upgrades,...b.upgrades])]
+ for(const [id,n] of Object.entries(b.decorToggles||{})){
+  a.decorToggles??={}
+  a.decorToggles[id]=Math.max(a.decorToggles[id]||0,n)
+ }
  const overlap=Math.max(a.overlap||0,b.overlap||0,(a.overlap||0)-balance(state))
  if(overlap)a.overlap=overlap
 }

@@ -73,3 +73,15 @@ Homes decorate earned land. Only new verse mastery expands it. Old daily payouts
 Before qualification the vineyard marker takes you to practice or a due review. The vineyard marker collects the daily yield when it is ready. It opens Upgrades once collected. A second marker points to an unlocked landmark when space permits. Other buildings remain tappable and the Landmarks list provides an alternative way to visit them. The map is still one continuous valley.
 
 The harvest countdown follows the same midnight as the practice calendar. No fruit or rewards are changed by the timer itself. An uncollected day does not increase storage. The wallet, upgrade panel and shortage message all use the same remaining time.
+
+## Optional decorations
+
+Use Village → Upgrades → Decor. The preview uses the same artwork as the map. Buying an item puts it on display and centers the camera on its location. View on map returns to it later. Hide and Show are free.
+
+| Decoration | Location | Verses memorized | Fruit |
+| --- | --- | ---: | ---: |
+| Vineyard blooms | Starting vineyard | 1 | 12 |
+| Well garden | Stone well | 3 | 22 |
+| Festival lights | Shepherd’s hut | 8 | 35 |
+
+Each choice is independent. All three can appear together. The same 2-fruit reserve applies. Decorations never increase production or open land. Use visibleUpgrades(fruit) when rendering the map or widget. Ownership remains in fruit.upgrades while hidden. A per-item change count preserves later visibility decisions when merging backups.

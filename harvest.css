@@ -33,3 +33,9 @@
 .building-types{display:flex;background:#f4efe7;gap:4px;padding:4px;border-radius:14px;margin:14px 0}
 .building-types button{flex:1;min-height:44px;color:#6c5d50;border-radius:11px}
 .building-types [aria-pressed=true]{background:white;box-shadow:0 1px 4px #51382622;color:#633567}
+.decor-sample{display:grid;grid-template-columns:35% 1fr;align-items:center;gap:12px;margin-bottom:9px}
+.decor-sample svg{display:block;width:100%;height:auto;aspect-ratio:4/3;border-radius:14px}
+.decor-sample p:last-child{margin-bottom:0}
+.decor-actions{display:flex;gap:8px}
+.decor-actions button.option{min-height:44px;margin:0;padding:8px;font-size:14px}
+.decor-actions button.option+button{background:#f3edfa;color:#532e5b}

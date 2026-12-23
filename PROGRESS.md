@@ -157,3 +157,11 @@ All 60 tests passed with Node 24. Tested phones at 320 and 390 pixels and a 768-
 - Kept the 25 distinct property reveals on one map and brought the chapel to 250. Added two optional homes and locator buttons. Homes provide no passive income. Preserved old yields and upgrade IDs. Update older Android clients before using new purchases on multiple devices.
 - 68 automated tests passed. Built signed Android code 10 and Pages, tested packaged web assets and sharing, and exercised 320, 390 and 768 px viewports. Simulated two-client login, synced harvest and home, and checked account isolation. Independent reviewer verified midnight, missed answers, daily limits, homes and the final threshold. Fixed and retested empty-library Discover navigation. Adjusted stage 18 framing after a clipping check.
 - Release checks follow the push. Physical Android upgrade, widget refresh and real Google sign-in still require device verification.
+
+## 2.9 · Personalizing earned land
+
+- 2.8 follow-up confirmed Pages deployment, original URL, download bytes, live harvest and cottage flows.
+- Added three optional decorations under Village → Upgrades → Decor. Land and harvests remain tied to Scripture. Preview, buy once, locate, hide and restore for free. Changed only the visible set passed to map and widget renderers. Retained ownership for backup and balance checks.
+- 72 automated checks passed. Signed Android code 11 and Pages built. Checked packaged assets, sharing and mobile Chromium at 320, 390 and 768 px. Two simulated clients synced purchase, hide and restore, with an unrelated account isolated.
+- Independent review verified real widget PNG changes through a simulated Android bridge, prior upgrades, costs and reserve. Corrected thumbnail height and rechecked 84 × 63 previews at 320px. All three sites framed at full expansion.
+- Check the Pages deployment and APK bytes after pushing. Physical Android launcher refresh and real Google sessions remain unverified.

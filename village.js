@@ -1,3 +1,4 @@
+import {decoration} from './decor.js'
 import {terrain,orchard,vines,plot} from './valley.js'
 import {property} from './village-properties.js'
 import {life} from './village-life.js'
@@ -46,8 +47,8 @@ function draw(snapshot,box,animated,upgrades){
  const bounds=growth(verses)
  const sites=landmarks.filter(p=>p.goal<=verses)
  const buildings=sites.map(({goal,artId,name,x,y})=>
-  `<g transform="translate(${x} ${y})" data-site="${goal}"><title>${name}</title>${property(artId,built)}</g>`).join('')
- return `<svg class="valley" xmlns="http://www.w3.org/2000/svg" viewBox="${box}" role="img" aria-label="The vineyard valley with ${sites.length} landmarks and ${trees} practice days" stroke-width="1" stroke-linecap="round" stroke-linejoin="round">${terrain()}${landmarks.filter(p=>p.x>=bounds.x-240&&p.x<=bounds.x+bounds.width+240&&p.y>=bounds.y-240&&p.y<=bounds.y+bounds.height+240).map(p=>plot(p,verses>=p.goal)).join('')}${vines(verses,built.has('vines'))}${orchard(trees,bounds)}${buildings}${life(new Set(sites.map(p=>p.artId)),animated)}</svg>`
+  `<g transform="translate(${x} ${y})" data-site="${goal}"><title>${name}</title>${property(artId,built)}${goal===3&&built.has("wellGarden")?decoration("wellGarden",51,32):""}${goal===8&&built.has("marketFlags")?decoration("marketFlags",-12,12):""}</g>`).join('')
+ return `<svg class="valley" xmlns="http://www.w3.org/2000/svg" viewBox="${box}" role="img" aria-label="The vineyard valley with ${sites.length} landmarks and ${trees} practice days" stroke-width="1" stroke-linecap="round" stroke-linejoin="round">${terrain()}${landmarks.filter(p=>p.x>=bounds.x-240&&p.x<=bounds.x+bounds.width+240&&p.y>=bounds.y-240&&p.y<=bounds.y+bounds.height+240).map(p=>plot(p,verses>=p.goal)).join('')}${vines(verses,built.has('vines'))}${orchard(trees,bounds)}${buildings}${verses>=1&&built.has("bloomGarden")?decoration("bloomGarden",1038,906):""}${life(new Set(sites.map(p=>p.artId)),animated)}</svg>`
 }
 
 // One opening frame, then one nested region for every earned property.

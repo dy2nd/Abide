@@ -158,10 +158,23 @@ def check(browser, width, height, native=False):
         assert '42 fruit' in page.inner_text('.farm')
         assert '24h' in page.inner_text('.farm')
     tap('farm')
-    tap('homes')
-    assert page.locator('[data-do="upgrade:bakerHome"]').is_disabled()
-    tap('upgrade:growerHome')
-    assert page.locator('[data-upgrade=growerHome]').count()==1
+    if native:
+        tap('decor')
+        assert page.locator('.decor-sample svg').first.bounding_box()['height'] > 50
+        assert page.locator('[data-do="upgrade:marketFlags"]').is_disabled()
+        tap('upgrade:bloomGarden')
+        assert page.locator('[data-upgrade=bloomGarden]').count()==1
+        for expected in (0,1):
+            tap('farm')
+            tap('decor')
+            tap('toggle:bloomGarden')
+            assert page.locator('[data-upgrade=bloomGarden]').count()==expected
+            assert '30 fruit' in page.inner_text('.farm')
+    else:
+        tap('homes')
+        assert page.locator('[data-do="upgrade:bakerHome"]').is_disabled()
+        tap('upgrade:growerHome')
+        assert page.locator('[data-upgrade=growerHome]').count()==1
     assert len(progress()['mastered'])==3
     assert page.locator('[data-site]').count()==2
     assert not errors, errors

@@ -1,7 +1,7 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {cleanProgress,mergeBackup,addMastery} from '../progress.js'
-import {balance,price,grant,purchase,harvestAmount,harvest,upgrade,masteryFruit,needsPractice,qualifyHarvest,dailyYield} from '../fruit.js'
+import {balance,price,grant,purchase,harvestAmount,harvest,upgrade,masteryFruit,needsPractice,qualifyHarvest,dailyYield,visibleUpgrades,toggleDecor} from '../fruit.js'
 import catalog from '../verses.js'
 
 const library=(count=0)=>cleanProgress({cards:[],days:[],reverse:false,
@@ -211,4 +211,60 @@ test('idle or missed days pay nothing, and daily mastery out-earns even fully up
  assert.equal(balance(roundTrip(review))-base,240)
  assert.equal(balance(roundTrip(learn))-base,330+240-60)
  assert.ok(masteryFruit(70)-masteryFruit(40)>240)
+})
+
+test('decorations require earned land and cost fruit only once without increasing yield',()=>{
+ const s=library(8)
+ const items=[['bloomGarden',1,12],['wellGarden',3,22],['marketFlags',8,35]]
+ for(const [id,goal,cost] of items){
+  assert.equal(upgrade(library(goal-1),id),false)
+  assert.ok(upgrade(library(goal),id))
+  assert.equal(toggleDecor(s,id),false)
+  const before=balance(s)
+  assert.ok(upgrade(s,id))
+  assert.equal(upgrade(s,id),false)
+  assert.ok(visibleUpgrades(s.fruit).includes(id))
+  assert.ok(toggleDecor(s,id))
+  assert.ok(!visibleUpgrades(roundTrip(s).fruit).includes(id))
+  assert.equal(upgrade(s,id),false)
+  assert.ok(toggleDecor(s,id))
+  assert.ok(visibleUpgrades(roundTrip(s).fruit).includes(id))
+  assert.equal(balance(s),before-cost)
+  assert.equal(dailyYield(s),2)
+ }
+ const poor=library(1)
+ for(const card of catalog.slice(0,9))purchase(poor,card.ref)
+ assert.equal(balance(poor),12)
+ assert.equal(upgrade(poor,'bloomGarden'),false)
+ assert.equal(upgrade(s,'vines'),true)
+ assert.equal(dailyYield(s),3)
+})
+
+test('different decorations merge independently and old backups never revert visibility',()=>{
+ const a=library(8),b=library(8)
+ upgrade(a,'bloomGarden')
+ upgrade(b,'wellGarden')
+ toggleDecor(a,'bloomGarden')
+ toggleDecor(b,'wellGarden')
+ const old=roundTrip(a)
+ toggleDecor(a,'bloomGarden')
+ for(const merged of [mergeBackup(a,b),mergeBackup(b,a)]){
+  assert.deepEqual(visibleUpgrades(merged.fruit),['bloomGarden'])
+  assert.deepEqual(mergeBackup(merged,old),merged)
+  assert.deepEqual(roundTrip(merged),merged)
+  assert.equal(balance(merged),balance(library(8))-12-22)
+ }
+})
+
+test('only owned decorations have valid visibility settings',()=>{
+ const s=library(8)
+ for(const id of ['vines','growerHome','bloomGarden'])assert.ok(upgrade(s,id))
+ assert.equal(toggleDecor(s,'vines'),false)
+ assert.equal(toggleDecor(s,'growerHome'),false)
+ for(const decorToggles of [null,[],{wellGarden:1},{vines:1},{growerHome:1},{bogus:1},
+    {bloomGarden:-1},{bloomGarden:1.2},{bloomGarden:'2'}]){
+  assert.throws(()=>cleanProgress({...s,fruit:{...s.fruit,decorToggles}}))
+ }
+ assert.deepEqual(visibleUpgrades(),[])
+ assert.deepEqual(visibleUpgrades(s.fruit),s.fruit.upgrades)
 })

@@ -20,7 +20,7 @@ import {runWidgetRefresh} from './widget-refresh.js'
 import {android,updateWidget,clearWidget,widgetGeneration} from './android-widget.js'
 import './practice.css'
 import './discover.css'
-import {balance,price,harvest,harvestAmount,qualifyHarvest,needsPractice,purchase,upgrade,masteryFruit,mergeFruit,grant,upgrades} from './fruit.js'
+import {balance,price,harvest,harvestAmount,qualifyHarvest,needsPractice,purchase,upgrade,masteryFruit,mergeFruit,grant,upgrades,visibleUpgrades,toggleDecor} from './fruit.js'
 import {harvestCountdown} from './harvest-clock.js'
 import {wallet,workshop,grapes,costLabel} from './harvest-ui.js'
 import {createIcons,Layers,House,UserRound,Download,Share2,Link,Compass,BookOpen,RotateCcw,Settings,Plus,ChevronLeft,ChevronRight,Shuffle,Bookmark,ArrowRightLeft,Check,X,Lightbulb,ArrowRight,RefreshCw,Sun,Mountain,Leaf,Waves,Flower2,Heart,Flame,Sprout,Shield,Trash2,ExternalLink} from 'lucide'
@@ -203,7 +203,7 @@ async function start(){
    account.progress=true
    const changed=days.length!==state.days.length
    state.days=days
-   if(changed&&android)updateWidget(state.mastered.length,state.days.length,undefined,state.fruit.upgrades)
+   if(changed&&android)updateWidget(state.mastered.length,state.days.length,undefined,visibleUpgrades(state.fruit))
    if(page===3&&changed)render()
    const button=$('.streak')
    if(button)button.lastChild.textContent=streak()+' day'+(streak()===1?'':'s')
@@ -242,7 +242,7 @@ async function start(){
    try{
     if(account)await refresh()
     if(generation!==widgetGeneration)return
-    await updateWidget(state.mastered.length,state.days.length,undefined,state.fruit.upgrades)
+    await updateWidget(state.mastered.length,state.days.length,undefined,visibleUpgrades(state.fruit))
    }finally{android.refreshDone()}
   }
   window.openAbideVillage=()=>{
@@ -495,7 +495,7 @@ function render(keepDaily=false){
  displayedDay=day()
  renderHeader()
  $('main').innerHTML=`<div class="title"><h1>${['Daily practice','Review','My verses','My village'][page]}</h1>${starterLocked(state)?btn('more','Browse verses',icon('compass')+'Browse','primary'):btn('new','Add verse','Add verse','primary')}</div>`+
- (page===0&&starterLocked(state)?firstVines():'')+(page===3?fruitBar(true)+village(state.mastered.length,state.days.length,state.fruit.upgrades):page===2?library():study())+
+ (page===0&&starterLocked(state)?firstVines():'')+(page===3?fruitBar(true)+village(state.mastered.length,state.days.length,visibleUpgrades(state.fruit)):page===2?library():study())+
  (page===0&&!starterLocked(state)&&(keepDaily||available().length)?`<div class="subtitle"><h2>Recommended for you</h2>${btn('more','View all','View all'+icon('arrow-right'))}</div>${fruitBar()}${recs(keepDaily)}`:'')+`<footer>New International Version (NIV) · ${btn('copyright','Copyright information','Copyright information')}</footer>`
  if(page===3){
   mountVillage($('.village'),()=>{
@@ -506,7 +506,7 @@ function render(keepDaily=false){
  }
  if(android){
   android.practiceToday?.(state.days.includes(displayedDay))
-  updateWidget(state.mastered.length,state.days.length,undefined,state.fruit.upgrades)
+  updateWidget(state.mastered.length,state.days.length,undefined,visibleUpgrades(state.fruit))
  }
  if(page===0&&queue().length>1)enableSwipe($('.study .card'))
  const rows=$('.rows'),selected=$('.rows .selected')
@@ -631,7 +631,7 @@ function act(action){
  const [a,num]=action.split(':'),k=Number(num),c=current(),list=queue(),v=state.cards.find(c=>c.id===k)
  const next=delta=>list[(list.indexOf(c)+delta+list.length)%list.length]?.id
  if(starterLocked(state)&&['custom','pick','remove','delete'].includes(a))return
- if(a==='farm'||a==='homes')return dialog('Village upgrades',workshop(state,day(),countdown(),a==='homes'))
+ if(['farm','homes','decor'].includes(a))return dialog('Village upgrades',workshop(state,day(),countdown(),a))
  if(a==='earn'){
   if(!state.cards.length){
    if(!modal.open||!$('#results .find input'))browse()
@@ -653,14 +653,22 @@ function act(action){
   }
   return
  }
- if(a==='upgrade'||a==='locate'){
+ if(a==='upgrade'||a==='locate'||a==='toggle'){
   const item=upgrades.find(u=>u.id===num)
   if(!item||page!==3)return
   if(a==='locate'){
-   if(!item.home||!state.fruit.upgrades.includes(num))return
+   if(!(item.home||item.decor)||!visibleUpgrades(state.fruit).includes(num))return
+  }else if(a==='toggle'){
+   if(!toggleDecor(state,num))return
   }else if(!upgrade(state,num))return
   modal.close()
-  if(a==='upgrade')update()
+  if(a!=='locate')update()
+  if(item.decor){
+   const visible=visibleUpgrades(state.fruit).includes(num)
+   $('.village').dispatchEvent(new CustomEvent('focusdecor',{detail:num}))
+   if(a!=='locate')toast(item.name+' · '+(a==='upgrade'?costLabel(item.cost):visible?'Shown':'Hidden'))
+   return
+  }
   $(item.goal?`[data-find="${item.goal}"]`:'[data-place="0"]')?.click()
   $('.v-map')?.scrollIntoView({block:'center'})
   if(a==='locate')return

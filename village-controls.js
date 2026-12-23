@@ -231,6 +231,15 @@ export function mountVillage(root,onHarvest,ready=0){
   const w=widthFor(view.width*factor)
   draw(view.x+(view.width-w)/2,view.y+(view.height-heightFor(w))/2,w)
  }
+ root.addEventListener('focusdecor',({detail:id})=>{
+  const point={bloomGarden:[1038,890],wellGarden:[1441,778],marketFlags:[798,634]}[id]
+  if(!point)return
+  cancelAnimationFrame(frame)
+  unfocus()
+  draw(point[0]-125,point[1]-125,250)
+  map.focus({preventScroll:true})
+  map.scrollIntoView({block:'center'})
+ })
  root.addEventListener('click',e=>{
   const b=e.target.closest('button')
   if(!b)return

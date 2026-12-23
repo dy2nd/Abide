@@ -77,6 +77,7 @@ Track the reliability, village, learning, discovery, reminder, mobile quality an
 - [x] F4. Preserve existing practice, trees, accounts, backups and the original share link. Exercise offline and simulated sync paths. Physical acceptance remains under W2 and W3.
 - [x] F5. Require a correct self-rated Practice or Review card for each calendar day's harvest. One newly memorized verse pays more than the maximum daily harvest. Preserve prior balances and credit prior mastery.
 - [x] F6. Keep the connected map and original vineyard. All 25 landmarks open through memorization by 250 verses. Optional fruit purchases add homes without expanding land or generating income. Verify both widget layouts and every landmark.
+- [x] F7. Personalize earned land with fruit. This release offers three optional decorations, previews, map focus and free visibility changes. Verify the reserve, balance, existing saves, sync simulation and both widget sizes. Keep expansion and yields independent of decoration.
 
 ## Usability and feedback
 
