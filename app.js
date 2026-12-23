@@ -23,7 +23,11 @@ import './discover.css'
 import {balance,price,harvest,harvestAmount,purchase,upgrade,masteryFruit,mergeFruit,grant,upgrades} from './fruit.js'
 import {wallet,workshop,grapes} from './harvest-ui.js'
 import {createIcons,Layers,House,UserRound,Download,Share2,Link,Compass,BookOpen,RotateCcw,Settings,Plus,ChevronLeft,ChevronRight,Shuffle,Bookmark,ArrowRightLeft,Check,X,Lightbulb,ArrowRight,RefreshCw,Sun,Mountain,Leaf,Waves,Flower2,Heart,Flame,Sprout,Shield,Trash2,ExternalLink} from 'lucide'
+import {starters,starterLocked,starterCount} from './starters.js'
 const catalog=references.map(card=>({...card,words:niv.verses[card.ref]}))
+for(const card of starters){
+ if(!catalog.some(c=>c.ref===card.ref))catalog.push({...card,topic:'Bearing fruit'})
+}
 const icons={Layers,House,UserRound,Download,Share2,Link,Compass,BookOpen,RotateCcw,Settings,Plus,ChevronLeft,ChevronRight,Shuffle,Bookmark,ArrowRightLeft,Check,X,Lightbulb,ArrowRight,RefreshCw,Sun,Mountain,Leaf,Waves,Flower2,Heart,Flame,Sprout,Shield,Trash2,ExternalLink}
 const $=s=>document.querySelector(s), modal=$('dialog')
 // Render each SVG once, even when a search matches the entire catalog.
@@ -137,6 +141,7 @@ function migrate(){
   state.days=dayList([...state.days,...oldLibrary.days])
   state.mastered=[...new Set([...state.mastered,...oldLibrary.mastered])]
   mergeFruit(state,oldLibrary)
+  if(!oldLibrary.starter)delete state.starter
  }
  importing=true
  page=0;back=false;id=state.last
@@ -171,9 +176,9 @@ async function start(){
  account=await requestAccount()
  if(!account){
   try{originalGuest=localStorage.getItem(key)}catch{}
-  state=cleanProgress(JSON.parse(originalGuest||'null')||libraryFor({},catalog))
+  state=cleanProgress(JSON.parse(originalGuest||'null')||libraryFor({}))
  }else{
-  state=libraryFor(account,catalog)
+  state=libraryFor(account)
   sync=writer(account,status,(days,syncedImport)=>{
    account.progress=true
    const changed=days.length!==state.days.length
@@ -251,7 +256,7 @@ function refreshGuest(){
  try{
   const raw=localStorage.getItem(key)
   if(raw===originalGuest)return
-  state=raw?cleanProgress(JSON.parse(raw)):libraryFor({},catalog)
+  state=raw?cleanProgress(JSON.parse(raw)):libraryFor({})
   originalGuest=raw
   back=false
   id=state.last
@@ -281,7 +286,7 @@ async function refresh(){
   if(sync.dirty())return
   if(latest.revision>account.revision){
    Object.assign(account,latest)
-   state=libraryFor(account,catalog)
+   state=libraryFor(account)
    modal.close();back=false;id=state.last;render()
    toast('Updated from another device')
   }
@@ -336,7 +341,12 @@ function openContext(card){
  const pane=overlay('context-sheet',body)
  pane.querySelector('button').onclick=()=>pane.close()
 }
+function firstVines(){
+ return `<div class="first-vines"><div>${icon('sprout')}First fruits <strong>${starterCount(state)} of 3 learned</strong></div>
+ <p>Learn your first three verses to add your own picks. Get each right three times in a row.</p></div>`
+}
 function pickButton(c,added){
+ if(starterLocked(state))return ''
  const cost=added?0:price(state,c.ref)
  const label=(added?'Added ':'Add ')+esc(c.ref)+(added?'':cost?' for '+cost+' fruit':' for free')
  return `<button class="fruit-price" data-do="pick:${c.id}" aria-label="${label}" title="${label}" ${added?'disabled':''}>${icon(added?'check':'plus')}${added?'':cost?grapes+cost:'Free'}</button>`
@@ -388,14 +398,14 @@ function matches(pool,topic,query,book='',order='book'){
 function browse(){
  const options=items=>items.map(t=>`<option value="${t}">${t==="Psalm"?"Psalms":t}</option>`).join('')
  dialog('Discover',`<div id="results">
- <div class="feed-filter">${wallet(state,day())}<div class="find">
+ <div class="feed-filter">${starterLocked(state)?firstVines():wallet(state,day())}<div class="find">
  <input type="search" placeholder="Search words, reference, topic" aria-label="Search verses">
  <select id="topic" aria-label="Filter by topic"><option value="">All topics</option>${options(topics)}</select>
  <select id="book" aria-label="Filter by book"><option value="">All books</option><optgroup label="Old Testament">${options(books.slice(0,39))}</optgroup><optgroup label="New Testament">${options(books.slice(39))}</optgroup></select>
  </div><div class="ordering"><small role="status" id="count"></small>
  <select id="order" aria-label="Sort verses"><option value="book">Bible order</option><option value="topic">By topic</option></select></div></div>
  <div class="feed"></div></div>`)
- $('dialog .modalTitle h2').insertAdjacentHTML('afterend',btn('custom','Add your own verse',icon('plus')+'Your own verse','custom-button'))
+ if(!starterLocked(state))$('dialog .modalTitle h2').insertAdjacentHTML('afterend',btn('custom','Add your own verse',icon('plus')+'Your own verse','custom-button'))
  const search=$('.find input'),topic=$('#topic'),book=$('#book'),order=$('#order'),results=$('#results'),feed=$('.feed')
  function list(){
   const cards=matches(available(),topic.value,search.value,book.value,order.value)
@@ -444,7 +454,7 @@ function study(){
 }
 function library(){
  return `<div class="filters">${btn('all','All verses','All verses',!filter?'active':'')}${btn('stars','Bookmarked',icon('bookmark')+'Bookmarked',filter?'active':'')}</div>`+
- (state.cards.filter(c=>!filter||c.star).map(c=>`<section class="item">${badge(c)}<div><strong>${esc(c.ref)}</strong> · NIV<p>${esc(c.words)}</p>${contextButton(c,'saved-study')}${btn('open:'+c.id,c.n===3?'Review':'Practice',(c.n===3?'Review':'Practice')+icon('arrow-right'))}</div>${btn('star:'+c.id,c.star?'Remove bookmark':'Bookmark',icon('bookmark'),c.star?'marked':'')}${btn('delete:'+c.id,'Remove verse',icon('trash-2'))}</section>`).join('')||'<p>No verses here yet.</p>')
+ (state.cards.filter(c=>!filter||c.star).map(c=>`<section class="item">${badge(c)}<div><strong>${esc(c.ref)}</strong> · NIV<p>${esc(c.words)}</p>${contextButton(c,'saved-study')}${btn('open:'+c.id,c.n===3?'Review':'Practice',(c.n===3?'Review':'Practice')+icon('arrow-right'))}</div>${btn('star:'+c.id,c.star?'Remove bookmark':'Bookmark',icon('bookmark'),c.star?'marked':'')}${starterLocked(state)?'':btn('delete:'+c.id,'Remove verse',icon('trash-2'))}</section>`).join('')||'<p>No verses here yet.</p>')
 }
 function renderHeader(){
  const control=$('header :focus-visible')?.dataset.do
@@ -461,8 +471,9 @@ function render(keepDaily=false){
  const control=$('main :focus-visible')?.dataset.do
  displayedDay=day()
  renderHeader()
- $('main').innerHTML=`<div class="title"><h1>${['Daily practice','Review','My verses','My village'][page]}</h1>${btn('new','Add verse',icon('plus')+'Add verse','primary')}</div>`+(page===3?wallet(state,day(),true)+village(state.mastered.length,state.days.length,state.fruit.upgrades):page===2?library():study())+
- (page===0&&(keepDaily||available().length)?`<div class="subtitle"><h2>Recommended for you</h2>${btn('more','View all','View all'+icon('arrow-right'))}</div>${wallet(state,day())}${recs(keepDaily)}`:'')+`<footer>New International Version (NIV) · ${btn('copyright','Copyright information','Copyright information')}</footer>`
+ $('main').innerHTML=`<div class="title"><h1>${['Daily practice','Review','My verses','My village'][page]}</h1>${starterLocked(state)?btn('more','Browse verses',icon('compass')+'Browse','primary'):btn('new','Add verse',icon('plus')+'Add verse','primary')}</div>`+
+ (page===0&&starterLocked(state)?firstVines():'')+(page===3?wallet(state,day(),true)+village(state.mastered.length,state.days.length,state.fruit.upgrades):page===2?library():study())+
+ (page===0&&!starterLocked(state)&&(keepDaily||available().length)?`<div class="subtitle"><h2>Recommended for you</h2>${btn('more','View all','View all'+icon('arrow-right'))}</div>${wallet(state,day())}${recs(keepDaily)}`:'')+`<footer>New International Version (NIV) · ${btn('copyright','Copyright information','Copyright information')}</footer>`
  if(page===3){
   mountVillage($('.village'),()=>{
    if(harvestAmount(state,day()))act('collect')
@@ -593,6 +604,7 @@ function update(rated=false,importDays=false){
 function act(action){
  const [a,num]=action.split(':'),k=Number(num),c=current(),list=queue(),v=state.cards.find(c=>c.id===k)
  const next=delta=>list[(list.indexOf(c)+delta+list.length)%list.length]?.id
+ if(starterLocked(state)&&['custom','pick','remove','delete'].includes(a))return
  if(a==='farm')return dialog('Vineyard upgrades',workshop(state,day()))
  if(a==='collect'){
   const amount=harvest(state,day())
@@ -679,6 +691,7 @@ function act(action){
  const planted=!state.days.includes(today)
  if(planted)state.days.push(today)
  const rewards=[]
+ const starting=starterLocked(state)
  if(!page&&c.n===3){
   const mastered=new Set(state.mastered)
   const earned=addMastery(mastered,c.ref)
@@ -692,6 +705,7 @@ function act(action){
    else rewards.push(mastered.size+' verses learned')
   }
  }
+ if(starting&&!starterLocked(state))rewards.unshift('Choose your next verse in Discover')
  if(planted){
   const days=streak()
   if(state.days.length===100)rewards.push('All groves earned!')
@@ -806,6 +820,7 @@ function restore(){
  pending.days=dayList([...state.days,...pending.days])
  pending.mastered=[...new Set([...state.mastered,...pending.mastered])]
  mergeFruit(pending,state)
+ if(!state.starter)delete pending.starter
  const additions=mergeBackup(state,pending).cards.length-state.cards.length
  dialog('Import progress?',`<p>This backup has ${pending.cards.length} cards. Both options keep all practice days and earned village rewards.</p><p>Merge adds ${additions} new cards and keeps your current settings and scores for matching verses.</p>${btn('merge','Merge progress','Merge progress','primary')}<p>Replace removes your current ${state.cards.length} cards and restores the backup’s library and settings instead.</p>${btn('confirm','Replace progress','Replace progress','option')}`)
  }catch{$('#hint').textContent='Invalid progress code. Copy the entire code and check the dates and references.'}

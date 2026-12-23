@@ -24,7 +24,7 @@ export async function runWidgetRefresh(){
   // this WebView is hidden. A second refresh could rotate the same token.
   const account=await requestAccount()
   if(account?.id!==owner||!current())return
-  const state=libraryFor(account,[])
+  const state=libraryFor(account)
   // A background WebView starts empty on every scheduled run. Compare
   // the two aggregate counters before generating two large SVGs and PNGs.
   const verses=state.mastered.length,days=state.days.length

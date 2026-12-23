@@ -17,7 +17,7 @@ This is the standing scope. Check marks in PROGRESS.md record the evidence for e
 - [ ] L6. Resolve NIV redistribution licensing with the rights holder.
 - [x] L7. Recommend two passages based on saved topics, books and bookmarks plus one from a less familiar topic. Give newcomers a varied selection. Rotate daily, avoid repeats for 30 days when enough passages remain, and work offline.
 - [x] L8. Give every catalog passage a Verse context button with an individual explanation, surrounding events, writer, audience, purpose and reading references. Distinguish commentary from Scripture and qualify uncertain attributions. Check coverage across all 66 books, unchanged scores and retained Discover position.
-- [x] L9. Include Romans 8:38–39 as one starter card for new guests and accounts. Preserve existing libraries, including deliberately empty ones.
+- [x] L9. Start new guests and accounts with John 15:4, John 15:5 and Matthew 7:20 in NIV. Allow browsing and context immediately. Require mastery of all three before adding or deleting cards. Keep Romans 8:38–39 together in Discover. Preserve existing libraries, including deliberately empty ones.
 
 ## People and privacy
 - [x] A1. Let guests start without a login. Keep verses, bookmarks, ratings and streaks local to the browser profile unless the user chooses to transfer them. Sharing must never include personal progress.

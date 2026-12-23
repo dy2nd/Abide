@@ -1,5 +1,6 @@
 import {createOutbox} from './outbox.js'
 import {cleanProgress} from './progress.js'
+import {starters} from './starters.js'
 import {client,currentUser} from './auth.js'
 const localZone=Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC'
 function failure(status){return Object.assign(Error('Account request failed'),{status})}
@@ -22,9 +23,9 @@ export async function requestAccount(method='GET',account,body){
  if(method==='DELETE')return call('abide_delete',args)
  return call('abide_save',{...args,snapshot:cleanProgress(body.progress),rated:body.rated,importing:body.importDays})
 }
-export function libraryFor(account,catalog){
+export function libraryFor(account){
  if(account.progress)return cleanProgress(account.progress)
- return cleanProgress({cards:catalog.filter(c=>c.ref==='Romans 8:38–39'&&c.words),days:[],reverse:false})
+ return cleanProgress({cards:starters,starter:true,days:[],reverse:false})
 }
 export function writer(account,notify,ack){
  let store

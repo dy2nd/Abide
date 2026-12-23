@@ -1,3 +1,4 @@
+import {starters} from "./starters.js"
 import {readSchedule} from './learning.js'
 import {omitted} from './counts.js'
 import {canonicalReference,normalize} from './references.js'
@@ -75,7 +76,8 @@ export function cleanProgress(data){
   mastered.add(ref)
  }
  for(const card of cards)if(card.n===3)addMastery(mastered,card.ref)
- return {cards,fruit:cleanFruit(data.fruit,cards,mastered.size),mastered:[...mastered],days:dayList(data.days),reverse:data.reverse,alternate:data.alternate!==false,romansAdded:true,last:ids.has(data.last)?data.last:undefined}
+ if(data.starter===true&&starters.some(({ref})=>!mastered.has(ref)&&!cards.some(c=>canonicalReference(c.ref)===ref)))throw Error("Incomplete starter library")
+ return {cards,...(data.starter===true?{starter:true}:{}),fruit:cleanFruit(data.fruit,cards,mastered.size),mastered:[...mastered],days:dayList(data.days),reverse:data.reverse,alternate:data.alternate!==false,romansAdded:true,last:ids.has(data.last)?data.last:undefined}
 }
 
 // Conservative restore. Keep the current queue, scores and settings when
@@ -97,6 +99,8 @@ export function mergeBackup(current,incoming){
  }
  state.days=dayList([...new Set([...state.days,...backup.days])])
  state.mastered=[...new Set([...state.mastered,...backup.mastered])]
+ // Existing players may import their pre-onboarding backup into a fresh app.
+ if(!backup.starter)delete state.starter
  mergeFruit(state,backup)
  return state
 }

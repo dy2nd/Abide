@@ -1,2 +1,8 @@
 .queue-warning .primary,.queue-warning .option{width:100%;min-height:46px;justify-content:center}
 .queue-warning .option{margin:10px 0 0}
+.first-vines{padding:12px 15px;margin:0 0 14px;border-radius:16px;background:#eef3df;color:#394824}
+.first-vines div{display:flex;align-items:center;gap:6px;font-weight:700;font-size:15px}
+.first-vines svg{width:20px;height:20px}
+.first-vines strong{margin-left:auto;font-size:13px}
+.first-vines p{font-size:14px;line-height:1.4;margin:5px 0 0;color:#475835}
+#results .first-vines{margin:0 0 10px}

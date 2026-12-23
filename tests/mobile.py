@@ -52,12 +52,25 @@ def check(browser, width, height, native=False):
         page.tap('#cancel-reminder')
         assert page.evaluate("window.clock===''")
         tap('close')
-    for i in range(3):
+    assert page.inner_text('#card-prompt') == 'John 15:4'
+    tap('more')
+    assert page.locator('.feed .study-link').count()
+    assert not page.locator('[data-do^="pick:"],[data-do=custom]').count()
+    tap('close')
+    tap('page:2')
+    assert not page.locator('[data-do^="delete:"]').count()
+    tap('page:0')
+    for i in range(9):
+        if i==6:
+            page.reload()
+            page.wait_for_selector('.top .study-link')
+        assert page.locator('.first-vines').count()
         tap('flip')
         tap('right')
-        assert progress()['cards'][0]['n'] == i+1
+        assert sum(c['n'] for c in progress()['cards']) == i+1
         fits()
-    assert len(progress()['mastered']) == 2
+    assert set(progress()['mastered']) == {'John 15:4','John 15:5','Matthew 7:20'}
+    assert not page.locator('.first-vines').count()
     if native:
         assert page.evaluate('window.practiced')
     due = progress()['cards'][0]['due']
@@ -67,8 +80,8 @@ def check(browser, width, height, native=False):
     assert progress()['cards'][0]['due'] == due
     tap('flip')
     tap('miss')
-    assert progress()['cards'][0]['n'] == 0
-    assert len(progress()['mastered']) == 2
+    assert sorted(c['n'] for c in progress()['cards']) == [0,3,3]
+    assert len(progress()['mastered']) == 3
     tap('page:3')
     page.tap('[data-sapling]')
     assert page.locator('.tree-pin').count() == 1
@@ -83,14 +96,14 @@ def check(browser, width, height, native=False):
     page.tap('.feed .study-link')
     assert page.inner_text('#study-ref') == 'John 3:16'
     page.tap('.context-sheet button')
-    assert '22 fruit' in page.inner_text('#results .harvest-bar')
+    assert '23 fruit' in page.inner_text('#results .harvest-bar')
     tap('pick:0')
-    assert '20 fruit' in page.inner_text('#results .harvest-bar')
+    assert '21 fruit' in page.inner_text('#results .harvest-bar')
     tap('close')
     tap('farm')
     tap('upgrade:vines')
     assert page.locator('[data-upgrade=vines]').count() == 1
-    assert '8 fruit' in page.inner_text('.farm')
+    assert '9 fruit' in page.inner_text('.farm')
     # Harvest directly from the map at a grape trellis in vineyard coordinates.
     target=page.evaluate('''() => {
       const svg=document.querySelector('.valley')
@@ -98,14 +111,14 @@ def check(browser, width, height, native=False):
       return [p.x,p.y]
     }''')
     page.touchscreen.tap(*target)
-    assert '13 fruit' in page.inner_text('.farm')
+    assert '14 fruit' in page.inner_text('.farm')
     assert page.locator('.farm [data-do=collect]').is_disabled()
-    assert len(progress()['cards']) == 2
+    assert len(progress()['cards']) == 4
     page.reload()
     page.wait_for_selector('.top .study-link')
-    assert len(progress()['cards']) == 2
+    assert len(progress()['cards']) == 4
     tap('page:3')
-    assert '13 fruit' in page.inner_text('.farm')
+    assert '14 fruit' in page.inner_text('.farm')
     assert page.locator('[data-upgrade=vines]').count() == 1
     assert not errors, errors
     page.close()
