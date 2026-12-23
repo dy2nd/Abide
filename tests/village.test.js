@@ -21,16 +21,30 @@ test('existing rewards keep their thresholds and every new address has illustrat
  }
 })
 
-test('each practice day adds its own stable tree through the first 2,182 days',()=>{
- const trees=n=>orchard(n).match(/<use[^>]+>/g)||[]
- const all=trees(2182)
- assert.equal(all.length,2182)
- assert.equal(new Set(all).size,2182)
- for(const days of [0,1,24,140,141,312,365,730,1000,1082,2000]){
-  assert.deepEqual(trees(days),all.slice(0,days))
+test('100 practice days fill stable groves, with room for paths and the gate',()=>{
+ const trees=(n,b)=>orchard(n,b).match(/<use[^>]+>/g)||[]
+ const all=trees(100)
+ assert.equal(all.length,222)
+ assert.equal(trees(100,growth(0)).length,2)
+ for(let d=1;d<=100;d++){
+  const added=trees(d).length-trees(d-1).length
+  assert.ok(d<3?added===1:added===2||added===3)
+  assert.deepEqual(trees(d),all.filter(t=>+t.match(/data-day="(\d+)"/)[1]<=d))
  }
- assert.equal(trees(5000).length,2182)
- assert.match(orchard(5000),/data-orchard="5000"/)
+ assert.equal(orchard(5000),orchard(100))
+ let previous=[]
+ for(const n of [0,...landmarks.map(l=>l.goal)]){
+  const visible=trees(100,growth(n))
+  assert.ok(previous.every(t=>visible.includes(t)))
+  previous=visible
+ }
+ assert.deepEqual(previous,all)
+ const points=all.map(t=>t.match(/translate\((-?\d+) (-?\d+)\)/).slice(1).map(Number))
+ for(const [i,[x,y]] of points.entries()){
+  assert.ok(!points.slice(i+1).some(([u,v])=>Math.hypot(x-u,y-v)<66))
+  assert.ok(!(x>=1354&&x<=1414&&y>=1120&&y<=1360))
+  assert.ok(!(x>=1204&&x<=1558&&y>=1260&&y<=1334))
+ }
 })
 
 test('square and wide widget snapshots render offline, without scripts, motion or library data',()=>{
@@ -72,10 +86,10 @@ test('each unlock strictly expands the map and widgets frame the new address',()
  assert.deepEqual(growth(5000),prev)
 })
 
-test('the first daily tree grows inside the opening vineyard and no two planting spots coincide',()=>{
+test('the first daily tree grows inside the opening vineyard',()=>{
  const {x,y,width,height}=growth(0)
- const roots=[...orchard(2182).matchAll(/translate\((-?\d+) (-?\d+)\)/g)]
+ const roots=[...orchard(1).matchAll(/translate\((-?\d+) (-?\d+)\)/g)]
  const [,left,base]=roots[0].map(Number)
  assert.ok(left>=x && left<=x+width && base>=y && base<=y+height)
- assert.equal(new Set(roots.map(m=>m[0])).size,2182)
+ assert.equal(new Set(roots.map(m=>m[0])).size,1)
 })

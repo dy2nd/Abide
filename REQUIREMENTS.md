@@ -32,7 +32,7 @@ This is the standing scope. Check marks in PROGRESS.md record the evidence for e
 ## Village release
 
 - [x] V1. Build an illustrated village with attainable rewards based on total distinct verse numbers memorized. Custom cards and recommended cards count equally. No book completion requirement. Preserve earned rewards through review misses and avoid double credit for overlapping passages.
-- [x] V2. Plant one tree per actual practice date. Add one automatic rest day per week without inflating practice totals. Use Monday through Sunday for the first version. Include an original companion with its name still open.
+- [x] V2. Earn individual trees on the first two practice dates and groves through day 100. Add one automatic rest day per week without inflating practice totals. Use Monday through Sunday for the first version. Include an original companion with its name still open.
 - [x] V3. Recommend at most ten active Practice cards. Ask before adding when already at ten or more. Allow cancellation or adding anyway. Review cards are separate. Support swiping through selected cards without adding discovery cards to Practice.
 - [x] V4. Verify mobile layout, backup, legacy progress and offline use. Do not change existing NIV, topic discovery or sharing behavior.
 
@@ -47,7 +47,7 @@ This is the standing scope. Check marks in PROGRESS.md record the evidence for e
 
 - [x] V5. A fully illustrated working vineyard is present before any unlock. The same valley grows into a large settlement with detailed properties, terraces, a river, bridges, pasture and orchards. Preserve original goals and give each property a stable address.
 - [x] V6. Explore by touch and keyboard. Find unlocked properties and show their names and details. Add walking villagers as landmarks open. Provide motion controls and honor reduced motion.
-- [x] V7. Reserve individual planting spaces for years of practice and preserve daily totals beyond the visible forest. Existing earned trees and streak rules stay intact.
+- [x] V7. Keep existing practice dates and streak rules. Redraw earned trees in groups that leave room for paths, structures and crops. Show every earned group once the corresponding land is open.
 - [x] V8. Prepare a deterministic, private aggregate snapshot and self-contained still renders for square and wide widgets. Test both render formats. Actual native widget delivery remains separate.
 
 See [the vineyard plan and gallery](VILLAGE.md).

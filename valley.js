@@ -28,8 +28,6 @@ ${treeDefs}
 ${ramp('ocean','52d1c7','27a9b2','147c9e','174f75')}
 ${ramp('dune','ffe699','e8b867','bc7753')}
 ${ramp('chalk','a69183','775850','48394c')}
-${ramp('honey','ffe47a','eba230','c06a29')}
-${ramp('lavender','b798c3','826298','544271')}
 ${ramp('parcels','bdcb51','9bb743','56823a')}
 ${ramp('turf','dbe377','b8ce57','83ac43')}
 <pattern id="land-spray" width="186" height="103" patternUnits="userSpaceOnUse">
@@ -117,42 +115,77 @@ const dock=(x,y,r)=>`<g transform="translate(${x} ${y}) rotate(${r})">
  ${repeat(8,i=>`<g transform="translate(${i%2?33:-33} ${12+Math.floor(i/2)*44})"><path d="M0 0v-17" stroke="#753e2b" stroke-width="12"/><ellipse rx="6" ry="4" cy="-17" fill="#ffd982"/></g>`)}
  </g>`
 
-function slope(x,y,w,h,angle,kind,rows){
- const edge=kind==='lavender'?'M-101 9Q-5-144 108-44L96 37Q37 109-81 64Z':
-  kind==='honey'?'M-97-4Q-22-126 107-42L82 56Q10 103-81 68Z':'M-100 10Q-119-37-33-78Q45-117 112-39L88 50Q45 98-79 70Z'
- return `<g transform="translate(${x} ${y}) rotate(${angle}) scale(${w/206} ${h/164})">
- <path fill="#4b672d" d="${edge}" opacity=".4" transform="translate(6 7)"/><path d="${edge}" fill="url(#land-${kind==='olive'?'parcels':kind})"/>
- ${repeat(rows,i=>{
- const t=i/(rows-1)
- return outline(`M${-92+17*t} ${4+55*t}Q-12 ${-132+t*208} ${99-t*16} ${-37+76*t}`,'#593a33',7,.32)+outline(`M${-93+17*t} ${t*55}Q-12 ${-136+t*208} ${99-t*16} ${-41+76*t}`,kind==='lavender'?'#c4a5e2':'#fee991',4,.65)+
-   `<path d="M${-93+17*t} ${t*55}Q-12 ${-136+t*208} ${99-t*16} ${-41+76*t}" fill="none" stroke="${kind==='lavender'?'#ead0f6':kind==='honey'?'#ffc436':'#7c9d30'}" stroke-width="6" stroke-dasharray="2 7"/>`
+// Shared silhouettes keep long views readable without losing leaves, fruit
+// and tied sheaves when someone pinches in to explore an individual plot.
+const farmDefs=`<defs>
+ <g id="farm-vine">
+  <path fill="#64391d" d="M-3 1L-1-12L-8-19L0-15L8-21L2-11L3 1Z"/>
+  <path fill="#294826" d="M-21-19Q-21-29-13-27L-9-34L-1-31Q8-39 12-29L21-25L19-16L10-13L4-17L-5-11L-11-16L-17-13Z"/>
+  <path fill="#769435" d="M-21-22L-16-28L-11-28L-9-34L0-30L6-34L12-29L17-29L22-23L13-20L11-24L5-18L2-24L-7-18L-12-22L-17-18Z"/>
+  <path fill="#c2ca56" d="M-19-24L-14-28L-9-27L-9-33L-3-32L-5-26L-12-25L-16-21ZM1-30L7-34L12-28L7-30L3-26Z"/>
+  <g fill="#663366" stroke="#462344" stroke-width=".8">
+   <circle cx="-10" cy="-10" r="4"/><circle cx="-13" cy="-15" r="4.1"/><circle cx="-7" cy="-15" r="4"/>
+   <circle cx="11" cy="-8" r="3.4"/><circle cx="8" cy="-13" r="4"/><circle cx="14" cy="-13" r="4"/>
+  </g><path d="M-14-16h1m5 0h1M7-14h1m5 0h1" stroke="#e8b2d5" stroke-width="2.3"/>
+ </g>
+ <g id="farm-straw"><path d="M0 0v-21M-4 0l-3-15M4 0l3-17" stroke="#9b5c23" stroke-width="2.4"/>
+ <path d="M0-12Q-6-15 0-27Q6-16 0-12M-6-7Q-12-10-10-20Q-3-14-6-7M6-9Q5-15 10-22Q12-12 6-9" fill="#ffdf75"/>
+ <path fill="#fff1ae" d="M-1-19L0-27L2-21ZM7-16L10-22L10-18ZM-10-15L-10-20L-7-16Z"/></g>
+ <g id="farm-harvest">
+ <ellipse rx="26" ry="7" cx="5" fill="#503118" opacity=".35"/>
+ <path d="M-21 0L-9-23L-15-43L-9-40L-6-52L0-46L7-53L10-42L18-44L10-23L22-1Q2 6-21 0Z" fill="#e1a23e" stroke="#8c4f25" stroke-width="2"/>
+ <path d="M-14-2L-6-23L-10-37M-6 0L-2-23L-4-45M4-1L2-23L7-44M13-1L6-23L12-36" fill="none" stroke="#ffdf72" stroke-width="3"/>
+ <path d="M-11-24Q0-19 11-24" stroke="#74402a" fill="none" stroke-width="5"/></g></defs>`
+function slope(x,y,w,h,angle,kind){
+ const grain=kind==='wheat'
+ const rows=Math.max(2,Math.round(h/(grain?25:35)))
+ const gap=h/rows
+ const margin=grain?8:16
+ // Perspective is in the ground coordinates. Posts and vines stay upright.
+ const lean=angle*.004
+ const left=-w*.5,right=w*.5
+ const at=(u,v)=>[Math.round(u-v*.18),Math.round(v+lean*u)]
+ const pt=(u,v)=>at(u,v).join(' ')
+ const edge=`M${pt(left,-h/2)}L${pt(right,-h/2)}L${pt(right,h/2)}L${pt(left,h/2)}Z`
+ return `<g transform="translate(${x} ${y})">
+ <path d="${edge}" stroke="#738639" stroke-width="10" fill="#a57943"/>
+ <path d="${edge}" stroke="#d5ad68" stroke-width="5" fill="${grain?'#c9923e':'#ba814e'}"/>
+ ${repeat(rows,r=>{
+  const v=(r+.77)*gap-h/2
+  const line=`M${pt(left+3,v)}L${pt(right-3,v)}`
+  const n=Math.max(2,Math.round((w-2*margin)/(grain?17:34))+1)
+  return outline(line,'#5e4026',8,.4)+(grain?'':`
+   ${outline(`M${pt(left+3,v-20)}L${pt(right-3,v-20)}`,'#654120',3)}
+   ${[left+4,right-4].map(u=>`<path d="M${pt(u,v)}v-32" stroke="#71411f" stroke-width="6"/><path d="M${pt(u-1,v-2)}v-29" stroke="#f5c379" stroke-width="2"/>`).join('')}`)+
+   repeat(n,j=>{
+    const u=left+margin+(w-2*margin)*j/(n-1)
+    return `<use href="#farm-${grain?'straw':'vine'}" transform="translate(${pt(u,v)}) scale(${(.81+noise(j+13*r)*.23).toFixed(2)})"/>`
+   })
  })}
+ ${grain?`<use href="#farm-harvest" transform="translate(${pt(right-6,h/2+5)}) scale(.85)"/>`:''}
  </g>`
 }
-const fields=[
- [686,296,110,78,-24,'honey',6],[1066,286,187,65,-6,'olive',5],[1345,305,186,72,-13,'honey',5],
- [1726,708,178,124,32,'lavender',7],[1652,573,81,132,41,'olive',5],
- [2268,663,300,137,24,'honey',8],[2493,341,236,137,-14,'olive',6],[2375,777,218,86,12,'lavender',4],
- [88,446,261,157,27,'lavender',6],[-146,480,186,113,-9,'honey',7],[-268,1156,220,116,19,'honey',6],
- [793,899,230,167,38,'olive',6],[760,1016,136,77,4,'honey',5],
- [1067,1322,130,212,-31,'lavender',5],[869,1446,256,104,-15,'honey',8],
- [764,1710,267,116,24,'olive',6],[1002,1820,168,110,-26,'lavender',6],
- [1445,1600,176,215,-30,'olive',7],[1399,1750,257,152,24,'honey',9],
- [2223,1333,289,143,-13,'lavender',6],[2285,1465,321,102,-7,'olive',6],[1804,1476,200,132,-23,'honey',7],
- [2158,1759,367,150,16,'honey',7],[2590,1857,201,127,20,'olive',8],
- [2773,1099,237,176,-23,'olive',6],[3010,1390,356,126,-31,'lavender',7]
+
+const fields=farmDefs+[
+ [1060,294,153,48,-12,'grapes'],[1324,314,124,54,-20,'wheat'],
+ [1707,685,152,91,-20,'grapes'],[2245,669,224,108,21,'wheat'],
+ [86,436,224,128,22,'grapes'],[-146,480,147,91,-12,'wheat'],
+ [800,890,170,111,32,'grapes'],[770,1012,112,53,12,'wheat'],
+ [849,1450,181,85,10,'wheat'],[1010,1832,135,79,-26,'grapes'],
+ [1372,1742,218,107,24,'wheat'],[2223,1333,258,99,-13,'grapes'],
+ [2158,1764,260,115,16,'wheat'],[2773,1099,173,129,-23,'grapes']
 ].map(p=>slope(...p)).join('')
 
 function grove(x,y,rx,ry,k,species,scale=1){
- const points=Array.from({length:k},(_,i)=>{
-  const r=Math.sqrt((i+.4)/k),a=i*2.39996+x*.006
+ const points=Array.from({length:Math.ceil(k*.57)},(_,i)=>{
+  const r=Math.sqrt((i+.4)/Math.ceil(k*.57)),a=i*2.39996+x*.006
   return [x+rx*r*Math.cos(a),y+ry*r*Math.sin(a),i]
  })
  return points.sort((a,b)=>a[1]-b[1]).map(([u,v,i])=>use(species[i%species.length],u,v,scale*(.63+.49*noise(i+x)))).join('')
 }
 const conifers=['pine','pine','olive','cypress']
 const woods=[
- [-859,373,217,133,26,conifers,1.2],[-552,470,126,74,13,conifers],[-696,780,141,57,15,conifers],
+ [-822,370,154,89,18,conifers,1.2],[-552,470,126,74,13,conifers],[-696,780,141,57,15,conifers],
  [-37,270,194,37,19,conifers,.52],[201,564,115,34,9,['gold','fig','olive'],.8],
  [-664,1438,175,90,19,conifers,1.33],[-155,1569,71,39,6,['fig','olive']],
  [338,376,85,36,8,['cypress','olive'],.76],[526,674,49,37,5,['olive','gold'],.76],
@@ -169,68 +202,125 @@ const woods=[
 ].map(g=>grove(...g)).join('')
 
 
-const accents=[[1250,905],[967,879],[1183,475],[929,684],[1268,739],[1390,510],[923,439],[1502,785],[733,683],[1310,443],[1550,400],[704,312],[1756,914],[1621,393],[1087,1051],[686,1002],[1240,1114],[1856,651],[1828,376],[2080,361],[1508,1304],[907,1258],[603,524],[1129,1233]]
-const orchardSites=[
- // Uneven rings follow the slope and the river bank. A fixed spiral keeps
- // every previous planting in place when a new practice date is earned.
- [-26,1263,142,72,60],
- [-16,1050,76,96,42],
- [-186,1005,76,55,28],
- [111,1513,155,96,80],
- [60,1699,99,59,42],
- [96,360,141,53,36],
- [-388,1037,113,86,86],
- [-261,399,150,106,105],
- [-730,1020,113,163,112],
- [-799,1257,72,55,78],
- [693,2005,103,129,110],
- [602,2165,45,39,18],
- [1165,1998,139,123,95],
- [1260,2254,153,85,87],
- [1306,1786,125,49,38],
- [546,1555,72,74,35],
- [1053,1496,78,60,32],
- [1677,1093,79,73,46],
- [1905,1665,108,59,45],
- [2117,1389,97,54,28],
- [2263,1101,108,58,40],
- [2710,1260,84,155,89],
- [2999,764,161,109,122],
- [2830,1507,108,112,120],
- [3091,1637,76,68,36],
- [3088,371,107,96,81],
- [3151,1227,121,104,147],
- [2348,1773,88,65,75],
- [2658,1907,78,54,27],
- [2414,654,86,60,35],
- [1951,308,57,38,26],
- [795,1782,68,108,60],
- [1660,1846,88,66,42],
- [3192,638,82,62,55]
+// Fixed sites on open ground, one row per practice date. Later expansions
+// reveal plantings already earned in that part of the valley.
+const plantings=[
+ ['fruit',1250,905],['blossom',967,879],
+ ['olive',915,494,840,458],
+ ['fig',1155,1074,1150,1000],
+ ['cypress',1317,492,1338,420],
+ ['blossom',1032,1318,1045,1391],
+ ['olive',1674,1839,1588,1834,1640,1907],
+ ['fig',1765,1387,1690,1423],
+ ['cypress',-473,1500,-405,1455],
+ ['olive',-228,1012,-259,1081],
+ ['cypress',1250,1204,1173,1237],
+ ['gold',1186,1662,1117,1706],
+ ['fruit',2109,1466,2032,1434],
+ ['pine',-394,463,-367,533],
+ ['gold',-204,612,-274,569],
+ ['fig',876,1391,920,1328],
+ ['pine',2369,370,2454,362,2383,443],
+ ['olive',2165,1684,2085,1657],
+ ['cypress',-825,1341,-844,1269],
+ ['gold',2924,1393,2840,1378,2942,1465],
+ ['olive',535,565,620,577],
+ ['fig',4,1262,-18,1190,-77,1238],
+ ['fig',706,2047,670,2114],
+ ['cypress',3235,570,3162,609],
+ ['cypress',2348,920,2387,854],
+ ['olive',559,1097,503,1153],
+ ['fig',171,1516,256,1504,109,1567],
+ ['olive',471,1649,510,1583],
+ ['cypress',-653,1162,-736,1142],
+ ['cypress',3069,714,3119,774,3155,713],
+ ['olive',1430,1039,1504,1001],
+ ['fig',2253,1146,2336,1125],
+ ['olive',1907,1276,1966,1330],
+ ['cypress',2690,1556,2770,1530],
+ ['palm',2379,1841,2447,1795],
+ ['gold',673,721,588,709],
+ ['palm',2532,1910,2454,1878],
+ ['fig',-54,1507,22,1542],
+ ['pine',2985,518,2990,444],
+ ['pine',-655,1291,-732,1257],
+ ['blossom',1563,656,1642,626,1595,725],
+ ['fig',-22,905,-98,940],
+ ['palm',134,1766,48,1763],
+ ['fig',3153,1739,3179,1669,3068,1751],
+ ['fig',-90,1028,-81,1102],
+ ['fruit',1639,1107,1725,1114,1592,1169],
+ ['fruit',-274,860,-360,854],
+ ['fig',1321,1894,1299,1966],
+ ['blossom',2654,1064,2611,1128,2732,1034],
+ ['olive',2524,1356,2448,1321],
+ ['olive',1802,571,1718,586],
+ ['olive',-98,1712,-38,1659,-62,1779],
+ ['cypress',1420,1576,1465,1513],
+ ['olive',2805,769,2820,696],
+ ['fig',2920,1608,2925,1534,2850,1565],
+ ['olive',1638,1580,1620,1508],
+ ['olive',1789,1735,1874,1727],
+ ['fruit',641,1585,591,1525],
+ ['pine',-582,917,-567,844],
+ ['olive',3039,1296,3092,1238],
+ ['olive',1790,1522,1712,1491,1722,1567],
+ ['olive',-421,661,-483,609],
+ ['fig',990,1758,1076,1764],
+ ['blossom',2670,1277,2754,1262],
+ ['olive',2021,1637,1972,1698],
+ ['olive',174,371,89,357],
+ ['palm',730,1702,698,1771,788,1757],
+ ['fig',2104,1133,2186,1112],
+ ['fig',2891,1171,2875,1244],
+ ['pine',3081,402,3109,472],
+ ['olive',1926,357,2011,366],
+ ['blossom',-121,1360,-170,1299],
+ ['palm',1151,1867,1119,1936],
+ ['blossom',2934,857,2853,833,3007,818],
+ ['fig',2045,1912,2099,1970],
+ ['palm',845,1891,791,1833],
+ ['olive',2442,636,2407,704,2485,700],
+ ['gold',1923,1514,1941,1442],
+ ['olive',2742,1882,2661,1858],
+ ['olive',2631,602,2684,660],
+ ['fig',1032,2044,979,1986,1115,2024],
+ ['fig',2353,1596,2269,1581,2428,1632],
+ ['olive',-229,1485,-294,1533],
+ ['blossom',2712,1415,2788,1450],
+ ['fig',1788,1909,1737,1969],
+ ['olive',1534,1701,1527,1775,1485,1640],
+ ['olive',3164,1168,3210,1231],
+ ['pine',-168,358,-227,412],
+ ['olive',-663,1023,-743,1050],
+ ['olive',3056,1561,3062,1635,3141,1571],
+ ['olive',1272,1561,1292,1633],
+ ['fruit',-61,670,1,619],
+ ['cypress',333,454,255,485],
+ ['cypress',-828,961,-829,887,-833,1035],
+ ['fruit',-366,1110,-446,1083,-366,1036],
+ ['gold',1094,1560,1140,1498,1038,1504],
+ ['cypress',3231,1604,3213,1532],
+ ['palm',620,1938,634,1865],
+ ['olive',3211,364,3171,429],
+ ['olive',2573,1632,2502,1674,2496,1599],
 ]
-const small=['little','little2','little3','little4']
-export function orchard(days,bounds){
- // Skip distant groves without changing any planting positions or counts.
- const visible=(x,y,rx=0,ry=0)=>!bounds||(
-  x+rx+120>=bounds.x&&x-rx-120<=bounds.x+bounds.width&&
-  y+ry+50>=bounds.y&&y-ry-180<=bounds.y+bounds.height)
- const plant=(i,type,x,y,scale)=>visible(x,y)?use(type,x,y,scale).replace('<use ',`<use data-tree="${i+1}" `):''
+const roots=plantings.flatMap(([species,...points],i)=>{
+ const group=[]
+ for(let j=0;j<points.length;j+=2){
+  const x=points[j],y=points[j+1]
+  const size=i===0?.8:i===1?.54:.57+.25*noise(x+y)
+  group.push({day:i+1,id:x+'_'+y,species,x,y,size})
+ }
+ return group
+}).sort((a,b)=>a.y-b.y)
 
- const large=accents.slice(0,days).map(([x,y],i)=>plant(i,['fruit','blossom','olive','gold','fig','palm'][i%6],x,y,i===0?.91:.62+.24*noise(i))).join('')
- let remaining=Math.min(2158,Math.max(0,days-24))
- let offset=24
- const trees=orchardSites.map(([x,y,rx,ry,count],j)=>{
-  const k=Math.min(count,remaining)
-  remaining-=k
-  const first=offset
-  offset+=k
-  if(!k||!visible(x,y,rx,ry))return ''
-  return repeat(k,i=>{
-   const a=i*2.39996+j,r=Math.sqrt((i+.35)/count)
-   return plant(first+i,small[(j+Math.floor(noise(i)*1.45))%4],x+r*rx*Math.cos(a),y+r*ry*Math.sin(a),.73+noise(i+j)*.31)
-  })
- }).join('')
- return `<g data-orchard="${days}">${large}${trees}</g>`
+export function orchard(days,bounds){
+ const earned=Math.min(plantings.length,Math.max(0,Math.floor(days)))
+ const trees=roots.filter(({day,x,y})=>day<=earned&&(!bounds||(
+  x>=bounds.x&&x<=bounds.x+bounds.width&&y>=bounds.y&&y<=bounds.y+bounds.height)))
+ return `<g data-orchard="${earned}">${trees.map(({day,id,species,x,y,size})=>
+  use(species,x,y,size).replace('<use ',`<use data-tree="${id}" data-day="${day}" `)).join('')}</g>`
 }
 
 const gates={
@@ -248,7 +338,7 @@ export function plot({x,y,goal},built){
  const side=goal%2?1:-1
  return built?`<ellipse cx="${x}" cy="${y-15}" rx="108" ry="43" fill="#edc477" opacity=".62"/>${outline(gates[goal],'#f6d696',22)}
  ${use('bush',x+96*side,y+4,.71)}${use('flowers',x-69*side-19,y+18,.76)}`:
- `${goal%3===1?slope(x,y-54,161,84,goal%37-15,goal===1?'lavender':'honey',5):grove(x,y-38,65,44,goal%4+2,['gold','fig','olive'],.64)}
+ `${goal%3===1?slope(x,y-54,145,72,goal%37-15,'grapes'):grove(x,y-38,65,44,2,['fig','olive'],.68)}
  ${use('flowers',x-23,y-3,.65)}`
 }
 const edge=`${use('fruit',987,690,.89)}${use('bush',966,693,.69)}

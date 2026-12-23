@@ -181,9 +181,9 @@ public final class VillageWidget extends AppWidgetProvider {
                     views.setViewVisibility(R.id.village_start, View.GONE);
                     views.setViewVisibility(R.id.village_totals, View.VISIBLE);
                     views.setTextViewText(R.id.village_verses, verses + (verses == 1 ? " verse" : " verses"));
-                    views.setTextViewText(R.id.village_trees, days + (days == 1 ? " tree" : " trees"));
+                    views.setTextViewText(R.id.village_trees, days + (days == 1 ? " day" : " days"));
                     views.setContentDescription(R.id.village_widget,
-                            "Open Abide. Verses learned, " + verses + ". Daily trees, " + days + ".");
+                            "Open Abide. Verses learned, " + verses + ". Practice days, " + days + ".");
                 } else {
                     // Launchers may reapply the same layout, so explicitly replace
                     // all content previously displayed for the signed-in account.

@@ -45,7 +45,7 @@ export function village(n,days){
  return `<div class="village" data-level="${n}" data-days="${days}">
  <section class="v-view" aria-label="Explore the valley">
   <div class="v-map" tabindex="0" role="group" aria-label="Village map" aria-describedby="v-help">${mapSVG(n,days)}</div>
-  <div class="v-totals"><span><b>${n}</b> ${n===1?'verse':'verses'} learned</span><span><b>${days}</b> daily ${days===1?'tree':'trees'}</span></div>
+  <div class="v-totals"><span><b>${n}</b> ${n===1?'verse':'verses'} learned</span><span><b>${days}</b> practice ${days===1?'day':'days'}</span></div>
   <div class="v-focus" aria-live="polite" hidden></div>
   <div class="v-tools" role="group" aria-label="Map controls">
    <button data-zoom="out" title="Zoom out" aria-label="Zoom out">${icon(Minus)}</button>
@@ -60,16 +60,16 @@ export function village(n,days){
   <section class="v-reward">
   ${next?`<div><small>Next landmark</small><strong>${n} / ${next.goal}</strong></div><h2>${next.name}</h2>
   <progress value="${n-previous}" max="${next.goal-previous}" aria-label="Progress to ${next.name}"></progress>
-  <p>${n===0?'Memorize your first verse to build a cottage.':`Memorize ${next.goal-n} more ${next.goal-n===1?'verse':'verses'} to build it.`} Your own verses count too.</p>`:'<h2>All landmarks built</h2><p>Your trees and verse count keep growing with you.</p>'}
+  <p>${n===0?'Memorize your first verse to build a cottage.':`Memorize ${next.goal-n} more ${next.goal-n===1?'verse':'verses'} to build it.`} Your own verses count too.</p>`:'<h2>All landmarks built</h2><p>Keep practicing to grow your streak.</p>'}
   <button class="primary" data-do="page:0">Go to practice ${icon(ArrowRight)}</button>
   </section>
-  ${days?'<button data-sapling hidden>Find newest tree</button>':''}
+  ${days?'<button data-sapling hidden>Find latest planting</button>':''}
   <details class="v-index"><summary>Landmarks <span>${done.length} of ${landmarks.length}</span>${icon(ChevronDown)}</summary>
    <ol>${landmarks.map(site=>`<li>${site.goal<=n?
    `<button data-find="${site.goal}" aria-label="Find ${site.name} on the map">${site.name}<span>${icon(MapPin)}Find</span></button>`:
    `<div>${site.name}<span>${verses(site.goal)}</span></div>`}</li>`).join('')}</ol>
   </details>
-  <p class="v-note">${icon(Trees)}<span>Rate a card each day to plant a tree. ${days>2182?'The groves represent your whole forest. The tally includes every tree.':n<1000?'Your valley expands as you learn verses. Some trees grow beyond the current view.':'Your lamb keeps watch on days you rest.'}</span></p>
+  <p class="v-note">${icon(Trees)}<span>${days>=100?'All groves earned!':'Rate a card on 100 different days to earn every grove. '+days+' of 100 days complete.'} The first two days plant one tree each. Later days add small groups, sometimes beyond your current view. Learn verses to reveal them.</span></p>
  </div></div>`
 }
 
@@ -80,14 +80,14 @@ export function mountVillage(root){
  const sapling=root.querySelector('[data-sapling]')
  const n=Number(root.dataset.level),bounds=growth(n)
  const {width:maxWidth,height:maxHeight}=bounds
- const tree=Array.from(svg.querySelectorAll('[data-tree]')).reverse().find(t=>{
+ const tree=Array.from(svg.querySelectorAll('[data-tree]')).sort((a,b)=>b.dataset.day-a.dataset.day).find(t=>{
   const p=t.transform.baseVal.getItem(0).matrix
   return p.e>=bounds.x&&p.f>=bounds.y&&p.e<=bounds.x+maxWidth&&p.f<=bounds.y+maxHeight
  })
- const point=tree?.transform.baseVal.getItem(0).matrix
+ const point=tree?.transform.baseVal.consolidate().matrix
  if(point){
   sapling.hidden=false
-  sapling.innerHTML=icon(Trees)+(tree.dataset.tree===root.dataset.days?'Find newest tree':'Find latest visible tree')+' · '+tree.dataset.tree
+  sapling.innerHTML=icon(Trees)+'Latest visible planting · Day '+tree.dataset.day
  }
  const widthFor=w=>clamp(w,210,maxWidth)
  // Keep close-ups square and expand to the full aspect ratio near overview.
@@ -182,11 +182,11 @@ export function mountVillage(root){
   if(direction)zoom(direction==='in'?1/1.4:1.4)
   if(b===sapling&&point){
    unfocus()
-   draw(point.e-120,point.f-155,240)
+   draw(point.e-120,point.f-188,240)
    tree.classList.add('v-chosen')
-   const height=tree.getBBox().height*point.d
-   const y=Math.max(bounds.y+19,point.f-height)
-   const x=clamp(point.e,bounds.x+10,bounds.x+maxWidth-10)
+   const crown=point.f+tree.getBBox().y*point.d
+   const y=clamp(crown,view.y+24,view.y+view.height-8)
+   const x=clamp(point.e,view.x+10,view.x+view.width-10)
    svg.insertAdjacentHTML('beforeend',`<g class="tree-pin" pointer-events="none" transform="translate(${x} ${y})"><path fill="#87352d" stroke="#fff7df" stroke-width="1.5" d="M0 0Q-8 -7 -8 -11A8 8 0 1 1 8 -11Q8 -7 0 0Z"/><circle cy="-11" r="3.3" fill="#ffdf87"/></g>`)
    map.focus({preventScroll:true})
    map.scrollIntoView({block:'center'})

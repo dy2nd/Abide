@@ -467,13 +467,52 @@ Object.assign(sites,{
   450: carpenter,
 })
 
+// The entrance straddles a path from the southern road to the press lane.
+// Tapered stone wings turn back around the vineyard instead of crossing the
+// two bends of the main road. Keep the doors hinged clear of the footpath.
+function gateWing(right) {
+  const wall='M87 -10L150 -19L177 -63V-88L150 -44L87 -35Z'
+  return group('scale('+(right?1:-1)+' 1)',
+    tint(.24,paint('M79 -7L156 -12L187 -64L176 -64L148 -25L79 -16Z',dark))+
+    path(wall,'@plaster')+tint(.64,paint(wall,'@courses'))+
+    path('M150 -19L177 -63V-88L150 -44Z','@shade')+
+    line('M152 -30L176 -69M151 -38L176 -78M162 -38V-47M169 -59V-66M156 -55V-47','#e2a675')+
+    path('M86 -35L150 -44L177 -88L169 -90L145 -50L86 -42Z',cream)+
+    line('M112 -45L116 -39M132 -48L136 -42M153 -63L160 -61M162 -78L170 -76','#b07647')+
+    at(172,-64,box(-6,-33,13,34,'@plaster')+box(1,-33,6,34,'@shade')+
+      box(-8,-36,17,6,light)+oval(0,-40,5,5,cream,1))+
+    at(147,-19,box(-8,-31,16,32,'@plaster')+box(2,-31,6,32,'@shade')+
+      box(-10,-36,20,6,light)+at(1,-37,lantern(),.84))+
+    line('M103 -40Q125 -49 141 -45M122 -43Q139 -39 134 -27','#557630',3)+
+    at(113,-39,harvest(right?1:0),.83)+at(131,-38,harvest(right?0:1),.75)+
+    at(145,-18,blossoms(right?'#ffb747':'#ffd983'),.76))
+}
+
+function gateDoor() {
+  return path('M0 0V-46Q8 -53 17 -49V0Z','@timber')+
+    line('M4 -47V-1M9 -48V-1M14 -48V-1','#763e26',1)+
+    line('M2 -4L15 -39','#e3a355',3)+
+    line('M0 -42H15M0 -8H15',dark,3)+
+    oval(13,-24,2,3,'#f9b33a',1)
+}
+
 function gate() {
-  return path('M-68 -11V-120H68V-11H33V-51A33 33 0 0 0 -33 -51V-11Z','#df9f62')+
+  const lane='M-10 -210C-25 -176 6 -148 2 -81Q-5 -20 7 14L22 64'
+  const verge = 'M-14 -198C-21 -168 6 -148 2 -81Q-5 -20 7 14L19 55'
+  return '<g stroke-linecap="butt">'+line(verge,'#b7814c',35)+line(lane,'#f3c170',32)+line(lane,'#ffdc95',22)+'</g>'+
+    line('M16 34l4 1M5 11h6M-4 4h5M-11 -169h6M-17 -185h5','#cc914e',2)+
+    gateWing(false)+gateWing(true)+
+    path('M-31 -28H31L37 -7H-32Z','#cf995a')+
+    line('M-30 -20H32M-30 -13H33M-11 -28V-20M6 -20V-13M-18 -13V-7M21 -13V-7','#ffe3a1',1.5)+
+    tint(.24,paint('M-31 -19V-60H29L36 -19Z',dark))+
+    path('M-68 -11V-120H68V-11H33V-51A33 33 0 0 0 -33 -51V-11Z','#df9f62')+
     line('M-38 -31V-51A38 38 0 0 1 38 -51V-12',cream,9)+
     line('M-42 -49h9M42 -49h-9M-38 -68l8 4M38 -68l-8 4M-20 -88l5 9M20 -88l-5 9M0 -94v10')+
     box(-62,-118,124,11,light)+seq(7,i=>box(-61+18*i,-129,13,13,cream))+
     seq(2,i=>at(i?69:-65,-9,tower(false,true),.87))+
-    at(1,-99,rosette(),.97)+at(74,-5,blossoms())+at(-72,-6,blossoms())
+    at(1,-99,rosette(),.97)+at(74,-5,blossoms())+at(-72,-6,blossoms())+
+    group('matrix(-.85 .82 0 1 -24 -22)',gateDoor())+
+    group('matrix(.85 .82 0 1 32 -22)',gateDoor())
 }
 
 function press() {

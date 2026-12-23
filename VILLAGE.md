@@ -6,7 +6,7 @@ John 15:1–8 inspires the valley. A living vine anchors the view from the very 
 
 1. Compose a sunlit Mediterranean valley with distant hills, vineyards, golden paths, a river, flowered grass, dry stone walls and the original lamb. Natural ground should continue underneath future additions. Avoid construction pads, locked silhouettes or road stubs.
 2. Keep all 13 thresholds through 100 verses. Enlarge the world with another 12 milestones through 1,000, across various districts. Give each property architecture, gardens or tools that explain what happens there. Link a property list to the map so any earned site can be found. Keep the established counting rules for custom verses and ranges.
-3. Reserve orchard space for at least 1,000 practice days. Every date adds a tree, including after the old 140 limit. Use compact groves for very long histories and always show the precise total. Keep the existing Monday–Sunday rest rule. Tree positions stay stable as the village grows.
+3. Earn all plantings over 100 practice dates. Keep the Monday–Sunday rest rule. Tree positions stay stable as the village grows.
 4. Add walkers as properties open. Follow actual paths with a natural stride. Keep the view usable with movement paused, including system reduced motion. No change to ratings, dates or the streak algorithm.
 5. Provide a Vineyard home view, full map, panning, zoom controls, district shortcuts and accessible landmark details. Preserve normal scrolling outside the map. Check 320px-wide phones as well as larger screens.
 6. Use a deterministic scene with a versioned input containing only aggregate totals. Export static, self-contained square and wide SVG and test rasterization for a future widget. A native widget still needs a provider, device storage and refresh integration. Do not export personal wording, account IDs, dates or credentials.
@@ -22,15 +22,15 @@ The final region measures 4,200 × 3,000 units. Winding paths connect the cottag
 
 These are renders from example totals, separate from your saved village. They are documentation only. They do not ship with the phone app.
 
-| First visit | First cottage | 21 verses and 30 trees |
+| First visit | First cottage | 21 verses and 30 practice days |
 | --- | --- | --- |
 | ![Starting vineyard](docs/first-visit.png) | ![First cottage](docs/cottage.png) | ![Established vineyard](docs/vineyard.png) |
 
-![Full valley with 25 landmarks and 2,182 practice trees](docs/valley.png)
+![Full valley with 25 landmarks and 222 earned trees after 100 practice days](docs/valley.png)
 
 ## Widget handoff
 
-The browser and future native app can share the same scene renderer in village.js. Only two nonnegative integer totals are needed. Both are cumulative for the current library. Rest days are excluded. The snapshot contains no account identifier, practice dates, references or personal wording.
+The browser and Android app share the same scene renderer in village.js. Only two nonnegative integer totals are needed. Both are cumulative for the current library. Rest days are excluded. The snapshot contains no account identifier, practice dates, references or personal wording.
 
 ```js
 import { villageSnapshot, widgetSVG } from './village.js'
@@ -48,4 +48,4 @@ A native client still needs to obtain the current user's two totals, refresh the
 
 ## Growth limits
 
-The first 24 practice dates plant detailed trees along the lanes, beginning with citrus near the lamb. Another 2,158 take root in irregular groves around the lake, hills and coast. Some trees are beyond the current boundary until enough verses are learned. Each spot is permanent within this layout. After day 2,182, the exact count continues and the forest represents all earned trees. This keeps the drawing workload bounded.
+Two individual trees grow near the original vineyard on the first two practice dates. Each of the next 98 dates earns two or three trees in open ground. Near and distant groups alternate so that even small regions keep changing. Trees beyond the current boundary appear when that land opens. The full valley holds 222 earned trees plus permanent woods. The snapshot field `trees` continues to carry cumulative practice days for compatibility. Streak and practice totals continue beyond 100 without adding more trees.

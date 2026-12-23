@@ -17,7 +17,7 @@ export const landmarks=[
  [45,'Lakeside inn',604,994,'Travelers find a place to stay above the water.'],
  [60,'Upper vineyard',1910,622,'Sunlit rows spread toward the eastern ridge.'],
  [75,'Hilltop farm',2188,433,'The farmstead tends the fields beyond the mill.'],
- [100,'Village gate',1380,1338,'The southern road opens onto the great orchard.'],
+ [100,'Village gate',1380,1338,'Pass between stone walls and grapevines from the southern road into the vineyard.'],
  [125,'Pottery workshop',776,1254,'The potter supplies jars for the harvest.'],
  [150,'Honey farm',-185,760,'Bees visit the wildflowers along the river.'],
  [180,'Grape press',1314,1078,'The growers bring in their baskets at harvest.'],
@@ -45,7 +45,7 @@ function draw(snapshot,box,animated){
  const sites=landmarks.filter(p=>p.goal<=verses)
  const buildings=sites.map(({goal,name,x,y})=>
   `<g transform="translate(${x} ${y})" data-site="${goal}"><title>${name}</title>${property(goal)}</g>`).join('')
- return `<svg class="valley" xmlns="http://www.w3.org/2000/svg" viewBox="${box}" role="img" aria-label="The vineyard valley with ${sites.length} landmarks and ${trees} daily trees" stroke-width="1" stroke-linecap="round" stroke-linejoin="round">${terrain()}${landmarks.filter(p=>p.x>=bounds.x-240&&p.x<=bounds.x+bounds.width+240&&p.y>=bounds.y-240&&p.y<=bounds.y+bounds.height+240).map(p=>plot(p,verses>=p.goal)).join('')}${vines(verses)}${orchard(trees,bounds)}${buildings}${life(verses,animated)}</svg>`
+ return `<svg class="valley" xmlns="http://www.w3.org/2000/svg" viewBox="${box}" role="img" aria-label="The vineyard valley with ${sites.length} landmarks and ${trees} practice days" stroke-width="1" stroke-linecap="round" stroke-linejoin="round">${terrain()}${landmarks.filter(p=>p.x>=bounds.x-240&&p.x<=bounds.x+bounds.width+240&&p.y>=bounds.y-240&&p.y<=bounds.y+bounds.height+240).map(p=>plot(p,verses>=p.goal)).join('')}${vines(verses)}${orchard(trees,bounds)}${buildings}${life(verses,animated)}</svg>`
 }
 
 // One opening frame, then one nested region for every earned property.

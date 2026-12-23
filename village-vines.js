@@ -3,16 +3,22 @@
 const each=(count,draw)=>Array.from({length:count},(_,i)=>draw(i)).join('')
 const stamp=(name,x,y,scale=1,angle=0)=>`<use href="#vine-${name}" transform="translate(${x} ${y}) rotate(${angle}) scale(${scale})"/>`
 const leaf=(i,x,y,s,r)=>stamp('leaf'+i,x,y,s,r)
+// Rounded lobes, serrated margins and radiating veins distinguish a grape leaf.
+const blade='M0 2C-3-4-9-4-12-2L-10 0Q-14-1-15 3L-13 3Q-16 5-15 8L-10 7Q-14 9-12 13L-10 12Q-11 15-7 17L-6 15L-4 17L-3 13Q-4 18-1 20L-1 19L2 24L4 19L5 20Q7 16 5 13L9 16L10 14L12 14Q14 9 10 8L15 8L14 6L16 5L12 2L14 1Q13-3 8-2L9-4Q4-4 0 2Z'
 const leafDefs=[
- ['174931','508136','73953e','c5da66'],
- ['335c26','71992d','9ba839','e4e873'],
- ['25512a','7d9c31','c2b931','ffe782'],
- ['573e23','bd5a1b','e9911e','ffda6e']
-].map(([dark,base,sun,edge],i)=>`<g id="vine-leaf${i}">
- <path fill="#${dark}" stroke="#${dark}" stroke-width="1.4" d="M0 1Q-3-3-7-2L-12-1-9 2-14 2-11 6-16 8-11 10-8 10-11 14-7 14-6 19-2 18 1 25 4 19 8 18 7 14 13 15 11 10 16 7 11 6 14 1 8 2 11-2Q4-3 0 1Z"/>
- <path fill="#${base}" d="M0 1L-5-1-10 0-6 3-12 3-9 7-14 8-6 9-9 13-6 12-5 17-2 16 1 23 3 16 7 16 5 12 11 13 8 9 13 7 9 6 11 2 6 3 8 0 4-1Z"/>
- <path fill="#${sun}" d="M0 1L-6-2-11-1-8 1-5 2-12 3-9 5-11 7-3 7-7 12-4 12-4 15 0 19 1 9 3 10 3 5 8 0 4-1Z"/>
- <path stroke="#${edge}" stroke-width=".8" fill="none" d="M0 1L1 18M0 2L-9 5M0 3L8 4M0 6L-5 11M1 9L6 12M-10-1L-5-2L0 1"/>
+ ['174931','33703c','65953d','bbd673'],
+ ['265028','699932','a6bf40','edec91'],
+ ['335828','8daa3d','c3cb40','fff0a1'],
+ ['713820','c57726','f2a82f','ffdd7d']
+].map(([dark,base,sun,edge],i)=>`
+ <linearGradient id="vine-lamina${i}" x1=".2" x2=".85" y2=".95">
+  <stop stop-color="#${sun}"/><stop offset=".5" stop-color="#${base}"/><stop offset="1" stop-color="#${dark}"/>
+ </linearGradient>
+ <g id="vine-leaf${i}">
+ <path fill="url(#vine-lamina${i})" stroke="#${dark}" stroke-width="1.2" d="${blade}"/>
+ <path fill="#${sun}" opacity=".8" d="M0 3Q-3 5-12 5L-6 4L-10 2L-3 3L-7-1Q-3-1 0 3M0 4L1 13L-2 16L-2 11L-6 14L-4 9L-11 11Z"/>
+ <path fill="#${dark}" opacity=".4" d="M1 3L10 1L7 3L13 6L6 5L9 10Z"/>
+ <path stroke="#${edge}" stroke-width=".7" fill="none" d="M-2-2Q2 6 2 20M0 3Q-5 6-12 4M0 3L12 4M0 4L-8 13M1 5L10 12M1 10L-1 14M1 12L4 15M-6 10L-10 10M-10-2Q-5-4-3-1"/>
 </g>`).join('')
 
 const berryDefs=[
@@ -30,8 +36,19 @@ const berryDefs=[
  <path fill="#fff5dc" opacity=".75" d="M-9 3q1-3 3-2l-2 2ZM-3 1q1-3 3-2l-2 2ZM-6 8q1-3 3-2l-2 2ZM4 3q1-3 3-2l-2 2ZM-7 17q1-3 3-2l-2 2Z"/>
  </g>`).join('')
 
+const stock=`<g id="vine-stock" stroke-linejoin="round">
+ <ellipse rx="12" ry="2.6" fill="#52291b" opacity=".6"/>
+ <path d="M-8 1Q2-6 2-11C3-20-6-24-5-35Q-5-38-13-46L-8-47L-3-42Q-3-51-14-56L-10-59Q3-55 2-39Q13-44 20-62L24-61Q18-41 4-35C0-25 17-17 7-6L13 0L5-2L1 1L1-2Z" stroke="#533118" stroke-width="1.25" fill="#975029"/>
+ <path d="M4-2Q13-12 5-21Q-3-31 2-37L4-38Q1-31 8-22Q16-14 4-2M-5-37Q0-33-1-27L-3-30Z" fill="#66341c"/>
+ <path d="M-4-1Q8-12 1-22T-1-40M3-4Q6-8 6-14M4-38Q13-43 15-49" stroke="#e09341" stroke-width="1.2" fill="none"/>
+ <path d="M2-25Q-4-36-10-30T-17-25" fill="none" stroke="#4e712b" stroke-width="1.4"/>
+ ${leaf(0,-13,-27,.37,65)}${leaf(1,-10,-29,.36,23)}
+ <path d="M-2-19L9-22M-1-17L9-20" stroke="#66351c" stroke-width="2"/>
+ <path d="M-2-20L9-23M-1-18L9-21" stroke="#f9c581" stroke-width="1.4"/>
+ </g>`
+
 const definitions=`<defs>
- ${leafDefs}${berryDefs}
+ ${leafDefs}${berryDefs}${stock}
  <linearGradient id="vine-soil" x2=".2" y2="1">
   <stop stop-color="#dba052"/><stop offset=".55" stop-color="#eeb96b"/><stop offset="1" stop-color="#b97639"/>
  </linearGradient>
@@ -64,8 +81,11 @@ const definitions=`<defs>
  ${each(8,i=>`<g transform="translate(${(i%4)*2} 0) rotate(${i*8-28})">
  <path d="M0 0V-24" stroke="#526d34" stroke-width="1.4"/>
  <path d="M0-5Q-6-7-3-13Q0-12 0-5M0-12Q5-17 2-19L0-12" fill="#628b42"/>
- <path stroke="#77417d" stroke-width="4" d="M0-21V-${27+(i*5)%11}"/>
- <path stroke="#c38acc" stroke-width="2" d="M-1-24V-${29+(i*5)%11}"/></g>`)}
+ <g transform="translate(0 ${-19-(i*5)%9})">
+ <path d="M0 3V-9" stroke="#605330" stroke-width="1.3"/>
+ <path d="M0 1Q-3 0-2-4L0-3Q-2-6 0-11Q2-9 1-6L2-7L1-3L2-4Q3 0 0 1Z" fill="#823f87" stroke="#5a3279" stroke-width=".7"/>
+ <path d="M-2-4L0-2M1-6L0-5M0-10L-1-8" stroke="#de9fe6" stroke-width="1.7"/>
+ </g></g>`)}
  </g>
  <g id="vine-urn" stroke-linejoin="round">
  <path d="M-8-39H8L7-32Q25-24 9-1Q-1 2-9-1Q-25-24-7-32Z" fill="url(#vine-pot)" stroke="#743721" stroke-width="1.45"/>
@@ -78,7 +98,7 @@ const definitions=`<defs>
 </defs>`
 
 export function vines(n){
- return `<g data-vineyard="">${definitions}${ground}${n<12?backRow+frontRows:wings}${border}${props}</g>`
+ return `<g data-vineyard="">${definitions}${ground}${n<12?backRow+frontRows:wings}${border}${props}${n<12?spade:''}</g>`
 }
 
 // A planted bed, hand-joined timber rail and a gnarled pair of vines. Offset
@@ -87,15 +107,20 @@ function trellis(x,y,width,slope,size,seed){
  const run=width/size
  const count=Math.round(run/16)
  const shaded=each(count+1,i=>leaf(0,Math.round(run*i/count),-62+(seed+i*7)%9,.96+(i%3)*.18,i%2===0?-23:24))
- const fruit=each(Math.floor(run/34),i=>stamp('bunch'+((i+seed)%5===4?2:(seed+i)%2),19+i*34,-49+(i*7+seed*5)%10, .89+(i+seed)%3*.09,(i%2?11:-9)))
+ const bunches=seed===0?[[14,-47,1,8,0],[46,-42,1.15,-5,1],[71,-49,.86,5,1]]:null
+ const fruit=bunches?bunches.map(([x,y,s,r,b])=>stamp('bunch'+b,x,y,s,r)).join(''):
+  each(Math.floor(run/34),i=>stamp('bunch'+((i+seed)%5===4?2:(seed+i)%2),19+i*34,-49+(i*7+seed*5)%10, .89+(i+seed)%3*.09,(i%2?11:-9)))
  const tinted=each(count+1,i=>leaf([2,1,0,1,2,1,3,1,2,1][(i+seed)%10],Math.round(run*i/count),-70+(seed*3+i*7)%13,.88+(i%3)*.14, -50+(seed*17+i*37)%108))
  const crowns=each(count,i=>leaf((seed+i)%3,Math.round(run*(i+.4)/count),-66+(i*7+seed)%9,.74+(i%2)*.16,100+(i*47+seed*29)%169))
  const tendril='M-5-59Q-20-55-15-44C-8-36-22-33-21-41Q-20-46-17-41M37-69Q50-98 61-78C67-65 48-72 55-79Q58-82 58-77'
  return `<g transform="translate(${x} ${y}) skewY(${slope}) scale(${size})">
- <path d="M-11 2Q3-10 17-8H${run+14}Q${run+72} 0 ${run+18} 11H23Z" fill="#864524" opacity=".42"/>
- <path d="M-7 0l21-12h${run}l-15 14Z" fill="#653a1c" opacity=".5"/>
+ <path d="M-6 0Q0-9 10-10H${run+10}l25 13-6 5-14 2-9 4H20Z" fill="#704523" opacity=".34"/>
+ <path d="M-6 2L3-8H${run}l6 5-3 5L${run-12} 5L5 6Z" fill="#99562d"/>
+ <path d="M-6 3Q${run/3} 10 ${run} 4" fill="none" stroke="#f6c376" stroke-width="1.5"/>
+ ${each(Math.floor(run/8),i=>`<ellipse cx="${i*8+2}" cy="${3-i%4*2}" rx="${1.5+i%3}" ry="1" fill="${['#6b361c','#be7533','#dc9c4d'][i%3]}"/>`)}
  <path d="M0-44H${run}M0-21H${run}" stroke="#61391c" stroke-width="1.8" fill="none"/>
- ${each(Math.floor(run/60),i=>`<g transform="translate(${21+i*63} 0)"><path d="M1 0Q13-14 4-25T7-50T-9-62M9-34Q21-41 25-62" fill="none" stroke="#61341d" stroke-width="5.7"/><path d="M0-2Q7-14 3-23T1-41M11-37Q19-42 21-55" fill="none" stroke="#b86a31" stroke-width="1.7"/></g>`)}
+ <path d="M0-45H${run}M0-22H${run}" stroke="#ffe0a6" stroke-width=".8" fill="none"/>
+ ${each(Math.floor(run/60),i=>stamp('stock',30+i*63,0))}
  <rect x="-10" y="-71" width="${run+20}" height="11" rx="2" fill="url(#vine-wood)" stroke="#61361c" stroke-width="1.3"/>
  <path d="M-9-70H${run+8}" stroke="#ffd384" stroke-width="2"/>
  ${stamp('post',0,0)}${stamp('post',Math.round(run),0)}
@@ -128,8 +153,13 @@ function wall(x,y,slope){
 }
 
 const ground=`<path d="M968 729Q1011 658 1032 601Q1194 579 1215 613Q1231 642 1232 749L1133 777Q1060 801 979 778Z" fill="#8b9737" opacity=".57"/>
- <path d="M986 748L1022 636Q1028 620 1102 621L1219 609L1227 744L1107 775L1001 773Z" fill="url(#vine-soil)"/>
+ <path d="M986 748Q1004 662 1022 636C1041 603 1105 633 1152 614Q1199 601 1210 620Q1231 650 1227 724Q1224 744 1200 747L1107 775L1001 773Z" fill="url(#vine-soil)"/>
  <path d="M1002 716Q1014 662 1093 672L1207 651Q1138 685 1149 733L1020 747Z" fill="#eec36c"/>
+ <path d="M1157 625Q1183 614 1204 622M1174 628Q1190 622 1201 625M1018 714Q1035 682 1063 684" stroke="#f8d480" stroke-width="2.4" fill="none"/>
+ <path d="M1017 737Q1029 690 1068 693M1170 739Q1203 735 1217 722" stroke="#cd793a" stroke-width="2" opacity=".52" fill="none"/>
+ ${stamp('herbs',1194,619,.53)}
+ ${stamp('herbs',1135,620,.58)}
+ ${stamp('lavender',1170,620,.48)}
  <path d="M1097 641Q1146 668 1100 717C1076 758 1140 805 1121 834L1174 846C1184 820 1104 786 1130 729Q1170 663 1103 638Z" fill="#efb764"/>
  <path d="M1104 649Q1148 669 1108 719C1085 769 1155 807 1127 836L1161 844C1174 821 1099 774 1123 723Q1161 666 1104 649" fill="#ffd98e"/>
  <g fill="#fff0ab" stroke="#c98e56" stroke-width=".85">
@@ -163,13 +193,15 @@ const props=`<g transform="translate(1068 792)">
  ${stamp('berry1',22,0,.82)}${stamp('berry0',28,-2,.73)}
  </g>
  <ellipse cx="1033" cy="790" rx="19" ry="4" fill="#6f4220" opacity=".46"/>
- ${stamp('urn',1027,790,.89)}
- <ellipse cx="1176" cy="795" rx="13" ry="3" fill="#6f4220" opacity=".42"/>
+ ${stamp('urn',1027,790,.89)}`
+// The arbor grows into the place where the gardener kept the spade.
+const spade=`<ellipse cx="1176" cy="795" rx="13" ry="3" fill="#6f4220" opacity=".42"/>
  <path d="M1165 778l-17-47" stroke="#60331e" stroke-width="4.1"/>
  <path d="M1164 777l-17-47" stroke="#f5b962" stroke-width="1.7"/>
  <path d="M1148 731q-12 0-9-11l11-4q7 7-2 15Z" stroke="#7a4024" stroke-width="3" fill="none"/>
  <path d="M1161 770l5-2 2 5 7-2q8 16-5 24q-14-1-16-17l8-3Z" fill="#486364" stroke="#573e29" stroke-width="1.35"/>
  <path d="M1156 779l5-2q2 11 9 16q-10-3-14-14" fill="#d1dabe"/>
+ <path d="M1162 783l2 3M1175 776l-1 5M1157 784l2 2" stroke="#698785" stroke-width="1"/>
  <path d="M1164 777l5 12" stroke="#98b1a3" stroke-width="1.45"/>`
 
 const border=`${wall(978,778,-2)}${wall(1150,773,-3)}

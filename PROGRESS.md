@@ -124,3 +124,10 @@ The prior 2.2 release deployed successfully. Version 4 download bytes and 1,000 
 [GitHub Actions 51004619870](https://github.com/dy2nd/Abide/actions/runs/51004619870) published b5e7573 successfully. The original URL served the matching production bundle, version 5, identical preview image and byte-identical signed APK. Mobile Chromium verified the original shared URL, mastery, voluntary early review, demotion, reward retention and 1,000 of 1,000 published context panels against the catalog. No real user records were used. Accessibility checks covered names, focus, reduced motion and mobile layout. No real screen reader or device battery measurement was available.
 
 Next external steps are provider configuration with the Google credentials, paired-device acceptance and written distribution rights. The Android installation and notification prompts remain under the phone owner's control.
+
+## Village art and growth · Android 2.4
+
+- Revised V2 and V7 per owner request. All 222 earned trees fit into 100 real practice dates. The first two grow singly. Later dates plant pairs or trios on open land, some beyond the current view. Older accounts retain their dates, streaks and verse milestones.
+- Inspected all 26 stages and full woodland. A separate reviewer found an offscreen marker for tall trees. Corrected the scaled position and camera bounds, added a mobile assertion and passed nine independent narrow screen scenarios.
+- All 46 tests passed on Node 24. Built the signed release and production website. Browser checks passed at 320, 390 and 768 pixels including the simulated Android bridge, share target and matching installer. Physical Android installation and launcher refresh remain unverified.
+- Independent first-time viewer recognized a vineyard, then a farming village, then a coast. For discussion next, soften the first zoom, preserve the identity of the vines at the arbor upgrade, vary the crop silhouettes and draw attention to later unlocks and the central vineyard. The blind review used stage images and did not assess animation timing.

@@ -16,7 +16,7 @@ Work in order. An open item can contain implemented pieces awaiting verification
 ## 3 · Village
 - [x] Inspect each stage at phone size. Check sightlines, architecture, crops, fruit, trees, shadows and contrast.
 - [x] Improve building variety, villagers, clothing, movement, activities, ambient animation and companion personality. Respect reduced motion.
-- [x] Check unlock celebrations, gradual expansion, daily tree visibility, multi-year capacity and rendering costs on small phones.
+- [x] Check unlock celebrations, gradual expansion, planting visibility, 100-day grove progression and rendering costs on small phones.
 
 ## 4 · Memorization
 - [x] Prioritize due reviews with increasing intervals. Keep voluntary early review and demotion on a miss.
@@ -30,7 +30,7 @@ Work in order. An open item can contain implemented pieces awaiting verification
 
 ## 6 · Engagement
 - [x] Optional Android reminders with time choice, gentle wording, suppression after practice, permission handling, cancellation and reboot handling.
-- [x] Evaluate free web push. Explain the rest day, celebrate milestones, show the next unlock and highlight the daily tree.
+- [x] Evaluate free web push. Explain the rest day, celebrate milestones, show the next unlock and highlight the latest visible planting.
 
 ## 7 · Mobile and release quality
 - [x] Check navigation, onboarding, touch targets, type, screen reader labels, settings, animations, narrow and large screens.

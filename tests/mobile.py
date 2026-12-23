@@ -72,6 +72,11 @@ def check(browser, width, height, native=False):
     tap('page:3')
     page.tap('[data-sapling]')
     assert page.locator('.tree-pin').count() == 1
+    assert page.evaluate('''() => {
+      const pin = document.querySelector('.tree-pin').getBoundingClientRect()
+      const map = document.querySelector('.valley').getBoundingClientRect()
+      return pin.top >= map.top && pin.bottom <= map.bottom && pin.left >= map.left && pin.right <= map.right
+    }''')
     fits()
     tap('new')
     page.fill('.find input', 'Jhon 3:16')

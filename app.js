@@ -105,7 +105,7 @@ function refreshDay(){
  if(modal.open&&modal.querySelector('[data-streak]'))showStreak()
 }
 function showStreak(){
- dialog(streak()+' day streak','<p data-streak>Rate a card to grow your streak and plant a tree. Your first missed day each week (Monday through Sunday) is an automatic rest day. It protects your streak without adding a day or a tree.</p><strong>'+(state.days.includes(day())?'You practiced today!':'Practice today to build your streak.')+'</strong>')
+ dialog(streak()+' day streak','<p data-streak>Rate a card to grow your streak. Your first 100 practice days earn trees across the valley. Your first missed day each week (Monday through Sunday) is an automatic rest day. It protects your streak without adding a practice day.</p><strong>'+(state.days.includes(day())?'You practiced today!':'Practice today to build your streak.')+'</strong>')
 }
 setInterval(()=>{if(!document.hidden)refreshDay()},30000)
 function accountSettings(){
@@ -645,7 +645,8 @@ function act(action){
  }
  if(planted){
   const days=streak()
-  rewards.push(days%7===0||[3,10,30,100,365].includes(days)?days+' day streak!':'Tree '+state.days.length+' planted')
+  if(state.days.length===100)rewards.push('All groves earned!')
+  rewards.push(days%7===0||[3,10,30,100,365].includes(days)?days+' day streak!':'Practice day '+state.days.length)
  }
  const result='Card'+(a==='miss'?(page?' returned to Practice':' · Keep practicing'):page?' reviewed':c.n===3?' moved to Review':' · '+c.n+' of 3 correct')
  if(rewards.length)celebrate(result,rewards)
