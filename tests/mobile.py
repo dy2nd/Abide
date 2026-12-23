@@ -43,7 +43,7 @@ def check(browser, width, height, native=False):
     def progress():
         return json.loads(page.evaluate("localStorage.getItem('abide-pages-v1:/Abide/')"))
 
-    page.wait_for_selector('.top .study-link')
+    page.wait_for_selector('.lesson')
     fits()
     if native:
         tap('settings')
@@ -54,7 +54,11 @@ def check(browser, width, height, native=False):
         page.tap('#cancel-reminder')
         assert page.evaluate("window.clock===''")
         tap('close')
-    assert page.inner_text('#card-prompt') == 'John 15:4'
+    assert page.inner_text('#card-prompt h2') == 'John 15:4'
+    assert page.locator('[data-do=skip]').bounding_box()['y']+44 <= page.locator('nav').bounding_box()['y']
+    page.tap('.understand')
+    assert 'Remain in me' in page.inner_text('.context-body blockquote')
+    page.tap('.context-sheet button')
     tap('more')
     assert page.locator('.feed .study-link').count()
     assert not page.locator('[data-do^="pick:"],[data-do=custom]').count()
@@ -66,19 +70,25 @@ def check(browser, width, height, native=False):
     assert '20 fruit' in page.inner_text('.farm')
     assert not page.locator('.farm [data-do=collect]').count()
     page.tap('.v-pick')
+    tap('begin')
     tap('flip')
     tap('miss')
     tap('page:3')
     assert not page.locator('.farm [data-do=collect]').count()
     tap('earn')
-    for i in range(9):
+    for i in range(12):
         if i==6:
             page.reload()
-            page.wait_for_selector('.top .study-link')
-        assert page.locator('.first-vines').count()
+            page.wait_for_selector('.lesson')
+        if page.locator('[data-do=begin]').count():
+            tap('begin')
+        if i<6:
+            assert page.locator('.word-gap').count()
+        if i>=9:
+            assert page.inner_text('.cue').startswith('Which book')
         tap('flip')
         tap('right')
-        assert sum(c['n'] for c in progress()['cards']) == i+1
+        assert sum(max(c.get('stage',0)-1,0) for c in progress()['cards']) == i+1
         fits()
     assert set(progress()['mastered']) == {'John 15:4','John 15:5','Matthew 7:20'}
     assert not page.locator('.first-vines').count()
@@ -91,7 +101,7 @@ def check(browser, width, height, native=False):
     assert progress()['cards'][0]['due'] == due
     tap('flip')
     tap('miss')
-    assert sorted(c['n'] for c in progress()['cards']) == [0,3,3]
+    assert sorted(c['n'] for c in progress()['cards']) == [1,3,3]
     assert len(progress()['mastered']) == 3
     tap('page:3')
     assert page.locator('.v-pick').is_visible()
@@ -137,7 +147,7 @@ def check(browser, width, height, native=False):
     assert 'Upgrades' in page.text_content('.v-pick')
     assert len(progress()['cards']) == 4
     page.reload()
-    page.wait_for_selector('.top .study-link')
+    page.wait_for_selector('.lesson')
     assert len(progress()['cards']) == 4
     tap('page:3')
     assert '39 fruit' in page.inner_text('.farm')
@@ -153,9 +163,9 @@ def check(browser, width, height, native=False):
         tap('flip')
         tap('right')
         tap('page:3')
-        assert '39 fruit' in page.inner_text('.farm')
+        assert '41 fruit' in page.inner_text('.farm')
         page.tap('.v-pick')
-        assert '42 fruit' in page.inner_text('.farm')
+        assert '44 fruit' in page.inner_text('.farm')
         assert '24h' in page.inner_text('.farm')
     tap('farm')
     if native:
@@ -169,7 +179,7 @@ def check(browser, width, height, native=False):
             tap('decor')
             tap('toggle:bloomGarden')
             assert page.locator('[data-upgrade=bloomGarden]').count()==expected
-            assert '30 fruit' in page.inner_text('.farm')
+            assert '32 fruit' in page.inner_text('.farm')
     else:
         tap('homes')
         assert page.locator('[data-do="upgrade:bakerHome"]').is_disabled()
@@ -185,6 +195,8 @@ def check(browser, width, height, native=False):
 with sync_playwright() as playwright:
     browser = playwright.chromium.launch(executable_path=shutil.which('chromium') or shutil.which('google-chrome'))
     check(browser, 320, 568, True)
+    check(browser, 360, 740)
     check(browser, 390, 844)
+    check(browser, 412, 915)
     check(browser, 768, 1024)
     browser.close()

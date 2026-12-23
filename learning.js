@@ -9,20 +9,64 @@ export function readSchedule(n,due,level){
   throw Error('Invalid review schedule')
  return {due,level}
 }
-export function rate(card,miss,today){
- if(miss){
-  card.n=0
+// Keep n compatible with existing library filters. Older cards without a
+// stage retain their previous progress, including unscheduled Review cards.
+// Stages: read, missing words, missing phrases, recite, identify, review.
+const score=[0,0,1,2,2,3]
+const legacyStage=[0,2,3,5]
+export const stageOf=card=>card.stage??legacyStage[card.n]
+export function readStage(n,stage){
+ if(stage===undefined)return {}
+ if(!Number.isInteger(stage)||score[stage]!==n)throw Error('Invalid learning stage')
+ return {stage}
+}
+function move(card,stage){
+ card.stage=stage
+ card.n=score[stage]
+ if(stage!==5){
   delete card.level
   delete card.due
-  return
  }
- card.n=Math.min(3,card.n+1)
- // Extra practice is welcome but cannot push a scheduled review back.
- if(card.n<3||card.due>today)return
- card.level=Math.min((card.level??-1)+1,intervals.length-1)
+}
+export function begin(card,skip=false){
+ if(stageOf(card)!==0)return false
+ move(card,skip?3:1)
+ return true
+}
+const bonuses=[2,2,3,3,4,5,5]
+// Read before rating. Intervals advance on due success only.
+export function reviewBonus(card,today){
+ return isDue(card,today)?bonuses[card.level??0]:0
+}
+function schedule(card,today,days){
  const date=new Date(today)
- date.setUTCDate(date.getUTCDate()+intervals[card.level])
+ date.setUTCDate(date.getUTCDate()+days)
  card.due=date.toISOString().slice(0,10)
+}
+export function rate(card,answer,today){
+ const stage=stageOf(card)
+ if(!stage||!['right','almost','miss'].includes(answer))return false
+ if(answer==='miss'){
+  move(card,stage===5?2:Math.max(1,stage-1))
+ }else if(answer==='almost'){
+  if(isDue(card,today)){
+   card.level??=0
+   schedule(card,today,1)
+  }
+ }else if(stage===5){
+  // Early practice cannot postpone a scheduled test or increase the level.
+  if(isDue(card,today)){
+   card.level=Math.min((card.level??-1)+1,intervals.length-1)
+   schedule(card,today,intervals[card.level])
+  }
+ }else{
+  move(card,stage+1)
+  if(stage===4){
+   card.level=0
+   schedule(card,today,intervals[0])
+  }
+ }
+ return true
 }
 export const isDue=(card,today)=>card.n===3&&(!card.due||card.due<=today)
 export function earliestReview(cards){

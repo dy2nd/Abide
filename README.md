@@ -42,9 +42,15 @@ Share https://dy2nd.github.io/Abide/ on every platform. Visitors can practice im
 
 For a release affecting the app, increment the Android version code, follow android/README.md to set up signing, and run `npm run release:android` before `npm test` and `npm run build`. Include both files under release/ in the commit. The Pages build checks the source fingerprint and package checksum, then publishes the signed download at Abide.apk and its code at android-version.txt. Neither file enters the offline cache.
 
-## Learning and backup in 2.3
+## Learning and backup in 3.0
 
-Start with Romans 8:38–39 or add a card. Recall the missing side, reveal it, and rate your answer. Three consecutive correct ratings move a card to Review. Reviews are scheduled after 1, 3, 7, 14, 30, 60 and then 90 calendar days. Extra early practice keeps the due date. A miss sends the card back to Practice while preserving earned landmarks. Older Review cards without a schedule are due immediately.
+Read the verse and open its context if you like. Start learning to practice missing words, then phrases. I already know this takes you straight to reciting from the reference. Recite the passage and identify its reference to complete both tests.
+
+In Practice, Got it moves forward, Almost stays at the same step and Missed it goes back one step. You can use multiple hints. A correct answer with help counts as Almost. Initial mastery still earns 10 fruit per newly learned verse number plus 5 every fifth. Practice days and existing landmarks are preserved.
+
+Review always presents the reference. Return after 1, 3, 7, 14, 30, 60 and then every 90 calendar days. Due successes award 2, 2, 3, 3, 4, 5 and 5 fruit per passage respectively. Almost on a due card schedules tomorrow at the same level. Early correct or Almost leaves the date alone. A miss returns to phrase practice. Older Review cards without a schedule are due immediately. A practice reminder can be dismissed with Later.
+
+Update older installed apps before continuing on another device. Version 3.0 reads older saves. Older clients cannot preserve the new learning steps and review credits when saving.
 
 Discover supports partial references, common book abbreviations and remembered words. Read the [source notes](docs/Study-sources.md) for the study aids. A link preview uses a sample landscape and never includes user progress.
 

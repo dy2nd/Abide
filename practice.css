@@ -17,3 +17,51 @@
 .practice-count{display:flex;align-items:center;justify-content:center;gap:8px;color:#645745;font-size:13px;margin:9px auto 0}
 .practice-count .dots{margin:0}
 @media(max-width:365px){.controls div{gap:3px}.controls .position{font-size:13px}}
+
+/* One prompt and one primary action, with room for unabridged passages. */
+.starter-total{color:#526443;font-size:14px;font-weight:650}
+.card.lesson{padding:68px 5% 44px;min-width:0;cursor:default}
+.card.lesson.words:before{background:linear-gradient(#fff8ece0 0%,#fff9eaea 52%,#ffefd58a 90%,#ffe9d436)}
+.lesson .top{top:10px;left:14px;right:14px}
+.lesson .top strong{font-size:14px;font-weight:700;padding:7px 11px;border-radius:22px;background:#fffaf0e6}
+.lesson .face{min-width:0}
+.lesson.words h2{font-size:clamp(24px,6vw,32px);letter-spacing:-.7px;margin:0 0 12px}
+.lesson.words p{font-size:clamp(18px,4.8vw,23px);line-height:1.48;white-space:pre-wrap;max-height:none;overflow:visible;margin:0}
+.lesson .word-gap{white-space:nowrap;letter-spacing:.04em;color:transparent;border-bottom:2px solid #a65029}
+.lesson .understand,.lesson .skip,.lesson .hint,.lesson .reveal{min-height:44px;justify-content:center;gap:7px;border-radius:24px;font-size:15px;margin:0 auto}
+.lesson .understand,.lesson .skip{display:flex;padding:7px 14px;color:#643117;background:#fffaf1ee;margin-top:12px}
+.lesson .skip{font-size:14px;margin-top:8px}
+.lesson .reveal{background:#b13e15;color:white;padding:12px 20px}
+.lesson.intro .reveal{display:flex;min-width:212px;margin-top:14px}
+.lesson .hint{background:#fff9ed;padding:10px 13px}
+.lesson .hint svg,.lesson .skip svg{width:17px}
+.lesson .cue,.lesson .face small{display:inline-block;font-size:14px;font-weight:650;margin:14px auto 0;padding:5px 12px;border-radius:18px;background:#fff8eae6}
+.lesson .answer-row{display:flex;justify-content:center;gap:9px;margin-top:14px;flex-wrap:wrap}
+.lesson .answer-row button{margin:0}
+.lesson .ratings{gap:6px}
+.lesson .ratings button{flex:1;font-size:14px;min-height:46px;padding:8px 3px;margin-top:18px}
+.lesson .ratings button:nth-child(2){color:#744917;background:#ffefc9}
+.deck .controls .study-link{width:44px;font-size:0;gap:0}
+.deck .controls .study-link svg{width:21px;height:21px}
+.deck .controls .position{min-width:34px;text-align:center}
+.deck .controls{min-height:44px}
+.deck .controls button{min-width:44px;min-height:44px}
+.due-note{display:flex;align-items:center;flex-wrap:wrap;gap:4px 12px;padding:9px 13px;margin-bottom:12px;border-radius:16px;background:#edf3e4;color:#354c29;font-size:15px}
+.due-note div{margin-right:auto}
+.due-note button{min-height:44px;padding:0 10px}
+.due-note button:first-of-type{border-radius:14px;background:#345f47;color:white;font-size:14px}
+@media(max-width:360px){.lesson .top strong{font-size:12px}.lesson .answer-row button{font-size:14px;padding:9px 12px}.lesson .ratings button{font-size:13px}.lesson .top{left:8px;right:8px}.lesson .top span{padding:5px 9px}}
+/* Feedback stays above the exercise so the next action remains visible. */
+@media(max-width:800px){
+ body:has(.lesson) aside:not(:empty){bottom:auto;top:calc(4px + env(safe-area-inset-top));font-size:13px;line-height:1.25;padding:8px 12px}
+}
+@media(max-width:800px) and (max-height:680px){
+ main:has(.lesson) .title{margin:4px 0 8px}
+ main:has(.lesson) .title h1{font-size:23px}
+ .card.lesson{padding:50px 4% 17px}
+ .lesson .top{top:3px}
+ .lesson.words h2{font-size:22px;margin-bottom:5px}
+ .lesson.words p{font-size:16px;line-height:1.36}
+ .lesson .understand,.lesson .skip,.lesson.intro .reveal{margin-top:6px}
+ .lesson .ratings button,.lesson .cue,.lesson .face small,.lesson .answer-row{margin-top:8px}
+}

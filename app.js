@@ -1,6 +1,7 @@
 import {reminderOption,reminders} from './reminders.js'
 import {searchFor} from './search.js'
-import {rate,practiceRound,earliestReview,isDue,reviewStatus} from './learning.js'
+import {exercise} from './gaps.js'
+import {stageOf,begin,rate,practiceRound,earliestReview,isDue,reviewStatus} from './learning.js'
 import {studyNote} from './context.js'
 import './context.css'
 import apkManifest from './android/AndroidManifest.xml?raw'
@@ -20,7 +21,7 @@ import {runWidgetRefresh} from './widget-refresh.js'
 import {android,updateWidget,clearWidget,widgetGeneration} from './android-widget.js'
 import './practice.css'
 import './discover.css'
-import {balance,price,harvest,harvestAmount,qualifyHarvest,needsPractice,purchase,upgrade,masteryFruit,mergeFruit,grant,upgrades,visibleUpgrades,toggleDecor} from './fruit.js'
+import {reviewOffer,creditReview,balance,price,harvest,harvestAmount,qualifyHarvest,needsPractice,purchase,upgrade,masteryFruit,mergeFruit,grant,upgrades,visibleUpgrades,toggleDecor} from './fruit.js'
 import {harvestCountdown} from './harvest-clock.js'
 import {wallet,workshop,grapes,costLabel} from './harvest-ui.js'
 import {createIcons,Layers,House,UserRound,Download,Share2,Link,Compass,BookOpen,RotateCcw,Settings,Plus,ChevronLeft,ChevronRight,Shuffle,Bookmark,ArrowRightLeft,Check,X,Lightbulb,ArrowRight,RefreshCw,Sun,Mountain,Leaf,Waves,Flower2,Heart,Flame,Sprout,Shield,Trash2,ExternalLink} from 'lucide'
@@ -53,6 +54,12 @@ const key=pages?'abide-pages-v1:'+appPath:'abide-v1'
 let originalGuest,googleReady=false
 let state
 let page=0,id,back=false,filter=false,timer
+let seed=Date.now()>>>0,hints=0
+function resetAttempt(){
+ back=false
+ hints=0
+ seed=(seed+1)>>>0
+}
 const tabs=['Practice','Review','My verses','Village']
 const queue=()=>state.cards.filter(c=>(c.n===3)===(page===1))
 let nextPractice=practiceRound()
@@ -117,6 +124,7 @@ function streak(){return countStreak(state.days,day())}
 let displayedDay
 function refreshDay(){
  if(!state||displayedDay===day())return
+ if(page===1){id=undefined;finishedReview=false;resetAttempt()}
  render()
  refreshWallet()
  document.querySelector('.queue-warning[open]:has([data-countdown])')?.close()
@@ -164,7 +172,7 @@ function migrate(){
   if(!oldLibrary.starter)delete state.starter
  }
  importing=true
- page=0;back=false;id=state.last
+ page=0;resetAttempt();dismissedReview=undefined;id=state.last
  modal.close();save(false,true);render()
 }
 async function signOut(){
@@ -278,7 +286,7 @@ function refreshGuest(){
   if(raw===originalGuest)return
   state=raw?cleanProgress(JSON.parse(raw)):libraryFor({})
   originalGuest=raw
-  back=false
+  resetAttempt()
   id=state.last
   $('dialog.queue-warning')?.close()
   const reference=$('dialog.custom-verse[open] input')
@@ -307,7 +315,7 @@ async function refresh(){
   if(latest.revision>account.revision){
    Object.assign(account,latest)
    state=libraryFor(account)
-   modal.close();back=false;id=state.last;render()
+   modal.close();resetAttempt();id=state.last;render()
    toast('Updated from another device')
   }
  }catch{}finally{checking=false}
@@ -327,7 +335,6 @@ function badge(c){
  const k=c.id%8
  return `<span class="badge b${k}">${icon(['sun','mountain','leaf','waves','flower-2','sprout','shield','heart'][k])}</span>`
 }
-function dots(c){return `<span class="dots" aria-label="${c.n} of 3 correct" title="${c.n} of 3 correct in a row">${[1,2,3].map(n=>`<i class="${n<=c.n?'filled':''}"></i>`).join('')}</span>`}
 const books=Object.keys(counts)
 const bookOf=c=>c.ref.slice(0,c.ref.lastIndexOf(' '))
 const topics=[...new Set(catalog.map(c=>c.topic))].sort()
@@ -361,9 +368,9 @@ function openContext(card){
  const pane=overlay('context-sheet',body)
  pane.querySelector('button').onclick=()=>pane.close()
 }
-function firstVines(browsing=false){
+function firstVines(){
  return `<div class="first-vines"><div>${icon('sprout')}First fruits <strong>${starterCount(state)} of 3 learned</strong></div>
- <p>${browsing?'Read freely. Learn your first three in Practice to add passages for 2 fruit each.':'Recall the hidden side, then tap Reveal. Get each verse right 3 times in a row to unlock adding verses.'}</p></div>`
+ <p>Learn your first three in Practice to add passages for 2 fruit each.</p></div>`
 }
 function pickButton(c,added,spent=0){
  if(starterLocked(state))return ''
@@ -419,7 +426,7 @@ function matches(pool,topic,query,book='',order='book'){
 function browse(){
  const options=items=>items.map(t=>`<option value="${t}">${t==="Psalm"?"Psalms":t}</option>`).join('')
  dialog('Discover',`<div id="results">
- <div class="feed-filter">${starterLocked(state)?firstVines(true):fruitBar()}<div class="find">
+ <div class="feed-filter">${starterLocked(state)?firstVines():fruitBar()}<div class="find">
  <input type="search" placeholder="Search words, reference, topic" aria-label="Search verses">
  <select id="topic" aria-label="Filter by topic"><option value="">All topics</option>${options(topics)}</select>
  <select id="book" aria-label="Filter by book"><option value="">All books</option><optgroup label="Old Testament">${options(books.slice(0,39))}</optgroup><optgroup label="New Testament">${options(books.slice(39))}</optgroup></select>
@@ -455,25 +462,57 @@ function browse(){
  search.oninput=topic.onchange=book.onchange=order.onchange=list
  list()
 }
+let dismissedReview,finishedReview=false
+const laterKey=()=>key+':review-later:'+(account?.id||'guest')
+const stages=['Read','Fill the gaps','Recall the phrases','Recite','Identify','Review']
+function invitation(){
+ if(page||dismissedReview===displayedDay)return ''
+ try{if(sessionStorage.getItem(laterKey())===displayedDay)return ''}catch{}
+ const due=state.cards.filter(v=>isDue(v,displayedDay))
+ if(!due.length)return ''
+ const first=earliestReview(due),bonus=reviewOffer(state,first,displayedDay)
+ return `<section class="due-note"><div><strong>${due.length===1?esc(first.ref):due.length+' verses'}</strong> · Ready for review</div>
+ ${btn('review-now','Review now','Review now'+(bonus?' · +'+bonus+' fruit':''))}${btn('later','Later','Later')}</section>`
+}
 function study(){
  const cards=queue(),c=current()
- const reviewReady=!page&&!c&&state.cards.some(v=>isDue(v,displayedDay))
- if(!c&&!page&&!state.cards.length)return `<div class="card welcome" style="background-image:url('./0.webp')"><div><h2>Start with a verse</h2><p>Read a passage and tap Add to practice it. ${account?'Abide saves your progress to your account.':android?'Abide remembers your progress in this app.':'Abide remembers your progress in this browser.'}</p>${btn('more','Browse verses',icon('compass')+'Browse verses','reveal')}</div></div>${quickActions()}`
- if(!c)return `<section class="empty">${icon(page?'rotate-ccw':'book-open')}<h2>${page?'No verses to review yet':'Practice complete!'}</h2><p>${page?'Get a verse right three times in a row to move it here. Your first review is the next day.':'Your cards are in Review. Revisit them anytime or add a new verse.'}</p>${reviewReady?btn('page:1','Start reviews','Start reviews','primary'):btn(page?'page:0':'new',page?'Practice':'Add verse',page?'Go to practice':'Add verse','primary')}</section>${page===0?quickActions():''}`
- const showWords=state.reverse!==back
- const dateFormat=page===1?new Intl.DateTimeFormat('en',{month:'short',day:'numeric',timeZone:'UTC'}):null
+ if(!c&&!page&&!state.cards.length)return `<section class="empty"><h2>Start with a verse</h2>${btn('more','Browse verses','Browse verses','primary')}</section>`
+ if(!c)return `<section class="empty">${icon(page?'rotate-ccw':'book-open')}<h2>${page?'No verses to review yet':'Practice complete!'}</h2><p>${page?'Recite a passage and identify its reference in Practice. Your first review is the next day.':'Your verses are in Review.'}</p>${btn(page?'page:0':'new',page?'Practice':'Add verse',page?'Go to practice':'Add verse','primary')}</section>`
+ const stage=stageOf(c),intro=stage===0,identify=stage===4
+ const assisted=stage===1||stage===2
+ const dateFormat=new Intl.DateTimeFormat('en',{month:'short',day:'numeric',timeZone:'UTC'})
+ const hidden=identify&&!back
+ const help=intro||back||identify?{}:exercise(c.words,stage,seed,hints)
+ const title=stage===5?(isDue(c,displayedDay)?'Review':'Early review'):intro?'Learn it':stage+' / 4 · '+stages[stage]
+ const ref=`<h2>${esc(c.ref)}</h2>`
+ const text=`<p>${esc(c.words)}</p>`
+ const label=identify?'Reveal reference':'Reveal verse'
+ const cue=assisted&&!help.canHint?'Read it, then try again':identify?'Which book, chapter and verse?':assisted?'Say the missing words':'Recite the verse'
+ const refHints=[bookOf(c),c.ref.split(':')[0]]
+ const showHint=identify?hints<2:help.canHint
+ const prompt=intro||back?ref+text:identify?text+(hints?`<strong>${esc(refHints[hints-1])}</strong>`:''):ref+(help.html?`<p>${help.html}</p>`:'')
+ const actions=intro?`${btn('begin','Start learning','Start learning','reveal')}${btn('skip','I already know this','I already know this '+icon('arrow-right'),'skip')}`:
+ back?`${hints?'<small>Assisted · Try this step again unaided</small>':''}
+ <div class="ratings">${btn('miss','Missed it','Missed it')}${btn('almost','Almost','Almost')}${btn('right','Got it','Got it')}</div>`:
+ `<div class="cue">${cue}</div><div class="answer-row">${btn('flip',label,label,'reveal')}${showHint?btn('hint','Hint',icon('lightbulb')+(hints?'More':'Hint'),'hint'):''}</div>`
+ const complete=page&&finishedReview&&!cards.some(v=>isDue(v,displayedDay))
+ const nextDue=page?reviewStatus(cards,displayedDay):''
  return `<div class="study"><div class="deck">
- <div class="card ${back?'back':''} ${showWords?'words':''}" style="background-image:url('./${c.id%5}.webp')">
- <div class="top"><span>NIV</span>${contextButton(c,'saved-study')}${btn('bookmark',c.star?'Remove bookmark':'Bookmark verse',icon('bookmark'),c.star?'marked':'')}</div>
- <div class="face" aria-live="polite">${showWords?`<p id="card-prompt">${esc(c.words)}</p>`:`<h2 id="card-prompt">${esc(c.ref)}</h2>`}
- ${back?`<div class="ratings">${btn('miss','Missed it',icon('x')+'Missed it')}${btn('right','Got it',icon('check')+'Got it')}</div>`:btn('flip','Reveal '+(showWords?'reference':'verse'),icon('refresh-cw')+'Reveal '+(showWords?'reference':'verse'),'reveal')}</div></div>
- <div class="controls">${btn('shuffle','Shuffle queue',icon('shuffle')+'Shuffle','named-control')}<div>${btn('prev','Previous verse',icon('chevron-left'))}<span class="position">Card ${cards.indexOf(c)+1} / ${cards.length}</span>${btn('next','Next verse',icon('chevron-right'))}</div>${btn('reverse','Switch recall direction',icon('arrow-right-left')+'Switch','named-control'+(state.reverse?' active':''))}</div>${page===0?`<div class="practice-count">${dots(c)} ${c.n} of 3 correct in a row</div>`+quickActions():'<p role="status">'+reviewStatus(cards,displayedDay)+'</p>'}</div>
+ ${complete?`<section class="empty"><h2>Reviews complete</h2><p>${nextDue}</p>${btn('page:0','Go to Practice','Go to Practice','primary')}${btn('early','Review early','Review early','option')}</section>`:`
+ <div class="card lesson ${intro?'intro':''} ${back?'back':''} ${intro||back||identify||assisted||hints?'words':''}" style="background-image:url('./${c.id%5}.webp')">
+ <div class="top"><span>NIV</span><strong>${title}</strong>${btn('bookmark',c.star?'Remove bookmark':'Bookmark verse',icon('bookmark'),c.star?'marked':'')}</div>
+ <div class="face" aria-live="polite"><div id="card-prompt">${prompt}</div>
+ ${intro&&canonicalReference(c.ref)?btn('saved-study:'+c.id,'Understand this verse',icon('book-open')+'Understand this verse','study-link understand'):''}
+ ${actions}</div></div>
+ <div class="controls">${!intro&&back?contextButton(c,'saved-study'):btn('shuffle','Shuffle queue',icon('shuffle')+'Shuffle','named-control')}
+ <div>${btn('prev','Previous verse',icon('chevron-left'))}<span class="position">${cards.indexOf(c)+1} / ${cards.length}</span>${btn('next','Next verse',icon('chevron-right'))}</div>
+ ${starterLocked(state)?'':btn('delete:'+c.id,'Remove verse',icon('trash-2'),'named-control')}</div>
+ ${page?`<p role="status">${nextDue}</p>`:''}`}</div>
  <section class="queue"><h2>${page?'Review':'Practice'} queue <b>${cards.length}</b></h2><div class="rows">${cards.map((v,i)=>{
- const label=state.reverse&&!back?'Card '+(i+1):esc(v.ref)
- const due=page===1?(isDue(v,displayedDay)?'Due':dateFormat.format(new Date(v.due))):''
- return btn('select:'+v.id,due?label+' · '+due:label,badge(v)+`<span>${label}</span>`+(due?`<small class="dots">${due}</small>`:dots(v)),v===c?'selected':'')
- }).join('')}</div>
- <div class="tip">${icon('lightbulb')}<span>${page?'Correct reviews space out over time. A miss returns the card to Practice.':'Get a verse right <strong>3 times in a row</strong> to move it to Review. Switch changes which side appears first.'}</span></div></section></div>`
+ const label=hidden?'Card '+(i+1):esc(v.ref)
+ const due=page?(isDue(v,displayedDay)?'Due':dateFormat.format(new Date(v.due))):stages[stageOf(v)]
+ return btn('select:'+v.id,label+' · '+due,badge(v)+`<span>${label}</span><small class="dots">${due}</small>`,v===c?'selected':'')
+ }).join('')}</div></section></div>`
 }
 function library(){
  return `<div class="filters">${btn('all','All verses','All verses',!filter?'active':'')}${btn('stars','Bookmarked',icon('bookmark')+'Bookmarked',filter?'active':'')}</div>`+
@@ -494,9 +533,9 @@ function render(keepDaily=false){
  const control=$('main :focus-visible')?.dataset.do
  displayedDay=day()
  renderHeader()
- $('main').innerHTML=`<div class="title"><h1>${['Daily practice','Review','My verses','My village'][page]}</h1>${starterLocked(state)?btn('more','Browse verses',icon('compass')+'Browse','primary'):btn('new','Add verse','Add verse','primary')}</div>`+
- (page===0&&starterLocked(state)?firstVines():'')+(page===3?fruitBar(true)+village(state.mastered.length,state.days.length,visibleUpgrades(state.fruit)):page===2?library():study())+
- (page===0&&!starterLocked(state)&&(keepDaily||available().length)?`<div class="subtitle"><h2>Recommended for you</h2>${btn('more','View all','View all'+icon('arrow-right'))}</div>${fruitBar()}${recs(keepDaily)}`:'')+`<footer>New International Version (NIV) · ${btn('copyright','Copyright information','Copyright information')}</footer>`
+ $('main').innerHTML=`<div class="title"><h1>${['Daily practice','Review','My verses','My village'][page]}</h1>${starterLocked(state)?'<small class="starter-total">'+starterCount(state)+' of 3 learned</small>':btn('new','Add verse','Add verse','primary')}</div>`+
+ (page===0?invitation():'')+(page===3?fruitBar(true)+village(state.mastered.length,state.days.length,visibleUpgrades(state.fruit)):page===2?library():study())+
+ (page===0&&!starterLocked(state)&&(keepDaily||available().length)?`<div class="subtitle"><h2>Recommended for you</h2>${btn('more','View all','View all'+icon('arrow-right'))}</div>${fruitBar()}${recs(keepDaily)}`:'')+(page===0?quickActions():'')+`<footer>New International Version (NIV) · ${btn('copyright','Copyright information','Copyright information')}</footer>`
  if(page===3){
   mountVillage($('.village'),()=>{
    const status=harvestStatus()
@@ -514,7 +553,7 @@ function render(keepDaily=false){
  for(const button of document.querySelectorAll('.face button'))button.setAttribute('aria-describedby','card-prompt')
  if(control){
   const action=control.split(':')[0]
-  if(['flip','right','miss','select','open'].includes(action))focusCard()
+  if(['begin','skip','flip','right','almost','miss','select','open'].includes(action))focusCard()
   else if(action==='page')$('nav .chosen')?.focus({preventScroll:true})
   else $(`main [data-do="${control}"]`)?.focus({preventScroll:true})
  }
@@ -592,7 +631,7 @@ function custom(){
    if(suggested&&!purchase(state,suggested.ref))return
    if(!suggested)grant(state,reference)
    state.cards.unshift({id:cardId(suggested?.id),ref:suggested?.ref||reference,words:t.value.trim(),n:0})
-   page=0;id=state.cards[0].id;back=false;pane.close();modal.close();update()
+   page=0;id=state.cards[0].id;resetAttempt();pane.close();modal.close();update()
    toast('Added to Practice · '+costLabel(cost))
    window.scrollTo(0,0)
   },cost)
@@ -701,7 +740,7 @@ function act(action){
  if(a==='transfer')return transfer()
  if(a==='copy')return copyProgress()
  if(a==='restore')return restore()
- if(a==='confirm'||a==='merge'){state=a==='merge'?mergeBackup(state,pending):pending;page=0;id=state.last;back=false;modal.close();update(false,true);return toast('Progress imported')}
+ if(a==='confirm'||a==='merge'){state=a==='merge'?mergeBackup(state,pending):pending;page=0;id=state.last;resetAttempt();modal.close();update(false,true);return toast('Progress imported')}
  if(a==='install'){
   modal.close()
   if(installPrompt){
@@ -714,29 +753,47 @@ function act(action){
  if(a==='reminders'&&android?.reminderTime)return reminders(dialog)
  if(a==='settings')return dialog('Settings',`${accountSettings()}
  <details class="quick-guide"><summary>How to use Abide</summary>
- <h3>Practice &amp; Review</h3><p>Recall the hidden side, tap Reveal, then rate yourself. Switch changes which side comes first. Swipe up or down on a fully visible practice card to move between cards. Three correct answers in a row move a card into Review. A miss brings it back to Practice. Your village keeps its rewards.</p>
+ <h3>Practice &amp; Review</h3><p>Read first or skip to reciting. Fill the gaps, recite, then identify the reference. Got it advances one step. Almost or a hint lets you retry. A miss takes you back one step. Scheduled reviews start tomorrow and earn 2–5 fruit. Almost repeats tomorrow and a miss returns to phrase practice. Your village keeps its rewards.</p>
  <h3>Discover &amp; My verses</h3><p>Once you’ve learned your first three verses, tap Add to spend 2 fruit on a new passage. Reading and adding a passage again are free. Tap the bookmark on a card, then find it under My verses → Bookmarked.</p>
  <h3>Village</h3><p>Earn +10 fruit per new verse and +5 extra every fifth verse. One correct Practice or Review answer unlocks today’s harvest. Tap the vines to collect it. Visit Upgrades to improve your farm or build homes. Tap a building or find it in Landmarks. Memorizing opens the whole valley by 250 verses. Practicing on different days grows trees. Tap the flame to check your streak and rest day.</p>
- </details>${reminderOption()}<p>Choose how cards start in Practice and Review.</p>${['Alternate each card','Always show reference first','Always show verse text first'].map((s,i)=>btn('mode:'+i,s,s+(i===(state.alternate?0:1+Number(state.reverse))?icon('check'):''),'option')).join('')}<p>${account?'Changes sync to your signed-in account.':'Use Move progress to back up your library.'}</p>${downloadAction('option')}${standalone()?'':btn('install','Add to Home screen','Add to Home screen'+icon('plus'),'option')}${btn('transfer','Move progress','Move progress'+icon('arrow-right'),'option')}`)
+ </details>${reminderOption()}<p>${account?'Changes sync to your signed-in account.':'Use Move progress to back up your library.'}</p>${downloadAction('option')}${standalone()?'':btn('install','Add to Home screen','Add to Home screen'+icon('plus'),'option')}${btn('transfer','Move progress','Move progress'+icon('arrow-right'),'option')}`)
  if(a==='streak')return showStreak()
  if(a==='copyright')return dialog('New International Version',`<p>${esc(niv.copyright)}</p>`)
- if(a==='delete')return dialog('Remove '+esc(v.ref)+'?',`<p>This will delete the card and its progress.</p>${btn('remove:'+k,'Remove','Remove','primary')}`)
+ if(a==='delete')return dialog('Remove '+esc(v.ref)+'?',`<p>Remove this card and its practice progress? You keep your rewards and can add it again for free.</p>${btn('remove:'+k,'Remove','Remove','primary')}`)
  switch(a){
- case 'page':clearTimeout(timer);$('aside').textContent='';window.scrollTo(0,0);page=k;id=k===0?state.last:undefined;filter=false;back=false;render();return
+ case 'later':
+ dismissedReview=day()
+ try{sessionStorage.setItem(laterKey(),dismissedReview)}catch{}
+ render();return
+ case 'review-now':return act('page:1')
+ case 'early':finishedReview=false;render();return
+ case 'begin':case 'skip':
+  if(!c||!begin(c,a==='skip'))return
+  id=c.id
+  break
+ case 'hint':
+  if(!c||back||!stageOf(c))return
+  hints++
+  render();showCard();return
+ case 'page':finishedReview=false;clearTimeout(timer);$('aside').textContent='';window.scrollTo(0,0);page=k;id=k===0?state.last:undefined;filter=false;resetAttempt();render();return
  case 'prev':case 'next':
- if(state.alternate)state.reverse=!state.reverse
  id=next(a==='prev'?-1:1);break
  case 'open':page=v.n===3?1:0;window.scrollTo(0,0)
  case 'select':
- if(a==='select'&&c.id!==k&&state.alternate)state.reverse=!state.reverse
+ finishedReview=false
  id=k;if(innerWidth<=800)window.scrollTo(0,0);break
  case 'bookmark':case 'star':{const card=v||c;card.star=!card.star;toast(card.star?'Bookmarked in My verses':'Bookmark removed');update();return}
- case 'flip':clearTimeout(timer);$('aside').replaceChildren();back=!back;render();showCard();return
- case 'miss':case 'right':
- if(!back)return
- if(state.alternate)state.reverse=!state.reverse
+ case 'flip':
+ if(!c||!stageOf(c)||back||!$('.lesson'))return
+ clearTimeout(timer);$('aside').replaceChildren();back=true;render();showCard();return
+ case 'miss':case 'almost':case 'right':
+ if(!back||!c)return
  const today=day()
- rate(c,a==='miss',today)
+ const answer=hints&&a==='right'?'almost':a
+ const dueBefore=isDue(c,today)
+ const bonus=answer==='right'?creditReview(state,c,today):0
+ if(!rate(c,answer,today))return
+ finishedReview=page===1&&dueBefore
  if(page===1){
   const due=earliestReview(list)
   id=due&&isDue(due,today)?due.id:next(1)
@@ -745,7 +802,8 @@ function act(action){
  const planted=!state.days.includes(today)
  if(planted)state.days.push(today)
  const rewards=[]
- if(a==='right'&&qualifyHarvest(state,today))rewards.push('Harvest ready in Village')
+ if(bonus)rewards.push('+'+bonus+' fruit')
+ if(answer==='right'&&qualifyHarvest(state,today))rewards.push('Harvest ready in Village')
  const starting=starterLocked(state)
  if(!page&&c.n===3){
   const mastered=new Set(state.mastered)
@@ -766,29 +824,25 @@ function act(action){
   if(state.days.length===100)rewards.push('All groves earned!')
   rewards.push(days%7===0||[3,10,30,100,365].includes(days)?days+' day streak!':'Practice day '+state.days.length)
  }
- const result='Card'+(a==='miss'?(page?' returned to Practice':' · Keep practicing'):page?' reviewed':c.n===3?' moved to Review':' · '+c.n+' of 3 correct')
+ const result=answer==='miss'?(page?'Back in Practice':'Try again · '+stages[stageOf(c)]):
+  answer==='almost'?(page&&dueBefore?'Try again tomorrow':hints?'Try again without hints':'Almost · Keep practicing'):
+  page?(dueBefore?'Reviewed · Next '+new Date(c.due).toLocaleDateString('en',{month:'short',day:'numeric',timeZone:'UTC'}):'Early practice complete'):
+  c.n===3?'Memorized · Review tomorrow':'Next · '+stages[stageOf(c)]
  if(rewards.length)celebrate(result,rewards)
  else toast(result)
  break
  case 'pick':return pick(k)
- case 'remove':state.cards=state.cards.filter(c=>c!==v);modal.close();break
+ case 'remove':if(!v||starterLocked(state))return;state.cards=state.cards.filter(c=>c!==v);modal.close();break
  case 'stars':case 'all':filter=a==='stars';render();return
  case 'shuffle':
  if(list.length<2)return toast('Add another verse to shuffle')
  for(let i=list.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[list[i],list[j]]=[list[j],list[i]]}
  if(list[0]===c)list.push(list.shift())
- if(state.alternate)state.reverse=!state.reverse
  nextPractice=practiceRound()
  id=list[0].id;state.cards=[...list,...state.cards.filter(c=>!list.includes(c))];toast('Queue shuffled');break
- case 'mode':
- state.alternate=k===0
- state.reverse=k===2
- modal.close()
- toast(['Alternating cards','Reference first','Verse text first'][k])
- break
- case 'reverse':state.reverse=!state.reverse;modal.close();toast(state.reverse?'Verse text first':'Reference first');break
+
  }
- back=false;update(a==='right'||a==='miss')
+ resetAttempt();update(['right','almost','miss'].includes(a))
  showCard()
 }
 function enableSwipe(card){
@@ -871,7 +925,7 @@ function restore(){
  pending=cleanProgress(data)
  const refs=new Set(pending.cards.map(c=>refKey(c.ref)))
  const tomorrow=day(-1)
- if(pending.fruit.qualified>tomorrow||Object.keys(pending.fruit.harvests).some(date=>date>tomorrow)||refs.size!==pending.cards.length||pending.days.some(date=>date>tomorrow))throw Error()
+ if(Object.keys(pending.fruit.reviews||{}).some(k=>k.slice(0,10)>tomorrow)||pending.fruit.qualified>tomorrow||Object.keys(pending.fruit.harvests).some(date=>date>tomorrow)||refs.size!==pending.cards.length||pending.days.some(date=>date>tomorrow))throw Error()
  pending.days=dayList([...state.days,...pending.days])
  pending.mastered=[...new Set([...state.mastered,...pending.mastered])]
  mergeFruit(pending,state)

@@ -1,28 +1,33 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {rate,isDue,earliestReview,reviewStatus,practiceRound} from '../learning.js'
+import {begin,stageOf,reviewBonus,rate,isDue,earliestReview,reviewStatus,practiceRound} from '../learning.js'
+import {balance,creditReview,reviewOffer} from '../fruit.js'
 import {cleanProgress,mergeBackup} from '../progress.js'
 
 const card=()=>({id:3,n:0,ref:'Psalm 23:1',words:'test'})
 test('mastery, voluntary early review, due dates and increasing intervals',()=>{
  const c=card(),today='2024-02-28'
- for(let i=0;i<3;i++)rate(c,false,today)
+ begin(c)
+ for(let i=0;i<4;i++)rate(c,'right',today)
  assert.equal(c.n,3)
  assert.equal(c.due,'2024-02-29')
  assert.equal(isDue(c,today),false)
- rate(c,false,today)
+ assert.equal(reviewBonus(c,today),0)
+ rate(c,'right',today)
  assert.equal(c.level,0)
  assert.equal(c.due,'2024-02-29')
  assert.match(reviewStatus([c],today),/tomorrow/)
- for(const interval of [3,7,14,30,60,90,90]){
+ for(const [i,interval] of [3,7,14,30,60,90,90].entries()){
   const day=c.due
   assert.equal(isDue(c,day),true)
-  rate(c,false,day)
+  assert.equal(reviewBonus(c,day),[2,2,3,3,4,5,5][i])
+  rate(c,'right',day)
+  assert.equal(reviewBonus(c,day),0)
   assert.equal((Date.parse(c.due)-Date.parse(day))/86400000,interval)
  }
- rate(c,true,'2025-12-31')
- assert.deepEqual(c,card())
- for(let i=0;i<3;i++)rate(c,false,'2025-12-31')
+ rate(c,'miss','2025-12-31')
+ assert.deepEqual(c,{...card(),n:1,stage:2})
+ for(let i=0;i<3;i++)rate(c,'right','2025-12-31')
  assert.equal(c.due,'2026-01-01')
 })
 test('old reviews are due, scheduling resumes on the actual review date, backups stay valid',()=>{
@@ -31,7 +36,7 @@ test('old reviews are due, scheduling resumes on the actual review date, backups
  const cards=[tomorrow,old]
  assert.equal(earliestReview(cards),old)
  assert.match(reviewStatus(cards,'2024-12-31'),/1 due/)
- rate(old,false,'2025-01-02')
+ rate(old,'right','2025-01-02')
  assert.equal(earliestReview(cards),tomorrow)
  assert.equal(old.due,'2025-01-03')
  const progress=cleanProgress({cards,reverse:true,days:[]})
@@ -57,4 +62,154 @@ test('misses repeat after two other turns without starving later cards',()=>{
  const pair=practiceRound()
  assert.equal(pair(list.slice(0,2),list[0],true),1)
  assert.equal(pair(list.slice(0,2),list[1],true),0)
+})
+
+test('the intro never awards progress, and skipping still requires both independent tests',()=>{
+ const today='2026-03-08'
+ for(const skip of [false,true]){
+  const c=card()
+  assert.equal(stageOf(c),0)
+  assert.equal(rate(c,'right',today),false)
+  assert.deepEqual(c,card())
+  assert.equal(begin(c,skip),true)
+  assert.equal(begin(c,!skip),false)
+  for(let stage=skip?3:1;stage<=4;stage++){
+   assert.equal(stageOf(c),stage)
+   assert.ok(c.n<3)
+   assert.equal(reviewBonus(c,today),0)
+   const snapshot=cleanProgress({cards:[c],days:[],reverse:false})
+   assert.deepEqual(snapshot.mastered,[])
+   const restored=mergeBackup({...snapshot,cards:[]},JSON.parse(JSON.stringify(snapshot)))
+   assert.equal(stageOf(restored.cards[0]),stage)
+   const before={...c}
+   assert.equal(rate(c,'almost',today),true)
+   assert.deepEqual(c,before)
+   assert.equal(rate(c,'other',today),false)
+   assert.deepEqual(c,before)
+   assert.equal(rate(c,'right',today),true)
+  }
+  assert.equal(stageOf(c),5)
+  assert.equal(c.n,3)
+  assert.equal(c.due,'2026-03-09')
+  const learned=cleanProgress({cards:[c],days:[],reverse:false})
+  assert.deepEqual(learned.mastered,[c.ref])
+  rate(learned.cards[0],'miss',c.due)
+  assert.deepEqual(cleanProgress(learned).mastered,[c.ref])
+ }
+})
+test('misses step back one exercise and never send the learner back to the introduction',()=>{
+ for(let stage=1;stage<=4;stage++){
+  const c=card()
+  begin(c)
+  while(stageOf(c)<stage)rate(c,'right','2026-01-01')
+  rate(c,'miss','2026-01-01')
+  assert.equal(stageOf(c),Math.max(1,stage-1))
+  assert.equal(c.due,undefined)
+  assert.equal(c.level,undefined)
+ }
+})
+test('legacy progress stays valid and mismatched stages cannot create Review cards',()=>{
+ for(const [n,stage] of [0,2,3,5].entries()){
+  const old={cards:[{...card(),n}],days:[],reverse:true}
+  const saved=cleanProgress(old)
+  assert.equal(stageOf(saved.cards[0]),stage)
+  assert.deepEqual(cleanProgress(saved),saved)
+  for(const bad of [-1,1.5,'1',null,6,n===3?1:5]){
+   assert.throws(()=>cleanProgress({...old,cards:[{...card(),n,stage:bad}]}),/Invalid learning stage/)
+  }
+ }
+})
+test('Almost on a due review schedules another try tomorrow at the same level',()=>{
+ const c={...card(),n:3,stage:5,due:'2026-11-01',level:4}
+ rate(c,'almost','2026-11-04')
+ assert.equal(c.level,4)
+ assert.equal(c.due,'2026-11-05')
+ assert.equal(reviewBonus(c,'2026-11-04'),0)
+ assert.equal(reviewBonus(c,'2026-11-05'),4)
+ rate(c,'right','2026-11-05')
+ assert.equal(c.level,5)
+ assert.equal(c.due,'2027-01-04')
+})
+
+const reviewState=(cards)=>cleanProgress({cards,days:[],reverse:false})
+const reload=s=>cleanProgress(JSON.parse(JSON.stringify(s)))
+test('early Almost cannot accelerate a 90-day schedule or unlock daily bonuses',()=>{
+ const s=reviewState([{...card(),n:3,level:6,due:'2026-04-01'}])
+ const c=s.cards[0]
+ assert.equal(creditReview(s,c,c.due),5)
+ rate(c,'right',c.due)
+ const expected={...c}
+ assert.equal(c.due,'2026-06-30')
+ for(const date of ['2026-04-01','2026-04-02','2026-05-25','2026-06-29']){
+  for(const answer of ['almost','right']){
+   assert.equal(creditReview(s,c,date),0)
+   rate(c,answer,date)
+   assert.deepEqual(c,expected)
+  }
+ }
+ assert.equal(balance(s),35)
+ assert.equal(creditReview(s,c,c.due),5)
+})
+test('a late review pays once per canonical passage and due date across stale saves, reloads and removals',()=>{
+ const c={...card(),n:3,level:4,ref:'Romans 8:38–39',due:'2026-04-03'}
+ const a=reviewState([c]),b=reviewState([{...c,id:55,ref:'romans 8:38-39'}])
+ const before=balance(a)
+ assert.equal(before,40)
+ assert.equal(reviewOffer(a,a.cards[0],'2026-04-02'),0)
+ for(const [state,date] of [[a,'2026-04-03'],[b,'2026-04-10']]){
+  const item=state.cards[0]
+  assert.equal(reviewOffer(state,item,date),4)
+  assert.equal(creditReview(state,item,date),4)
+  assert.equal(reviewOffer(state,item,date),0)
+  assert.equal(creditReview(state,item,date),0)
+  rate(item,'right',date)
+  assert.equal(creditReview(state,item,date),0)
+  assert.equal(balance(reload(state)),before+4)
+ }
+ for(const combined of [mergeBackup(a,b),mergeBackup(b,a)]){
+  assert.equal(balance(combined),before+4)
+  assert.equal(creditReview(combined,c,'2026-04-14'),0)
+  assert.deepEqual(mergeBackup(combined,b),combined)
+  combined.cards=[]
+  const readded=mergeBackup(reload(combined),reviewState([c]))
+  assert.equal(creditReview(readded,readded.cards[0],'2026-04-15'),0)
+  assert.equal(balance(readded),before+4)
+ }
+})
+test('review credits on distinct cards accumulate independently and survive restoring a legacy library',()=>{
+ const legacy=reviewState([{...card(),n:3},{...card(),id:4,n:3,ref:'Matthew 7:20'}])
+ const s=reload(legacy)
+ for(const c of s.cards){
+  assert.equal(creditReview(s,c,'2026-04-03'),2)
+  rate(c,'right','2026-04-03')
+ }
+ assert.equal(balance(s),balance(legacy)+4)
+ const combined=mergeBackup(legacy,s)
+ for(const c of combined.cards)assert.equal(creditReview(combined,c,'2026-04-05'),0)
+ assert.equal(balance(combined),balance(s))
+})
+test('365 days of daily voluntary practice only pay on scheduled intervals',()=>{
+ let s=reviewState([{...card(),n:3,stage:5,level:0,due:'2026-01-02'}])
+ const payouts=[]
+ for(let day=1;day<=365;day++){
+  const date=new Date(Date.UTC(2026,0,1+day)).toISOString().slice(0,10)
+  const c=s.cards[0]
+  const amount=creditReview(s,c,date)
+  if(amount)payouts.push([day,amount])
+  rate(c,'right',date)
+  assert.equal(creditReview(s,c,date),0)
+  rate(c,'almost',date)
+  s=reload(s)
+ }
+ assert.deepEqual(payouts,[[1,2],[4,2],[11,3],[25,3],[55,4],[115,5],[205,5],[295,5]])
+ assert.equal(balance(s),20+10+29)
+ assert.equal(s.cards[0].due,'2027-01-21')
+})
+test('malformed review credit ledgers fail backup validation',()=>{
+ const s=reviewState([{...card(),n:3}])
+ for(const reviews of [[],null,{'2026-04-31|Psalm 23:1':2},{'2026-04-01|Fake 23:1':2},
+    {'2026-04-01|Psalm 23:1':10},{'2026-04-01|Psalm 23:1':'2'}]){
+  s.fruit.reviews=reviews
+  assert.throws(()=>reload(s),/Invalid fruit history/)
+ }
 })

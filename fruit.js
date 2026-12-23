@@ -1,3 +1,4 @@
+import {reviewBonus} from './learning.js'
 import {canonicalReference} from './references.js'
 
 export const upgrades=[
@@ -19,7 +20,7 @@ const yieldFor=(count,items)=>2+harvestGoals.filter(goal=>count>=goal).length+fa
 const legacyYield=(count,items)=>4+[12,35,75].filter(goal=>count>=goal).length+farmBonus(items)
 const sum=record=>Object.values(record).reduce((total,n)=>total+n,0)
 const spent=fruit=>sum(fruit.owned)+upgrades.reduce((n,item)=>n+(fruit.upgrades.includes(item.id)?item.cost:0),0)
-const amount=(fruit,count)=>starter+masteryFruit(count)+sum(fruit.harvests)+(fruit.overlap||0)-spent(fruit)
+const amount=(fruit,count)=>starter+masteryFruit(count)+sum(fruit.harvests)+sum(fruit.reviews||{})+(fruit.overlap||0)-spent(fruit)
 const validDay=date=>typeof date==='string'&&/^\d{4}-\d\d-\d\d$/.test(date)&&
  Number.isFinite(Date.parse(date))&&new Date(date).toISOString().slice(0,10)===date
 const record=value=>value&&typeof value==='object'&&!Array.isArray(value)
@@ -46,6 +47,15 @@ export function cleanFruit(raw={owned:{},harvests:{},upgrades:[]},cards=[],count
  const fruit={owned:{},harvests:{},upgrades:[...new Set(raw.upgrades)]}
  for(const id of fruit.upgrades){
   if(!upgrades.some(item=>item.id===id&&count>=item.goal))invalid()
+ }
+ if(raw.reviews!==undefined){
+  if(!record(raw.reviews)||Object.keys(raw.reviews).length>100000)invalid()
+  fruit.reviews={}
+  for(const [key,value] of Object.entries(raw.reviews)){
+   const ref=key.slice(11)
+   if(!validDay(key.slice(0,10))||key[10]!=='|'||ref.length>60||canonicalReference(ref)!==ref||![2,3,4,5].includes(value))invalid()
+   fruit.reviews[key]=value
+  }
  }
  if(raw.decorToggles!==undefined){
   if(!record(raw.decorToggles))invalid()
@@ -126,8 +136,9 @@ export function upgrade(state,id){
 export function mergeFruit(state,other){
  const a=state.fruit,b=other.fruit
  if(b.qualified&&(!a.qualified||b.qualified>a.qualified))a.qualified=b.qualified
- for(const key of ['owned','harvests']){
-  for(const [id,value] of Object.entries(b[key]))a[key][id]=Math.max(a[key][id]||0,value)
+ if(b.reviews)a.reviews??={}
+ for(const key of ['owned','harvests','reviews']){
+  for(const [id,value] of Object.entries(b[key]||{}))a[key][id]=Math.max(a[key][id]||0,value)
  }
  a.upgrades=[...new Set([...a.upgrades,...b.upgrades])]
  for(const [id,n] of Object.entries(b.decorToggles||{})){
@@ -136,4 +147,23 @@ export function mergeFruit(state,other){
  }
  const overlap=Math.max(a.overlap||0,b.overlap||0,(a.overlap||0)-balance(state))
  if(overlap)a.overlap=overlap
+}
+
+// One credit per reference and scheduled date, even for a late review
+// restored from two different devices. A rating consumes this due date.
+function reviewKey(card){
+ const ref=canonicalReference(card.ref)
+ return ref&&((card.due||'1970-01-01')+'|'+ref)
+}
+export function reviewOffer(state,card,today){
+ const key=reviewKey(card)
+ return !key||state.fruit.reviews?.[key]?0:reviewBonus(card,today)
+}
+export function creditReview(state,card,today){
+ const amount=reviewOffer(state,card,today)
+ if(amount){
+  state.fruit.reviews??={}
+  state.fruit.reviews[reviewKey(card)]=amount
+ }
+ return amount
 }
