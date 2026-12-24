@@ -438,12 +438,21 @@ function houseOffer(id){
  ${short>0?btn('daily','Daily checklist','Daily checklist','primary'):btn('upgrade:'+id,'Build '+home.name+' for '+home.cost+' fruit','Build · '+costLabel(home.cost),'primary')}
  ${btn('close','Back to map','Back to map','option')}</div>`)
 }
+function starterProgress(){
+ return '<small class="starter-total">'+starterCount(state)+' of 3 learned</small>'
+}
 function dailyButton(){
- const {practice,review,read,bonus}=dailyStatus(state,displayedDay)
- const count=Number(practice===2)+Number(review)+Number(read)
- return `<button data-do="daily" class="today-link" aria-label="Daily checklist, ${count} of 3 tasks, ${dailyBonus} fruit${bonus?' earned':''}">
- <span style="--done:${(count+(practice===1 ? 0.5 : 0))*100/3}%"><b>${bonus?icon('check'):count+'/3'}</b></span>Daily checklist
- <strong>${bonus?'Earned':'+'+dailyBonus}${grapes}</strong></button>`
+ const {practice,review,read,bonus,hasReview}=dailyStatus(state,displayedDay)
+ const steps=practice+Number(review)+Number(read)
+ const remaining=[]
+ if(practice<2)remaining.push('Practice '+practice+'/2')
+ if(!review)remaining.push(hasReview?'Review':'Extra round')
+ if(!read)remaining.push(remaining.length?'Read':'Read today’s pick')
+ const summary=bonus?'All done for today':remaining.join(' · ')
+ return `<button data-do="daily" class="today-link" aria-label="Daily checklist, ${summary}, ${dailyBonus} fruit${bonus?' earned':''}">
+ <span class="today-ring" style="--done:${steps*25}%" aria-hidden="true">${icon(bonus?'check':'layers')}</span>
+ <span class="today-summary"><span>Daily checklist <strong>+${dailyBonus}${grapes}</strong></span>
+ <small>${summary}</small></span>${icon('chevron-right')}</button>`
 }
 function checklist(){
  const today=day(),d=dailyStatus(state,today)
@@ -454,9 +463,9 @@ function checklist(){
  <span>${done?icon('check'):''}</span><span>${text}<small>${detail}</small></span>${done?'':icon('chevron-right')}</button>`
  const reviewOnly=!active.length&&hasCards
  const practiceLabel=reviewOnly?'Practice from Review':active.length===1?'Practice twice':'Practice two verses'
- const practiceDetail=!hasCards?'Choose a verse in Discover':active.some(c=>!stageOf(c))?'Start new or keep learning':(active.length||state.cards.length)===1?'Get two answers right':'Choose two different passages'
- const reviewLabel=d.hasReview?'Review a verse':'One extra practice'
- const reviewDetail=!hasCards?'Add a card to get started':review?(isDue(review,today)?'Start with a due verse':'An early review counts too'):'No reviews yet'
+ const practiceDetail=!hasCards?'Choose a verse in Discover':active.some(c=>!stageOf(c))?'Start a verse or keep learning':(active.length||state.cards.length)===1?'Get two answers right':'Choose two different passages'
+ const reviewLabel=d.hasReview?'Review a verse':'Extra round'
+ const reviewDetail=!hasCards?'Add a card to get started':review?(isDue(review,today)?'Start with a due verse':'An early review counts too'):'Practice once more in place of Review'
  const reviewTask=task('review',reviewLabel,d.review?'Complete':reviewDetail,d.review)
  dialog('Daily checklist',`<div class="today-panel">
  <div class="today-prize">${grapes}<div><strong>${d.bonus?'Earned':'Finish for'} +${dailyBonus} fruit</strong>
@@ -465,7 +474,7 @@ function checklist(){
  ${task('practice',practiceLabel+' · '+d.practice+'/2',d.practice===2?'Complete':practiceDetail,d.practice===2)}
  ${reviewOnly?'':reviewTask}
  ${task('read','Read a recommendation',d.read?'Complete':'No purchase needed',d.read)}
- <p>${d.bonus?'All done for today. Come back tomorrow for another bonus.':'Tap a task or play as usual. Answer without hints for recall credit.'}</p>
+ <p>${d.bonus?'All done for today. Come back tomorrow for another bonus.':'Correct answers without hints count.'}</p>
  </div>`)
 }
 function startTask(review){
@@ -598,7 +607,7 @@ function study(){
  <div>${btn('prev','Previous verse',icon('chevron-left'))}<span class="position">${cards.indexOf(c)+1} / ${cards.length}</span>${btn('next','Next verse',icon('chevron-right'))}</div>
  ${starterLocked(state)?'':btn('delete:'+c.id,'Remove verse',icon('trash-2'),'named-control')}</div>
  ${page?`<p role="status">${nextDue}</p>`:''}`}</div>
- <section class="queue"><h2>${page?'Review':'Practice'} queue <b>${cards.length}</b></h2><div class="rows">${cards.map((v,i)=>{
+ <section class="queue"><h2>${page?'Review':'Practice'} queue <b>${cards.length}</b></h2>${starterLocked(state)?starterProgress():''}<div class="rows">${cards.map((v,i)=>{
  const label=hidden?'Card '+(i+1):esc(v.ref)
  const due=page?(isDue(v,displayedDay)?'Due':dateFormat.format(new Date(v.due))):stages[stageOf(v)]
  return btn('select:'+v.id,label+' · '+due,badge(v)+`<span>${label}</span><small class="dots">${due}</small>`,v===c?'selected':'')
@@ -623,7 +632,7 @@ function render(keepDaily=false){
  const control=$('main :focus-visible')?.dataset.do
  displayedDay=day()
  renderHeader()
- $('main').innerHTML=`<div class="title"><h1>${page===0?dailyButton():page===3?'My village':tabs[page]}</h1>${starterLocked(state)?'<small class="starter-total">'+starterCount(state)+' of 3 learned</small>':btn('new','Add verse','Add verse','primary')}</div>`+
+ $('main').innerHTML=`<div class="title"><h1>${page<=1?dailyButton():page===3?'My village':tabs[page]}</h1>${starterLocked(state)?page<=1?'':starterProgress():btn('new','Add verse','Add verse','primary')}</div>`+
  (page===0?invitation():'')+(page===3?fruitBar(true)+village(state.mastered.length,state.days.length,visibleUpgrades(state.fruit),balance(state),state.cards.some(c=>c.n===3)):page===2?library():study())+
  (page===0&&!starterLocked(state)&&(keepDaily||available().length)?`<div class="subtitle"><h2>Recommended for you</h2>${btn('more','View all','View all'+icon('arrow-right'))}</div>${fruitBar()}${recs(keepDaily)}`:'')+(page===0?quickActions():'')+`<footer>New International Version (NIV) · ${btn('copyright','Copyright information','Copyright information')}</footer>`
  if(page===3){

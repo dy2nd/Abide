@@ -130,3 +130,16 @@
 .v-sales{display:flex;justify-content:center;gap:6px;padding:6px 8px 0;background:#faf3e8}
 .v-sales .v-price{flex:1;max-width:185px;background:#fffef9;border-radius:13px;border:1px solid #d9d8bf;font-weight:700}
 .v-focus [data-offer]{font-size:13px;padding-inline:9px}
+
+/* Put the destination and its actions immediately under the map. */
+.v-focus:not([hidden])~:is(.v-sales,.v-totals,.v-guide){display:none}
+.v-tools{border-top:0}
+.v-totals{border-top:1px solid var(--rule)}
+.v-sales{padding-block:6px}
+.v-sales+.v-guide{padding-top:2px}
+@media(max-width:800px){
+ .v-view:has(.v-focus:not([hidden])) .v-map{width:min(100%,calc(clamp(54svh,100svh - 240px,60svh) * var(--map-ratio,1)))}
+ .v-focus:not([hidden]){padding:9px 4px 9px 12px;gap:2px}
+ .v-focus p{margin-top:2px;font-size:13px}
+ .v-focus .v-task,.v-focus [data-offer]{margin:4px 0 0;padding:5px 8px}
+}

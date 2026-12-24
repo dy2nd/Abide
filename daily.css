@@ -1,11 +1,26 @@
-.title:has(.today-link){gap:4px}
-.today-link{display:flex;align-items:center;gap:8px;font:700 clamp(15px,4.3vw,20px) 'DM Sans Variable',sans-serif;letter-spacing:-.4px;min-height:44px;color:#364631;border-radius:24px;white-space:nowrap}
-.today-link:hover{background:#f0f5e9}
-.today-link span,.today-link b{display:grid;place-items:center;border-radius:50%}
-.today-link span{width:37px;height:37px;background:conic-gradient(#447148 var(--done),#dfe7d9 0)}
-.today-link b{width:31px;height:31px;background:#fcfaf6;font-size:12px}
-.today-link strong{display:flex;align-items:center;gap:3px;background:#f2eaf6;color:#69396c;border-radius:15px;font:700 14px 'DM Sans Variable';padding:5px 7px}
-.today-link .bunch{width:19px;height:21px}
+.title:has(.today-link){gap:8px}
+.title:has(.today-link) h1{flex:1;max-width:430px;min-width:0}
+.today-link{display:flex;justify-content:flex-start;gap:10px;width:100%;padding:8px 11px;text-align:left;font:700 16px/1.18 'DM Sans Variable',sans-serif;letter-spacing:-.25px;color:#304b34;background:#eef3e8;border:1px solid #dae5d3;border-radius:17px}
+.today-link:hover{background:#e5efdc;color:#244630}
+.today-ring{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:conic-gradient(#467a47 var(--done),#d2dfca 0)}
+.today-ring svg{width:28px;height:28px;padding:5px;border-radius:50%;background:#fcfff8}
+.today-summary>span,.today-link strong{display:flex;align-items:center;gap:7px}
+.today-link strong{gap:2px;color:#69396c;font-size:14px}
+.today-link .bunch{width:18px;height:20px}
+.today-link small{display:block;font-size:13px;font-weight:550;color:#496044;margin-top:2px;letter-spacing:0}
+.today-link>svg{margin-left:auto;width:17px}
+.queue .starter-total{display:block;margin:-6px 10px 12px}
+@media(max-width:470px){
+ .title:has(.today-link) .primary{padding:10px;font-size:14px}
+ .today-link:has(.today-summary){gap:6px;padding:7px 9px}
+ .title:has(.primary) .today-ring{display:none}
+}
+@media(max-width:380px){
+ .title:has(.today-link){gap:6px}
+ .today-link{font-size:15px}
+ .today-link small{font-size:12px}
+ .title:has(.today-link) .primary{font-size:13px;padding:8px;min-height:44px}
+}
 .today-panel .today-prize{padding:14px;background:#f4ecfa;display:flex;align-items:center;color:#602f62;gap:10px;border-radius:17px;margin:8px 0 16px}
 .today-prize .bunch{width:42px;height:46px}
 .today-panel small{display:block;font-size:14px;line-height:1.4;font-weight:450;margin-top:3px}
@@ -26,19 +41,21 @@
 .today-reading .bunch{width:21px;height:21px}
 .home-offer b{color:#663761}
 .home-offer .option{justify-content:center;min-height:44px}
-@media(max-width:380px){
- .today-link{gap:4px;font-size:14px}
- .today-link strong{font-size:12px;padding:4px}
- .today-link .bunch{width:16px}
- .today-link span{width:32px;height:32px}
- .today-link b{width:26px;height:26px;font-size:11px}
- .title:has(.today-link) .primary{padding:9px 10px}
- .title:has(.today-link) .starter-total{font-size:12px}
-}
 @media(max-height:680px){
  dialog:has(.today-panel){padding:15px}
  .today-task{padding:11px 0;gap:9px;font-size:15px}
  .today-panel .today-prize{padding:10px;margin-bottom:9px}
  .today-panel small{font-size:13px}
  .today-panel p{font-size:13px;margin:9px 0 0}
+}
+@media(max-height:600px) and (max-width:800px){
+ main:has(.lesson) .title:has(.today-link){margin:1px 0 5px}
+ .title .today-link:has(.today-summary){padding-block:4px}
+ .card.lesson.intro{padding:46px 3% 8px}
+ .lesson.intro .understand,.lesson.intro .skip,.lesson.intro .reveal{margin-top:4px}
+ .lesson.intro+.controls{margin-top:5px}
+}
+@media(max-width:360px){
+ .title:has(.primary) .today-link{position:relative}
+ .title:has(.primary) .today-link>svg{position:absolute;right:6px;top:5px}
 }

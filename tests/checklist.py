@@ -40,15 +40,22 @@ with sync_playwright() as pw:
     page.goto("https://dy2nd.github.io/Abide/" if live else "https://localhost/Abide/")
     page.wait_for_selector(".understand")
     tap("daily")
+    tap("close")
+    assert "Practice 0/2" in page.inner_text(".today-link")
+    tap("daily")
     tap("daily-review")
     tap("begin")
     grade("right")
-    for _ in range(2):
+    assert "Extra" not in page.inner_text(".today-link")
+    for index in range(2):
         tap("daily")
         tap("daily-practice")
         if page.locator("[data-do=begin]").count():
             tap("begin")
         grade("right")
+        if index == 0:
+            assert "Practice 1/2" in page.inner_text(".today-link")
+    assert "Read today’s pick" in page.inner_text(".today-link")
     tap("daily")
     tap("daily-read")
     assert page.inner_text(".today-reading blockquote")
@@ -56,6 +63,7 @@ with sync_playwright() as pw:
     assert "35 fruit" in page.inner_text(".today-prize")
     assert page.locator(".today-task.done").count() == 3
     tap("close")
+    assert "All done for today" in page.inner_text(".today-link")
     page.reload()
     tap("daily")
     assert "35 fruit" in page.inner_text(".today-prize")
@@ -66,6 +74,35 @@ with sync_playwright() as pw:
         grade("right")
     tap("page:3")
     assert "45 fruit" in page.inner_text(".farm strong")
+    # A pinch that begins on Harvest must zoom without collecting fruit.
+    page.locator(".v-map").evaluate("m => m.scrollIntoView({block:'start'})")
+    svg = page.locator(".valley")
+    overview = svg.get_attribute("viewBox")
+    pin = page.locator(".v-pick").bounding_box()
+    x, y = pin["x"] + pin["width"]/2, pin["y"] + pin["height"]/2
+    session = page.context.new_cdp_session(page)
+
+    def touch(event, points):
+        session.send("Input.dispatchTouchEvent", {
+            "type": "touch" + event,
+            "touchPoints": [dict(x=a, y=b) for a, b in points]
+        })
+
+    touch("Start", [(x, y), (x+35, y+35)])
+    for offset in (12, 24, 36, 48):
+        touch("Move", [(x-offset, y), (x+35+offset, y+35)])
+    touch("End", [])
+    assert svg.get_attribute("viewBox") != overview
+    assert "45 fruit" in page.inner_text(".farm strong")
+    page.locator('[data-place="3"]').tap()
+    page.locator(".v-visit").tap()
+    assert page.locator(".v-focus .v-task").is_visible()
+    for _ in range(8):
+        if not page.locator("[data-zoom=out]").is_enabled():
+            break
+        page.locator("[data-zoom=out]").tap()
+    assert page.locator(".v-focus").is_hidden()
+    assert svg.get_attribute("viewBox") == overview
     page.locator(".v-price[data-offer=growerHome]").tap()
     assert "−30 fruit" in page.inner_text(".home-offer")
     tap("upgrade:growerHome")
@@ -78,7 +115,9 @@ with sync_playwright() as pw:
     tap("daily")
     assert not page.locator(".today-task.done").count()
     tap("daily-review")
+    assert "Review" in page.inner_text(".today-link")
     grade("right")
+    assert "Review" not in page.inner_text(".today-link")
     tap("page:3")
     assert "17 fruit" in page.inner_text(".farm strong")
     assert not errors, errors

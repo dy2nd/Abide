@@ -93,3 +93,5 @@ Track the reliability, village, learning, discovery, reminder, mobile quality an
 - [x] U1. Show fruit costs with a minus sign before spending and after a purchase, positive rewards with a plus sign, and free additions explicitly. Check Discover, recommendations, manual entry, re-adding, the full queue warning and upgrades.
 - [x] U2. Explain how to unlock each harvest and show the remaining time after daily collection, following the existing practice calendar across midnight and daylight saving changes. Refresh without reopening the app.
 - [x] U3. Make tapping the vineyard and buildings discoverable at phone scale without covering the map with markers. Provide visible practice and review guidance and optional help for deeper features.
+- [x] U4. Keep today's remaining tasks visible on Practice and Review after closing the checklist. Verify the first answer, single-line summary at 320 px, completion, reload and next-day reset.
+- [x] U5. Keep village controls steady through zoom and put property actions within reach. Test dragging and pinching from markers, restoring the full map, reaching the cottage actions and purchasing on a phone.

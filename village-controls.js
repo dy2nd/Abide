@@ -65,9 +65,6 @@ export function village(n,days,upgrades=[],fruitBalance=0,hasReview=true){
    <button class="v-marker v-visit" hidden>${icon(MapPin)}</button>
    ${shelf?'':offers.map(home=>`<button class="v-marker v-price" data-offer="${home.id}" aria-label="${homeLabel(home)}" hidden>${icon(HousePlus)}−${home.cost}</button>`).join('')}
   </div>
-  ${shelf?`<div class="v-sales" aria-label="Build cottages" role="group">${offers.map(home=>`<button class="v-price" data-offer="${home.id}">${icon(HousePlus)}${home.id==='growerHome'?'Grower':'Baker'} · −${home.cost}</button>`).join('')}</div>`:''}
-  <div class="v-guide">${icon(Hand)}<small id="v-help"></small></div>
-  <div class="v-totals"><span><b>${n}</b> ${n===1?'verse':'verses'} learned</span><span><b>${days}</b> practice ${days===1?'day':'days'}</span></div>
   <div class="v-focus" aria-live="polite" hidden></div>
   <div class="v-tools" role="group" aria-label="Map controls">
    <button data-zoom="out" title="Zoom out" aria-label="Zoom out">${icon(Minus)}</button>
@@ -75,6 +72,9 @@ export function village(n,days,upgrades=[],fruitBalance=0,hasReview=true){
    ${placeButton(places[3],3)}
    <button data-motion aria-label="Pause animations">${icon(Pause)}</button>
   </div>
+  ${shelf?`<div class="v-sales" aria-label="Build cottages" role="group">${offers.map(home=>`<button class="v-price" data-offer="${home.id}">${icon(HousePlus)}${home.id==='growerHome'?'Grower':'Baker'} · −${home.cost}</button>`).join('')}</div>`:''}
+  <div class="v-guide">${icon(Hand)}<small id="v-help"></small></div>
+  <div class="v-totals"><span><b>${n}</b> ${n===1?'verse':'verses'} learned</span><span><b>${days}</b> practice ${days===1?'day':'days'}</span></div>
   <div class="v-shortcuts" role="group" aria-label="Districts">${availableDistricts(n)}</div>
   <small class="v-hint" id="v-keys">Pinch to zoom, then drag to explore.<span> Use arrow keys to pan.</span></small>
  </section>
@@ -113,8 +113,8 @@ export function mountVillage(root,onHarvest,ready=0){
   sapling.innerHTML=icon(Trees)+'Latest visible planting · Day '+tree.dataset.day
  }
  const widthFor=w=>clamp(w,210,maxWidth)
- // Keep close-ups square and expand to the full aspect ratio near overview.
- const heightFor=w=>Math.min(maxHeight,Math.max(w,maxHeight-2*(maxWidth-w)))
+ // Keep the pane and its controls still throughout a pinch or repeated tap.
+ const heightFor=w=>w*maxHeight/maxWidth
  const closer=root.querySelector('[data-zoom="in"]')
  const farther=root.querySelector('[data-zoom="out"]')
  const shortcuts=root.querySelectorAll('[data-place]')
@@ -198,6 +198,10 @@ export function mountVillage(root,onHarvest,ready=0){
   const below=view.height>1200 && (marker.y-128-view.y)/view.height<.23
   visit.classList.toggle('v-below',below)
   placeMarker(visit,marker.x,below?marker.y+32:marker.y-128)
+  if(view.width<maxWidth&&!pick.hidden&&!visit.hidden){
+   const a=pick.getBoundingClientRect(),b=visit.getBoundingClientRect()
+   if(a.left<b.right+3&&a.right>b.left-3&&a.top<b.bottom+3&&a.bottom>b.top-3)visit.hidden=true
+  }
   homePin()
  }
  setMotion(root)
@@ -210,6 +214,7 @@ export function mountVillage(root,onHarvest,ready=0){
    y:clamp(y,bounds.y,bounds.y+maxHeight-height),
    width,height
   }
+  if(width===maxWidth&&(!focus.hidden||showingTree))unfocus()
   svg.setAttribute('viewBox',[view.x,view.y,width,height].join(' '))
   map.style.aspectRatio=width+'/'+height
   map.style.setProperty('--map-ratio',width/height)
@@ -268,12 +273,12 @@ export function mountVillage(root,onHarvest,ready=0){
   const offer=offers.find(item=>item.goal===site.goal)
   const [message,action,label]=site.goal===3&&root.dataset.hasReview==='false'?
    ['Pause at the well to practice another verse.','daily-review','Extra practice']:visitsByGoal[site.goal]||[]
-  const w=widthFor(home||offer?530:390)
+  const w=widthFor(Math.max(home||offer?530:390,315*maxWidth/maxHeight))
   focus.hidden=false
   draw(site.x-w/2,site.y-80-heightFor(w)/2,w)
   svg.querySelector(`[data-site="${site.goal}"]`)?.classList.add('v-chosen')
   focus.innerHTML=`<div><strong>${site.name}</strong><p>${message||site.description}${home?' Nearby · '+home.name:''}</p>${action?`<button class="v-task" data-do="${action}">${label} ${icon(ArrowRight)}</button>`:''}
-  ${offer?`<button data-offer="${offer.id}">${icon(HousePlus)}${homeLabel(offer)}</button>`:''}
+  ${offer?`<button data-offer="${offer.id}">${icon(HousePlus)}${offer.name} · −${offer.cost}</button>`:''}
   ${[12,35,60,75].includes(site.artId)?'<button class="v-harvest">Visit harvest</button>':''}</div><button aria-label="Close landmark details" data-dismiss>${icon(X)}</button>`
   if(offer)homePrices(Number(root.dataset.fruit))
   const collect=focus.querySelector('.v-harvest')
@@ -293,7 +298,8 @@ export function mountVillage(root,onHarvest,ready=0){
   if(!point)return
   cancelAnimationFrame(frame)
   unfocus()
-  draw(point[0]-125,point[1]-125,250)
+  const w=widthFor(Math.max(250,250*maxWidth/maxHeight))
+  draw(point[0]-w/2,point[1]-heightFor(w)/2,w)
   map.focus({preventScroll:true})
   map.scrollIntoView({block:'center'})
  })
@@ -312,11 +318,15 @@ export function mountVillage(root,onHarvest,ready=0){
    go(Number(place))
    if(map.getBoundingClientRect().top<0)map.scrollIntoView({block:'start'})
   }
-  if(direction)zoom(direction==='in'?1/1.4:1.4)
+  if(direction){
+   zoom(direction==='in'?1/1.4:1.4)
+   if(map.getBoundingClientRect().top<0)map.scrollIntoView({block:'start'})
+  }
   if(b===sapling&&point){
    unfocus()
    showingTree=true
-   draw(point.e-120,point.f-188,240)
+   const w=widthFor(240*maxWidth/maxHeight)
+   draw(point.e-w/2,point.f-188,w)
    tree.classList.add('v-chosen')
    const crown=point.f+tree.getBBox().y*point.d
    const y=clamp(crown,view.y+24,view.y+view.height-8)
@@ -344,7 +354,15 @@ export function mountVillage(root,onHarvest,ready=0){
  // Keep the valley point under the midpoint of the fingers as they move.
  // Rebase the gesture whenever the number of fingers changes.
  const pointers=new Map()
- let start,tapped
+ let start,tapped,dragged=false
+ // A marker can be the starting point of a drag or pinch. Let a stationary
+ // finger activate the button normally, but never buy or visit after a drag.
+ map.addEventListener('click',e=>{
+  if(dragged&&e.detail&&e.target.closest('.v-marker')){
+   e.preventDefault()
+   e.stopPropagation()
+  }
+ },true)
  function gesture(){
   const [a,b=a]=pointers.values()
   const rect=map.getBoundingClientRect()
@@ -353,9 +371,12 @@ export function mountVillage(root,onHarvest,ready=0){
    distance:Math.max(1,Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)),view}
  }
  map.addEventListener('pointerdown',e=>{
-  if(e.button!==0||pointers.size===2||e.target.closest('.v-marker'))return
+  if(e.button!==0||pointers.size===2)return
   cancelAnimationFrame(frame)
-  map.setPointerCapture(e.pointerId)
+  dragged=pointers.size>0
+  const button=e.target.closest('.v-marker')
+  const target=button||map
+  target.setPointerCapture(e.pointerId)
   pointers.set(e.pointerId,e)
   const site=e.target.closest('[data-site]')?.dataset.site
   tapped=pointers.size===1?(e.target.closest('[data-preview]')?.dataset.preview||site||(e.target.closest('[data-vineyard]')?'harvest':null)):null
@@ -365,10 +386,13 @@ export function mountVillage(root,onHarvest,ready=0){
   if(!pointers.has(e.pointerId))return
   pointers.set(e.pointerId,e)
   const p=gesture(),v=start.view
-  if(pointers.size===1&&Math.hypot(p.x-start.x,p.y-start.y)<.015&&tapped)return
+  if(pointers.size===1&&Math.hypot(p.x-start.x,p.y-start.y)<.015&&!dragged)return
+  dragged=true
   tapped=null
   const w=widthFor(v.width*start.distance/p.distance)
-  draw(v.x+start.x*v.width-p.x*w,v.y+start.y*v.height-p.y*heightFor(w),w)
+  const x=v.x+start.x*v.width-p.x*w,y=v.y+start.y*v.height-p.y*heightFor(w)
+  if((showingTree||!focus.hidden)&&Math.hypot(p.x-start.x,p.y-start.y)>.18)unfocus()
+  draw(x,y,w)
  })
  function release(e){
   if(!pointers.delete(e.pointerId))return
