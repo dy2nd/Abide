@@ -259,3 +259,8 @@ All 60 tests passed with Node 24. Tested phones at 320 and 390 pixels and a 768-
 ## 3.13 · Replay link
 - Verified the preceding live release. Opening ?replay=pip shows Pip’s entrance once even after Skip all. The app removes the replay parameter and leaves learning progress intact.
 - Passed 113 automated tests, web guest walkthrough, independent reduced and normal motion checks with identical saved progress, and Android code 25 bundle and sharing checks. Next verify the deployed URL and installer.
+
+## 3.14 · Daily pick to Practice
+- Verified the preceding live replay release. Added a visible optional Add to Practice button to the daily reading, including during starter practice. Preserved the separate free reading action, cost, ownership, active-queue warning and saved status.
+- Kept the same daily pick in the local profile’s recommendation history after adding or marking it read. Completed reading tasks reopen for the rest of the day without another reward.
+- Passed 113 automated tests, six independent mobile scenarios, the corrected web and extracted Android checklist walkthroughs, signed code 26, installer and sharing checks. No physical-device or live sign-in tests. Next verify Pages, the live walkthrough and installer.

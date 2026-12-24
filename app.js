@@ -420,13 +420,17 @@ function passage(c,added=false){
  return `<article class="rec"><div>${badge(c)}<span><strong>${esc(c.ref)}</strong><small>${c.topic} · NIV</small></span>${pickButton(c,added)}</div>
  <p>${esc(c.words)}</p>${contextButton(c,'study')}</article>`
 }
-let dailyCards=[],dailyHistory,memoryOnly=false
+let dailyCards=[],dailyHistory,historyOwner,memoryOnly=false
 function recs(keep){
  if(!keep)recommendations(displayedDay)
  return `<div class="recs">${dailyCards.map(c=>passage(c,state.cards.some(v=>refKey(v.ref)===normalize(c.ref)))).join('')}</div>`
 }
-function recommendations(today){
+function recommendations(today,pinReading=false){
  const storageKey=recommendationKey(appPath,account?.id)
+ if(historyOwner!==storageKey){
+  dailyHistory=undefined
+  historyOwner=storageKey
+ }
  let raw
  if(!memoryOnly){
   try{raw=localStorage.getItem(storageKey)}catch{memoryOnly=true}
@@ -434,7 +438,12 @@ function recommendations(today){
  }
  const result=recommend(catalog,state.cards,today,dailyHistory)
  dailyCards=result.picks
+ // The first recommendation on Practice can change when a passage is added.
+ // Keep the opened checklist reading stable for the rest of the day.
+ const pinned=dailyHistory?.date===today&&catalog.find(c=>c.id===dailyHistory.reading)
  dailyHistory=result.history
+ if(pinned)dailyHistory.reading=pinned.id
+ else if(pinReading)dailyHistory.reading=dailyCards[0]?.id??catalog[Math.floor(Date.parse(today)/86400000)%catalog.length].id
  const next=JSON.stringify(dailyHistory)
  if(!memoryOnly&&next!==raw){
   try{localStorage.setItem(storageKey,next)}catch{memoryOnly=true}
@@ -476,8 +485,8 @@ function checklist(){
  const active=state.cards.filter(c=>c.n!==3)
  const hasCards=state.cards.length>0
  const review=earliestReview(state.cards)
- const task=(action,text,detail,done)=>`<button class="today-task${done?' done':''}" data-do="daily-${action}" ${done?'disabled':''}>
- <span>${done?icon('check'):''}</span><span>${text}<small>${detail}</small></span>${done?'':icon('chevron-right')}</button>`
+ const task=(action,text,detail,done)=>`<button class="today-task${done?' done':''}" data-do="daily-${action}" ${done&&action!=='read'?'disabled':''}>
+ <span>${done?icon('check'):''}</span><span>${text}<small>${detail}</small></span>${done&&action!=='read'?'':icon('chevron-right')}</button>`
  const reviewOnly=!active.length&&hasCards
  const practiceLabel=reviewOnly?'Practice from Review':active.length===1?'Practice twice':'Practice two verses'
  const target=dailyTarget(d)
@@ -491,7 +500,7 @@ function checklist(){
  ${reviewOnly?reviewTask:''}
  ${task('practice',practiceLabel+' · '+d.practice+'/2',d.practice===2?'Complete':practiceDetail,d.practice===2)}
  ${reviewOnly?'':reviewTask}
- ${task('read','Read a recommendation',d.read?'Complete':'No purchase needed',d.read)}
+ ${task('read','Read a recommendation',d.read?'View today’s pick':'Free to read · Adding is optional',d.read)}
  <p>${d.bonus?'All done for today. Come back tomorrow for another bonus.':'Correct answers without hints count.'}</p>
  </div>`)
 }
@@ -507,18 +516,28 @@ function startTask(review){
  act('open:'+card.id)
  if(review||!active.length)taskIntent={card,kind:review?'extra':'repeat',today:day()}
 }
+function dailyPickButton(card,added,spent=0){
+ if(added){
+  const reviewed=state.cards.some(c=>c.n===3&&refKey(c.ref)===refKey(card.ref))
+  const label=reviewed?'Already in Review':'Added to Practice'
+  return `<button class="fruit-price" disabled>${icon('check')}${label}${spent?' · '+costLabel(spent):''}</button>`
+ }
+ const cost=price(state,card.ref)
+ return btn('pick:'+card.id,'Add '+esc(card.ref)+' to Practice '+(cost?'for '+cost+' fruit':'for free'),
+  icon('plus')+'Add to Practice <span>'+costLabel(cost)+(cost?grapes:'')+'</span>','fruit-price')
+}
 function dailyReading(){
  const today=day()
  const {read}=dailyStatus(state,today)
- const choices=recommendations(today)
- const card=choices[0]||catalog[Math.floor(Date.parse(today)/86400000)%catalog.length]
+ recommendations(today,true)
+ const card=catalog.find(c=>c.id===dailyHistory.reading)
  const added=state.cards.some(c=>refKey(c.ref)===refKey(card.ref))
  dialog('Today’s pick',`<div class="today-reading" data-day="${today}">
  <small>${esc(card.topic)} · NIV</small><h3>${esc(card.ref)}</h3>
  <blockquote>${esc(card.words)}</blockquote>
  ${contextButton(card,'study')}
  ${btn('daily-finish',read?'View checklist':'Mark as read',read?'View checklist':icon('check')+'Mark as read','primary')}
- ${!added&&!starterLocked(state)?pickButton(card):''}
+ ${dailyPickButton(card,added)}
  </div>`)
 }
 function finishReading(){
@@ -802,11 +821,14 @@ function pick(k){
  if(!card)return
  const feed=modal.open
  const reading=feed&&modal.querySelector('.today-reading')
+ if(!reading&&starterLocked(state))return
+ if(reading&&reading.dataset.day!==day())return dailyReading()
  const button=$(reading?`.today-reading [data-do="pick:${k}"]`:feed?`#results [data-do="pick:${k}"]`:`.recs [data-do="pick:${k}"]`)
  if(!button||!afford(card.ref))return
  const cost=price(state,card.ref)
  confirmPractice(card.ref,()=>{
   if(!button.isConnected||!available().includes(card))return
+  if(reading&&reading.dataset.day!==day())return dailyReading()
   if(!purchase(state,card.ref))return
   const top=button.getBoundingClientRect().top
   state.cards.push({id:cardId(card.id),ref:card.ref,words:card.words,n:0})
@@ -814,7 +836,7 @@ function pick(k){
   save()
   render(!feed)
   if(feed){
-   button.outerHTML=pickButton(card,true,cost)
+   button.outerHTML=reading?dailyPickButton(card,true,cost):pickButton(card,true,cost)
    refreshWallet()
   }else{
    const saved=$(`.recs [data-do="pick:${k}"]`)
@@ -849,7 +871,7 @@ function confirmRemoval(card){
 function act(action){
  const [a,num]=action.split(':'),k=Number(num),c=current(),list=queue(),v=state.cards.find(c=>c.id===k)
  const next=delta=>list[(list.indexOf(c)+delta+list.length)%list.length]?.id
- if(starterLocked(state)&&['custom','pick'].includes(a))return
+ if(starterLocked(state)&&a==='custom')return
  if(a==='guide'){modal.close();return guide('practice',true)}
  if(a==='daily'){checklist();return guide('daily')}
  if(a==='daily-practice'||a==='daily-review')return startTask(a==='daily-review')

@@ -37,8 +37,16 @@
 .today-reading h3{font:600 23px Lora;margin:6px auto}
 .today-reading .study-link,.today-reading .fruit-price{display:flex;gap:7px;min-height:44px;margin:9px auto;color:#853d24}
 .today-reading .primary,.home-offer .primary{display:flex;justify-content:center;width:100%;min-height:46px}
-.today-reading .fruit-price{color:#593664}
+.today-reading .fruit-price{width:100%;min-height:46px;flex-wrap:wrap;border:1px solid #e6d9ed;background:#f9f5fb;color:#593664;border-radius:13px;padding:9px 6px;font-size:15px;margin-bottom:0}
+.today-reading .fruit-price span{display:inline-flex;align-items:center;gap:4px;border-left:1px solid #dccce4;padding-left:9px;font-size:14px}
+.today-reading .fruit-price:enabled:hover{background:#f2e8f7}
+.today-reading .fruit-price:disabled{background:#eef3e8;border-color:#dae5d3;color:#365f40;cursor:default;opacity:1}
 .today-reading .bunch{width:21px;height:21px}
+@media(max-width:350px){
+ .today-reading .fruit-price{font-size:14px;gap:4px;padding:8px 3px}
+ .today-reading .fruit-price span{gap:2px;padding-left:6px}
+ .today-reading .fruit-price svg{width:17px}
+}
 .home-offer b{color:#663761}
 .home-offer .option{justify-content:center;min-height:44px}
 @media(max-height:680px){

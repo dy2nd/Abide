@@ -23,7 +23,7 @@ This is the standing scope. Check marks in PROGRESS.md record the evidence for e
 - [x] L8. Give every catalog passage a Verse context button with an individual explanation, surrounding events, writer, audience, purpose and reading references. Distinguish commentary from Scripture and qualify uncertain attributions. Check coverage across all 66 books, unchanged scores and retained Discover position.
 - [x] L8a. Give a short, clear account of who wrote each book and who the person was when known. Explain uncertain authorship plainly. Check all 1,002 distinct passages, the opening three on mobile and specific Psalm and Proverbs attributions.
 - [x] L8b. Clarify namesakes, alternate names and the difference between letter writers and recipients. Distinguish John of Patmos from assumptions about his identity. Check the shared profiles and passage notes in Practice and Discover.
-- [x] L9. Start new guests and accounts with John 15:4, John 15:5 and Matthew 7:20 in NIV. Allow browsing and context immediately. Unlock additions after all three are learned or the learner confirms removal of an unfinished starter. Keep Romans 8:38–39 together in Discover. Preserve existing libraries, including deliberately empty ones.
+- [x] L9. Start new guests and accounts with John 15:4, John 15:5 and Matthew 7:20 in NIV. Allow browsing and context immediately. Allow adding the daily recommendation during the introduction. Unlock other additions after all three are learned or the learner confirms removal of an unfinished starter. Keep Romans 8:38–39 together in Discover. Preserve existing libraries, including deliberately empty ones.
 
 ## People and privacy
 - [x] A1. Let guests start without a login. Keep verses, bookmarks, ratings and streaks local to the browser profile unless the user chooses to transfer them. Sharing must never include personal progress.
@@ -85,7 +85,7 @@ Track the reliability, village, learning, discovery, reminder, mobile quality an
 - [x] F6. Keep the connected map and original vineyard. All 25 landmarks open through memorization by 250 verses. Optional fruit purchases add homes without expanding land or generating income. Verify both widget layouts and every landmark.
 - [x] F7. Personalize earned land with fruit. This release offers three optional decorations, previews, map focus and free visibility changes. Verify the reserve, balance, existing saves, sync simulation and both widget sizes. Keep expansion and yields independent of decoration.
 
-- [x] F8. Optional daily checklist. Verify two Practice successes, one Review and a free recommended reading in any order. Check single-card and empty-queue alternatives, day rollover, isolation and exactly one 15-fruit award.
+- [x] F8. Optional daily checklist. Verify two Practice successes, one Review and a free recommended reading in any order. Permit a separate Add to Practice action before or after marking it read. Preserve the daily pick and prevent duplicate spending. Check single-card and empty-queue alternatives, day rollover, isolation and exactly one 15-fruit award.
 - [x] F9. Show prices on earned cottage sites. Verify gray unavailable homes, tap-to-confirm purchase, reserve protection, reload and property shortcuts on narrow phones.
 
 ## Usability and feedback

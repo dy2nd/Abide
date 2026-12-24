@@ -65,6 +65,9 @@ with sync_playwright() as pw:
     tap("daily")
     tap("daily-read")
     assert page.inner_text(".today-reading blockquote")
+    first_pick = page.inner_text(".today-reading h3")
+    assert "Add to Practice" in page.inner_text(".today-reading .fruit-price")
+    assert len(state()["cards"]) == 3
     tap("daily-finish")
     assert "35 fruit" in page.inner_text(".today-prize")
     assert page.locator(".today-task.done").count() == 3
@@ -72,6 +75,10 @@ with sync_playwright() as pw:
     assert "All done for today" in page.inner_text(".today-link")
     page.reload()
     tap("daily")
+    assert "35 fruit" in page.inner_text(".today-prize")
+    tap("daily-read")
+    assert page.inner_text(".today-reading h3") == first_pick
+    tap("daily-finish")
     assert "35 fruit" in page.inner_text(".today-prize")
     tap("close")
     # Finish the first card, then spend the bonus and mastery reward.
@@ -129,6 +136,25 @@ with sync_playwright() as pw:
     assert "Review" not in page.inner_text(".today-link")
     tap("page:3")
     assert "17 fruit" in page.inner_text(".farm strong")
+    # Adding a daily pick is optional, even with the starter introduction active.
+    tap("page:0")
+    tap("daily")
+    tap("daily-read")
+    ref = page.inner_text(".today-reading h3")
+    add = page.locator(".today-reading .fruit-price")
+    assert "−2" in add.inner_text()
+    add.tap()
+    assert add.is_disabled() and "Added to Practice" in add.inner_text()
+    assert [c["n"] for c in state()["cards"] if c["ref"] == ref] == [0]
+    assert not state()["fruit"]["daily"]["2026-07-02"]["read"]
+    tap("daily-finish")
+    assert "15 fruit" in page.inner_text(".today-prize")
+    page.reload()
+    tap("daily")
+    tap("daily-read")
+    assert page.inner_text(".today-reading h3") == ref
+    assert add.is_disabled()
+    assert sum(c["ref"] == ref for c in state()["cards"]) == 1
     assert not errors, errors
     browser.close()
     print("Checklist, once-only bonus, map purchase and next-day review passed")
