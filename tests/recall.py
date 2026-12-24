@@ -106,6 +106,60 @@ with sync_playwright() as pw:
     assert not page.locator('[data-do="review-now"]').count()
     page.locator('.session-card [data-do="page:1"]').tap()
     assert "Review" in page.inner_text(".lesson .top")
+    # A new learner reads the entire queue before guessing missing words.
+    refs = ["Genesis 1:1", "John 3:16", "Philippians 4:13", "Psalm 23:1"]
+    words = json.loads(Path("niv-catalog.json").read_text())["verses"]
+    seed = dict(cards=[dict(id=i+5001, ref=r, words=words[r], n=0)
+                       for i, r in enumerate(refs)], days=[], reverse=False)
+
+    def start_queue():
+        page.evaluate("s=>localStorage.setItem('abide-pages-v1:/Abide/', JSON.stringify(s))", seed)
+        page.reload()
+        for ref in refs:
+            assert page.inner_text("#card-prompt h2") == ref
+            tap("begin")
+            assert not state()["days"] and not state()["mastered"]
+        page.reload()
+
+    start_queue()
+    for turn in ("clues", "identify", "recite"):
+        for ref in refs:
+            prompt = page.inner_text("#card-prompt").strip()
+            if turn == "clues":
+                assert prompt.startswith(ref) and page.locator(".word-gap").count()
+                assert words[ref] not in page.inner_text("main")
+            elif turn == "identify":
+                assert prompt == words[ref] and ref not in page.inner_text("body")
+            else:
+                assert prompt == ref and words[ref] not in page.inner_text("main")
+            grade("right")
+            if turn != "recite":
+                assert not state()["mastered"]
+            if ref == refs[0]:
+                page.reload()
+    assert set(state()["mastered"]) == set(refs)
+    assert all(c["due"] == "2026-07-08" for c in state()["cards"])
+
+    start_queue()
+    initial = page.locator(".word-gap").count()
+    assert "God" in page.inner_text("#card-prompt")
+    grade("miss")
+    page.reload()
+    for ref in refs[1:3]:
+        assert page.inner_text("#card-prompt h2") == ref
+        grade("right")
+    assert page.inner_text("#card-prompt h2") == refs[0]
+    supported = page.locator(".word-gap").count()
+    assert 0 < supported < initial
+    tap("hint")
+    remaining = page.locator(".word-gap").count()
+    assert remaining < supported
+    tap("flip")
+    assert page.locator("#card-prompt mark").count() == remaining
+    assert words[refs[0]] in page.inner_text("#card-prompt")
+    tap("right")
+    assert state()["cards"][0]["stage"] == 1
+    print("Four-card spacing, saved turns, both directions and adaptive clues passed")
     assert not errors, errors
     browser.close()
     print("Independent recall, hints, delayed review, recovery and fruit passed")

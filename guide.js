@@ -2,7 +2,7 @@ import {guideLamb} from './village-life.js'
 import './guide.css'
 
 const copy={
- practice:['Hi, I’m Pip!','Welcome to your vineyard! I look after the vines. Our village grows with every verse you memorize.','Let’s practice'],
+ practice:['Welcome to Abide','I’m Pip, your vineyard guide! To abide means to stay close to Jesus, like a branch connected to its vine.','Let’s practice'],
  review:['Time for Review','Try saying the verse before you flip the card. Tap “Almost” to try it again in Practice.','Got it'],
  library:['Your verses','Tap the bookmark on a favorite verse. You’ll find it here under Bookmarked.','Show me'],
  village:['Welcome to my home!','Get a verse right, then tap the vines to harvest fruit. Memorize more verses to see the valley open up.','Explore the village'],
@@ -10,13 +10,16 @@ const copy={
  daily:['A little each day','Choose any task you like. Finish all three today for 15 extra fruit.','See today’s tasks'],
  farm:['A place to grow','Farm upgrades grow your harvest. Check the fruit cost before you buy, or save up for a cottage.','Take a look']
 }
+// Show the revised welcome once without replaying the other tips or
+// overriding a learner who chose Skip all tips.
+const tipId=area=>area==='practice'?'welcome-v2':area
 const seen=new Map()
 export function visit(area,owner,{reset=false,locked=false}={}){
  if(!copy[area]||document.querySelector('dialog.guide[open]'))return
  const key='abide-guide-v1:'+location.pathname+':'+(owner||'guest')
  let past=seen.get(key)||[]
  try{const saved=JSON.parse(localStorage.getItem(key));if(Array.isArray(saved))past=saved}catch{}
- if(!reset&&(past.includes(area)||past.includes('*')))return
+ if(!reset&&(past.includes(tipId(area))||past.includes('*')))return
  if(reset)past=[]
  const store=items=>{
   seen.set(key,items)
@@ -30,14 +33,14 @@ export function visit(area,owner,{reset=false,locked=false}={}){
  pane.setAttribute('aria-describedby','pip-line')
  const motion=matchMedia('(prefers-reduced-motion: reduce)')
  pane.innerHTML=`<div class="pip-card">${scene(!motion.matches)}
- <div class="pip-text"><h2 id="pip-title" tabindex="-1" autofocus>${title}</h2><p id="pip-line">${message}</p>
+ <div class="pip-text"><h2 id="pip-title" tabindex="-1" autofocus>${title}</h2><p id="pip-line">${message}${area==='practice'?'<span class="pip-fruit">Memorize Scripture to earn fruit and grow your village.</span>':''}</p>
  <button data-guide="next">${button} <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></button>
- ${Object.keys(copy).every(k=>k===area||past.includes(k))?'':'<button data-guide="skip">Skip all tips</button>'}</div></div>`
+ ${Object.keys(copy).every(k=>k===area||past.includes(tipId(k)))?'':'<button data-guide="skip">Skip all tips</button>'}</div></div>`
  let leaving=false
  function dismiss(skip){
   if(leaving)return
   leaving=true
-  store(skip?['*']:[...past,area])
+  store(skip?['*']:[...past,tipId(area)])
   // Reverse from the current pose, even if the welcome is still arriving.
   if(motion.matches||!pane.getAnimations)return pane.close()
   const animations=pane.getAnimations({subtree:true})
@@ -53,7 +56,7 @@ export function visit(area,owner,{reset=false,locked=false}={}){
  }
  pane.onclick=e=>{e.stopPropagation();dismiss(!!e.target.closest('[data-guide="skip"]'))}
  pane.oncancel=e=>{e.preventDefault();dismiss(false)}
- pane.onclose=()=>{if(!leaving)store([...past,area]);pane.remove()}
+ pane.onclose=()=>{if(!leaving)store([...past,tipId(area)]);pane.remove()}
  document.body.append(pane)
  pane.showModal()
 }

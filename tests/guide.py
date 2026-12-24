@@ -42,7 +42,9 @@ with sync_playwright() as pw:
         page.route("**/*", serve)
     page.set_viewport_size(dict(width=320, height=568))
     page.goto("https://dy2nd.github.io/Abide/" if live else "https://localhost/Abide/")
-    check_tip("Hi, I’m Pip!")
+    check_tip("Welcome to Abide")
+    line = page.inner_text("#pip-line")
+    assert all(word in line for word in ["Pip", "Jesus", "vine", "fruit", "village"])
     assert page.locator(".pip-hop animateTransform").count()
     page.wait_for_timeout(900)
     page.locator(".pip-scene").tap()
@@ -64,7 +66,7 @@ with sync_playwright() as pw:
     page.emulate_media(reduced_motion="reduce")
     tap("settings")
     tap("guide")
-    check_tip("Hi, I’m Pip!")
+    check_tip("Welcome to Abide")
     assert not page.locator(".pip-hop animateTransform").count()
     assert not page.evaluate("document.querySelector('dialog.guide').getAnimations({subtree:true}).length")
     dismiss("skip")
@@ -72,6 +74,18 @@ with sync_playwright() as pw:
     tap("page:1")
     assert not page.locator("dialog.guide").count()
     assert not page.evaluate("localStorage.getItem('abide-pages-v1:/Abide/')")
+    # Returning guests who saw the old welcome get the new greeting once.
+    # Their other tips stay dismissed. The existing skip-all case is above.
+    page.evaluate("""localStorage.setItem('abide-guide-v1:/Abide/:guest',
+                                           JSON.stringify(['practice', 'review']))""")
+    page.reload()
+    check_tip("Welcome to Abide")
+    dismiss()
+    tap("page:1")
+    assert not page.locator("dialog.guide").count()
+    page.reload()
+    page.wait_for_selector(".understand")
+    assert not page.locator("dialog.guide").count()
     assert not errors, errors
     browser.close()
     print("First visits, scene tap, persistence, replay, reduced motion and skip passed")

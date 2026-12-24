@@ -72,25 +72,44 @@ def check(browser, width, height, native=False):
     assert '20 fruit' in page.inner_text('.farm')
     assert not page.locator('.farm [data-do=collect]').count()
     page.tap('.v-pick')
-    tap('begin')
+    refs = ['John 15:4','John 15:5','Matthew 7:20']
+    for ref in refs:
+        assert page.inner_text('#card-prompt h2') == ref
+        assert page.inner_text('[data-do=begin]').strip() == 'Got it'
+        tap('begin')
+        assert progress()['days'] == [] and not progress()['mastered']
+        assert not progress()['fruit'].get('qualified')
+    assert page.inner_text('#card-prompt h2') == refs[0]
+    before_miss = page.locator('.word-gap').count()
+    assert before_miss
     tap('flip')
     tap('miss')
+    assert page.inner_text('#card-prompt h2') != refs[0]
     tap('page:3')
     assert not page.locator('.farm [data-do=collect]').count()
     tap('earn')
-    for i in range(12):
-        if i==6:
+    for i in range(9):
+        if i==4:
             page.reload()
             page.wait_for_selector('.lesson')
-        if page.locator('[data-do=begin]').count():
-            tap('begin')
-        if i<6:
+        current = progress()
+        card = next(c for c in current['cards'] if c['id']==current['last'])
+        if i<3:
             assert page.locator('.word-gap').count()
-        if i>=9:
+            if card['ref'] == refs[0]:
+                assert page.locator('.word-gap').count() < before_miss
+        elif i<6:
             assert page.inner_text('.cue').startswith('Which book')
+            assert card['ref'] not in page.inner_text('main')
+            assert page.inner_text('#card-prompt') == card['words']
+        else:
+            assert page.inner_text('#card-prompt') == card['ref']
         tap('flip')
         tap('right')
-        assert sum(max(c.get('stage',0)-1,0) for c in progress()['cards']) == i+1
+        after = progress()
+        assert len(after['mastered']) == max(0,i-5)
+        if i<8:
+            assert after['last'] != card['id']
         fits()
     assert set(progress()['mastered']) == {'John 15:4','John 15:5','Matthew 7:20'}
     assert not page.locator('.first-vines').count()

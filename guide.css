@@ -49,3 +49,12 @@ dialog.guide{background:transparent;border:none;padding:0;max-height:94dvh;width
  .pip-text{padding:12px 15px 4px}
  .pip-text p{font-size:14px;margin:6px 0 10px}
 }
+.pip-fruit{display:block;margin-top:10px;color:#365f40;font-weight:650}
+@media(max-height:630px){
+ .pip-text:has(.pip-fruit){padding:0 16px 5px}
+ .pip-text:has(.pip-fruit) p{font-size:15px;line-height:1.4;margin:8px auto 14px}
+ .pip-fruit{margin-top:7px}
+}
+@media(max-height:470px) and (orientation:landscape){
+ .pip-text:has(.pip-fruit){padding-top:12px}
+}

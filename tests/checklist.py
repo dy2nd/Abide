@@ -46,14 +46,18 @@ with sync_playwright() as pw:
     assert "Practice 0/2" in page.inner_text(".today-link")
     tap("daily")
     tap("daily-review")
-    tap("begin")
+    for ref in ("John 15:4","John 15:5","Matthew 7:20"):
+        assert page.inner_text("#card-prompt h2") == ref
+        tap("begin")
+        assert "Practice 0/2" in page.inner_text(".today-link")
+        assert "Extra" in page.inner_text(".today-link")
     grade("right")
     assert "Extra" not in page.inner_text(".today-link")
     for index in range(2):
         tap("daily")
         tap("daily-practice")
-        if page.locator("[data-do=begin]").count():
-            tap("begin")
+        # Reopening the checklist must keep the next verse in the rotation.
+        assert page.inner_text("#card-prompt h2") == ["John 15:5", "Matthew 7:20"][index]
         grade("right")
         if index == 0:
             assert "Practice 1/2" in page.inner_text(".today-link")
@@ -71,7 +75,8 @@ with sync_playwright() as pw:
     assert "35 fruit" in page.inner_text(".today-prize")
     tap("close")
     # Finish the first card, then spend the bonus and mastery reward.
-    for _ in range(3):
+    for direction in ["identify", "recite"]:
+        assert state()["cards"][0]["turn"] == direction
         tap("select:1001")
         grade("right")
     tap("page:3")

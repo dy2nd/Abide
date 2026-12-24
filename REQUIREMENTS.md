@@ -4,8 +4,8 @@ This is the standing scope. Check marks in PROGRESS.md record the evidence for e
 
 ## Practice
 - [x] P1. Preserve the Abide name and illustrated flashcards. Reveal the missing side and grade recall with Got it or Missed it without typing the answer.
-- [x] P2. Show the text and optional context first. Allow skipping directly to recitation. Require both recitation and identifying the reference for new mastery. Review always prompts with the reference. This replaces fixed directions and alternating cards.
-- [x] P3. Store each learning step, starting with high and then moderate assistance. Missed it goes back one step. In Practice, Almost or a hinted success retries the step. Missed reviews return to phrase practice. Preserve prior mastery and schedules.
+- [x] P2. Read with optional context. Got it rotates to the next verse without scoring. On later turns fill gaps, identify the reference, then recite from the reference. Allow direct recitation with a later reference test. Review always prompts with the reference.
+- [x] P3. Save the challenge and spacing for each passage. A miss brings back clues, with extra help on missed gaps. Almost and hinted successes retry the same Practice challenge. Missed reviews return to phrase practice. Preserve prior mastery and schedules.
 - [x] P4. Accept a chosen reference or range and personal NIV text. Preserve bookmarks, switching cards, removal and progress across reloads. Avoid duplicate references.
 
 - [x] P5. Generate word gaps and progressive hints locally. Verify all catalog passages, short verses, ranges, punctuation and custom text. Preserve original wording. No first-letter, typing or audio requirement.
@@ -96,4 +96,4 @@ Track the reliability, village, learning, discovery, reminder, mobile quality an
 - [x] U4. Keep today's remaining tasks visible on Practice and Review after closing the checklist. Verify the first answer, single-line summary at 320 px, completion, reload and next-day reset.
 - [x] U5. Keep village controls steady through zoom and put property actions within reach. Test dragging and pinching from markers, restoring the full map, reaching the cottage actions and purchasing on a phone.
 - [x] U6. Keep short sessions easy to resume. Check eligible Almost retries before fresh daily cards, phrase practice after the last missed review, and one clear invitation with a Later option when all cards are in Review.
-- [x] U7. Introduce the vineyard with a friendly animated guide. Explain each main area once, allow tap dismissal during motion, reverse the entrance and provide skip, replay and reduced motion. Keep tutorial state separate from progress.
+- [x] U7. Have Pip introduce abiding in Jesus, the vine and branches, and how memorizing Scripture earns fruit for the village. Explain each main area once, allow tap dismissal during motion, reverse the entrance and provide skip, replay and reduced motion. Keep tutorial state separate from progress.

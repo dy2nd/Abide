@@ -11,19 +11,34 @@ export function readSchedule(n,due,level){
 }
 // Keep n compatible with existing library filters. Older cards without a
 // stage retain their previous progress, including unscheduled Review cards.
-// Stages: read, missing words, missing phrases, recite, identify, review.
-// Virtual stage 6 stores stage 3 so older clients still offer recitation.
+// Prompt codes, not consecutive steps: read, missing words, missing
+// phrases, recite, identify, review, and one recitation after Almost.
+// Both new unassisted directions save as 3. Older clients will ask for
+// both tests again instead of mistaking identification for final mastery.
 const score=[0,0,1,2,2,3]
 const legacyStage=[0,2,3,5]
-export const stageOf=card=>card.retry===true&&card.stage===3&&card.n===2?6:card.stage??legacyStage[card.n]
-export function readStage(n,stage){
+export function stageOf(card){
+ if(card.stage===3&&card.n===2){
+  if(card.retry===true)return 6
+  if(card.turn==='identify')return 4
+ }
+ return card.stage??legacyStage[card.n]
+}
+export function readStage(n,stage,retry,turn){
  if(stage===undefined)return {}
  if(!Number.isInteger(stage)||score[stage]!==n)throw Error('Invalid learning stage')
+ if(stage===3){
+  // Conflicting flags fall back to both tests, as on an older client.
+  if(retry===true&&turn===undefined)return {stage,retry:true}
+  if(retry!==true&&(turn==='identify'||turn==='recite'))return {stage,turn}
+ }
  return {stage}
 }
-function move(card,stage){
+function move(card,stage,turn){
  card.stage=stage===6?3:stage
  card.n=score[card.stage]
+ if(turn)card.turn=turn
+ else delete card.turn
  if(stage===6)card.retry=true
  else delete card.retry
  if(stage!==5){
@@ -33,7 +48,7 @@ function move(card,stage){
 }
 export function begin(card,skip=false){
  if(stageOf(card)!==0)return false
- move(card,skip?3:1)
+ move(card,skip?3:2)
  return true
 }
 const bonuses=[2,2,3,3,4,5,5]
@@ -50,7 +65,9 @@ export function rate(card,answer,today){
  const stage=stageOf(card)
  if(!stage||!['right','almost','miss'].includes(answer))return false
  if(answer==='miss'){
-  move(card,stage===5||stage===6?2:Math.max(1,stage-1))
+  // A miss restores phrase cues. Miss a supported turn and keep
+  // more of the words visible until the learner gets one right.
+  move(card,stage<=2?1:2)
  }else if(answer==='almost'){
   // This card already passed both directions. Retry the words only.
   if(stage===5)move(card,6)
@@ -60,12 +77,17 @@ export function rate(card,answer,today){
    card.level=Math.min((card.level??-1)+1,intervals.length-1)
    schedule(card,today,intervals[card.level])
   }
- }else if(stage===4||stage===6){
+ }else if(stage===1||stage===2){
+  move(card,3,'identify')
+ }else if(stage===4&&card.turn==='identify'){
+  move(card,3,'recite')
+ }else if(stage===3&&card.turn!=='recite'){
+  // "I already know this" and old recitation saves test words first.
+  move(card,4)
+ }else{
   move(card,5)
   card.level=0
   schedule(card,today,intervals[0])
- }else{
-  move(card,stage+1)
  }
  return true
 }
@@ -87,35 +109,37 @@ export function reviewStatus(cards,today){
 }
 
 // Pick a passage for the checklist without changing the regular queue.
-export function practiceTarget(cards,refs,key){
+export function practiceTarget(cards,refs,key,currentId){
  const active=cards.filter(c=>c.n!==3)
  const pool=active.length?active:cards
  const eligible=pool.filter(c=>{
   const ref=key(c)
   return ref&&(pool.length===1||!refs.includes(ref))
  })
- return eligible.find(c=>stageOf(c)===6)||eligible.find(c=>stageOf(c)===0)||eligible[0]
+ // Reopening a task should not pull the verse just answered to the
+ // front again simply because it is the first card in the library.
+ return eligible.find(c=>stageOf(c)===6)||eligible.find(c=>stageOf(c)===0)||
+  eligible.find(c=>c.id===currentId)||eligible[0]
 }
 
-// Give a missed card a shorter wait. Other cards keep aging past zero,
-// so even a repeatedly missed card cannot monopolize a large queue.
-// The timer is local to this practice session, independent of saved ratings.
-export function practiceRound(){
- const waits=new WeakMap()
- return (list,card,miss)=>{
-  const start=list.indexOf(card)
-  let first,shortest=Infinity
-  for(let i=1;i<list.length;i++){
-   const other=list[(start+i)%list.length]
-   const remaining=(waits.get(other)??i)-1
-   waits.set(other,remaining)
-   if(remaining<shortest){
-    first=other
-    shortest=remaining
-   }
+// Keep the number of turns to wait with the active card. The half-turn
+// breaks ties in favor of a missed verse. Overdue cards keep aging so
+// even repeated misses leave room for every other verse.
+export function nextPractice(list,card,needsHelp){
+ const start=list.indexOf(card)
+ let first,shortest=Infinity
+ for(let i=1;i<list.length;i++){
+  const other=list[(start+i)%list.length]
+  const remaining=(other.wait??i)-1
+  other.wait=remaining
+  if(remaining<shortest){
+   first=other
+   shortest=remaining
   }
-  // Leave room for up to two intervening cards. With two cards, alternate.
-  waits.set(card,miss?1.5:list.length-1)
-  return first?.id
  }
+ // A right answer or first read waits a full circuit. After a miss or
+ // hint, try again sooner. With two cards, always alternate.
+ if(card.n===3||list.length===1)delete card.wait
+ else card.wait=needsHelp?1.5:list.length-1
+ return first?.id
 }

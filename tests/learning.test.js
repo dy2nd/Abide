@@ -1,6 +1,6 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {begin,stageOf,reviewBonus,rate,isDue,earliestReview,reviewStatus,practiceTarget,practiceRound} from '../learning.js'
+import {begin,stageOf,reviewBonus,rate,isDue,earliestReview,reviewStatus,practiceTarget,nextPractice} from '../learning.js'
 import {balance,creditReview,reviewOffer} from '../fruit.js'
 import {canonicalReference,cleanProgress,mergeBackup} from '../progress.js'
 
@@ -8,7 +8,7 @@ const card=()=>({id:3,n:0,ref:'Psalm 23:1',words:'test'})
 test('mastery, voluntary early review, due dates and increasing intervals',()=>{
  const c=card(),today='2024-02-28'
  begin(c)
- for(let i=0;i<4;i++)rate(c,'right',today)
+ for(let i=0;i<3;i++)rate(c,'right',today)
  assert.equal(c.n,3)
  assert.equal(c.due,'2024-02-29')
  assert.equal(isDue(c,today),false)
@@ -48,20 +48,19 @@ test('old reviews are due, scheduling resumes on the actual review date, backups
 })
 test('misses repeat after two other turns without starving later cards',()=>{
  const list=Array.from({length:12},(_,id)=>({id}))
- const pick=practiceRound(),seen=[]
+ const seen=[]
  let id=0
  for(let i=0;i<120;i++){
   seen.push(id)
-  const next=pick(list,list[id],id===0)
+  const next=nextPractice(list,list[id],id===0)
   assert.notEqual(id,next)
   id=next
  }
  assert.deepEqual(seen.slice(0,4),[0,1,2,0])
  assert.ok(seen.filter(i=>i===0).length>seen.filter(i=>i===1).length)
  for(const c of list)assert.ok(seen.filter(i=>i===c.id).length>=5)
- const pair=practiceRound()
- assert.equal(pair(list.slice(0,2),list[0],true),1)
- assert.equal(pair(list.slice(0,2),list[1],true),0)
+ assert.equal(nextPractice(list.slice(0,2),list[0],true),1)
+ assert.equal(nextPractice(list.slice(0,2),list[1],true),0)
 })
 
 test('the intro never awards progress, and skipping still requires both independent tests',()=>{
@@ -73,7 +72,7 @@ test('the intro never awards progress, and skipping still requires both independ
   assert.deepEqual(c,card())
   assert.equal(begin(c,skip),true)
   assert.equal(begin(c,!skip),false)
-  for(let stage=skip?3:1;stage<=4;stage++){
+  for(const stage of skip?[3,4]:[2,4,3]){
    assert.equal(stageOf(c),stage)
    assert.ok(c.n<3)
    assert.equal(reviewBonus(c,today),0)
@@ -81,6 +80,7 @@ test('the intro never awards progress, and skipping still requires both independ
    assert.deepEqual(snapshot.mastered,[])
    const restored=mergeBackup({...snapshot,cards:[]},JSON.parse(JSON.stringify(snapshot)))
    assert.equal(stageOf(restored.cards[0]),stage)
+   assert.equal(restored.cards[0].turn,c.turn)
    const before={...c}
    assert.equal(rate(c,'almost',today),true)
    assert.deepEqual(c,before)
@@ -97,16 +97,83 @@ test('the intro never awards progress, and skipping still requires both independ
   assert.deepEqual(cleanProgress(learned).mastered,[c.ref])
  }
 })
-test('misses step back one exercise and never send the learner back to the introduction',()=>{
- for(let stage=1;stage<=4;stage++){
+test('a supported success removes clues, then testing the reference precedes reciting the words',()=>{
+ const today='2026-09-05'
+ let c=card()
+ begin(c)
+ assert.equal(stageOf(c),2)
+ for(const turn of ['identify','recite']){
+  rate(c,'right',today)
+  assert.equal(c.n,2)
+  assert.equal(c.stage,3)
+  assert.equal(c.turn,turn)
+  const stored=cleanProgress({cards:[c],days:[],reverse:false})
+  assert.deepEqual(stored.mastered,[])
+  assert.equal(balance(stored),20)
+  c=JSON.parse(JSON.stringify(stored)).cards[0]
+  assert.equal(stageOf(c),turn==='identify'?4:3)
+ }
+ rate(c,'right',today)
+ assert.deepEqual(c,{...card(),star:false,n:3,stage:5,level:0,due:'2026-09-06'})
+ const stored=cleanProgress({cards:[c],days:[],reverse:false})
+ assert.deepEqual(stored.mastered,[c.ref])
+ assert.equal(balance(stored),30)
+})
+
+test('misses restore support and a gap success always skips straight to the two independent tests',()=>{
+ for(const attempt of [[],['right'],['right','right']]){
   const c=card()
   begin(c)
-  while(stageOf(c)<stage)rate(c,'right','2026-01-01')
-  rate(c,'miss','2026-01-01')
-  assert.equal(stageOf(c),Math.max(1,stage-1))
+  const grade=answer=>rate(c,answer,'2026-01-01')
+  attempt.forEach(grade)
+  grade('miss')
+  assert.equal(stageOf(c),attempt.length?2:1)
+  assert.equal(c.turn,undefined)
   assert.equal(c.due,undefined)
   assert.equal(c.level,undefined)
+  grade('miss')
+  grade('miss')
+  grade('almost')
+  assert.equal(stageOf(c),1)
+  grade('right')
+  assert.equal(stageOf(c),4)
+  grade('right')
+  assert.equal(stageOf(c),3)
+  grade('right')
+  assert.equal(stageOf(c),5)
  }
+})
+
+test('existing unassisted saves finish in their original direction without a reset',()=>{
+ for(const saved of [{n:2},{n:2,stage:3},{n:2,stage:4}]){
+  const c=cleanProgress({cards:[{...card(),...saved}],days:[],reverse:false}).cards[0]
+  if(saved.stage!==4){
+   rate(c,'right','2026-04-13')
+   assert.equal(stageOf(c),4)
+   assert.equal(c.turn,undefined)
+  }
+  rate(c,'right','2026-04-13')
+  assert.equal(stageOf(c),5)
+  assert.equal(c.due,'2026-04-14')
+ }
+})
+
+test('older clients and invalid direction flags fall back safely to testing both directions',()=>{
+ for(const flags of [{},{turn:'wrong'},{turn:1},{turn:'recite',retry:true},{turn:'identify',retry:true}]){
+  const raw={...card(),stage:3,n:2,...flags}
+  const c=cleanProgress({cards:[raw],days:[],reverse:false}).cards[0]
+  assert.equal(c.turn,undefined)
+  assert.equal(c.retry,undefined)
+  assert.equal(stageOf(c),3)
+  rate(c,'right','2026-05-01')
+  assert.equal(stageOf(c),4)
+  assert.equal(c.due,undefined)
+ }
+ const raw={...card(),stage:1,n:0,turn:'recite',retry:true}
+ const c=cleanProgress({cards:[raw],days:[],reverse:false}).cards[0]
+ assert.equal(c.turn,undefined)
+ assert.equal(c.retry,undefined)
+ assert.equal(stageOf(c),1)
 })
 test('legacy progress stays valid and mismatched stages cannot create Review cards',()=>{
  for(const [n,stage] of [0,2,3,5].entries()){
@@ -261,4 +328,42 @@ test('checklist can practice Review cards when no active verses remain',()=>{
  assert.equal(practiceTarget([a,b],[a.ref],key),b)
  assert.equal(practiceTarget([a],[a.ref],key),a)
  assert.equal(practiceTarget([],[],key),undefined)
+})
+
+
+test('four first reads wait a complete turn, then a retry is still due after two other quizzes across reloads',()=>{
+ let library=cleanProgress({cards:Array.from({length:4},(_,id)=>({...card(),id,ref:'John 1:'+(id+1)})),days:[],last:0,reverse:false})
+ const advance=(expected,result)=>{
+  const {last,cards}=library
+  assert.equal(last,expected)
+  const current=cards.find(c=>c.id===last)
+  if(result==='read')assert.ok(begin(current))
+  else assert.ok(rate(current,result,'2026-12-24'))
+  library.last=nextPractice(cards,current,result==='miss')
+  library=reload(library)
+  return library.last
+ }
+ for(let i=0;i<4;i++)assert.equal(advance(i,'read'),(i+1)%4)
+ assert.equal(advance(0,'miss'),1)
+ assert.equal(advance(1,'right'),2)
+ assert.equal(advance(2,'right'),0)
+ assert.equal(stageOf(library.cards[0]),1)
+ assert.equal(advance(0,'right'),3)
+ assert.equal(stageOf(library.cards[0]),4)
+ assert.deepEqual(library.mastered,[])
+})
+test('ignores stale, invalid or out-of-bounds waits without changing learning progress',()=>{
+ for(const wait of [false,'0',{},Infinity,1.25,100,-100]){
+  const [c]=reviewState([{...card(),wait}]).cards
+  assert.ok(!('wait' in c))
+  assert.equal(stageOf(c),0)
+ }
+ assert.ok(!('wait' in reviewState([{...card(),n:3,wait:1}]).cards[0]))
+})
+
+test('reopening the checklist respects an eligible next quiz in rotation',()=>{
+ const cards=[{...card(),id:1,n:1},{...card(),id:2,n:1,ref:'John 1:1'}]
+ const key=c=>c.ref
+ assert.equal(practiceTarget(cards,[],key,2),cards[1])
+ assert.equal(practiceTarget(cards,['John 1:1'],key,2),cards[0])
 })

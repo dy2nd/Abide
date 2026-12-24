@@ -4,7 +4,7 @@ Phone-first Bible memory cards. Open the site in a phone browser to practice, sh
 
 ## First visits
 
-Pip, the vineyard lamb, offers one tip on the first visit to Practice, Review, My verses, Village, Discover, the daily checklist and Upgrades. Tap anywhere to continue or choose Skip all tips. Settings → Replay Pip’s tips restarts the welcome and the first-visit tips. The app remembers these choices separately for each account and guest on this device. Reduced motion keeps Pip still.
+Pip, the vineyard lamb, introduces the vine and branches and explains how memorizing Scripture grows the village. Pip offers one tip on the first visit to Practice, Review, My verses, Village, Discover, the daily checklist and Upgrades. Tap anywhere to continue or choose Skip all tips. Settings → Replay Pip’s tips restarts the welcome and the first-visit tips. The app remembers these choices separately for each account and guest on this device. Reduced motion keeps Pip still.
 
 ## Daily checklist
 
@@ -52,15 +52,19 @@ Share https://dy2nd.github.io/Abide/ on every platform. Visitors can practice im
 
 For a release affecting the app, increment the Android version code, follow android/README.md to set up signing, and run `npm run release:android` before `npm test` and `npm run build`. Include both files under release/ in the commit. The Pages build checks the source fingerprint and package checksum, then publishes the signed download at Abide.apk and its code at android-version.txt. Neither file enters the offline cache.
 
-## Learning and backup in 3.0
+## Learning and backup in 3.8
 
-Read the verse and open its context if you like. Start learning to practice missing words, then phrases. I already know this takes you straight to reciting from the reference. Recite the passage and identify its reference to complete both tests.
+Read the verse, open its context if you like and tap **Got it**. This puts the verse back in the queue. Reading alone earns no credit. With four fresh cards you read all four before the first returns. If only one card is in Practice, it returns immediately. You can also select a specific card at any time.
 
-In Practice, Got it moves forward, Almost stays at the same step and Missed it goes back one step. You can use multiple hints. A correct answer with help counts as Almost. Initial mastery still earns 10 fruit per newly learned verse number plus 5 every fifth. Practice days and existing landmarks are preserved.
+On separate turns, fill the gaps, identify the book, chapter and verse from the words, then recite the words from the reference. Flip to check yourself. Underlines show the missing words. **I already know this** skips the gaps and starts with recitation, followed by identifying the reference.
+
+**Almost** or a correct answer after a hint repeats the challenge later. **Missed it** brings back clues. Miss a gap exercise and the next attempt shows more of the verse. When possible, these retries come after two other cards. Your place and the next challenge are saved with each verse. Shuffle starts a new rotation and keeps the challenges.
+
+Initial mastery still earns 10 fruit per newly learned verse number plus 5 every fifth. Practice days and existing landmarks are preserved.
 
 Review always presents the reference. Return after 1, 3, 7, 14, 30, 60 and then every 90 calendar days. Due successes award 2, 2, 3, 3, 4, 5 and 5 fruit per passage respectively. In Review, Almost returns the card to Practice for one recitation from the reference. This also applies to early reviews and assisted successes. A correct answer without hints puts it back in Review for the following day and restarts the intervals. An early correct answer without hints leaves the date alone. Missed it in Review or on the retry returns to phrase practice. Older Review cards without a schedule are due immediately. A practice reminder can be dismissed with Later.
 
-Update older installed apps before continuing on another device. Version 3.0 reads older saves. Older clients cannot preserve the new learning steps and review credits when saving.
+Update older installed apps before continuing on another device. Version 3.8 reads older saves. Older clients may lose the order of upcoming turns or repeat a test when saving.
 
 Discover supports partial references, common book abbreviations and remembered words. Read the [source notes](docs/Study-sources.md) for the study aids. A link preview uses a sample landscape and never includes user progress.
 
