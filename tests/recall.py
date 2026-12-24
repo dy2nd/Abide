@@ -161,6 +161,8 @@ with sync_playwright() as pw:
     assert state()["cards"][0]["stage"] == 1
     print("Four-card spacing, saved turns, both directions and adaptive clues passed")
     # Practice mixes only the two oldest due reviews into a five-card round.
+    # Earlier checks tapped Later on this date. Begin a fresh guest session.
+    page.evaluate("sessionStorage.clear()")
     all_refs = refs + [r for r in words if r not in refs and "–" not in r and "-" not in r][:5]
     cards = [dict(id=i+6001, ref=r, words=words[r], n=0) for i, r in enumerate(all_refs)]
     for card, day in zip(cards[5:], [6, 2, 5, 10]):
