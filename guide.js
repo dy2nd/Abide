@@ -1,21 +1,57 @@
 import {guideLamb} from './village-life.js'
 import './guide.css'
 
-const copy={
- practice:['Welcome to Abide','I’m Pip, your vineyard guide! To abide means to stay close to Jesus, like a branch connected to its vine.','Let’s practice'],
- review:['Time for Review','Try saying the verse before you flip the card. Tap “Almost” to try it again in Practice.','Got it'],
- library:['Your verses','Tap the bookmark on a favorite verse. You’ll find it here under Bookmarked.','Show me'],
- village:['Welcome to my home!','Get a verse right, then tap the vines to harvest fruit. Memorize more verses to see the valley open up.','Explore the village'],
- discover:['Find your next verse','Browse by topic or book and read any verse for free. Tap Add to save a new verse for 2 fruit.','Explore verses'],
- daily:['A little each day','Choose any task you like. Finish all three today for 15 extra fruit.','See today’s tasks'],
- farm:['A place to grow','Farm upgrades grow your harvest. Check the fruit cost before you buy, or save up for a cottage.','Take a look']
+const areas=['practice','review','library','village','discover','daily','farm']
+
+// All text here is editorial copy. Card text and personal references stay
+// out of the guide, including during a hidden-reference challenge.
+function lessons(area,{locked,hasReview,harvest,empty,first,cart}){
+ switch(area){
+ case 'practice':return [
+  ['Welcome to Abide',
+   'Hi, I’m Pip! In John 15, Jesus calls himself the vine and us the branches. To abide is to stay close to him, like a branch drawing life from its vine.',
+   'We learn his words by heart so they shape what we do. When someone hurts you, choosing to answer with love is one way to bear fruit.',
+   'How does practice work?'],
+  ['How to learn a verse',
+   first?'Read John 15:4 slowly. Tap “Understand this verse” to see why Jesus spoke about a vine. Then tap “Got it” to try another verse.':
+   'Read a new verse and tap “Got it” to move on. When it comes back, fill the gaps from memory. No typing needed.',
+   first?'On later turns, fill the gaps, name the reference, then recite the verse. Each new verse you memorize earns 10 fruit for your village.':
+   'On later turns, name the reference and recite the words. Each new verse you memorize earns 10 fruit to spend in your village.',
+   first?'Let’s read John 15:4':'Let’s practice']
+ ]
+ case 'review':return [[hasReview?'Can you still say it?':'Why come back tomorrow?',
+  'Reading a verse can feel easy. Can you say it with only the book, chapter and verse number in front of you? Give it a try before you reveal the words.',
+  hasReview?'Get a due verse right to space out reviews. “Almost” gives you one more try in Practice. “Missed it” brings back the clues.':'Your first review comes the day after you memorize a verse. Remember it then and you’ll see it again three days later.',
+  hasReview?'Try a review':'Got it']]
+ case 'library':return [['Keep a verse close',
+  'Is there a verse you want to pray through this week? Tap its bookmark, then choose “Bookmarked” to find it quickly. Bookmarking won’t change when it comes up.',
+  'Tap “Verse context” to see who wrote it and what was happening. “Remove” takes the card out of your library but keeps your rewards.',
+  'See my verses']]
+ case 'village':return [['See what’s growing',
+  'This little vineyard is my home. Memorizing verses opens up more land, and practicing on different days grows trees. The fruit you earn can build homes here.',
+  harvest>0?'Today’s crop is ready! Tap the vines to collect it. You can harvest once a day.':harvest===0?'You’ve gathered today’s crop. “Next harvest” shows when a new day begins. Tap a building to learn what it does.':'Get one answer right without a hint, then tap the vines to collect today’s fruit. You can harvest once a day.',
+  'Explore the village']]
+ case 'discover':return [['What do you need today?',
+  'Try searching for “peace” or a few words you remember. Narrow the list by topic or book. Read the whole verse and open “Verse context” before you choose.',
+  locked?'You can read everything here for free. Learn your three starter verses to unlock “Add” and choose what to learn next.':'Tap “Add” to put a passage in Practice for 2 fruit. Reading is free, and so is adding a verse back.',
+  'Browse verses']]
+ case 'daily':return [['A few minutes today',
+  empty?'Choose a verse in Discover to start practicing. You can read today’s recommendation for free, even before you add a card.':
+  'Get two Practice answers right without hints and read today’s recommendation for free. '+(hasReview?'Review one verse too. An early review counts.':'Nothing in Review yet? “Extra round” lets you practice once more instead.'),
+  'Pick any task first. Finish all three for 15 bonus fruit, once a day. You can always practice at your own pace.',
+  'See today’s tasks']]
+ case 'farm':return [['Where should fruit go?',
+  cart?'Each Farm upgrade adds 1 fruit to your daily harvest. Homes bring neighbors to the valley, and Decor lets you change how it looks.':
+  'The Harvest cart costs 12 fruit and adds 1 fruit to every daily harvest. Prefer a cottage? Homes and Decor change how the village looks without changing your crop.',
+  'I’ll keep 2 fruit aside for your next verse. Want more land? Memorizing verses opens the valley for free.',
+  'Compare upgrades']]
+ }
 }
-// Show the revised welcome once without replaying the other tips or
-// overriding a learner who chose Skip all tips.
-const tipId=area=>area==='practice'?'welcome-v2':area
+const tipId=area=>'vine-3-'+area
 const seen=new Map()
-export function visit(area,owner,{reset=false,locked=false}={}){
- if(!copy[area]||document.querySelector('dialog.guide[open]'))return
+export function visit(area,owner,options={}){
+ const {reset=false}=options
+ if(!areas.includes(area)||document.querySelector('dialog.guide[open]'))return
  const key='abide-guide-v1:'+location.pathname+':'+(owner||'guest')
  let past=seen.get(key)||[]
  try{const saved=JSON.parse(localStorage.getItem(key));if(Array.isArray(saved))past=saved}catch{}
@@ -25,17 +61,29 @@ export function visit(area,owner,{reset=false,locked=false}={}){
   seen.set(key,items)
   try{localStorage.setItem(key,JSON.stringify(items))}catch{}
  }
- const [title,line,button]=copy[area]
- const message=area==='discover'&&locked?'Read any verse for free. Once you learn the three starter verses, you can add your favorites here.':line
+ const pages=lessons(area,options)
+ let index=0
  const pane=document.createElement('dialog')
  pane.className='guide'
  pane.setAttribute('aria-labelledby','pip-title')
  pane.setAttribute('aria-describedby','pip-line')
  const motion=matchMedia('(prefers-reduced-motion: reduce)')
- pane.innerHTML=`<div class="pip-card">${scene(!motion.matches)}
- <div class="pip-text"><h2 id="pip-title" tabindex="-1" autofocus>${title}</h2><p id="pip-line">${message}${area==='practice'?'<span class="pip-fruit">Memorize Scripture to earn fruit and grow your village.</span>':''}</p>
- <button data-guide="next">${button} <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></button>
- ${Object.keys(copy).every(k=>k===area||past.includes(tipId(k)))?'':'<button data-guide="skip">Skip all tips</button>'}</div></div>`
+ pane.innerHTML=`<div class="pip-card">${scene(!motion.matches)}<div class="pip-text"></div></div>`
+ const text=pane.querySelector('.pip-text')
+ function render(){
+  const [title,line,action,button]=pages[index]
+  const steps=pages.length===1?'':`<div class="pip-steps" aria-hidden="true">${pages.map((_,i)=>`<i class="${i===index?'active':''}"></i>`).join('')}</div>`
+  text.innerHTML=`${steps}<h2 id="pip-title" tabindex="-1" aria-describedby="pip-line" autofocus>${title}</h2>
+   <p id="pip-line">${line}<span class="pip-fruit">${action}</span></p>
+   <button data-guide="next">${button} <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></button>
+   ${index?'<button data-guide="back">Back</button>':''}
+   ${areas.every(k=>k===area||past.includes(tipId(k)))?'':'<button data-guide="skip">Skip all tips</button>'}`
+  if(pane.open){
+   pane.scrollTop=0
+   text.querySelector('h2').focus({preventScroll:true})
+  }
+ }
+ render()
  let leaving=false
  function dismiss(skip){
   if(leaving)return
@@ -54,7 +102,15 @@ export function visit(area,owner,{reset=false,locked=false}={}){
   const timer=setTimeout(()=>pane.close(),470)
   if(exit)exit.finished.then(()=>{clearTimeout(timer);pane.close()},()=>{})
  }
- pane.onclick=e=>{e.stopPropagation();dismiss(!!e.target.closest('[data-guide="skip"]'))}
+ pane.onclick=e=>{
+  e.stopPropagation()
+  if(leaving)return
+  const action=e.target.closest('[data-guide]')?.dataset.guide
+  if(action==='skip')return dismiss(true)
+  if(action==='back'){index--;render();return}
+  if(index+1<pages.length){index++;render();return}
+  dismiss(false)
+ }
  pane.oncancel=e=>{e.preventDefault();dismiss(false)}
  pane.onclose=()=>{if(!leaving)store([...past,tipId(area)]);pane.remove()}
  document.body.append(pane)

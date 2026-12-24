@@ -748,7 +748,7 @@ function confirmPractice(reference,saveCard,cost){
  const pip=guideLamb(!matchMedia('(prefers-reduced-motion: reduce)').matches)
  const warning=overlay('queue-warning',`<h2 style="display:flex;align-items:center;gap:12px">
  <svg aria-hidden="true" viewBox="-54 -79 108 90" style="width:72px;height:60px">${pip}</svg>Pip’s tip</h2>
- <p id="practice-limit">You’re learning ${active} verses. Focusing on five at a time can help them stick. Reviews are extra.</p>
+ <p id="practice-limit">You’re learning ${active} verses. With five, each verse comes back sooner while the words are still fresh. Due reviews can join in without counting toward those five.</p>
  <p>Add <strong>${esc(reference)}</strong> anyway?</p>
  <button class="primary">Add anyway · ${costLabel(cost)}</button><button class="option" autofocus>Keep practicing</button>`)
  warning.setAttribute('aria-describedby','practice-limit')
@@ -828,7 +828,10 @@ function update(rated=false,importDays=false){
  save(rated,importDays);render()
 }
 function guide(area,reset=false){
- visit(area,account?.id,{reset,locked:starterLocked(state)})
+ visit(area,account?.id,{reset,locked:starterLocked(state),
+  first:page===0&&current()?.ref==='John 15:4'&&stageOf(current())===0,
+  empty:state.cards.length===0,hasReview:state.cards.some(c=>c.n===3),
+  harvest:harvestStatus(),cart:state.fruit.upgrades.includes('vines')})
 }
 function leavesIntro(card){
  return starterLocked(state)&&starters.some(s=>s.ref===canonicalReference(card.ref)&&!state.mastered.includes(s.ref))

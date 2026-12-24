@@ -44,19 +44,31 @@ with sync_playwright() as pw:
     page.goto("https://dy2nd.github.io/Abide/" if live else "https://localhost/Abide/")
     check_tip("Welcome to Abide")
     line = page.inner_text("#pip-line")
-    assert all(word in line for word in ["Pip", "Jesus", "vine", "fruit", "village"])
+    assert all(word in line for word in ["Pip", "Jesus", "John 15", "vine", "branches", "abide", "fruit", "love"])
     assert page.locator(".pip-hop animateTransform").count()
     page.wait_for_timeout(900)
     page.locator(".pip-scene").tap()
-    page.wait_for_selector("dialog.guide", state="detached")
+    check_tip("How to learn a verse")
+    assert all(word in page.inner_text("#pip-line") for word in
+               ["John 15:4", "Understand this verse", "Got it", "gaps", "reference", "10 fruit", "village"])
+    page.locator('[data-guide="back"]').tap()
+    check_tip("Welcome to Abide")
+    page.locator('[data-guide="next"]').tap()
+    check_tip("How to learn a verse")
+    dismiss()
     page.reload()
     page.wait_for_selector(".understand")
     assert not page.locator("dialog.guide").count()
-    for action,title in [("daily","A little each day"),("page:1","Time for Review"),
-                         ("page:2","Your verses"),("page:3","Welcome to my home!"),
-                         ("farm","A place to grow"),("more","Find your next verse")]:
+    for action,title,terms in [
+        ("daily","A few minutes today",["Extra round", "15 bonus fruit", "hints"]),
+        ("page:1","Why come back tomorrow?",["three days", "reveal"]),
+        ("page:2","Keep a verse close",["Bookmarked", "Verse context", "Remove"]),
+        ("page:3","See what’s growing",["vines", "trees", "land", "once a day"]),
+        ("farm","Where should fruit go?",["Harvest cart", "12 fruit", "2 fruit", "Homes"]),
+        ("more","What do you need today?",["peace", "Verse context", "starter verses"])]:
         tap(action)
         check_tip(title)
+        assert all(term in page.inner_text("#pip-line") for term in terms)
         dismiss()
         if action in ["daily","farm","more"]:
             tap("close")
@@ -75,17 +87,41 @@ with sync_playwright() as pw:
     assert not page.locator("dialog.guide").count()
     assert not page.evaluate("localStorage.getItem('abide-pages-v1:/Abide/')")
     # Returning guests who saw the old welcome get the new greeting once.
-    # Their other tips stay dismissed. The existing skip-all case is above.
+    # Other revised areas also appear once. Skip all remains respected.
     page.evaluate("""localStorage.setItem('abide-guide-v1:/Abide/:guest',
-                                           JSON.stringify(['practice', 'review']))""")
+                                           JSON.stringify(['welcome-v2', 'review']))""")
     page.reload()
     check_tip("Welcome to Abide")
+    page.locator('[data-guide="next"]').tap()
     dismiss()
+    tap("page:1")
+    check_tip("Why come back tomorrow?")
+    dismiss()
+    tap("page:0")
     tap("page:1")
     assert not page.locator("dialog.guide").count()
     page.reload()
     page.wait_for_selector(".understand")
     assert not page.locator("dialog.guide").count()
+    # Replay with a mature library. No starter-specific instructions and
+    # no change to the user's saved card or reward state.
+    saved = dict(cards=[dict(id=501, ref="Psalm 23:1", words="Sample", n=3,
+                            stage=5, due="2026-01-01", level=0)], reverse=False, days=[])
+    page.evaluate("s=>localStorage.setItem('abide-pages-v1:/Abide/',JSON.stringify(s))", saved)
+    page.reload()
+    tap("settings")
+    tap("guide")
+    page.locator('[data-guide="next"]').tap()
+    assert "John 15:4" not in page.inner_text("#pip-line")
+    dismiss()
+    for action,terms in [("daily",["early review"]), ("page:1",["Almost","Missed it"]),
+                         ("more",["2 fruit","adding a verse back"])]:
+        tap(action)
+        assert all(term in page.inner_text("#pip-line") for term in terms)
+        dismiss()
+        if action != "page:1":
+            tap("close")
+    assert page.evaluate("JSON.parse(localStorage.getItem('abide-pages-v1:/Abide/'))") == saved
     assert not errors, errors
     browser.close()
     print("First visits, scene tap, persistence, replay, reduced motion and skip passed")
