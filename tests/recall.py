@@ -59,6 +59,17 @@ with sync_playwright() as pw:
         assert page.inner_text("#card-prompt") == "John 15:4"
         grade(answer)
         card = state()["cards"][0]
+        if answer == "almost":
+            assert card["n"] == 2 and card["retry"] and "due" not in card
+            assert state()["mastered"] == ["John 15:4"]
+            tap("page:0")
+            page.reload()
+            assert page.inner_text("#card-prompt") == "John 15:4"
+            assert "Recite again" in page.inner_text(".lesson .top")
+            grade("right")
+            card = state()["cards"][0]
+            assert card["n"] == 3 and not card.get("retry")
+            assert state()["mastered"] == ["John 15:4"]
         if due:
             assert card["due"] == f"2026-07-{due:02d}"
         else:

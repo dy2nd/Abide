@@ -47,7 +47,7 @@ function select(tokens,stage,seed){
 
 export function exercise(words,stage,seed=0,hints=0){
  const tokens=tokenize(words)
- const independent=stage===3||stage===5
+ const independent=stage===3||stage===5||stage===6
  if(!tokens.length)return {html:independent?'':escape(words),canHint:false}
  const hidden=independent?new Set(tokens.keys()):select(tokens,stage,seed)
  // First give one missing word. Then finish a short phrase at a time,

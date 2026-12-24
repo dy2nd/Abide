@@ -5,11 +5,11 @@ This is the standing scope. Check marks in PROGRESS.md record the evidence for e
 ## Practice
 - [x] P1. Preserve the Abide name and illustrated flashcards. Reveal the missing side and grade recall with Got it or Missed it without typing the answer.
 - [x] P2. Show the text and optional context first. Allow skipping directly to recitation. Require both recitation and identifying the reference for new mastery. Review always prompts with the reference. This replaces fixed directions and alternating cards.
-- [x] P3. Store each learning step, starting with high and then moderate assistance. Missed it goes back one step. Almost or a hinted success retries the step. Missed reviews return to phrase practice. Preserve prior mastery and schedules.
+- [x] P3. Store each learning step, starting with high and then moderate assistance. Missed it goes back one step. In Practice, Almost or a hinted success retries the step. Missed reviews return to phrase practice. Preserve prior mastery and schedules.
 - [x] P4. Accept a chosen reference or range and personal NIV text. Preserve bookmarks, switching cards, removal and progress across reloads. Avoid duplicate references.
 
 - [x] P5. Generate word gaps and progressive hints locally. Verify all catalog passages, short verses, ranges, punctuation and custom text. Preserve original wording. No first-letter, typing or audio requirement.
-- [x] P6. Offer dismissible due reviews. Exercise due success, Almost tomorrow, early attempts and review bonuses once per reference and due date. Exercise restore, overlap, calendar and simulated account behavior.
+- [x] P6. Offer dismissible due reviews. Exercise due success, early and due Almost returning to Practice for one unaided recitation, next-day scheduling after recovery, early attempts and review bonuses once per reference and due date. Exercise restore, overlap, calendar and simulated account behavior.
 - [x] P7. Preserve the starter rules and allow confirmed removal from Practice, Review and My verses thereafter. Check five mobile widths and the signed Android bundle.
 
 ## Library

@@ -12,17 +12,20 @@ export function readSchedule(n,due,level){
 // Keep n compatible with existing library filters. Older cards without a
 // stage retain their previous progress, including unscheduled Review cards.
 // Stages: read, missing words, missing phrases, recite, identify, review.
+// Virtual stage 6 stores stage 3 so older clients still offer recitation.
 const score=[0,0,1,2,2,3]
 const legacyStage=[0,2,3,5]
-export const stageOf=card=>card.stage??legacyStage[card.n]
+export const stageOf=card=>card.retry===true&&card.stage===3&&card.n===2?6:card.stage??legacyStage[card.n]
 export function readStage(n,stage){
  if(stage===undefined)return {}
  if(!Number.isInteger(stage)||score[stage]!==n)throw Error('Invalid learning stage')
  return {stage}
 }
 function move(card,stage){
- card.stage=stage
- card.n=score[stage]
+ card.stage=stage===6?3:stage
+ card.n=score[card.stage]
+ if(stage===6)card.retry=true
+ else delete card.retry
  if(stage!==5){
   delete card.level
   delete card.due
@@ -47,24 +50,22 @@ export function rate(card,answer,today){
  const stage=stageOf(card)
  if(!stage||!['right','almost','miss'].includes(answer))return false
  if(answer==='miss'){
-  move(card,stage===5?2:Math.max(1,stage-1))
+  move(card,stage===5||stage===6?2:Math.max(1,stage-1))
  }else if(answer==='almost'){
-  if(isDue(card,today)){
-   card.level??=0
-   schedule(card,today,1)
-  }
+  // This card already passed both directions. Retry the words only.
+  if(stage===5)move(card,6)
  }else if(stage===5){
-  // Early practice cannot postpone a scheduled test or increase the level.
+  // Early success cannot postpone a scheduled test or increase the level.
   if(isDue(card,today)){
    card.level=Math.min((card.level??-1)+1,intervals.length-1)
    schedule(card,today,intervals[card.level])
   }
+ }else if(stage===4||stage===6){
+  move(card,5)
+  card.level=0
+  schedule(card,today,intervals[0])
  }else{
   move(card,stage+1)
-  if(stage===4){
-   card.level=0
-   schedule(card,today,intervals[0])
-  }
  }
  return true
 }

@@ -563,7 +563,7 @@ function browse(){
 }
 let dismissedReview,finishedReview=false
 const laterKey=()=>key+':review-later:'+(account?.id||'guest')
-const stages=['Read','Fill the gaps','Recall the phrases','Recite','Identify','Review']
+const stages=['Read','Fill the gaps','Recall the phrases','Recite','Identify','Review','Recite again']
 function invitation(){
  if(page||dismissedReview===displayedDay)return ''
  try{if(sessionStorage.getItem(laterKey())===displayedDay)return ''}catch{}
@@ -576,13 +576,15 @@ function invitation(){
 function study(){
  const cards=queue(),c=current()
  if(!c&&!page&&!state.cards.length)return `<section class="empty"><h2>Start with a verse</h2>${btn('more','Browse verses','Browse verses','primary')}</section>`
+ const retry=page===1&&state.cards.find(v=>v.id===state.last&&stageOf(v)===6)
+ if(!c&&retry)return `<section class="empty"><h2>Back in Practice</h2><p>Recite ${esc(retry.ref)} once without hints to return it to Review.</p>${btn('page:0','Go to Practice','Go to Practice','primary')}</section>`
  if(!c)return `<section class="empty">${icon(page?'rotate-ccw':'book-open')}<h2>${page?'No verses to review yet':'Practice complete!'}</h2><p>${page?'Recite a passage and identify its reference in Practice. Your first review is the next day.':'Your verses are in Review.'}</p>${btn(page?'page:0':'new',page?'Practice':'Add verse',page?'Go to practice':'Add verse','primary')}</section>`
  const stage=stageOf(c),intro=stage===0,identify=stage===4
  const assisted=stage===1||stage===2
  const dateFormat=new Intl.DateTimeFormat('en',{month:'short',day:'numeric',timeZone:'UTC'})
  const hidden=identify&&!back
  const help=intro||back||identify?{}:exercise(c.words,stage,seed,hints)
- const title=stage===5?(isDue(c,displayedDay)?'Review':'Early review'):intro?'Learn it':stage+' / 4 · '+stages[stage]
+ const title=stage===6?'Recite again':stage===5?(isDue(c,displayedDay)?'Review':'Early review'):intro?'Learn it':stage+' / 4 · '+stages[stage]
  const ref=`<h2>${esc(c.ref)}</h2>`
  const text=`<p>${esc(c.words)}</p>`
  const label=identify?'Reveal reference':'Reveal verse'
@@ -597,7 +599,7 @@ function study(){
  const complete=page&&finishedReview&&!cards.some(v=>isDue(v,displayedDay))
  const nextDue=page?reviewStatus(cards,displayedDay):''
  return `<div class="study"><div class="deck">
- ${complete?`<section class="empty"><h2>Reviews complete</h2><p>${nextDue}</p>${btn('page:0','Go to Practice','Go to Practice','primary')}${btn('early','Review early','Review early','option')}</section>`:`
+ ${complete?`<section class="empty"><h2>Reviews complete</h2><p>${retry?esc(retry.ref)+' is ready in Practice.':nextDue}</p>${btn('page:0','Go to Practice','Go to Practice','primary')}${btn('early','Review early','Review early','option')}</section>`:`
  <div class="card lesson ${intro?'intro':''} ${back?'back':''} ${intro||back||identify||assisted||hints?'words':''}" style="background-image:url('./${c.id%5}.webp')">
  <div class="top"><span>NIV</span><strong>${title}</strong>${btn('bookmark',c.star?'Remove bookmark':'Bookmark verse',icon('bookmark'),c.star?'marked':'')}</div>
  <div class="face" aria-live="polite"><div id="card-prompt">${prompt}</div>
@@ -858,7 +860,7 @@ function act(action){
  if(a==='reminders'&&android?.reminderTime)return reminders(dialog)
  if(a==='settings')return dialog('Settings',`${accountSettings()}
  <details class="quick-guide"><summary>How to use Abide</summary>
- <h3>Practice &amp; Review</h3><p>Read first or skip to reciting. Fill the gaps, recite, then identify the reference. Got it advances one step. Almost or a hint lets you retry. A miss takes you back one step. Scheduled reviews start tomorrow and earn 2–5 fruit. Almost repeats tomorrow and a miss returns to phrase practice. Your village keeps its rewards.</p>
+ <h3>Practice &amp; Review</h3><p>Read first or skip to reciting. Fill the gaps, recite, then identify the reference. Got it advances one step. Almost or a hint lets you retry. A miss takes you back one step. Scheduled reviews start tomorrow and earn 2–5 fruit. In Review, Almost sends the verse to Practice for one unaided recitation. Missed it brings back phrase practice. Your village keeps its rewards.</p>
  <h3>Discover &amp; My verses</h3><p>Once you’ve learned your first three verses, tap Add to spend 2 fruit on a new passage. Reading and adding a passage again are free. Tap the bookmark on a card, then find it under My verses → Bookmarked.</p>
  <h3>Village</h3><p>Earn +10 fruit per new verse and +5 extra every fifth verse. One correct Practice or Review answer unlocks today’s harvest. Tap the vines to collect it. Visit Upgrades to improve your farm or build homes. Tap a building or find it in Landmarks. Memorizing opens the whole valley by 250 verses. Practicing on different days grows trees. Tap the flame to check your streak and rest day.</p>
  </details>${reminderOption()}<p>${account?'Changes sync to your signed-in account.':'Use Move progress to back up your library.'}</p>${downloadAction('option')}${standalone()?'':btn('install','Add to Home screen','Add to Home screen'+icon('plus'),'option')}${btn('transfer','Move progress','Move progress'+icon('arrow-right'),'option')}`)
@@ -897,7 +899,7 @@ function act(action){
  if(!back||!c)return
  const today=day()
  const answer=hints&&a==='right'?'almost':a
- const dueBefore=isDue(c,today)
+ const dueBefore=isDue(c,today),retrying=stageOf(c)===6
  const task=taskIntent?.card===c&&taskIntent.today===today?taskIntent.kind:(page===1?'review':'practice')
  const prize=answer==='right'?recordDaily(state,today,task,c):0
  const bonus=answer==='right'?creditReview(state,c,today):0
@@ -906,7 +908,7 @@ function act(action){
  if(page===1){
   const due=earliestReview(list)
   id=due&&isDue(due,today)?due.id:next(1)
-  if(a==='miss')state.last=c.id
+  if(c.n!==3)state.last=c.id
  }else id=nextPractice(list,c,a==='miss')
  const planted=!state.days.includes(today)
  if(planted)state.days.push(today)
@@ -935,9 +937,9 @@ function act(action){
   rewards.push(days%7===0||[3,10,30,100,365].includes(days)?days+' day streak!':'Practice day '+state.days.length)
  }
  const result=answer==='miss'?(page?'Back in Practice':'Try again · '+stages[stageOf(c)]):
-  answer==='almost'?(page&&dueBefore?'Try again tomorrow':hints?'Try again without hints':'Almost · Keep practicing'):
+  answer==='almost'?(page?'Back in Practice · Recite once without hints':hints?'Try again without hints':'Almost · Keep practicing'):
   page?(dueBefore?'Reviewed · Next '+new Date(c.due).toLocaleDateString('en',{month:'short',day:'numeric',timeZone:'UTC'}):'Early practice complete'):
-  c.n===3?'Memorized · Review tomorrow':'Next · '+stages[stageOf(c)]
+  retrying?'Back in Review · Due tomorrow':c.n===3?'Memorized · Review tomorrow':'Next · '+stages[stageOf(c)]
  if(rewards.length)celebrate(result,rewards)
  else toast(result)
  break

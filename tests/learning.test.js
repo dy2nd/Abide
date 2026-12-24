@@ -119,21 +119,53 @@ test('legacy progress stays valid and mismatched stages cannot create Review car
   }
  }
 })
-test('Almost on a due review schedules another try tomorrow at the same level',()=>{
- const c={...card(),n:3,stage:5,due:'2026-11-01',level:4}
- rate(c,'almost','2026-11-04')
- assert.equal(c.level,4)
- assert.equal(c.due,'2026-11-05')
- assert.equal(reviewBonus(c,'2026-11-04'),0)
- assert.equal(reviewBonus(c,'2026-11-05'),4)
- rate(c,'right','2026-11-05')
- assert.equal(c.level,5)
- assert.equal(c.due,'2027-01-04')
-})
-
 const reviewState=(cards)=>cleanProgress({cards,days:[],reverse:false})
 const reload=s=>cleanProgress(JSON.parse(JSON.stringify(s)))
-test('early Almost cannot accelerate a 90-day schedule or unlock daily bonuses',()=>{
+test('Almost moves due, overdue, early and legacy reviews to one saved recall without extra rewards',()=>{
+ const today='2026-11-04'
+ for(const schedule of [{},{due:today,level:2},{due:'2026-11-01',level:4},{due:'2027-01-01',level:6}]){
+  const s=reviewState([{...card(),n:3,...schedule}])
+  const before=balance(s)
+  rate(s.cards[0],'almost',today)
+  const saved=reload(s),c=saved.cards[0]
+  assert.deepEqual(c,{...card(),star:false,n:2,stage:3,retry:true})
+  assert.equal(stageOf(c),6)
+  assert.equal(stageOf({...c,retry:undefined}),3)
+  assert.equal(earliestReview(saved.cards),undefined)
+  assert.equal(creditReview(saved,c,today),0)
+  assert.equal(creditReview(saved,c,'2026-11-05'),0)
+  rate(c,'almost',today)
+  assert.deepEqual(c,s.cards[0])
+  const missed={...c}
+  rate(missed,'miss',today)
+  assert.deepEqual(missed,{...card(),star:false,n:1,stage:2})
+  rate(c,'right','2026-11-06')
+  assert.deepEqual(c,{...card(),star:false,n:3,stage:5,due:'2026-11-07',level:0})
+  assert.equal(creditReview(saved,c,'2026-11-06'),0)
+  assert.deepEqual(reload(saved).mastered,[c.ref])
+  assert.equal(balance(reload(saved)),before)
+  assert.equal(creditReview(saved,c,c.due),2)
+  assert.equal(creditReview(saved,c,c.due),0)
+ }
+})
+test('repeated same-day Review retries do not pay extra fruit or add mastery',()=>{
+ const today='2026-12-31'
+ const s=reviewState([{...card(),stage:5,n:3,level:0,due:today}])
+ const c=s.cards[0],before=balance(s)
+ assert.equal(creditReview(s,c,today),2)
+ rate(c,'right',today)
+ for(let i=0;i<3;i++){
+  rate(c,'almost',today)
+  assert.equal(creditReview(s,c,today),0)
+  rate(c,'right',today)
+  assert.equal(creditReview(s,c,today),0)
+  assert.equal(c.due,'2027-01-01')
+ }
+ const saved=reload(s)
+ assert.equal(balance(saved),before+2)
+ assert.deepEqual(saved.mastered,[c.ref])
+})
+test('early success cannot accelerate a 90-day schedule or unlock daily bonuses',()=>{
  const s=reviewState([{...card(),n:3,level:6,due:'2026-04-01'}])
  const c=s.cards[0]
  assert.equal(creditReview(s,c,c.due),5)
@@ -141,11 +173,9 @@ test('early Almost cannot accelerate a 90-day schedule or unlock daily bonuses',
  const expected={...c}
  assert.equal(c.due,'2026-06-30')
  for(const date of ['2026-04-01','2026-04-02','2026-05-25','2026-06-29']){
-  for(const answer of ['almost','right']){
-   assert.equal(creditReview(s,c,date),0)
-   rate(c,answer,date)
-   assert.deepEqual(c,expected)
-  }
+  assert.equal(creditReview(s,c,date),0)
+  rate(c,'right',date)
+  assert.deepEqual(c,expected)
  }
  assert.equal(balance(s),35)
  assert.equal(creditReview(s,c,c.due),5)
@@ -198,7 +228,7 @@ test('365 days of daily voluntary practice only pay on scheduled intervals',()=>
   if(amount)payouts.push([day,amount])
   rate(c,'right',date)
   assert.equal(creditReview(s,c,date),0)
-  rate(c,'almost',date)
+  rate(c,'right',date)
   s=reload(s)
  }
  assert.deepEqual(payouts,[[1,2],[4,2],[11,3],[25,3],[55,4],[115,5],[205,5],[295,5]])

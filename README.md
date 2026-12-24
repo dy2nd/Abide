@@ -54,7 +54,7 @@ Read the verse and open its context if you like. Start learning to practice miss
 
 In Practice, Got it moves forward, Almost stays at the same step and Missed it goes back one step. You can use multiple hints. A correct answer with help counts as Almost. Initial mastery still earns 10 fruit per newly learned verse number plus 5 every fifth. Practice days and existing landmarks are preserved.
 
-Review always presents the reference. Return after 1, 3, 7, 14, 30, 60 and then every 90 calendar days. Due successes award 2, 2, 3, 3, 4, 5 and 5 fruit per passage respectively. Almost on a due card schedules tomorrow at the same level. Early correct or Almost leaves the date alone. A miss returns to phrase practice. Older Review cards without a schedule are due immediately. A practice reminder can be dismissed with Later.
+Review always presents the reference. Return after 1, 3, 7, 14, 30, 60 and then every 90 calendar days. Due successes award 2, 2, 3, 3, 4, 5 and 5 fruit per passage respectively. In Review, Almost returns the card to Practice for one recitation from the reference. This also applies to early reviews and assisted successes. A correct answer without hints puts it back in Review for the following day and restarts the intervals. An early correct answer without hints leaves the date alone. Missed it in Review or on the retry returns to phrase practice. Older Review cards without a schedule are due immediately. A practice reminder can be dismissed with Later.
 
 Update older installed apps before continuing on another device. Version 3.0 reads older saves. Older clients cannot preserve the new learning steps and review credits when saving.
 

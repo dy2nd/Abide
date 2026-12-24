@@ -199,3 +199,10 @@ All 60 tests passed with Node 24. Tested phones at 320 and 390 pixels and a 768-
 - 97 tests passed. Added Chromium checks for closing, incremental credit, Review, completion, pinch without harvesting and zoom reset before a cottage purchase. Checked signed Android code 16, its bundled assets, original download path and recall. Physical device gestures, Google sign-in and real first-time user impressions remain untested. A brief sync message can overlap lower controls until it fades.
 - Mobile production checks passed from 320 through 768 px. Next verify the deployed guest flow and Android installer on the original URL.
 - Pages 20440b2 and its Android installer verified. The first live zoom comparison sampled the opening animation. Waiting for the map’s overview flag before capturing the starting bounds fixed the test. Both production and live guest runs passed with this wait, including full zoom reset, purchase, reload and next-day review.
+
+## 3.5 · Almost in Review
+
+- The owner chose one unaided recitation in Practice after Almost in Review. This supersedes the previous next-day-only rule. Early, due, overdue and unscheduled reviews use the same path. The retry is selected when returning to Practice. Another Almost or a hinted success keeps it there. A miss restores phrase practice. Success schedules the next review one calendar day later and restarts the intervals.
+- Stored as an ordinary recitation plus a retry flag so older readers can open the library. Earlier Almost answers cannot be distinguished reliably from ordinary schedules, so existing schedules are unchanged. No mastery reward is duplicated.
+- All 98 tests passed. Independent mobile review exercised five branches including reload, early and due reviews, hints and misses at 320 and 390 px. Checked the Android code 17 signature and bundled web app, guest recall and download metadata. Physical Android and real Google account sync remain untested.
+- Production guest tests passed on five viewport sizes, including the separate daily checklist and map flow. Next verify Pages, the downloadable APK and live guest recovery.
