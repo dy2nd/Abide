@@ -249,3 +249,9 @@ All 60 tests passed with Node 24. Tested phones at 320 and 390 pixels and a 768-
 - Rewrote Review, My verses, Discover, Village, Upgrades and the daily checklist. Adapted advice to the starter lock, first card, available reviews, empty library, farm upgrades and today's harvest. The five-verse reminder now explains how queue length affects repetition.
 - Revised tips appear once per local profile. Existing Skip all tips choices remain in force. Settings replay restarts the tips. Added compact portrait and landscape layouts and checked 64 layout combinations. Independent Chromium review covered navigation, keyboard dismissal, reduced motion, returning profiles, skip, replay and contextual messages.
 - Passed 113 automated tests and both web and extracted Android tutorial checks. Verified signed installer code 23, share link and local download. Physical phones and signed-in sync remain untested. Next check Pages, live tutorial and download.
+
+## 3.12 · Pip’s animated greeting
+
+- Verified the 3.11 live walkthrough and download. Changed only the welcome animation and layout, keeping existing copy while the proposed tutorial script awaits approval.
+- Pip bounds in from the right, settles onto the ground, lifts a foreleg and waves twice with a head tilt and ear movement. The caption opens after the hoof returns at 1.98 seconds. An early tap reveals the first page without advancing it. Reduced motion shows the text immediately.
+- Compared sampled poses and measured playback on simulated phone viewports. Fixed a temporary landscape text reflow during the transition. Independent review confirmed the revised transition at three landscape widths, motion timing, early tap, replay, Back, Escape and Skip. Other lamb illustrations retained their previous poses. Passed 113 automated tests and verified signed Android code 24. Physical phone frame rates remain unverified. Next check live Pages and download.

@@ -33,6 +33,7 @@ with sync_playwright() as pw:
 
     def check_tip(title):
         page.wait_for_selector("dialog.guide[open]")
+        page.wait_for_selector("#pip-title",state="visible")
         assert page.inner_text("#pip-title") == title
         assert page.locator(".pip-scene").count() == 1
         assert page.evaluate("document.querySelector('dialog.guide').scrollWidth <= innerWidth")
@@ -42,11 +43,17 @@ with sync_playwright() as pw:
         page.route("**/*", serve)
     page.set_viewport_size(dict(width=320, height=568))
     page.goto("https://dy2nd.github.io/Abide/" if live else "https://localhost/Abide/")
+    page.wait_for_selector("dialog.pip-greeting")
+    assert not page.locator("#pip-title").is_visible()
+    assert page.locator(".pip-wave animateTransform").count()
+    assert page.locator(".pip-hop").evaluate("e=>getComputedStyle(e).animationName") == "pip-bound"
+    page.wait_for_function("document.querySelector('.pip-scene').getCurrentTime() >= 1.15")
+    assert not page.locator("#pip-title").is_visible()
     check_tip("Welcome to Abide")
     line = page.inner_text("#pip-line")
     assert all(word in line for word in ["Pip", "Jesus", "John 15", "vine", "branches", "abide", "fruit", "love"])
     assert page.locator(".pip-hop animateTransform").count()
-    page.wait_for_timeout(900)
+    page.wait_for_timeout(460)
     page.locator(".pip-scene").tap()
     check_tip("How to learn a verse")
     assert all(word in page.inner_text("#pip-line") for word in
@@ -86,11 +93,13 @@ with sync_playwright() as pw:
     tap("page:1")
     assert not page.locator("dialog.guide").count()
     assert not page.evaluate("localStorage.getItem('abide-pages-v1:/Abide/')")
+    page.emulate_media(reduced_motion="no-preference")
     # Returning guests who saw the old welcome get the new greeting once.
     # Other revised areas also appear once. Skip all remains respected.
     page.evaluate("""localStorage.setItem('abide-guide-v1:/Abide/:guest',
                                            JSON.stringify(['welcome-v2', 'review']))""")
     page.reload()
+    page.locator("dialog.pip-greeting .pip-scene").tap()
     check_tip("Welcome to Abide")
     page.locator('[data-guide="next"]').tap()
     dismiss()

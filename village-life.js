@@ -270,11 +270,43 @@ function butterfly(animated){
 
 // The tutorial borrows the map portrait in local coordinates. Pose the
 // joints separately so the feet stay planted and the bell follows the nod.
-export function guideLamb(animated=true){
-  return '<g stroke-linecap="round" stroke-linejoin="round">'+lamb(animated,true)+'</g>'
+export function guideLamb(animated=true,greeting=false){
+  return '<g stroke-linecap="round" stroke-linejoin="round">'+lamb(animated,true,animated&&greeting)+'</g>'
 }
 
-function lamb(animated,guide=false) {
+// The wrist traces an arc outside the cheek. The knee lifts first, then
+// holds the weight of the foreleg as the hoof swings out and back twice.
+function wavingLeg(pose){
+  // Seconds, knee x/y, hoof angle relative to straight down, extension.
+  const keys=[
+    [0,-16,-11,0,1],[.8,-16,-11,0,1],
+    [.89,-20,-12,24,1],[1.08,-35,-22,148,1.36],
+    [1.22,-35,-21,106,1.36],[1.37,-35,-22,151,1.36],
+    [1.52,-35,-21,107,1.36],[1.67,-35,-22,150,1.36],
+    [1.78,-32,-17,108,1.29],[1.95,-16,-11,-3,1],[1.98,-16,-11,0,1]
+  ]
+  const duration=keys.at(-1)[0]
+  const times=keys.map(([t])=>t/duration).join(';')
+  const easing=keys.slice(1).map(()=>'.37 0 .43 1').join(';')
+  function tween(attr,values,type){
+    const tag=type?'animateTransform':'animate'
+    return `<${tag} attributeName="${attr}" ${type?'type="'+type+'"':''} dur="${duration}s" calcMode="spline" keyTimes="${times}" keySplines="${easing}" values="${keys.map(values).join(';')}"/>`
+  }
+  const knee=keys.map(([t,,,angle])=>[t,angle])
+  const reach=tween('transform',([,,,,s])=>'1 '+s,'scale')
+  const shift=tween('transform',([,x,y])=>x+' '+y,'translate')
+  const bend=tween('d',([,x,y])=>'M-16 -24L'+x+' '+y)
+  const upper=(color,width)=>`<path fill="none" stroke="${color}" stroke-width="${width}" d="M-16 -24L-16 -11">${bend}</path>`
+  const lower=shape('#e4a36a','M-4 0Q-4-4 0-4Q4-4 4 0L4 9H-3Z','#865036')+
+    line('#ffd393','M-1 0L-1 5',1.9)
+  const shoe=shape('#57342b','M-4 6Q0 5 4 7L4 10Q-1 12-6 10Q-6 7-4 6Z',ink)+
+    line('#a26750','M-4 8L-2 7',1.1)
+  return '<g class="pip-wave">'+upper('#865036',9)+upper('#e4a36a',7)+
+    group('translate(-16 -11)',shift+pose('0 0',knee,
+      '<g>'+reach+lower+'</g><g>'+tween('transform',([,,,,s])=>'0 '+((s-1)*8),'translate')+shoe+'</g>'))+'</g>'
+}
+
+function lamb(animated,guide=false,greeting=false) {
   const pose=(pivot,frames,art,loop=false)=>{
     if(!animated)return art
     const duration=frames.at(-1)[0]
@@ -313,7 +345,9 @@ function lamb(animated,guide=false) {
     shape('#dc532e','M-32-38Q-13-36-5-46L0-37Q-12-22-31-29Z','#8c3422',1.5)+
     line('#ffa055','M-29-31Q-15-30-3-38',1.6)+
     (guide?pose('-19 -30',[[0,0],[.35,0],[.57,16],[.78,-13],[1.01,5],[1.28,-8],[1.51,5],[1.73,-2],[1.94,0]],bell):bell)+
-    (guide?pose('-31 -51',[[0,0],[.47,0],[.61,22],[.78,-6],[.93,0],[5.8,0]],leftEar,true)+
+    (greeting?pose('-31 -51',[[0,0],[.64,0],[.75,19],[.91,-9],[1.05,0],[1.42,8],[1.73,-5],[2.04,6],[2.23,0]],leftEar)+
+      pose('-6 -49',[[0,0],[.67,0],[.78,-13],[.93,10],[1.13,0],[1.79,0],[2.02,-8],[2.25,0]],rightEar):
+      guide?pose('-31 -51',[[0,0],[.47,0],[.61,22],[.78,-6],[.93,0],[5.8,0]],leftEar,true)+
       pose('-6 -49',[[0,0],[.53,0],[.66,-17],[.82,7],[.98,0],[3.79,0],[3.9,-12],[4.12,0],[5.8,0]],rightEar,true):ears)+
     shape('#e6a36c','M-36-48Q-35-64-17-58Q-1-56-5-42Q-6-29-22-30Q-38-30-36-48Z',outline,1.65)+
     wash('#f9c48b','M-34-46Q-31-58-15-54Q-5-51-9-42Q-10-32-24-31Q-35-32-34-46Z')+
@@ -338,7 +372,7 @@ function lamb(animated,guide=false) {
   const foreleg=hoof(-16,0,false)
   const portrait=
     hoof(-7,-3,true)+hoof(26,-3,true)+
-    (guide?pose('-14 -20',[[0,0],[.39,0],[.67,72],[.84,51],[1.04,76],[1.2,67],[1.46,0]],foreleg):foreleg)+
+    (greeting?wavingLeg(pose):guide?pose('-14 -20',[[0,0],[.39,0],[.67,72],[.84,51],[1.04,76],[1.2,67],[1.46,0]],foreleg):foreleg)+
     hoof(17,1,false)+
     (guide?pose('30 -39',[[0,0],[.32,0],[.47,-15],[.63,19],[.83,-12],[1.05,14],[1.29,-6],[1.56,0],[5.8,0]],tail,true):
       swing(animated,4.2,'0 30 -39;5 30 -39;-10 30 -39;4 30 -39;0 30 -39',tail))+
@@ -350,7 +384,9 @@ function lamb(animated,guide=false) {
     shape('#be3927','M-18-31L-3-41Q6-29 15-25L9-23L8-17L-10-26Z','#893124',1.25)+
     wash('#ec6030','M-8-32L-3-39L11-26L7-24Z')+
     line('#ffc359','M3-22L6-28M0-24L3-30',1.65)+
-    (guide?pose('-15 -34',[[0,0],[.31,0],[.46,-6],[.75,9],[1.1,8],[1.43,-2],[1.73,0],[3.24,0],[3.66,-4],[4.23,0],[5.8,0]],face,true):
+    (greeting?pose('-15 -34',[[0,0],[.46,0],[.7,-5],[.84,0],[1.08,13],[1.48,10],[1.72,13],[2.01,-2],[2.2,0]],
+      pose('-15 -34',[[0,0],[3.24,0],[3.66,-4],[4.23,0],[5.8,0]],face,true)):
+      guide?pose('-15 -34',[[0,0],[.31,0],[.46,-6],[.75,9],[1.1,8],[1.43,-2],[1.73,0],[3.24,0],[3.66,-4],[4.23,0],[5.8,0]],face,true):
       swing(animated,8.1,'0 10 -23;0 10 -23;-14 10 -23;-45 10 -23;-42 10 -23;-45 10 -23;-43 10 -23;-7 10 -23;0 10 -23',face))
   return guide?portrait:group('translate(1160 855)',ground+portrait+butterfly(animated))
 }

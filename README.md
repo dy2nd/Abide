@@ -4,7 +4,7 @@ Phone-first Bible memory cards. Open the site in a phone browser to practice, sh
 
 ## First visits
 
-Pip, the vineyard lamb, introduces the vine and branches in John 15 and gives an example of living out Jesus’ words. Tap to see how to practice and earn fruit. Back revisits the first screen. The other six tips appear when you first open Review, My verses, Village, Discover, the daily checklist or Upgrades. They reflect your current library and harvest.
+Pip jumps into the vineyard, lands and waves twice before the welcome appears. Tap the scene during the greeting to show the welcome immediately. Pip then introduces the vine and branches in John 15 and gives an example of living out Jesus’ words. Tap to see how to practice and earn fruit. Back revisits the first screen. The other six tips appear when you first open Review, My verses, Village, Discover, the daily checklist or Upgrades. They reflect your current library and harvest.
 
 Tap a tip to continue, or choose Skip all tips. Settings → Replay Pip’s tips restarts the welcome and the first-visit tips. Each guest and account has its own tip history on this device. The revised tips appear once for returning players unless they skipped all tips. Reduced motion keeps Pip still.
 

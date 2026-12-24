@@ -68,3 +68,46 @@ dialog.guide{background:transparent;border:none;padding:0;max-height:95dvh;width
  .pip-text p{font-size:14px;line-height:1.35}
  .pip-text [data-guide=next]{min-height:44px}
 }
+
+/* Keep the portrait centered until Pip has landed and waved. Open the
+   caption under it without leaving a blank panel during the greeting. */
+.pip-caption{min-width:0}
+dialog.pip-greeting:focus{outline:none}
+.pip-greeting .pip-caption{visibility:hidden}
+@media(prefers-reduced-motion:no-preference){
+ .pip-welcome .pip-hop{animation-name:pip-bound;animation-timing-function:linear}
+ .pip-welcome .pip-shadow{animation-name:pip-footprint;animation-timing-function:linear}
+ .pip-welcome .pip-caption{overflow:hidden;opacity:1;transition:opacity .26s .17s ease-out}
+ .pip-greeting .pip-caption{opacity:0}
+ .pip-welcome .pip-card{display:grid;align-content:start;grid-template-rows:max-content 1fr;transition:grid-template-rows .4s cubic-bezier(.32,.04,.23,1)}
+ .pip-greeting .pip-card{grid-template-rows:max-content 0fr}
+ .pip-welcome .pip-caption{min-height:0}
+}
+@media(max-height:470px) and (orientation:landscape) and (prefers-reduced-motion:no-preference){
+ dialog.pip-welcome{--wide:min(700px,95vw);--art:.35;width:var(--wide);transition:width .38s ease-out}
+ dialog.pip-greeting{width:min(380px,85dvh)}
+ .pip-welcome .pip-card{grid-template-rows:auto;grid-template-columns:calc(var(--wide)*var(--art)) 1fr;transition:grid-template-columns .38s ease-out}
+ .pip-greeting .pip-card{grid-template-columns:min(380px,85dvh) 1fr}
+ .pip-welcome .pip-text{box-sizing:border-box;width:calc(var(--wide)*(1 - var(--art)))}
+ .pip-welcome .pip-caption{display:grid;grid-template-rows:1fr;transition:grid-template-rows .38s ease-out,opacity .2s .23s}
+ .pip-welcome .pip-text{min-height:0}
+ .pip-greeting .pip-caption{grid-template-rows:0fr}
+}
+@media(max-height:345px) and (orientation:landscape) and (prefers-reduced-motion:no-preference){
+ dialog.pip-welcome{--art:.27}
+}
+@keyframes pip-bound{
+ 0%{transform:translate(182px,0) rotate(-8deg);animation-timing-function:cubic-bezier(.3,.55,.68,1)}
+ 47%{transform:translate(70px,-21px) rotate(-5deg);animation-timing-function:cubic-bezier(.31,.05,.75,.52)}
+ 77%{transform:translate(4px,0) rotate(2deg)}
+ 83%{transform:translate(1px,0) scale(1.075,.9)}
+ 94%{transform:scale(.975,1.035)}
+ 100%{transform:none}
+}
+@keyframes pip-footprint{
+ 0%{transform:translateX(280px)}
+ 47%{transform:translateX(108px) scale(.68);opacity:.33}
+ 77%{transform:translateX(6px);opacity:1}
+ 83%{transform:scale(1.08,1)}
+ 100%{transform:none}
+}

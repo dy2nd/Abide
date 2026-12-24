@@ -68,7 +68,9 @@ export function visit(area,owner,options={}){
  pane.setAttribute('aria-labelledby','pip-title')
  pane.setAttribute('aria-describedby','pip-line')
  const motion=matchMedia('(prefers-reduced-motion: reduce)')
- pane.innerHTML=`<div class="pip-card">${scene(!motion.matches)}<div class="pip-text"></div></div>`
+ const greeting=area==='practice'&&!motion.matches
+ if(greeting)pane.classList.add('pip-welcome','pip-greeting')
+ pane.innerHTML=`<div class="pip-card">${scene(!motion.matches,greeting)}<div class="pip-caption"><div class="pip-text"></div></div></div>`
  const text=pane.querySelector('.pip-text')
  function render(){
   const [title,line,action,button]=pages[index]
@@ -84,16 +86,29 @@ export function visit(area,owner,options={}){
   }
  }
  render()
- let leaving=false
+ let leaving=false,timeout
+ function reveal(){
+  if(leaving||!pane.open||!pane.classList.contains('pip-greeting'))return
+  clearTimeout(timeout)
+  pane.classList.remove('pip-greeting')
+  text.querySelector('h2').focus({preventScroll:true})
+ }
+ pane.onkeydown=e=>{
+  if(pane.classList.contains('pip-greeting')&&['Enter',' '].includes(e.key)){
+   e.preventDefault()
+   reveal()
+  }
+ }
  function dismiss(skip){
   if(leaving)return
   leaving=true
+  clearTimeout(timeout)
   store(skip?['*']:[...past,tipId(area)])
   // Reverse from the current pose, even if the welcome is still arriving.
   if(motion.matches||!pane.getAnimations)return pane.close()
   const animations=pane.getAnimations({subtree:true})
   for(const anim of animations){
-   if(!['pip-leap','pip-ground','pip-arrive','pip-dim'].includes(anim.animationName))continue
+   if(!['pip-leap','pip-ground','pip-bound','pip-footprint','pip-arrive','pip-dim'].includes(anim.animationName))continue
    anim.currentTime=Math.min(anim.currentTime,anim.effect.getComputedTiming().endTime)
    anim.playbackRate=anim.animationName==='pip-arrive'?-1.08:anim.animationName==='pip-dim'?-.65:-2.15
    anim.play()
@@ -105,6 +120,7 @@ export function visit(area,owner,options={}){
  pane.onclick=e=>{
   e.stopPropagation()
   if(leaving)return
+  if(pane.classList.contains('pip-greeting'))return reveal()
   const action=e.target.closest('[data-guide]')?.dataset.guide
   if(action==='skip')return dismiss(true)
   if(action==='back'){index--;render();return}
@@ -112,12 +128,17 @@ export function visit(area,owner,options={}){
   dismiss(false)
  }
  pane.oncancel=e=>{e.preventDefault();dismiss(false)}
- pane.onclose=()=>{if(!leaving)store([...past,tipId(area)]);pane.remove()}
+ pane.onclose=()=>{clearTimeout(timeout);if(!leaving)store([...past,tipId(area)]);pane.remove()}
  document.body.append(pane)
  pane.showModal()
+ if(greeting){
+  // Start the joint poses and entrance from the same point, including replays.
+  pane.querySelector('.pip-scene').setCurrentTime?.(0)
+  timeout=setTimeout(reveal,2010)
+ }
 }
 
-function scene(animated){
+function scene(animated,greeting){
  const repeat=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('')
  const pine=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})"><path stroke="#805629" stroke-width="3" d="M0 0v-12"/><path fill="#49653d" d="M0 -4Q-13 -5 0 -49Q13 -7 0 -4"/><path fill="#71883c" d="M0 -45Q-11 -4 -2 -7L2 -24L-1 -21Z"/></g>`
  const grapes=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})"><path d="M0 0q-4 -10 3 -15" stroke="#67442e" stroke-width="3" fill="none"/>${[[-6,3],[6,3],[0,17],[-4,10],[4,10],[0,4]].map(([a,b])=>`<circle cx="${a}" cy="${b}" r="5" fill="url(#pip-grape)" stroke="#55355a" stroke-width=".7"/>`).join('')}</g>`
@@ -150,7 +171,7 @@ function scene(animated){
  <path fill="#96af46" d="M0 137Q91 149 167 143T360 130v60H0Z"/>
  <ellipse fill="#c4ce62" cx="178" cy="148" rx="98" ry="13"/>
  <ellipse class="pip-shadow" fill="#7c8337" cx="186" cy="148" rx="57" ry="7"/>
- <g transform="translate(186 147) scale(1.54)"><g class="pip-hop">${guideLamb(animated)}</g></g>
+ <g transform="translate(186 147) scale(1.54)"><g class="pip-hop">${guideLamb(animated,greeting)}</g></g>
  ${repeat(24,i=>`<g transform="translate(${(i*73)%354} ${151+Math.sin(i*3.7)*10}) scale(${.6+i%4*.16})"><path fill="#547c30" d="M0 8l-7 -9 6 2 4 -9 1 10 7 -3 -6 9Z"/>${i%3?'':'<path stroke="#fffbe4" stroke-width="5" stroke-linecap="round" d="M-3 -5h6M0 -8v6"/><circle cy="-5" r="2" fill="#f3a231"/>'}</g>`)}
  <g class="pip-fly"><path fill="#ff9d26" stroke="#aa5130" d="M0 0C-16 -2 -12 -19 -5 -12L0 -3Q9 -20 10 -11Q13 -2 0 0"/><path stroke="#7c5234" stroke-width="2" d="M0 1v-6"/></g>
  <path fill="#fffdf6" d="M0 156Q80 179 182 164T360 162v28H0Z"/>
