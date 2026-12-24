@@ -1,7 +1,7 @@
 import {reminderOption,reminders} from './reminders.js'
 import {searchFor} from './search.js'
 import {exercise} from './gaps.js'
-import {stageOf,begin,rate,practiceRound,earliestReview,isDue,reviewStatus} from './learning.js'
+import {stageOf,begin,rate,practiceRound,practiceTarget,earliestReview,isDue,reviewStatus} from './learning.js'
 import {studyNote} from './context.js'
 import './context.css'
 import apkManifest from './android/AndroidManifest.xml?raw'
@@ -454,6 +454,7 @@ function dailyButton(){
  <span class="today-summary"><span>Daily checklist <strong>+${dailyBonus}${grapes}</strong></span>
  <small>${summary}</small></span>${icon('chevron-right')}</button>`
 }
+const dailyTarget=d=>practiceTarget(state.cards,d.refs,c=>canonicalReference(c.ref))
 function checklist(){
  const today=day(),d=dailyStatus(state,today)
  const active=state.cards.filter(c=>c.n!==3)
@@ -463,7 +464,8 @@ function checklist(){
  <span>${done?icon('check'):''}</span><span>${text}<small>${detail}</small></span>${done?'':icon('chevron-right')}</button>`
  const reviewOnly=!active.length&&hasCards
  const practiceLabel=reviewOnly?'Practice from Review':active.length===1?'Practice twice':'Practice two verses'
- const practiceDetail=!hasCards?'Choose a verse in Discover':active.some(c=>!stageOf(c))?'Start a verse or keep learning':(active.length||state.cards.length)===1?'Get two answers right':'Choose two different passages'
+ const target=dailyTarget(d)
+ const practiceDetail=target&&stageOf(target)===6?'Recite '+esc(target.ref)+' again':!hasCards?'Choose a verse in Discover':active.some(c=>!stageOf(c))?'Start a verse or keep learning':(active.length||state.cards.length)===1?'Get two answers right':'Choose two different passages'
  const reviewLabel=d.hasReview?'Review a verse':'Extra round'
  const reviewDetail=!hasCards?'Add a card to get started':review?(isDue(review,today)?'Start with a due verse':'An early review counts too'):'Practice once more in place of Review'
  const reviewTask=task('review',reviewLabel,d.review?'Complete':reviewDetail,d.review)
@@ -484,8 +486,7 @@ function startTask(review){
  modal.close()
  if(review&&d.hasReview)return act('page:1')
  const pool=active.length?active:state.cards
- const unseen=pool.filter(c=>!d.refs.includes(canonicalReference(c.ref)))
- const target=review?pool.find(c=>stageOf(c)>0):unseen.find(c=>!stageOf(c))||unseen[0]
+ const target=review?pool.find(c=>stageOf(c)>0):dailyTarget(d)
  const card=target||pool[0]
  act('open:'+card.id)
  if(review||!active.length)taskIntent={card,kind:review?'extra':'repeat',today:day()}
@@ -564,21 +565,45 @@ function browse(){
 let dismissedReview,finishedReview=false
 const laterKey=()=>key+':review-later:'+(account?.id||'guest')
 const stages=['Read','Fill the gaps','Recall the phrases','Recite','Identify','Review','Recite again']
-function invitation(){
+function invitation(standalone=false){
  if(page||dismissedReview===displayedDay)return ''
  try{if(sessionStorage.getItem(laterKey())===displayedDay)return ''}catch{}
  const due=state.cards.filter(v=>isDue(v,displayedDay))
  if(!due.length)return ''
  const first=earliestReview(due),bonus=reviewOffer(state,first,displayedDay)
+ const label='Review now'+(bonus?' · +'+bonus+' fruit':'')
+ if(standalone)return sessionCard(due.length===1?'One review ready':due.length+' reviews ready','Start with '+esc(first.ref)+'.','review-now',label,btn('later','Later','Later','option'))
  return `<section class="due-note"><div><strong>${due.length===1?esc(first.ref):due.length+' verses'}</strong> · Ready for review</div>
- ${btn('review-now','Review now','Review now'+(bonus?' · +'+bonus+' fruit':''))}${btn('later','Later','Later')}</section>`
+ ${btn('review-now','Review now',label)}${btn('later','Later','Later')}</section>`
+}
+function pendingPractice(){
+ const last=state.cards.find(v=>v.id===state.last)
+ if(last&&stageOf(last)===6)return last
+ if(last&&stageOf(last)===2){
+  const numbers=new Set()
+  addMastery(numbers,last.ref)
+  if(numbers.size&&[...numbers].every(ref=>state.mastered.includes(ref)))return last
+ }
+}
+function sessionCard(title,detail,action,label,extra=''){
+ return `<section class="empty session-card">${icon('sprout')}<h2>${title}</h2><p>${detail}</p>
+ ${btn(action,label,label,'primary')}${extra}</section>`
 }
 function study(){
  const cards=queue(),c=current()
  if(!c&&!page&&!state.cards.length)return `<section class="empty"><h2>Start with a verse</h2>${btn('more','Browse verses','Browse verses','primary')}</section>`
- const retry=page===1&&state.cards.find(v=>v.id===state.last&&stageOf(v)===6)
- if(!c&&retry)return `<section class="empty"><h2>Back in Practice</h2><p>Recite ${esc(retry.ref)} once without hints to return it to Review.</p>${btn('page:0','Go to Practice','Go to Practice','primary')}</section>`
- if(!c)return `<section class="empty">${icon(page?'rotate-ccw':'book-open')}<h2>${page?'No verses to review yet':'Practice complete!'}</h2><p>${page?'Recite a passage and identify its reference in Practice. Your first review is the next day.':'Your verses are in Review.'}</p>${btn(page?'page:0':'new',page?'Practice':'Add verse',page?'Go to practice':'Add verse','primary')}</section>`
+ const retry=page===1&&pendingPractice()
+ if(!c&&retry){
+  const detail=stageOf(retry)===6?'Recite '+esc(retry.ref)+' once without hints to return it to Review.':'Practice '+esc(retry.ref)+' with a few phrases hidden.'
+  return sessionCard('Back in Practice',detail,'page:0','Go to Practice')
+ }
+ if(!c&&page)return sessionCard('No verses to review yet','Your first review is the day after you memorize a verse.','page:0','Go to Practice')
+ if(!c){
+  const ready=invitation(true)
+  if(ready)return ready
+  const due=state.cards.some(v=>isDue(v,displayedDay))
+  return sessionCard('Practice complete',due?'Your reviews can wait until you’re ready.':reviewStatus(state.cards,displayedDay),'page:1',due?'Go to Review':'Review early')
+ }
  const stage=stageOf(c),intro=stage===0,identify=stage===4
  const assisted=stage===1||stage===2
  const dateFormat=new Intl.DateTimeFormat('en',{month:'short',day:'numeric',timeZone:'UTC'})
@@ -599,7 +624,7 @@ function study(){
  const complete=page&&finishedReview&&!cards.some(v=>isDue(v,displayedDay))
  const nextDue=page?reviewStatus(cards,displayedDay):''
  return `<div class="study"><div class="deck">
- ${complete?`<section class="empty"><h2>Reviews complete</h2><p>${retry?esc(retry.ref)+' is ready in Practice.':nextDue}</p>${btn('page:0','Go to Practice','Go to Practice','primary')}${btn('early','Review early','Review early','option')}</section>`:`
+ ${complete?sessionCard('Reviews complete',retry?esc(retry.ref)+' is ready in Practice.':nextDue,'page:0','Go to Practice',btn('early','Review early','Review early','option')):`
  <div class="card lesson ${intro?'intro':''} ${back?'back':''} ${intro||back||identify||assisted||hints?'words':''}" style="background-image:url('./${c.id%5}.webp')">
  <div class="top"><span>NIV</span><strong>${title}</strong>${btn('bookmark',c.star?'Remove bookmark':'Bookmark verse',icon('bookmark'),c.star?'marked':'')}</div>
  <div class="face" aria-live="polite"><div id="card-prompt">${prompt}</div>
@@ -635,7 +660,7 @@ function render(keepDaily=false){
  displayedDay=day()
  renderHeader()
  $('main').innerHTML=`<div class="title"><h1>${page<=1?dailyButton():page===3?'My village':tabs[page]}</h1>${starterLocked(state)?page<=1?'':starterProgress():btn('new','Add verse','Add verse','primary')}</div>`+
- (page===0?invitation():'')+(page===3?fruitBar(true)+village(state.mastered.length,state.days.length,visibleUpgrades(state.fruit),balance(state),state.cards.some(c=>c.n===3)):page===2?library():study())+
+ (page===0&&queue().length?invitation():'')+(page===3?fruitBar(true)+village(state.mastered.length,state.days.length,visibleUpgrades(state.fruit),balance(state),state.cards.some(c=>c.n===3)):page===2?library():study())+
  (page===0&&!starterLocked(state)&&(keepDaily||available().length)?`<div class="subtitle"><h2>Recommended for you</h2>${btn('more','View all','View all'+icon('arrow-right'))}</div>${fruitBar()}${recs(keepDaily)}`:'')+(page===0?quickActions():'')+`<footer>New International Version (NIV) · ${btn('copyright','Copyright information','Copyright information')}</footer>`
  if(page===3){
   $('.village').addEventListener('homeoffer',event=>houseOffer(event.detail))

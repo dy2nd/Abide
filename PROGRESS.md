@@ -206,3 +206,10 @@ All 60 tests passed with Node 24. Tested phones at 320 and 390 pixels and a 768-
 - Stored as an ordinary recitation plus a retry flag so older readers can open the library. Earlier Almost answers cannot be distinguished reliably from ordinary schedules, so existing schedules are unchanged. No mastery reward is duplicated.
 - All 98 tests passed. Independent mobile review exercised five branches including reload, early and due reviews, hints and misses at 320 and 390 px. Checked the Android code 17 signature and bundled web app, guest recall and download metadata. Physical Android and real Google account sync remain untested.
 - Production guest tests passed on five viewport sizes, including the separate daily checklist and map flow. Next verify Pages, the downloadable APK and live guest recovery.
+
+## 3.6 · Short practice sessions
+
+- Verified the previous release on Pages. Reproduced three confusing states at 320 px. The checklist could skip an Almost retry. Missing the last review could show first-time instructions. With every card in Review, the screen declared Practice complete while also suggesting a due review.
+- Daily Practice offers an eligible retry first and names the passage. Ordinary practice order, fruit, review intervals and the saved format are unchanged. A missed last review now links back to its phrase exercise. With all cards in Review, Practice shows the next review action and keeps Later available when due.
+- 100 automated tests passed. Independent mobile Chromium checks covered eight cases including multiple due reviews, deferral, future reviews and reload. Physical phone and real account sync checks remain open.
+- Verified signed Android code 18, bundled app and installer bytes, all three starters through the next day and Later, checklist, map and mobile regression at five viewport sizes. Next verify Pages and the live guest flow.

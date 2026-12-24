@@ -95,3 +95,4 @@ Track the reliability, village, learning, discovery, reminder, mobile quality an
 - [x] U3. Make tapping the vineyard and buildings discoverable at phone scale without covering the map with markers. Provide visible practice and review guidance and optional help for deeper features.
 - [x] U4. Keep today's remaining tasks visible on Practice and Review after closing the checklist. Verify the first answer, single-line summary at 320 px, completion, reload and next-day reset.
 - [x] U5. Keep village controls steady through zoom and put property actions within reach. Test dragging and pinching from markers, restoring the full map, reaching the cottage actions and purchasing on a phone.
+- [x] U6. Keep short sessions easy to resume. Check eligible Almost retries before fresh daily cards, phrase practice after the last missed review, and one clear invitation with a Later option when all cards are in Review.

@@ -62,7 +62,10 @@ with sync_playwright() as pw:
         if answer == "almost":
             assert card["n"] == 2 and card["retry"] and "due" not in card
             assert state()["mastered"] == ["John 15:4"]
-            tap("page:0")
+            tap("daily")
+            assert "John 15:4" in page.inner_text("[data-do=daily-practice]")
+            tap("daily-practice")
+            assert page.inner_text("#card-prompt") == "John 15:4"
             page.reload()
             assert page.inner_text("#card-prompt") == "John 15:4"
             assert "Recite again" in page.inner_text(".lesson .top")
@@ -74,7 +77,33 @@ with sync_playwright() as pw:
             assert card["due"] == f"2026-07-{due:02d}"
         else:
             assert card["stage"] == 2
+            assert "John 15:4" in page.inner_text(".session-card")
+            page.locator('.session-card [data-do="page:0"]').tap()
+            assert page.inner_text("#card-prompt h2") == "John 15:4"
+            assert page.locator(".word-gap").count()
         assert sum(state()["fruit"].get("reviews", {}).values()) == (0 if day == 2 else 2)
+    # Move every remaining card to Review using normal guest actions.
+    for card in state()["cards"]:
+        select = "select:" + str(card["id"])
+        tap(select)
+        if not card.get("stage"):
+            tap("skip")
+        else:
+            grade("right")
+            tap(select)
+        grade("right")
+        tap(select)
+        grade("right")
+    assert all(c["n"] == 3 for c in state()["cards"])
+    assert "Review early" in page.inner_text(".session-card")
+    page.clock.set_fixed_time("2026-07-07T12:00:00Z")
+    page.reload()
+    assert "3 reviews ready" in page.inner_text(".session-card")
+    assert page.locator('[data-do="review-now"]').count() == 1
+    tap("later")
+    assert not page.locator('[data-do="review-now"]').count()
+    page.locator('.session-card [data-do="page:1"]').tap()
+    assert "Review" in page.inner_text(".lesson .top")
     assert not errors, errors
     browser.close()
     print("Independent recall, hints, delayed review, recovery and fruit passed")

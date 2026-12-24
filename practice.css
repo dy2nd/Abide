@@ -65,3 +65,11 @@
  .lesson .understand,.lesson .skip,.lesson.intro .reveal{margin-top:6px}
  .lesson .ratings button,.lesson .cue,.lesson .face small,.lesson .answer-row{margin-top:8px}
 }
+
+/* Short transitions between the two queues share a single main action. */
+.empty.session-card{max-width:480px;margin:12px auto 24px;background:linear-gradient(#f2f6ea,#fffefa 65%);border:1px solid #dfe6d6;border-radius:22px;padding:26px 18px 18px;overflow-wrap:anywhere}
+.empty.session-card>svg{color:#476746;margin:0 auto 10px;width:32px;height:32px}
+.session-card p{margin:9px auto 18px;max-width:32ch}
+.session-card button{display:flex;min-height:44px;margin:4px auto 0;width:min(100%,280px);justify-content:center}
+.session-card .primary{background:#395f45;color:white}
+.session-card .option{color:#395f45}

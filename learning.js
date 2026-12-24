@@ -86,6 +86,17 @@ export function reviewStatus(cards,today){
  return 'All caught up! Next review '+(days===1?'tomorrow':'in '+days+' days')+'. You can review early.'
 }
 
+// Pick a passage for the checklist without changing the regular queue.
+export function practiceTarget(cards,refs,key){
+ const active=cards.filter(c=>c.n!==3)
+ const pool=active.length?active:cards
+ const eligible=pool.filter(c=>{
+  const ref=key(c)
+  return ref&&(pool.length===1||!refs.includes(ref))
+ })
+ return eligible.find(c=>stageOf(c)===6)||eligible.find(c=>stageOf(c)===0)||eligible[0]
+}
+
 // Give a missed card a shorter wait. Other cards keep aging past zero,
 // so even a repeatedly missed card cannot monopolize a large queue.
 // The timer is local to this practice session, independent of saved ratings.

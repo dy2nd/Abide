@@ -6,7 +6,7 @@ Phone-first Bible memory cards. Open the site in a phone browser to practice, sh
 
 Practice and Review show what’s left today above the card. Tap the checklist to choose a task or keep practicing. Recall two passages without hints, get one Review right and mark the recommended reading as read. The last task you finish gives you 15 fruit automatically, once per local day. The reading is free. Adding it to your library is optional.
 
-The checklist suggests new passages first. Work on ones you already started if you prefer. With no Review cards, do an extra practice round. If all cards are in Review, practice those. A single available passage can be recalled twice.
+The checklist suggests a pending Almost retry first when it can count toward today’s practice. Then it suggests new passages. Work on ones you already started if you prefer. With no Review cards, do an extra practice round. If all cards are in Review, practice those. A single available passage can be recalled twice.
 
 ## Publishing
 

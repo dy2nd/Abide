@@ -1,8 +1,8 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {begin,stageOf,reviewBonus,rate,isDue,earliestReview,reviewStatus,practiceRound} from '../learning.js'
+import {begin,stageOf,reviewBonus,rate,isDue,earliestReview,reviewStatus,practiceTarget,practiceRound} from '../learning.js'
 import {balance,creditReview,reviewOffer} from '../fruit.js'
-import {cleanProgress,mergeBackup} from '../progress.js'
+import {canonicalReference,cleanProgress,mergeBackup} from '../progress.js'
 
 const card=()=>({id:3,n:0,ref:'Psalm 23:1',words:'test'})
 test('mastery, voluntary early review, due dates and increasing intervals',()=>{
@@ -242,4 +242,23 @@ test('malformed review credit ledgers fail backup validation',()=>{
   s.fruit.reviews=reviews
   assert.throws(()=>reload(s),/Invalid fruit history/)
  }
+})
+
+test('checklist offers an eligible retry before a new verse, then ongoing practice',()=>{
+ const review={n:3,ref:'Psalm 23:1'},ongoing={n:1,ref:'John 1:2'}
+ const fresh={n:0,ref:'John 1:3'},retry={n:2,stage:3,retry:true,ref:'John 1:4'}
+ const cards=Object.freeze([review,ongoing,fresh,retry])
+ const key=c=>canonicalReference(c.ref)
+ assert.equal(practiceTarget(cards,[],key),retry)
+ assert.equal(practiceTarget(cards,[retry.ref],key),fresh)
+ assert.equal(practiceTarget([review,ongoing,fresh],[fresh.ref],key),ongoing)
+ assert.equal(practiceTarget([review,retry],[retry.ref],key),retry)
+})
+
+test('checklist can practice Review cards when no active verses remain',()=>{
+ const a={n:3,ref:'Psalm 23:1'},b={n:3,ref:'John 1:2'}
+ const key=c=>canonicalReference(c.ref)
+ assert.equal(practiceTarget([a,b],[a.ref],key),b)
+ assert.equal(practiceTarget([a],[a.ref],key),a)
+ assert.equal(practiceTarget([],[],key),undefined)
 })
