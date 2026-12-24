@@ -55,9 +55,15 @@ export function visit(area,owner,options={}){
  const key='abide-guide-v1:'+location.pathname+':'+(owner||'guest')
  let past=seen.get(key)||[]
  try{const saved=JSON.parse(localStorage.getItem(key));if(Array.isArray(saved))past=saved}catch{}
- if(!reset&&(past.includes(tipId(area))||past.includes('*')))return
+ const url=new URL(location.href)
+ const replay=area==='practice'&&url.searchParams.get('replay')==='pip'
+ const visited=past.includes(tipId(area))||past.includes('*')
+ if(!reset&&!replay&&visited)return
  if(reset)past=[]
- const store=items=>{
+ const store=skip=>{
+  // Replaying a greeting leaves existing dismissals and Skip all intact.
+  if(!skip&&replay&&!reset&&visited)return
+  const items=skip?['*']:[...past,tipId(area)]
   seen.set(key,items)
   try{localStorage.setItem(key,JSON.stringify(items))}catch{}
  }
@@ -103,7 +109,7 @@ export function visit(area,owner,options={}){
   if(leaving)return
   leaving=true
   clearTimeout(timeout)
-  store(skip?['*']:[...past,tipId(area)])
+  store(skip)
   // Reverse from the current pose, even if the welcome is still arriving.
   if(motion.matches||!pane.getAnimations)return pane.close()
   const animations=pane.getAnimations({subtree:true})
@@ -128,9 +134,13 @@ export function visit(area,owner,options={}){
   dismiss(false)
  }
  pane.oncancel=e=>{e.preventDefault();dismiss(false)}
- pane.onclose=()=>{clearTimeout(timeout);if(!leaving)store([...past,tipId(area)]);pane.remove()}
+ pane.onclose=()=>{clearTimeout(timeout);if(!leaving)store(false);pane.remove()}
  document.body.append(pane)
  pane.showModal()
+ if(replay){
+  url.searchParams.delete('replay')
+  history.replaceState(history.state,'',url)
+ }
  if(greeting){
   // Start the joint poses and entrance from the same point, including replays.
   pane.querySelector('.pip-scene').setCurrentTime?.(0)

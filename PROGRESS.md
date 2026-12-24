@@ -255,3 +255,7 @@ All 60 tests passed with Node 24. Tested phones at 320 and 390 pixels and a 768-
 - Verified the 3.11 live walkthrough and download. Changed only the welcome animation and layout, keeping existing copy while the proposed tutorial script awaits approval.
 - Pip bounds in from the right, settles onto the ground, lifts a foreleg and waves twice with a head tilt and ear movement. The caption opens after the hoof returns at 1.98 seconds. An early tap reveals the first page without advancing it. Reduced motion shows the text immediately.
 - Compared sampled poses and measured playback on simulated phone viewports. Fixed a temporary landscape text reflow during the transition. Independent review confirmed the revised transition at three landscape widths, motion timing, early tap, replay, Back, Escape and Skip. Other lamb illustrations retained their previous poses. Passed 113 automated tests and verified signed Android code 24. Physical phone frame rates remain unverified. Next check live Pages and download.
+
+## 3.13 · Replay link
+- Verified the preceding live release. Opening ?replay=pip shows Pip’s entrance once even after Skip all. The app removes the replay parameter and leaves learning progress intact.
+- Passed 113 automated tests, web guest walkthrough, independent reduced and normal motion checks with identical saved progress, and Android code 25 bundle and sharing checks. Next verify the deployed URL and installer.

@@ -131,6 +131,20 @@ with sync_playwright() as pw:
         if action != "page:1":
             tap("close")
     assert page.evaluate("JSON.parse(localStorage.getItem('abide-pages-v1:/Abide/'))") == saved
+    # A direct replay works even after skipping, without resetting progress.
+    page.evaluate("localStorage.setItem('abide-guide-v1:/Abide/:guest','[\"*\"]')")
+    home = page.url
+    page.goto(home + "?replay=pip")
+    page.wait_for_selector("dialog.pip-greeting")
+    assert page.url == home
+    check_tip("Welcome to Abide")
+    page.locator('[data-guide="next"]').tap()
+    dismiss()
+    page.reload()
+    tap("page:2")
+    assert not page.locator("dialog.guide").count()
+    assert page.evaluate("JSON.parse(localStorage.getItem('abide-pages-v1:/Abide/'))") == saved
+    print("Replay link works once and preserves skipped tips and saved cards")
     assert not errors, errors
     browser.close()
     print("First visits, scene tap, persistence, replay, reduced motion and skip passed")
