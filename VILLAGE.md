@@ -85,3 +85,9 @@ Use Village → Upgrades → Decor. The preview uses the same artwork as the map
 | Festival lights | Shepherd’s hut | 8 | 35 |
 
 Each choice is independent. All three can appear together. The same 2-fruit reserve applies. Decorations never increase production or open land. Use visibleUpgrades(fruit) when rendering the map or widget. Ownership remains in fruit.upgrades while hidden. A per-item change count preserves later visibility decisions when merging backups.
+
+## Cottage purchases and daily activities
+
+The grower’s cottage site appears after one memorized passage and costs 30 fruit. The baker’s appears at 18 and costs 90. Tap the building or price to see the cost and confirm. Gray means buying would leave less than the two fruit reserved for a verse. The purchase panel shows the shortfall. Later stages group prices below the map to keep paths visible.
+
+Visit the hillside cottage for the daily checklist, the stone well for Review or extra practice, and the olive mill for the daily reading. These shortcuts share progress with Practice. The vineyard keeps its existing harvest rules. Opening a property alone earns no fruit.

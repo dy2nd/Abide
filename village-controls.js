@@ -1,6 +1,6 @@
 import {mapSVG,landmarks,growth} from './village.js'
 import {upgrades as improvements} from './fruit.js'
-import {createElement,Minus,Plus,Pause,Play,Map as MapIcon,MapPin,ChevronDown,Grape,BookOpen,Hand,Hammer,Trees,Store,X,ArrowRight} from 'lucide'
+import {createElement,Minus,Plus,Pause,Play,Map as MapIcon,MapPin,ChevronDown,Grape,BookOpen,Hand,Hammer,Trees,Store,X,ArrowRight,HousePlus} from 'lucide'
 import './village.css'
 
 const icon=node=>createElement(node,{'aria-hidden':'true'}).outerHTML
@@ -39,16 +39,33 @@ function setMotion(root){
  button.title=paused?'Play animations':'Pause animations'
  button.setAttribute('aria-label',button.title)
 }
-export function village(n,days,upgrades=[]){
+const cottages=improvements.filter(item=>item.home)
+const visitsByGoal={
+ 1:['The grower has your tasks for today.','daily','Daily checklist'],
+ 3:['Take a moment at the well to recall a verse.','page:1','Review a verse'],
+ 5:['The miller has a verse to share.','daily-read','Read today’s pick']
+}
+const homeLabel=home=>home.name+' · −'+home.cost+' fruit'
+export function village(n,days,upgrades=[],fruitBalance=0,hasReview=true){
+ const offers=cottages.filter(home=>home.goal<=n&&!upgrades.includes(home.id))
+ // Reuse the cottage drawings on the interactive map only. Previews
+ // never enter saved upgrades, snapshot artwork or earned counts.
+ let scene=mapSVG(n,days,[...upgrades,...offers.map(home=>home.id)])
+ for(const {id} of offers)scene=scene.replace(`data-upgrade="${id}"`,`data-preview="${id}"`)
+ // At the bakery stage, both cottages can be for sale at once.
+ // Keep prices in a single row on the frame to leave the valley clear.
+ const shelf=offers.length&&n>=18
  const done=landmarks.filter(site=>site.goal<=n)
  const next=landmarks[done.length]
  const previous=done.at(-1)?.goal||0
- return `<div class="village" data-level="${n}" data-days="${days}">
+ return `<div class="village" data-level="${n}" data-days="${days}" data-fruit="${fruitBalance}" data-has-review="${hasReview}">
  <section class="v-view" aria-label="Explore the valley">
-  <div class="v-map" tabindex="0" role="group" aria-label="Village map" aria-describedby="v-help v-keys">${mapSVG(n,days,upgrades)}
+  <div class="v-map" tabindex="0" role="group" aria-label="Village map" aria-describedby="v-help v-keys">${scene}
    <button class="v-marker v-pick" hidden></button>
    <button class="v-marker v-visit" hidden>${icon(MapPin)}</button>
+   ${shelf?'':offers.map(home=>`<button class="v-marker v-price" data-offer="${home.id}" aria-label="${homeLabel(home)}" hidden>${icon(HousePlus)}−${home.cost}</button>`).join('')}
   </div>
+  ${shelf?`<div class="v-sales" aria-label="Build cottages" role="group">${offers.map(home=>`<button class="v-price" data-offer="${home.id}">${icon(HousePlus)}${home.id==='growerHome'?'Grower':'Baker'} · −${home.cost}</button>`).join('')}</div>`:''}
   <div class="v-guide">${icon(Hand)}<small id="v-help"></small></div>
   <div class="v-totals"><span><b>${n}</b> ${n===1?'verse':'verses'} learned</span><span><b>${days}</b> practice ${days===1?'day':'days'}</span></div>
   <div class="v-focus" aria-live="polite" hidden></div>
@@ -72,7 +89,8 @@ export function village(n,days,upgrades=[]){
   <details class="v-index"><summary>Landmarks <span>${done.length} of ${landmarks.length}</span>${icon(ChevronDown)}</summary>
    <ol>${landmarks.map(site=>`<li>${site.goal<=n?
    `<button data-find="${site.goal}" aria-label="Find ${site.name} on the map">${site.name}<span>${icon(MapPin)}Find</span></button>`:
-   `<div>${site.name}<span>${verses(site.goal)}</span></div>`}</li>`).join('')}</ol>
+   `<div>${site.name}<span>${verses(site.goal)}</span></div>`}${offers.filter(home=>home.goal===site.goal).map(home=>
+   `<button data-offer="${home.id}">${home.name}<span>${icon(HousePlus)}−${home.cost} fruit</span></button>`).join('')}</li>`).join('')}</ol>
   </details>
   <p class="v-note">${icon(Trees)}<span>${days>=100?'All groves earned!':'Rate a card on 100 different days to earn every grove. '+days+' of 100 days complete.'} The first two days plant one tree each. Later days add small groups, sometimes beyond your current view. Learn verses to reveal them.</span></p>
  </div></div>`
@@ -105,6 +123,22 @@ export function mountVillage(root,onHarvest,ready=0){
  const visits=landmarks.filter(site=>site.goal<=n&&site.artId!==12).reverse()
  let marker,showingTree=false
  const help=root.querySelector('#v-help')
+ const offers=cottages.filter(home=>svg.querySelector(`[data-preview="${home.id}"]`))
+ function homePrices(balance){
+  root.dataset.fruit=balance
+  for(const home of offers){
+   // The same reserve as the Upgrades shop keeps a new verse affordable.
+   const short=balance<home.cost+2
+   svg.querySelector(`[data-preview="${home.id}"]`).classList.toggle('v-saving',short)
+   for(const button of root.querySelectorAll(`[data-offer="${home.id}"]`)){
+    button.classList.toggle('v-saving',short)
+    button.title=homeLabel(home)+(short?' · Need '+(home.cost+2-balance)+' more':'')
+    button.setAttribute('aria-label',button.title)
+   }
+  }
+ }
+ homePrices(Number(root.dataset.fruit))
+ root.addEventListener('balancechange',e=>homePrices(e.detail))
  function harvestCue(amount){
   ready=amount
   const needsPractice=ready===-1
@@ -118,7 +152,7 @@ export function mountVillage(root,onHarvest,ready=0){
  }
  harvestCue(ready)
  root.addEventListener('harvestchange',e=>harvestCue(e.detail))
- // Project the two hints from valley coordinates. They keep their touch size
+ // Project the hints from valley coordinates. They keep their touch size
  // when zooming, and disappear when their destination leaves the viewport.
  function placeMarker(button,x,y){
   button.hidden=x<view.x||x>view.x+view.width||y<view.y||y>view.y+view.height
@@ -126,9 +160,25 @@ export function mountVillage(root,onHarvest,ready=0){
   button.style.setProperty('--px',(x-view.x)*100/view.width+'%')
   button.style.setProperty('--py',(y-view.y)*100/view.height+'%')
  }
+ const price=map.querySelector('.v-price')
+ function homePin(){
+  if(!price)return
+  // The grower's roof is clear at the first six village sizes.
+  placeMarker(price,1246,425)
+  if(price.hidden||view.width===maxWidth)return
+  // Panning may push markers against the same edge. The house remains
+  // tappable and can also be reached from the Landmarks list.
+  const a=price.getBoundingClientRect()
+  price.hidden=[pick,visit].some(button=>{
+   if(button.hidden)return false
+   const b=button.getBoundingClientRect()
+   return a.left<b.right+3&&a.right>b.left-3&&a.top<b.bottom+3&&a.bottom>b.top-3
+  })
+ }
  function pins(){
   if(!focus.hidden||showingTree){
    pick.hidden=visit.hidden=true
+   if(price)price.hidden=true
    return
   }
   const compact=view.width>850
@@ -142,12 +192,13 @@ export function mountVillage(root,onHarvest,ready=0){
    return pick.hidden||Math.abs(site.x-1110)/view.width>(compact?.2:.34)||
     Math.abs(site.y-128-628)/view.height>.32
   })
-  if(!marker){visit.hidden=true;return}
+  if(!marker){visit.hidden=true;return homePin()}
   visit.title='Visit '+marker.name
   visit.setAttribute('aria-label',visit.title)
   const below=view.height>1200 && (marker.y-128-view.y)/view.height<.23
   visit.classList.toggle('v-below',below)
   placeMarker(visit,marker.x,below?marker.y+32:marker.y-128)
+  homePin()
  }
  setMotion(root)
  // All inputs share the same boundary, including the initial reveal.
@@ -214,11 +265,17 @@ export function mountVillage(root,onHarvest,ready=0){
  function locate(site){
   unfocus()
   const home=improvements.find(item=>item.home&&item.goal===site.goal&&svg.querySelector(`[data-upgrade="${item.id}"]`))
-  const w=widthFor(home?530:390)
+  const offer=offers.find(item=>item.goal===site.goal)
+  const [message,action,label]=site.goal===3&&root.dataset.hasReview==='false'?
+   ['Pause at the well to practice another verse.','daily-review','Extra practice']:visitsByGoal[site.goal]||[]
+  const w=widthFor(home||offer?530:390)
   focus.hidden=false
   draw(site.x-w/2,site.y-80-heightFor(w)/2,w)
   svg.querySelector(`[data-site="${site.goal}"]`)?.classList.add('v-chosen')
-  focus.innerHTML=`<div><strong>${site.name}</strong><p>${site.description}${home?' Nearby · '+home.name:''}</p>${[12,35,60,75].includes(site.artId)?'<button class="v-harvest">Visit harvest</button>':''}</div><button aria-label="Close landmark details" data-dismiss>${icon(X)}</button>`
+  focus.innerHTML=`<div><strong>${site.name}</strong><p>${message||site.description}${home?' Nearby · '+home.name:''}</p>${action?`<button class="v-task" data-do="${action}">${label} ${icon(ArrowRight)}</button>`:''}
+  ${offer?`<button data-offer="${offer.id}">${icon(HousePlus)}${homeLabel(offer)}</button>`:''}
+  ${[12,35,60,75].includes(site.artId)?'<button class="v-harvest">Visit harvest</button>':''}</div><button aria-label="Close landmark details" data-dismiss>${icon(X)}</button>`
+  if(offer)homePrices(Number(root.dataset.fruit))
   const collect=focus.querySelector('.v-harvest')
   if(collect){
    collect.onclick=onHarvest
@@ -240,11 +297,15 @@ export function mountVillage(root,onHarvest,ready=0){
   map.focus({preventScroll:true})
   map.scrollIntoView({block:'center'})
  })
+ function showOffer(id){
+  root.dispatchEvent(new CustomEvent('homeoffer',{detail:id}))
+ }
  root.addEventListener('click',e=>{
   const b=e.target.closest('button')
   if(!b)return
   const {place,zoom:direction,find,motion,dismiss}=b.dataset
   cancelAnimationFrame(frame)
+  if(b.dataset.offer)return showOffer(b.dataset.offer)
   if(b===pick)onHarvest?.()
   if(b===visit&&marker)locate(marker)
   if(place!==undefined){
@@ -297,7 +358,7 @@ export function mountVillage(root,onHarvest,ready=0){
   map.setPointerCapture(e.pointerId)
   pointers.set(e.pointerId,e)
   const site=e.target.closest('[data-site]')?.dataset.site
-  tapped=pointers.size===1?(site||(e.target.closest('[data-vineyard]')?'harvest':null)):null
+  tapped=pointers.size===1?(e.target.closest('[data-preview]')?.dataset.preview||site||(e.target.closest('[data-vineyard]')?'harvest':null)):null
   start=gesture()
  })
  map.addEventListener('pointermove',e=>{
@@ -313,6 +374,7 @@ export function mountVillage(root,onHarvest,ready=0){
   if(!pointers.delete(e.pointerId))return
   if(pointers.size)start=gesture()
   else if(tapped==='harvest'&&e.type==='pointerup')onHarvest?.()
+  else if(tapped&&e.type==='pointerup'&&offers.some(home=>home.id===tapped))showOffer(tapped)
   else if(tapped&&e.type==='pointerup')locate(landmarks.find(site=>site.goal===Number(tapped)))
   tapped=null
  }

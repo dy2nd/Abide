@@ -1,0 +1,44 @@
+.title:has(.today-link){gap:4px}
+.today-link{display:flex;align-items:center;gap:8px;font:700 clamp(15px,4.3vw,20px) 'DM Sans Variable',sans-serif;letter-spacing:-.4px;min-height:44px;color:#364631;border-radius:24px;white-space:nowrap}
+.today-link:hover{background:#f0f5e9}
+.today-link span,.today-link b{display:grid;place-items:center;border-radius:50%}
+.today-link span{width:37px;height:37px;background:conic-gradient(#447148 var(--done),#dfe7d9 0)}
+.today-link b{width:31px;height:31px;background:#fcfaf6;font-size:12px}
+.today-link strong{display:flex;align-items:center;gap:3px;background:#f2eaf6;color:#69396c;border-radius:15px;font:700 14px 'DM Sans Variable';padding:5px 7px}
+.today-link .bunch{width:19px;height:21px}
+.today-panel .today-prize{padding:14px;background:#f4ecfa;display:flex;align-items:center;color:#602f62;gap:10px;border-radius:17px;margin:8px 0 16px}
+.today-prize .bunch{width:42px;height:46px}
+.today-panel small{display:block;font-size:14px;line-height:1.4;font-weight:450;margin-top:3px}
+.today-task{display:flex;width:100%;align-items:center;gap:11px;padding:15px 0;text-align:left;border-top:1px solid var(--line);font-size:16px;line-height:1.4}
+.today-task small{color:#6c5d50}
+.today-task span:first-child{flex:none;width:25px;height:25px;border:2px solid #8c9f80;border-radius:50%;display:grid;place-items:center}
+.today-task span:nth-child(2){flex:1}
+.today-task.done{opacity:1;color:#457048}
+.today-task.done span:first-child{background:#42754f;color:white;border-color:#42754f}
+.today-task.done svg{width:15px;stroke-width:3}
+.today-panel p{font-size:14px;margin-bottom:0}
+.today-reading,.home-offer{text-align:center}
+.today-reading blockquote{margin:12px 0;font:600 19px/1.55 Lora;color:#492d21}
+.today-reading h3{font:600 23px Lora;margin:6px auto}
+.today-reading .study-link,.today-reading .fruit-price{display:flex;gap:7px;min-height:44px;margin:9px auto;color:#853d24}
+.today-reading .primary,.home-offer .primary{display:flex;justify-content:center;width:100%;min-height:46px}
+.today-reading .fruit-price{color:#593664}
+.today-reading .bunch{width:21px;height:21px}
+.home-offer b{color:#663761}
+.home-offer .option{justify-content:center;min-height:44px}
+@media(max-width:380px){
+ .today-link{gap:4px;font-size:14px}
+ .today-link strong{font-size:12px;padding:4px}
+ .today-link .bunch{width:16px}
+ .today-link span{width:32px;height:32px}
+ .today-link b{width:26px;height:26px;font-size:11px}
+ .title:has(.today-link) .primary{padding:9px 10px}
+ .title:has(.today-link) .starter-total{font-size:12px}
+}
+@media(max-height:680px){
+ dialog:has(.today-panel){padding:15px}
+ .today-task{padding:11px 0;gap:9px;font-size:15px}
+ .today-panel .today-prize{padding:10px;margin-bottom:9px}
+ .today-panel small{font-size:13px}
+ .today-panel p{font-size:13px;margin:9px 0 0}
+}

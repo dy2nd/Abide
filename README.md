@@ -2,6 +2,12 @@
 
 Phone-first Bible memory cards. Open the site in a phone browser to practice, share, or save it to your home screen. The browser requires your confirmation to install.
 
+## Daily checklist
+
+Open the checklist from Practice or just keep practicing. Recall two passages without hints, get one Review right and mark the recommended reading as read. The last task you finish gives you 15 fruit automatically, once per local day. The reading is free. Adding it to your library is optional.
+
+The checklist suggests new passages first. Work on ones you already started if you prefer. With no Review cards, do an extra practice round. If all cards are in Review, practice those. A single available passage can be recalled twice.
+
 ## Publishing
 
 Push this directory to the main branch of a GitHub repository. Under Settings → Pages select GitHub Actions. Re-run the Pages workflow if necessary. Each push to main builds and publishes the site. The Actions deployment summary shows the address to share.

@@ -20,10 +20,53 @@ const yieldFor=(count,items)=>2+harvestGoals.filter(goal=>count>=goal).length+fa
 const legacyYield=(count,items)=>4+[12,35,75].filter(goal=>count>=goal).length+farmBonus(items)
 const sum=record=>Object.values(record).reduce((total,n)=>total+n,0)
 const spent=fruit=>sum(fruit.owned)+upgrades.reduce((n,item)=>n+(fruit.upgrades.includes(item.id)?item.cost:0),0)
-const amount=(fruit,count)=>starter+masteryFruit(count)+sum(fruit.harvests)+sum(fruit.reviews||{})+(fruit.overlap||0)-spent(fruit)
+const amount=(fruit,count)=>starter+masteryFruit(count)+sum(fruit.harvests)+sum(fruit.reviews||{})+dailyCredits(fruit)+(fruit.overlap||0)-spent(fruit)
 const validDay=date=>typeof date==='string'&&/^\d{4}-\d\d-\d\d$/.test(date)&&
  Number.isFinite(Date.parse(date))&&new Date(date).toISOString().slice(0,10)===date
 const record=value=>value&&typeof value==='object'&&!Array.isArray(value)
+
+// The checklist lives in the library, under the same day labels as harvests.
+// Derive rewards from completed days so merging a backup cannot pay twice.
+export const dailyBonus=15
+const blankDay=()=>({refs:[],review:false,read:false})
+const complete=entry=>entry.refs.length===2&&entry.review&&entry.read
+const dailyCredits=fruit=>dailyBonus*Object.values(fruit.daily||{}).filter(complete).length
+export function dailyStatus(state,today){
+ const entry=state.fruit.daily?.[today]||blankDay()
+ return {practice:entry.refs.length,review:entry.review,read:entry.read,bonus:complete(entry),
+  hasReview:state.cards.some(c=>c.n===3),refs:[...entry.refs]}
+}
+
+// Called on an explicit reading or an unhinted correct answer BEFORE rating
+// moves a card to Review. Each answer advances at most one checklist slot.
+export function recordDaily(state,today,kind,card){
+ if(!validDay(today))return 0
+ const entry=state.fruit.daily?.[today]||blankDay()
+ if(complete(entry))return 0
+ if(kind==='read')entry.read=true
+ else{
+  if(!card||!state.cards.includes(card))return 0
+  const extra=kind==='extra',repeat=kind==='repeat'
+  if(extra||repeat){
+   if((card.n===3)!==repeat)return 0
+  }else if(kind!==(card.n===3?'review':'practice'))return 0
+  const ref=canonicalReference(card.ref)
+  if(!ref)return 0
+  const practice=state.cards.filter(c=>c.n!==3)
+  if(extra&&practice.length!==state.cards.length||repeat&&practice.length)return 0
+  // A player with only reviews can still practice them. With just one
+  // available passage, two separate recalls of that passage are enough.
+  const pool=practice.length?practice:state.cards
+  const canPractice=entry.refs.length<2&&(!entry.refs.includes(ref)||pool.length===1)
+  if((kind==='review'||extra)&&!entry.review)entry.review=true
+  else if(canPractice&&(card.n!==3||!practice.length))entry.refs.push(ref)
+  else if(practice.length===state.cards.length&&!entry.review)entry.review=true
+  else return 0
+ }
+ state.fruit.daily??={}
+ state.fruit.daily[today]=entry
+ return complete(entry)?dailyBonus:0
+}
 
 const ownsDecor=(fruit,id)=>upgrades.some(item=>item.decor&&item.id===id)&&fruit.upgrades.includes(id)
 // A purchase starts visible. Count changes separately for each decoration
@@ -45,6 +88,17 @@ export function cleanFruit(raw={owned:{},harvests:{},upgrades:[]},cards=[],count
  if(!record(raw)||!record(raw.owned)||!record(raw.harvests)||!Array.isArray(raw.upgrades)||
     Object.keys(raw.owned).length>32000||Object.keys(raw.harvests).length>50000)invalid()
  const fruit={owned:{},harvests:{},upgrades:[...new Set(raw.upgrades)]}
+ if(raw.daily!==undefined){
+  if(!record(raw.daily)||Object.keys(raw.daily).length>50000)invalid()
+  fruit.daily={}
+  for(const [day,entry] of Object.entries(raw.daily)){
+   if(!validDay(day)||!record(entry))invalid()
+   const {refs,review,read}=entry
+   if(!Array.isArray(refs)||refs.length>2||typeof review!=='boolean'||typeof read!=='boolean')invalid()
+   for(const ref of refs)if(typeof ref!=='string'||ref.length>60||canonicalReference(ref)!==ref)invalid()
+   fruit.daily[day]={refs:[...refs],review,read}
+  }
+ }
  for(const id of fruit.upgrades){
   if(!upgrades.some(item=>item.id===id&&count>=item.goal))invalid()
  }
@@ -136,6 +190,19 @@ export function upgrade(state,id){
 export function mergeFruit(state,other){
  const a=state.fruit,b=other.fruit
  if(b.qualified&&(!a.qualified||b.qualified>a.qualified))a.qualified=b.qualified
+ if(b.daily){
+  a.daily??={}
+  for(const [day,otherDay] of Object.entries(b.daily)){
+   const entry=a.daily[day]??=blankDay()
+   entry.review||=otherDay.review
+   entry.read||=otherDay.read
+   // Keep a completed pair, including two recalls in a single-card deck.
+   // Two copies of the same partial attempt count as one.
+   if(entry.refs.length<2){
+    entry.refs=otherDay.refs.length===2?[...otherDay.refs]:[...new Set([...entry.refs,...otherDay.refs])]
+   }
+  }
+ }
  if(b.reviews)a.reviews??={}
  for(const key of ['owned','harvests','reviews']){
   for(const [id,value] of Object.entries(b[key]||{}))a[key][id]=Math.max(a[key][id]||0,value)

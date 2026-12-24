@@ -184,3 +184,10 @@ All 60 tests passed with Node 24. Tested phones at 320 and 390 pixels and a 768-
 
 - Verified the prior Pages release, download and starter notes. Reviewed 66 profiles, changed 26 writer paragraphs and clarified eight local scenes. The John notes distinguish tradition from what the books say. The Revelation note names John of Patmos without claiming he was the apostle. Scripture and saved data are unchanged.
 - Independent review covered all 1,002 distinct references. Clarified Mark and James and retested both. All 89 tests passed. Checked starter, Revelation, James and John panels at 320 and 390 pixels, signed Android code 14, bundled assets, sharing and installer bytes. Physical Android testing remains open. Next check the published notes and APK.
+
+## 3.3 · Daily checklist and village activities
+
+- Confirmed the previous Pages release and Android download. Added optional tasks with a once-daily 15 fruit reward. Kept the recommendation free to read, existing fruit reserve and original map expansion milestones.
+- Independent review found that choosing Practice first in a Review-only library advanced Review. Corrected the selection and tested both orders. Tested free reading, hinted answers, single-card libraries, simulated account isolation and partial progress merging. Both cottage sites and all three shortcuts were exercised. Map controls were checked across 26 stages at 320 pixels.
+- 97 tests passed. Signed Android code 15, checked the bundled app in Chromium and verified the original sharing link and installer bytes. Production guest test covered completion, reload, buying from the map and next-day review. Real Google sign-in, physical Android installation and widget behavior remain unverified for this release.
+- Production mobile regression and recall checks passed at five viewport sizes (320–768 px for the mobile suite). Next verify the Pages deployment, installer and new guest flow on the live site.

@@ -114,3 +114,19 @@
 @media(max-width:390px){#v-help{font-size:12px}.v-guide svg{display:none}}
 .v-visit.v-below{top:min(calc(100% - 2px),calc(var(--py) + 44px))}
 .v-visit.v-below::after{top:1px;bottom:auto;transform:translateX(-50%) rotate(225deg)}
+
+/* Unbuilt homes are previews. Their prices remain tappable when saving. */
+.valley [data-preview]{opacity:.72;cursor:pointer}
+.valley [data-preview].v-saving{filter:grayscale(1)}
+.v-price{--edge:35px;min-width:66px;padding:0 6px;gap:4px;font-size:13px;color:#2b6845;white-space:nowrap}
+.v-price::before{inset:5px 0}
+.v-price svg,.v-focus svg{width:17px;height:17px}
+.village button.v-saving,.v-index li button.v-saving span{color:#5e5b55}
+.v-price.v-saving::before,.v-price.v-saving::after{background:#f1f0ee}
+.v-focus .v-task,.v-focus [data-offer]{color:#63406a;background:#fffdf8;border-radius:12px;padding:6px 12px;margin:7px 6px 0 0;font-size:14px;gap:6px}
+.v-focus .v-task{background:#416245;color:white}
+.v-index [data-offer]{padding-left:10px;font-size:14px;color:var(--olive)}
+
+.v-sales{display:flex;justify-content:center;gap:6px;padding:6px 8px 0;background:#faf3e8}
+.v-sales .v-price{flex:1;max-width:185px;background:#fffef9;border-radius:13px;border:1px solid #d9d8bf;font-weight:700}
+.v-focus [data-offer]{font-size:13px;padding-inline:9px}

@@ -21,7 +21,8 @@ import {runWidgetRefresh} from './widget-refresh.js'
 import {android,updateWidget,clearWidget,widgetGeneration} from './android-widget.js'
 import './practice.css'
 import './discover.css'
-import {reviewOffer,creditReview,balance,price,harvest,harvestAmount,qualifyHarvest,needsPractice,purchase,upgrade,masteryFruit,mergeFruit,grant,upgrades,visibleUpgrades,toggleDecor} from './fruit.js'
+import './daily.css'
+import {dailyStatus,recordDaily,dailyBonus,reviewOffer,creditReview,balance,price,harvest,harvestAmount,qualifyHarvest,needsPractice,purchase,upgrade,masteryFruit,mergeFruit,grant,upgrades,visibleUpgrades,toggleDecor} from './fruit.js'
 import {harvestCountdown} from './harvest-clock.js'
 import {wallet,workshop,grapes,costLabel} from './harvest-ui.js'
 import {createIcons,Layers,House,UserRound,Download,Share2,Link,Compass,BookOpen,RotateCcw,Settings,Plus,ChevronLeft,ChevronRight,Shuffle,Bookmark,ArrowRightLeft,Check,X,Lightbulb,ArrowRight,RefreshCw,Sun,Mountain,Leaf,Waves,Flower2,Heart,Flame,Sprout,Shield,Trash2,ExternalLink} from 'lucide'
@@ -56,6 +57,7 @@ let state
 let page=0,id,back=false,filter=false,timer
 let seed=Date.now()>>>0,hints=0
 function resetAttempt(){
+ taskIntent=undefined
  back=false
  hints=0
  seed=(seed+1)>>>0
@@ -129,6 +131,8 @@ function refreshDay(){
  refreshWallet()
  document.querySelector('.queue-warning[open]:has([data-countdown])')?.close()
  if(modal.open&&modal.querySelector('[data-streak]'))showStreak()
+ if(modal.open&&modal.querySelector('.today-panel'))checklist()
+ if(modal.open&&modal.querySelector('.today-reading'))dailyReading()
 }
 function showStreak(){
  dialog(streak()+' day streak','<p data-streak>Rate a card to grow your streak. Your first 100 practice days earn trees across the valley. Your first missed day each week (Monday through Sunday) is an automatic rest day. It protects your streak without adding a practice day.</p><strong>'+(state.days.includes(day())?'You practiced today!':'Practice today to build your streak.')+'</strong>')
@@ -379,6 +383,7 @@ function pickButton(c,added,spent=0){
  return `<button class="fruit-price" data-do="pick:${c.id}" aria-label="${label}" title="${label}" ${added?'disabled':''}>${added?'Added':'Add'}${cost?' · −'+cost+grapes:' free'}</button>`
 }
 function refreshWallet(){
+ $('.village')?.dispatchEvent(new CustomEvent('balancechange',{detail:balance(state)}))
  $('.village')?.dispatchEvent(new CustomEvent('harvestchange',{detail:harvestStatus()}))
  for(const bar of document.querySelectorAll('.harvest-bar')){
   bar.outerHTML=fruitBar(bar.classList.contains('farm'),bar.classList.contains('shop'))
@@ -401,21 +406,106 @@ function passage(c,added=false){
 }
 let dailyCards=[],dailyHistory,memoryOnly=false
 function recs(keep){
- if(keep)return `<div class="recs">${dailyCards.map(c=>passage(c,state.cards.some(v=>refKey(v.ref)===normalize(c.ref)))).join('')}</div>`
+ if(!keep)recommendations(displayedDay)
+ return `<div class="recs">${dailyCards.map(c=>passage(c,state.cards.some(v=>refKey(v.ref)===normalize(c.ref)))).join('')}</div>`
+}
+function recommendations(today){
  const storageKey=recommendationKey(appPath,account?.id)
  let raw
  if(!memoryOnly){
   try{raw=localStorage.getItem(storageKey)}catch{memoryOnly=true}
   if(raw)try{dailyHistory=JSON.parse(raw)}catch{}
  }
- const result=recommend(catalog,state.cards,displayedDay,dailyHistory)
+ const result=recommend(catalog,state.cards,today,dailyHistory)
  dailyCards=result.picks
  dailyHistory=result.history
  const next=JSON.stringify(dailyHistory)
  if(!memoryOnly&&next!==raw){
   try{localStorage.setItem(storageKey,next)}catch{memoryOnly=true}
  }
- return `<div class="recs">${dailyCards.map(c=>passage(c)).join('')}</div>`
+ return dailyCards
+}
+// The checklist suggests a next card. Ordinary practice earns the same credit.
+let taskIntent
+function houseOffer(id){
+ const home=upgrades.find(item=>item.home&&item.id===id)
+ if(!home||page!==3||state.fruit.upgrades.includes(id)||state.mastered.length<home.goal)return
+ const total=balance(state),short=home.cost+2-total
+ dialog(home.name,`<div class="home-offer">
+ <p>Build a home for ${id==='growerHome'?'the grower by the hillside cottage':'the baker’s family beside the bakery'}. It stays on your map and widget.</p>
+ <b>${total} fruit available · Cost ${costLabel(home.cost)}</b>
+ <p>${short>0?'Earn '+short+' more fruit to build and keep 2 for a verse.':'You’ll have '+(total-home.cost)+' fruit left.'}</p>
+ ${short>0?btn('daily','Daily checklist','Daily checklist','primary'):btn('upgrade:'+id,'Build '+home.name+' for '+home.cost+' fruit','Build · '+costLabel(home.cost),'primary')}
+ ${btn('close','Back to map','Back to map','option')}</div>`)
+}
+function dailyButton(){
+ const {practice,review,read,bonus}=dailyStatus(state,displayedDay)
+ const count=Number(practice===2)+Number(review)+Number(read)
+ return `<button data-do="daily" class="today-link" aria-label="Daily checklist, ${count} of 3 tasks, ${dailyBonus} fruit${bonus?' earned':''}">
+ <span style="--done:${(count+(practice===1 ? 0.5 : 0))*100/3}%"><b>${bonus?icon('check'):count+'/3'}</b></span>Daily checklist
+ <strong>${bonus?'Earned':'+'+dailyBonus}${grapes}</strong></button>`
+}
+function checklist(){
+ const today=day(),d=dailyStatus(state,today)
+ const active=state.cards.filter(c=>c.n!==3)
+ const hasCards=state.cards.length>0
+ const review=earliestReview(state.cards)
+ const task=(action,text,detail,done)=>`<button class="today-task${done?' done':''}" data-do="daily-${action}" ${done?'disabled':''}>
+ <span>${done?icon('check'):''}</span><span>${text}<small>${detail}</small></span>${done?'':icon('chevron-right')}</button>`
+ const reviewOnly=!active.length&&hasCards
+ const practiceLabel=reviewOnly?'Practice from Review':active.length===1?'Practice twice':'Practice two verses'
+ const practiceDetail=!hasCards?'Choose a verse in Discover':active.some(c=>!stageOf(c))?'Start new or keep learning':(active.length||state.cards.length)===1?'Get two answers right':'Choose two different passages'
+ const reviewLabel=d.hasReview?'Review a verse':'One extra practice'
+ const reviewDetail=!hasCards?'Add a card to get started':review?(isDue(review,today)?'Start with a due verse':'An early review counts too'):'No reviews yet'
+ const reviewTask=task('review',reviewLabel,d.review?'Complete':reviewDetail,d.review)
+ dialog('Daily checklist',`<div class="today-panel">
+ <div class="today-prize">${grapes}<div><strong>${d.bonus?'Earned':'Finish for'} +${dailyBonus} fruit</strong>
+ <small>${d.bonus?'Added to your balance · '+balance(state)+' fruit':'Once a day · Any order'}</small></div></div>
+ ${reviewOnly?reviewTask:''}
+ ${task('practice',practiceLabel+' · '+d.practice+'/2',d.practice===2?'Complete':practiceDetail,d.practice===2)}
+ ${reviewOnly?'':reviewTask}
+ ${task('read','Read a recommendation',d.read?'Complete':'No purchase needed',d.read)}
+ <p>${d.bonus?'All done for today. Come back tomorrow for another bonus.':'Tap a task or play as usual. Answer without hints for recall credit.'}</p>
+ </div>`)
+}
+function startTask(review){
+ const d=dailyStatus(state,day())
+ const active=state.cards.filter(c=>c.n!==3)
+ if(!state.cards.length)return browse()
+ modal.close()
+ if(review&&d.hasReview)return act('page:1')
+ const pool=active.length?active:state.cards
+ const unseen=pool.filter(c=>!d.refs.includes(canonicalReference(c.ref)))
+ const target=review?pool.find(c=>stageOf(c)>0):unseen.find(c=>!stageOf(c))||unseen[0]
+ const card=target||pool[0]
+ act('open:'+card.id)
+ if(review||!active.length)taskIntent={card,kind:review?'extra':'repeat',today:day()}
+}
+function dailyReading(){
+ const today=day()
+ const {read}=dailyStatus(state,today)
+ const choices=recommendations(today)
+ const card=choices[0]||catalog[Math.floor(Date.parse(today)/86400000)%catalog.length]
+ const added=state.cards.some(c=>refKey(c.ref)===refKey(card.ref))
+ dialog('Today’s pick',`<div class="today-reading" data-day="${today}">
+ <small>${esc(card.topic)} · NIV</small><h3>${esc(card.ref)}</h3>
+ <blockquote>${esc(card.words)}</blockquote>
+ ${contextButton(card,'study')}
+ ${btn('daily-finish',read?'View checklist':'Mark as read',read?'View checklist':icon('check')+'Mark as read','primary')}
+ ${!added&&!starterLocked(state)?pickButton(card):''}
+ </div>`)
+}
+function finishReading(){
+ const reading=modal.querySelector('.today-reading')
+ if(!modal.open||!reading)return
+ const today=day()
+ if(reading.dataset.day!==today)return dailyReading()
+ if(!dailyStatus(state,today).read){
+  recordDaily(state,today,'read')
+  save()
+  render()
+ }
+ checklist()
 }
 function matches(pool,topic,query,book='',order='book'){
  const subset=pool.filter(c=>(!topic||c.topic===topic)&&(!book||bookOf(c)===book))
@@ -533,10 +623,11 @@ function render(keepDaily=false){
  const control=$('main :focus-visible')?.dataset.do
  displayedDay=day()
  renderHeader()
- $('main').innerHTML=`<div class="title"><h1>${['Daily practice','Review','My verses','My village'][page]}</h1>${starterLocked(state)?'<small class="starter-total">'+starterCount(state)+' of 3 learned</small>':btn('new','Add verse','Add verse','primary')}</div>`+
- (page===0?invitation():'')+(page===3?fruitBar(true)+village(state.mastered.length,state.days.length,visibleUpgrades(state.fruit)):page===2?library():study())+
+ $('main').innerHTML=`<div class="title"><h1>${page===0?dailyButton():page===3?'My village':tabs[page]}</h1>${starterLocked(state)?'<small class="starter-total">'+starterCount(state)+' of 3 learned</small>':btn('new','Add verse','Add verse','primary')}</div>`+
+ (page===0?invitation():'')+(page===3?fruitBar(true)+village(state.mastered.length,state.days.length,visibleUpgrades(state.fruit),balance(state),state.cards.some(c=>c.n===3)):page===2?library():study())+
  (page===0&&!starterLocked(state)&&(keepDaily||available().length)?`<div class="subtitle"><h2>Recommended for you</h2>${btn('more','View all','View all'+icon('arrow-right'))}</div>${fruitBar()}${recs(keepDaily)}`:'')+(page===0?quickActions():'')+`<footer>New International Version (NIV) · ${btn('copyright','Copyright information','Copyright information')}</footer>`
  if(page===3){
+  $('.village').addEventListener('homeoffer',event=>houseOffer(event.detail))
   mountVillage($('.village'),()=>{
    const status=harvestStatus()
    act(status<0?'earn':status?'collect':'farm')
@@ -641,7 +732,8 @@ function pick(k){
  const card=available().find(v=>v.id===k)
  if(!card)return
  const feed=modal.open
- const button=$(feed?`#results [data-do="pick:${k}"]`:`.recs [data-do="pick:${k}"]`)
+ const reading=feed&&modal.querySelector('.today-reading')
+ const button=$(reading?`.today-reading [data-do="pick:${k}"]`:feed?`#results [data-do="pick:${k}"]`:`.recs [data-do="pick:${k}"]`)
  if(!button||!afford(card.ref))return
  const cost=price(state,card.ref)
  confirmPractice(card.ref,()=>{
@@ -670,6 +762,10 @@ function act(action){
  const [a,num]=action.split(':'),k=Number(num),c=current(),list=queue(),v=state.cards.find(c=>c.id===k)
  const next=delta=>list[(list.indexOf(c)+delta+list.length)%list.length]?.id
  if(starterLocked(state)&&['custom','pick','remove','delete'].includes(a))return
+ if(a==='daily')return checklist()
+ if(a==='daily-practice'||a==='daily-review')return startTask(a==='daily-review')
+ if(a==='daily-read')return dailyReading()
+ if(a==='daily-finish')return finishReading()
  if(['farm','homes','decor'].includes(a))return dialog('Village upgrades',workshop(state,day(),countdown(),a))
  if(a==='earn'){
   if(!state.cards.length){
@@ -770,7 +866,9 @@ function act(action){
  case 'begin':case 'skip':
   if(!c||!begin(c,a==='skip'))return
   id=c.id
-  break
+  update()
+  showCard()
+  return
  case 'hint':
   if(!c||back||!stageOf(c))return
   hints++
@@ -791,6 +889,8 @@ function act(action){
  const today=day()
  const answer=hints&&a==='right'?'almost':a
  const dueBefore=isDue(c,today)
+ const task=taskIntent?.card===c&&taskIntent.today===today?taskIntent.kind:(page===1?'review':'practice')
+ const prize=answer==='right'?recordDaily(state,today,task,c):0
  const bonus=answer==='right'?creditReview(state,c,today):0
  if(!rate(c,answer,today))return
  finishedReview=page===1&&dueBefore
@@ -802,6 +902,7 @@ function act(action){
  const planted=!state.days.includes(today)
  if(planted)state.days.push(today)
  const rewards=[]
+ if(prize)rewards.push('Daily checklist +'+prize+' fruit')
  if(bonus)rewards.push('+'+bonus+' fruit')
  if(answer==='right'&&qualifyHarvest(state,today))rewards.push('Harvest ready in Village')
  const starting=starterLocked(state)
@@ -925,7 +1026,7 @@ function restore(){
  pending=cleanProgress(data)
  const refs=new Set(pending.cards.map(c=>refKey(c.ref)))
  const tomorrow=day(-1)
- if(Object.keys(pending.fruit.reviews||{}).some(k=>k.slice(0,10)>tomorrow)||pending.fruit.qualified>tomorrow||Object.keys(pending.fruit.harvests).some(date=>date>tomorrow)||refs.size!==pending.cards.length||pending.days.some(date=>date>tomorrow))throw Error()
+ if(Object.keys(pending.fruit.daily||{}).some(d=>d>tomorrow)||Object.keys(pending.fruit.reviews||{}).some(k=>k.slice(0,10)>tomorrow)||pending.fruit.qualified>tomorrow||Object.keys(pending.fruit.harvests).some(date=>date>tomorrow)||refs.size!==pending.cards.length||pending.days.some(date=>date>tomorrow))throw Error()
  pending.days=dayList([...state.days,...pending.days])
  pending.mastered=[...new Set([...state.mastered,...pending.mastered])]
  mergeFruit(pending,state)
