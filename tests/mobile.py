@@ -208,6 +208,33 @@ def check(browser, width, height, native=False):
         assert page.locator('[data-upgrade=growerHome]').count()==1
     assert len(progress()['mastered'])==3
     assert page.locator('[data-site]').count()==2
+    if native:
+        # Two starters are in Review. Only the two active cards count.
+        def active():
+            return sum(c['n'] < 3 for c in progress()['cards'])
+
+        assert active() == 2
+        tap('new')
+        pick = page.locator('.feed .fruit-price:enabled').first
+        for count in (3, 4, 5):
+            pick.tap()
+            assert active() == count
+            assert not page.locator('.queue-warning[open]').count()
+        before = progress()
+        pick.tap()
+        warning = page.locator('.queue-warning[open]')
+        assert 'learning 5 verses' in warning.inner_text()
+        assert 'Pip' in warning.inner_text()
+        assert not warning.locator('animateTransform').count()
+        assert warning.evaluate('e=>e.scrollWidth<=e.clientWidth')
+        warning.locator('.option').tap()
+        assert before == progress()
+        pick.tap()
+        warning.locator('.primary').tap()
+        assert active() == 6
+        pick.tap()
+        assert 'learning 6 verses' in warning.inner_text()
+        warning.locator('.option').tap()
     assert not errors, errors
     page.close()
     print('Mobile OK', width, height, 'mock Android' if native else 'web')

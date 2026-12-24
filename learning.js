@@ -143,3 +143,56 @@ export function nextPractice(list,card,needsHelp){
  else card.wait=needsHelp?1.5:list.length-1
  return first?.id
 }
+
+// Keep a fixed pair for the round. Finishing one must not immediately
+// refill its slot from a long backlog of overdue passages.
+export function readMix(mix){
+ if(!mix||typeof mix.day!=='string'||!/^\d{4}-\d\d-\d\d$/.test(mix.day)||
+    !Number.isSafeInteger(mix.size)||mix.size<1||mix.size>32000||
+    !Number.isSafeInteger(mix.turns)||mix.turns<0||mix.turns>mix.size||
+    !Array.isArray(mix.ids)||mix.ids.length>2||!mix.ids.every(Number.isSafeInteger))return {}
+ return {mix:{day:mix.day,size:mix.size,turns:mix.turns,ids:[...new Set(mix.ids)],
+  ...(Number.isSafeInteger(mix.resume)?{resume:mix.resume}:{})}}
+}
+export function practiceRound(state,today,later=false){
+ const active=state.cards.filter(c=>c.n!==3)
+ const slots=Math.min(2,active.length,7-active.length)
+ if(later||slots<=0)return {active,reviews:[]}
+ const due=state.cards.filter(c=>isDue(c,today))
+ const saved=state.mix?.day===today?state.mix:null
+ if(!saved&&!due.length)return {active,reviews:[]}
+ const mix=saved||{day:today,size:active.length,turns:0,
+  ids:due.sort((a,b)=>(a.due||'').localeCompare(b.due||'')).slice(0,slots).map(c=>c.id)}
+ const reviews=mix.ids.map(id=>due.find(c=>c.id===id)).filter(Boolean).slice(0,slots)
+ return {active,reviews,mix}
+}
+// Capture the round before rating because a review can become active
+// and a newly mastered card can leave Practice on the very same turn.
+export function advanceRound(state,round,card,needsHelp){
+ const {active,reviews,mix}=round
+ if(reviews.includes(card)){
+  const next=active.find(c=>c.id===mix.resume)||active.find(c=>c.id===state.last)||active[0]
+  delete mix.resume
+  if(mix.turns>=mix.size)delete state.mix
+  else state.mix=mix
+  return next.id
+ }
+ const next=nextPractice(active,card,needsHelp)??(card.n===3?undefined:card.id)
+ if(!mix||next===undefined){
+  delete state.mix
+  return next
+ }
+ state.mix=mix
+ delete mix.resume
+ mix.turns=Math.min(mix.turns+1,mix.size)
+ const pending=reviews.find(c=>{
+  const slot=mix.ids.indexOf(c.id)+1
+  return mix.turns>=Math.ceil(slot*mix.size/(mix.ids.length+1))
+ })
+ if(pending){
+  mix.resume=next
+  return pending.id
+ }
+ if(mix.turns>=mix.size)delete state.mix
+ return next
+}

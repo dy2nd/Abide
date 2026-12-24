@@ -228,3 +228,10 @@ All 60 tests passed with Node 24. Tested phones at 320 and 390 pixels and a 768-
 - Saved turn order survives reloads and the daily checklist resumes the next eligible challenge. Revealing a passage highlights only the remaining blanks. Older saves, direct testing, Review retries, due dates and fruit rules are preserved.
 - All 109 unit tests passed. The four-card Genesis 1:1 browser regression covers first reads, both directions, spacing after a miss, hints and tomorrow’s review. A service worker test confirmed continued guest practice through two offline reloads and reconnection. Independent Chromium review covered 19 scenarios including a simulated account on two clients, separate guests, a single active card and a 12-card queue.
 - Signed Android code 20 and checked the bundled app, canonical link, download bytes and production guest walkthrough. Physical phone behavior and live Google account sync remain unverified. Next verify GitHub Pages, published guest practice and the live installer.
+
+## 3.9 · Five active verses and mixed reviews
+
+- Verified the preceding release on Pages. Pip now recommends five active passages, excludes Review, and allows adding anyway. Existing queues stay intact.
+- Practice schedules up to two oldest due reviews per round. Five learning turns place reviews after turns two and four. Six active passages leave space for one, and seven or more stay learning-only. Later defers mixed reviews for this session today. The Review tab stays available.
+- Fixed a saved-position issue found in independent review. Verified Later and Review now both resume the correct next card across reloads. Mixed successes earn Review credit and preserve mastery. Almost and misses go back into Practice.
+- Passed 113 automated tests and 12 independent Chromium checks. Verified five mobile layouts, the warning and override, daily credit, reloads, future due dates, offline guest practice, signed Android code 21 and bundled sharing. Physical phones and live account sync remain unverified. Next check Pages, live practice and the installer.

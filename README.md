@@ -52,9 +52,13 @@ Share https://dy2nd.github.io/Abide/ on every platform. Visitors can practice im
 
 For a release affecting the app, increment the Android version code, follow android/README.md to set up signing, and run `npm run release:android` before `npm test` and `npm run build`. Include both files under release/ in the commit. The Pages build checks the source fingerprint and package checksum, then publishes the signed download at Abide.apk and its code at android-version.txt. Neither file enters the offline cache.
 
-## Learning and backup in 3.8
+## Learning and backup in 3.9
 
-Read the verse, open its context if you like and tap **Got it**. This puts the verse back in the queue. Reading alone earns no credit. With four fresh cards you read all four before the first returns. If only one card is in Practice, it returns immediately. You can also select a specific card at any time.
+Pip recommends five active passages. When you add a sixth you can keep practicing or add it anyway. Reviews are separate. With five active cards, the oldest due reviews appear after the second and fourth learning turns. One due review appears halfway through. Extra reviews stay in Review until a later round. Six active cards leave room for one review. With seven or more, use the Review tab. No existing passages are removed.
+
+Tap **Later** to set reviews aside for this session today. A mixed review has the same schedule, checklist credit and fruit as one in Review. Almost or a miss moves it into active Practice.
+
+Read the verse, open its context if you like and tap **Got it**. This puts the verse back in the queue. Reading alone earns no credit. With four fresh cards you read all four before the first returns. With only one active card and no due reviews, it returns immediately. You can also select a specific card at any time.
 
 On separate turns, fill the gaps, identify the book, chapter and verse from the words, then recite the words from the reference. Flip to check yourself. Underlines show the missing words. **I already know this** skips the gaps and starts with recitation, followed by identifying the reference.
 
@@ -64,7 +68,7 @@ Initial mastery still earns 10 fruit per newly learned verse number plus 5 every
 
 Review always presents the reference. Return after 1, 3, 7, 14, 30, 60 and then every 90 calendar days. Due successes award 2, 2, 3, 3, 4, 5 and 5 fruit per passage respectively. In Review, Almost returns the card to Practice for one recitation from the reference. This also applies to early reviews and assisted successes. A correct answer without hints puts it back in Review for the following day and restarts the intervals. An early correct answer without hints leaves the date alone. Missed it in Review or on the retry returns to phrase practice. Older Review cards without a schedule are due immediately. A practice reminder can be dismissed with Later.
 
-Update older installed apps before continuing on another device. Version 3.8 reads older saves. Older clients may lose the order of upcoming turns or repeat a test when saving.
+Update older installed apps before continuing on another device. Version 3.9 reads older saves. Older clients may lose the order of upcoming turns or repeat a test when saving.
 
 Discover supports partial references, common book abbreviations and remembered words. Read the [source notes](docs/Study-sources.md) for the study aids. A link preview uses a sample landscape and never includes user progress.
 

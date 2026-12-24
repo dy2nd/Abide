@@ -39,7 +39,7 @@ This is the standing scope. Check marks in PROGRESS.md record the evidence for e
 
 - [x] V1. Build an illustrated village with attainable rewards based on total distinct verse numbers memorized. Custom cards and recommended cards count equally. No book completion requirement. Preserve earned rewards through review misses and avoid double credit for overlapping passages.
 - [x] V2. Earn individual trees on the first two practice dates and groves through day 100. Add one automatic rest day per week without inflating practice totals. Use Monday through Sunday for the first version. Include an original companion with its name still open.
-- [x] V3. Recommend at most ten active Practice cards. Ask before adding when already at ten or more. Allow cancellation or adding anyway. Review cards are separate. Support swiping through selected cards without adding discovery cards to Practice.
+- [x] V3. Recommend five active Practice cards. Have Pip ask before adding when already at five or more. Allow cancellation or adding anyway. Mix in up to two due reviews per round without counting them toward the five. Preserve the separate Review tab, scheduling, fruit and Later. Support swiping through selected cards without adding discovery cards to Practice.
 - [x] V4. Verify mobile layout, backup, legacy progress and offline use. Do not change existing NIV, topic discovery or sharing behavior.
 
 ## Priorities after the village

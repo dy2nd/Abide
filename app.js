@@ -1,8 +1,9 @@
 import {visit} from './guide.js'
+import {guideLamb} from './village-life.js'
 import {reminderOption,reminders} from './reminders.js'
 import {searchFor} from './search.js'
 import {exercise} from './gaps.js'
-import {stageOf,begin,rate,nextPractice,practiceTarget,earliestReview,isDue,reviewStatus} from './learning.js'
+import {stageOf,begin,rate,practiceRound,advanceRound,practiceTarget,earliestReview,isDue,reviewStatus} from './learning.js'
 import {studyNote} from './context.js'
 import './context.css'
 import apkManifest from './android/AndroidManifest.xml?raw'
@@ -64,10 +65,20 @@ function resetAttempt(){
  seed=(seed+1)>>>0
 }
 const tabs=['Practice','Review','My verses','Village']
-const queue=()=>state.cards.filter(c=>(c.n===3)===(page===1))
+function round(){
+ const today=day()
+ let later=dismissedReview===today
+ try{later ||= sessionStorage.getItem(laterKey())===today}catch{}
+ return practiceRound(state,today,later)
+}
+function queue(){
+ if(page!==0)return state.cards.filter(c=>(c.n===3)===(page===1))
+ const {active,reviews}=round()
+ return active.concat(reviews)
+}
 function current(){
  const list=queue()
- return list.find(c=>c.id===id)||(page===1?earliestReview(list):list[0])
+ return list.find(c=>c.id===id)||(page===1?earliestReview(list):list.find(c=>c.id===state.mix?.resume)||list[0])
 }
 function available(){
  const refs=new Set(state.cards.map(v=>refKey(v.ref)))
@@ -127,6 +138,10 @@ let displayedDay
 function refreshDay(){
  if(!state||displayedDay===day())return
  if(page===1){id=undefined;finishedReview=false;resetAttempt()}
+ if(!page&&state.cards.some(c=>c.id===id&&c.n===3)){
+  id=state.mix?.resume
+  resetAttempt()
+ }
  render()
  refreshWallet()
  document.querySelector('.queue-warning[open]:has([data-countdown])')?.close()
@@ -574,7 +589,8 @@ function invitation(standalone=false){
  const first=earliestReview(due),bonus=reviewOffer(state,first,displayedDay)
  const label='Review now'+(bonus?' · +'+bonus+' fruit':'')
  if(standalone)return sessionCard(due.length===1?'One review ready':due.length+' reviews ready','Start with '+esc(first.ref)+'.','review-now',label,btn('later','Later','Later','option'))
- return `<section class="due-note"><div><strong>${due.length===1?esc(first.ref):due.length+' verses'}</strong> · Ready for review</div>
+ const count=round().reviews.length
+ return `<section class="due-note"><div><strong>${count?count+(count===1?' review':' reviews')+' mixed in':due.length+' due'}</strong></div>
  ${btn('review-now','Review now',label)}${btn('later','Later','Later')}</section>`
 }
 function pendingPractice(){
@@ -720,8 +736,14 @@ function overlay(cls,body){
 }
 function confirmPractice(reference,saveCard,cost){
  const active=state.cards.filter(c=>c.n<3).length
- if(active<10)return saveCard()
- const warning=overlay('queue-warning',`<h2>Grow your queue?</h2><p>You already have ${active} cards in Practice. We recommend 10 or fewer at a time. Add ${esc(reference)} anyway?</p><button class="primary">Add anyway · ${costLabel(cost)}</button><button class="option" autofocus>Cancel</button>`)
+ if(active<5)return saveCard()
+ const pip=guideLamb(!matchMedia('(prefers-reduced-motion: reduce)').matches)
+ const warning=overlay('queue-warning',`<h2 style="display:flex;align-items:center;gap:12px">
+ <svg aria-hidden="true" viewBox="-54 -79 108 90" style="width:72px;height:60px">${pip}</svg>Pip’s tip</h2>
+ <p id="practice-limit">You’re learning ${active} verses. Focusing on five at a time can help them stick. Reviews are extra.</p>
+ <p>Add <strong>${esc(reference)}</strong> anyway?</p>
+ <button class="primary">Add anyway · ${costLabel(cost)}</button><button class="option" autofocus>Keep practicing</button>`)
+ warning.setAttribute('aria-describedby','practice-limit')
  warning.querySelector('.primary').onclick=()=>{
   warning.close()
   saveCard()
@@ -893,7 +915,7 @@ function act(action){
  if(a==='settings')return dialog('Settings',`${accountSettings()}
  ${btn('guide','Replay Pip’s tips','Replay Pip’s tips'+icon('rotate-ccw'),'option')}
  <details class="quick-guide"><summary>How to use Abide</summary>
- <h3>Practice &amp; Review</h3><p>Read a verse and tap Got it. It comes back after other verses in your queue. Fill the gaps, then on later turns name the reference and recite the words from memory. A miss brings back clues. Almost or a hint lets you try the same challenge again.</p>
+ <h3>Practice &amp; Review</h3><p>Aim for five verses at a time. Up to two due reviews join each round. Tap Later to practice without reviews. Read a verse and tap Got it. It comes back after other verses in your queue. Fill the gaps, then on later turns name the reference and recite the words from memory. A miss brings back clues. Almost or a hint lets you try the same challenge again.</p>
  <p>Reviews start the next day and earn 2–5 fruit. Almost in Review sends the verse to Practice for one recitation without hints. Missed it brings back clues. Your village keeps its rewards.</p>
  <h3>Discover &amp; My verses</h3><p>Once you’ve learned your first three verses, tap Add to spend 2 fruit on a new passage. Reading and adding a passage again are free. Tap the bookmark on a card, then find it under My verses → Bookmarked.</p>
  <h3>Village</h3><p>Earn +10 fruit per new verse and +5 extra every fifth verse. One correct Practice or Review answer unlocks today’s harvest. Tap the vines to collect it. Visit Upgrades to improve your farm or build homes. Tap a building or find it in Landmarks. Memorizing opens the whole valley by 250 verses. Practicing on different days grows trees. Tap the flame to check your streak and rest day.</p>
@@ -905,7 +927,12 @@ function act(action){
  case 'later':
  dismissedReview=day()
  try{sessionStorage.setItem(laterKey(),dismissedReview)}catch{}
- render();return
+ if(c?.n===3&&!page){
+  id=state.mix?.resume
+  resetAttempt()
+  update()
+ }else render()
+ return
  case 'review-now':return act('page:1')
  case 'early':finishedReview=false;render();return
  case 'begin':case 'skip':{
@@ -913,13 +940,13 @@ function act(action){
   // Reading is a turn, never a scored recall. Carry an explicitly chosen
   // extra round through a run of first reads until there's a quiz.
   const extra=taskIntent?.card===c&&taskIntent.kind==='extra'&&taskIntent.today===day()
-  id=a==='skip'?c.id:nextPractice(list,c,false)??c.id
+  id=a==='skip'?c.id:advanceRound(state,round(),c,false)??c.id
   resetAttempt()
   if(extra)taskIntent={card:current(),kind:'extra',today:day()}
   update()
   clearTimeout(timer)
   $('aside').replaceChildren()
-  if(a==='begin'&&list.length>1&&list.every(v=>v===c||!stageOf(v)))toast(c.ref+' will come back with clues.')
+  if(a==='begin'&&list.some(v=>v!==c&&!stageOf(v))&&list.every(v=>v.n===3||v===c||!stageOf(v)))toast(c.ref+' will come back with clues.')
   showCard(true)
   return
  }
@@ -942,8 +969,9 @@ function act(action){
  if(!back||!c)return
  const today=day()
  const answer=hints&&a==='right'?'almost':a
+ const review=c.n===3,rotation=page===0?round():null
  const dueBefore=isDue(c,today),retrying=stageOf(c)===6
- const task=taskIntent?.card===c&&taskIntent.today===today?taskIntent.kind:(page===1?'review':'practice')
+ const task=taskIntent?.card===c&&taskIntent.today===today?taskIntent.kind:(review?'review':'practice')
  const prize=answer==='right'?recordDaily(state,today,task,c):0
  const bonus=answer==='right'?creditReview(state,c,today):0
  if(!rate(c,answer,today))return
@@ -952,7 +980,7 @@ function act(action){
   const due=earliestReview(list)
   id=due&&isDue(due,today)?due.id:next(1)
   if(c.n!==3)state.last=c.id
- }else id=nextPractice(list,c,answer!=='right')
+ }else id=advanceRound(state,rotation,c,answer!=='right')
  const planted=!state.days.includes(today)
  if(planted)state.days.push(today)
  const rewards=[]
@@ -960,7 +988,7 @@ function act(action){
  if(bonus)rewards.push('+'+bonus+' fruit')
  if(answer==='right'&&qualifyHarvest(state,today))rewards.push('Harvest ready in Village')
  const starting=starterLocked(state)
- if(!page&&c.n===3){
+ if(!review&&c.n===3){
   const mastered=new Set(state.mastered)
   const earned=addMastery(mastered,c.ref)
   if(earned){
@@ -979,9 +1007,9 @@ function act(action){
   if(state.days.length===100)rewards.push('All groves earned!')
   rewards.push(days%7===0||[3,10,30,100,365].includes(days)?days+' day streak!':'Practice day '+state.days.length)
  }
- const result=answer==='miss'?(page?'Back in Practice':stageOf(c)===1?'More clues next time':'Clues next time'):
-  answer==='almost'?(page?'Back in Practice · Recite once without hints':hints?'Try again without hints':'Almost · Keep practicing'):
-  page?(dueBefore?'Reviewed · Next '+new Date(c.due).toLocaleDateString('en',{month:'short',day:'numeric',timeZone:'UTC'}):'Early practice complete'):
+ const result=answer==='miss'?(review?'Back in Practice':stageOf(c)===1?'More clues next time':'Clues next time'):
+  answer==='almost'?(review?'Back in Practice · Recite once without hints':hints?'Try again without hints':'Almost · Keep practicing'):
+  review?(dueBefore?'Reviewed · Next '+new Date(c.due).toLocaleDateString('en',{month:'short',day:'numeric',timeZone:'UTC'}):'Early practice complete'):
   retrying?'Back in Review · Due tomorrow':c.n===3?'Memorized · Review tomorrow':stageOf(c)===4?'Correct · Name it next time':'Correct · Recite it next time'
  if(rewards.length)celebrate(result,rewards)
  else toast(result)
@@ -989,12 +1017,14 @@ function act(action){
  case 'pick':return pick(k)
  case 'remove':if(!v||starterLocked(state))return;state.cards=state.cards.filter(c=>c!==v);modal.close();break
  case 'stars':case 'all':filter=a==='stars';render();return
- case 'shuffle':
+ case 'shuffle':{
+ const list=state.cards.filter(v=>(v.n===3)===(page===1))
  if(list.length<2)return toast('Add another verse to shuffle')
  for(let i=list.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[list[i],list[j]]=[list[j],list[i]]}
  if(list[0]===c)list.push(list.shift())
  for(const card of list)delete card.wait
  id=list[0].id;state.cards=[...list,...state.cards.filter(c=>!list.includes(c))];toast('Queue shuffled');break
+ }
 
  }
  resetAttempt();update(['right','almost','miss'].includes(a))

@@ -21,7 +21,7 @@ Work in order. An open item can contain implemented pieces awaiting verification
 ## 4 · Memorization
 - [x] Prioritize due reviews with increasing intervals. Keep voluntary early review and demotion on a miss.
 - [x] Prioritize missed cards without starving others. Balance recall directions, completion feedback, queue transitions and empty states.
-- [x] Verify custom rewards, guided learning and independent recall in both directions, long passages, streak and mastery milestones, optional ten-card limit and personal recommendations.
+- [x] Verify custom rewards, guided learning and independent recall in both directions, long passages, streak and mastery milestones, optional five-card reminder and mixed due reviews and personal recommendations.
 
 ## 5 · Scripture and discovery
 - [x] Recheck 1,000 explanations, attribution, historical support, reading links and topic fit across all 52 topics. Correct findings and flag uncertainties.

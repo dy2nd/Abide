@@ -1,5 +1,5 @@
 import {starters} from "./starters.js"
-import {readSchedule,readStage} from './learning.js'
+import {readSchedule,readStage,readMix} from './learning.js'
 import {omitted} from './counts.js'
 import {canonicalReference,normalize} from './references.js'
 import {cleanFruit,mergeFruit} from './fruit.js'
@@ -80,7 +80,7 @@ export function cleanProgress(data){
  }
  for(const card of cards)if(card.n===3)addMastery(mastered,card.ref)
  if(data.starter===true&&starters.some(({ref})=>!mastered.has(ref)&&!cards.some(c=>canonicalReference(c.ref)===ref)))throw Error("Incomplete starter library")
- return {cards,...(data.starter===true?{starter:true}:{}),fruit:cleanFruit(data.fruit,cards,mastered.size),mastered:[...mastered],days:dayList(data.days),reverse:data.reverse,alternate:data.alternate!==false,romansAdded:true,last:ids.has(data.last)?data.last:undefined}
+ return {cards,...readMix(data.mix),...(data.starter===true?{starter:true}:{}),fruit:cleanFruit(data.fruit,cards,mastered.size),mastered:[...mastered],days:dayList(data.days),reverse:data.reverse,alternate:data.alternate!==false,romansAdded:true,last:ids.has(data.last)?data.last:undefined}
 }
 
 // Conservative restore. Keep the current queue, scores and settings when

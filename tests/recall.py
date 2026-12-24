@@ -160,6 +160,35 @@ with sync_playwright() as pw:
     tap("right")
     assert state()["cards"][0]["stage"] == 1
     print("Four-card spacing, saved turns, both directions and adaptive clues passed")
+    # Practice mixes only the two oldest due reviews into a five-card round.
+    all_refs = refs + [r for r in words if r not in refs and "–" not in r and "-" not in r][:5]
+    cards = [dict(id=i+6001, ref=r, words=words[r], n=0) for i, r in enumerate(all_refs)]
+    for card, day in zip(cards[5:], [6, 2, 5, 10]):
+        card.update(n=3, due=f"2026-07-{day:02d}", level=0)
+    page.evaluate("s=>localStorage.setItem('abide-pages-v1:/Abide/', JSON.stringify(s))",
+                  dict(cards=cards, days=[], reverse=False))
+    page.reload()
+    assert "2 reviews mixed in" in page.inner_text(".due-note")
+    assert page.locator(".queue .rows button").count() == 7
+    for index in [0, 1, 6, 2, 3, 7]:
+        assert page.inner_text("#card-prompt h2") == all_refs[index]
+        if index < 5:
+            tap("begin")
+        elif index == 6:
+            page.reload()
+            assert page.inner_text("#card-prompt h2") == all_refs[index]
+            grade("right")
+            assert state()["cards"][index]["due"] == "2026-07-10"
+            assert state()["fruit"]["daily"]["2026-07-07"]["review"]
+            assert sum(state()["fruit"]["reviews"].values()) == 2
+            assert len(state()["mastered"]) == 4
+        else:
+            tap("later")
+            page.reload()
+            assert page.inner_text("#card-prompt h2") == all_refs[4]
+            assert page.locator(".queue .rows button").count() == 5
+            assert state()["cards"][index]["due"] == "2026-07-05"
+    print("Two mixed reviews, daily credit, reward and Later resume passed")
     assert not errors, errors
     browser.close()
     print("Independent recall, hints, delayed review, recovery and fruit passed")
