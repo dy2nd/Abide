@@ -1,3 +1,4 @@
+import {visit} from './guide.js'
 import {reminderOption,reminders} from './reminders.js'
 import {searchFor} from './search.js'
 import {exercise} from './gaps.js'
@@ -268,6 +269,7 @@ async function start(){
   try{openVillage=android.openVillageOnStart?.()}catch{console.warn('Widget launch unavailable')}
   if(openVillage)window.openAbideVillage()
  }
+ if(!modal.open&&page===0)guide('practice')
  if(!account)checkGoogle()
  client?.auth.onAuthStateChange((event,session)=>{
   if(event==='INITIAL_SESSION')return
@@ -794,15 +796,19 @@ function update(rated=false,importDays=false){
  if(!page)state.last=current()?.id
  save(rated,importDays);render()
 }
+function guide(area,reset=false){
+ visit(area,account?.id,{reset,locked:starterLocked(state)})
+}
 function act(action){
  const [a,num]=action.split(':'),k=Number(num),c=current(),list=queue(),v=state.cards.find(c=>c.id===k)
  const next=delta=>list[(list.indexOf(c)+delta+list.length)%list.length]?.id
  if(starterLocked(state)&&['custom','pick','remove','delete'].includes(a))return
- if(a==='daily')return checklist()
+ if(a==='guide'){modal.close();return guide('practice',true)}
+ if(a==='daily'){checklist();return guide('daily')}
  if(a==='daily-practice'||a==='daily-review')return startTask(a==='daily-review')
  if(a==='daily-read')return dailyReading()
  if(a==='daily-finish')return finishReading()
- if(['farm','homes','decor'].includes(a))return dialog('Village upgrades',workshop(state,day(),countdown(),a))
+ if(['farm','homes','decor'].includes(a)){dialog('Village upgrades',workshop(state,day(),countdown(),a));return guide('farm')}
  if(a==='earn'){
   if(!state.cards.length){
    if(!modal.open||!$('#results .find input'))browse()
@@ -868,7 +874,7 @@ function act(action){
  }
  if(a==='share')return shareApp()
  if(a==='link')return copyLink()
- if(a==='more'||a==='new')return browse()
+ if(a==='more'||a==='new'){browse();return guide('discover')}
  if(a==='transfer')return transfer()
  if(a==='copy')return copyProgress()
  if(a==='restore')return restore()
@@ -884,6 +890,7 @@ function act(action){
  }
  if(a==='reminders'&&android?.reminderTime)return reminders(dialog)
  if(a==='settings')return dialog('Settings',`${accountSettings()}
+ ${btn('guide','Replay Pip’s tips','Replay Pip’s tips'+icon('rotate-ccw'),'option')}
  <details class="quick-guide"><summary>How to use Abide</summary>
  <h3>Practice &amp; Review</h3><p>Read first or skip to reciting. Fill the gaps, recite, then identify the reference. Got it advances one step. Almost or a hint lets you retry. A miss takes you back one step. Scheduled reviews start tomorrow and earn 2–5 fruit. In Review, Almost sends the verse to Practice for one unaided recitation. Missed it brings back phrase practice. Your village keeps its rewards.</p>
  <h3>Discover &amp; My verses</h3><p>Once you’ve learned your first three verses, tap Add to spend 2 fruit on a new passage. Reading and adding a passage again are free. Tap the bookmark on a card, then find it under My verses → Bookmarked.</p>
@@ -909,7 +916,7 @@ function act(action){
   if(!c||back||!stageOf(c))return
   hints++
   render();showCard();return
- case 'page':finishedReview=false;clearTimeout(timer);$('aside').textContent='';window.scrollTo(0,0);page=k;id=k===0?state.last:undefined;filter=false;resetAttempt();render();return
+ case 'page':finishedReview=false;clearTimeout(timer);$('aside').textContent='';window.scrollTo(0,0);page=k;id=k===0?state.last:undefined;filter=false;resetAttempt();render();guide(['practice','review','library','village'][k]);return
  case 'prev':case 'next':
  id=next(a==='prev'?-1:1);break
  case 'open':page=v.n===3?1:0;window.scrollTo(0,0)

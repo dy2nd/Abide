@@ -268,7 +268,21 @@ function butterfly(animated){
     line(coal,'M0 -3V4',2.1)+line(coal,'M0 -2L-2 -7M0 -2L2 -6',.85)+'</g>')
 }
 
-function lamb(animated) {
+// The tutorial borrows the map portrait in local coordinates. Pose the
+// joints separately so the feet stay planted and the bell follows the nod.
+export function guideLamb(animated=true){
+  return '<g stroke-linecap="round" stroke-linejoin="round">'+lamb(animated,true)+'</g>'
+}
+
+function lamb(animated,guide=false) {
+  const pose=(pivot,frames,art,loop=false)=>{
+    if(!animated)return art
+    const duration=frames.at(-1)[0]
+    const values=frames.map(([,angle])=>angle+' '+pivot).join(';')
+    const times=frames.map(([t])=>t/duration).join(';')
+    const ease=frames.slice(1).map(()=>'.36 0 .36 1').join(';')
+    return `<g><animateTransform attributeName="transform" type="rotate" values="${values}" keyTimes="${times}" calcMode="spline" keySplines="${ease}" dur="${duration}s" repeatCount="${loop?'indefinite':'1'}"/>${art}</g>`
+  }
   const wool='#fff4ce', outline='#865036'
   const hoof=(x,y,far)=>group(`translate(${x} ${y})`,
     shape(far?'#a15f3e':'#e4a36a','M-3-19Q-5-13-3-3L4-2L5-19Z',outline)+
@@ -281,15 +295,26 @@ function lamb(animated) {
   const curl=(x,y,s)=>group(`translate(${x} ${y}) scale(${s})`,
     line('#e8bb85','M-4 1Q-6-5 1-5C8-5 6 4 1 3Q-2 3-1 0',1.5)+
     line('#fffef2','M-3-1Q-2-5 2-3',1.75))
+  const bell=
+    shape('#fbab32','M-24-22L-22-24Q-23-31-18-31Q-13-31-14-25L-12-23Q-15-20-24-22Z','#934923',1.25)+
+    line('#ffec8f','M-20-26Q-20-29-18-29M-21-23L-15-24',1.6)+
+    oval('#743728',-18,-21,1.85,1.5)
+  const ears=
+    shape('#d78f59','M-29-55Q-50-54-45-43Q-41-37-30-46ZM-9-52Q9-64 10-52Q9-44 0-44L-8-45Z',outline,1.45)+
+    wash('#ffbc98','M-32-52Q-45-51-42-44Q-40-42-32-49M-6-48Q9-58 7-51Q3-46-6-47')+
+    line('#ad5946','M-34-49L-39-46M1-49L5-51',1.25)
+  const leftEar=shape('#d78f59','M-29-55Q-50-54-45-43Q-41-37-30-46Z',outline,1.45)+
+    wash('#ffbc98','M-32-52Q-45-51-42-44Q-40-42-32-49')+
+    line('#ad5946','M-34-49L-39-46',1.25)
+  const rightEar=shape('#d78f59','M-9-52Q9-64 10-52Q9-44 0-44L-8-45Z',outline,1.45)+
+    wash('#ffbc98','M-6-48Q9-58 7-51Q3-46-6-47')+
+    line('#ad5946','M1-49L5-51',1.25)
   const face=
     shape('#dc532e','M-32-38Q-13-36-5-46L0-37Q-12-22-31-29Z','#8c3422',1.5)+
     line('#ffa055','M-29-31Q-15-30-3-38',1.6)+
-    shape('#fbab32','M-24-22L-22-24Q-23-31-18-31Q-13-31-14-25L-12-23Q-15-20-24-22Z','#934923',1.25)+
-    line('#ffec8f','M-20-26Q-20-29-18-29M-21-23L-15-24',1.6)+
-    oval('#743728',-18,-21,1.85,1.5)+
-    shape('#d78f59','M-29-55Q-50-54-45-43Q-41-37-30-46ZM-9-52Q9-64 10-52Q9-44 0-44L-8-45Z',outline,1.45)+
-    wash('#ffbc98','M-32-52Q-45-51-42-44Q-40-42-32-49M-6-48Q9-58 7-51Q3-46-6-47')+
-    line('#ad5946','M-34-49L-39-46M1-49L5-51',1.25)+
+    (guide?pose('-19 -30',[[0,0],[.35,0],[.57,16],[.78,-13],[1.01,5],[1.28,-8],[1.51,5],[1.73,-2],[1.94,0]],bell):bell)+
+    (guide?pose('-31 -51',[[0,0],[.47,0],[.61,22],[.78,-6],[.93,0],[5.8,0]],leftEar,true)+
+      pose('-6 -49',[[0,0],[.53,0],[.66,-17],[.82,7],[.98,0],[3.79,0],[3.9,-12],[4.12,0],[5.8,0]],rightEar,true):ears)+
     shape('#e6a36c','M-36-48Q-35-64-17-58Q-1-56-5-42Q-6-29-22-30Q-38-30-36-48Z',outline,1.65)+
     wash('#f9c48b','M-34-46Q-31-58-15-54Q-5-51-9-42Q-10-32-24-31Q-35-32-34-46Z')+
     oval('#ffe6bf',-23,-37.8,10.3,6.7)+
@@ -303,14 +328,20 @@ function lamb(animated) {
     wash('#eec78e','M-37-55Q-32-51-27-55Q-24-51-18-54Q-13-50-8-54Q-2-52 0-56Q0-50-8-52Q-12-48-17-52Q-21-48-26-52Q-34-48-37-55')+
     line('#fffef4','M-35-57Q-35-60-30-60Q-29-67-21-65M-16-66Q-12-68-9-63',2.5)+
     curl(-22,-59,.72)+curl(-8,-57,.54)
-  return group('translate(1160 855)',
+  const ground=
     '<ellipse fill="#886034" opacity=".32" cx="2" rx="38" ry="6.5"/>'+
     wash('#6b7736','M-29 1Q-33-7-44-7Q-35-9-26-4L-31-14Q-23-9-24-4Q-19-9-18-10L-22 1Z')+
-    line('#799036','M-32 0L-39-8',1.6)+flower(-39,-9,3.6,'#ffffdc')+
-    hoof(-7,-3,true)+hoof(26,-3,true)+hoof(-16,0,false)+hoof(17,1,false)+
-    swing(animated,4.2,'0 30 -39;5 30 -39;-10 30 -39;4 30 -39;0 30 -39',
+    line('#799036','M-32 0L-39-8',1.6)+flower(-39,-9,3.6,'#ffffdc')
+  const tail=
       shape(wool,'M27-36Q30-54 38-49Q45-49 42-42Q43-36 34-34Z',outline,1.4)+
-      line('#fffef5','M34-45Q37-49 39-45',2.3))+
+      line('#fffef5','M34-45Q37-49 39-45',2.3)
+  const foreleg=hoof(-16,0,false)
+  const portrait=
+    hoof(-7,-3,true)+hoof(26,-3,true)+
+    (guide?pose('-14 -20',[[0,0],[.39,0],[.67,72],[.84,51],[1.04,76],[1.2,67],[1.46,0]],foreleg):foreleg)+
+    hoof(17,1,false)+
+    (guide?pose('30 -39',[[0,0],[.32,0],[.47,-15],[.63,19],[.83,-12],[1.05,14],[1.29,-6],[1.56,0],[5.8,0]],tail,true):
+      swing(animated,4.2,'0 30 -39;5 30 -39;-10 30 -39;4 30 -39;0 30 -39',tail))+
     shape(wool,'M-21-30Q-29-44-13-48Q-9-58 1-55Q8-63 17-55Q29-57 30-47Q41-43 35-33Q41-22 29-19Q27-9 16-13Q9-7 1-13Q-11-8-14-19Q-24-19-21-30Z',outline,1.65)+
     wash('#e5b378','M-20-32Q-12-26-6-30Q-2-19 9-23Q20-17 24-26Q34-25 35-33Q40-22 28-20Q25-10 16-14Q8-8 1-14Q-9-9-13-20Q-23-19-20-32Z')+
     wash('#f9d49c','M-8-28Q3-25 9-28Q19-23 23-28Q34-28 35-36Q36-25 25-24Q21-17 13-19Q6-15 1-20Q-6-19-8-28Z')+
@@ -319,7 +350,9 @@ function lamb(animated) {
     shape('#be3927','M-18-31L-3-41Q6-29 15-25L9-23L8-17L-10-26Z','#893124',1.25)+
     wash('#ec6030','M-8-32L-3-39L11-26L7-24Z')+
     line('#ffc359','M3-22L6-28M0-24L3-30',1.65)+
-    swing(animated,8.1,'0 10 -23;0 10 -23;-14 10 -23;-45 10 -23;-42 10 -23;-45 10 -23;-43 10 -23;-7 10 -23;0 10 -23',face)+butterfly(animated))
+    (guide?pose('-15 -34',[[0,0],[.31,0],[.46,-6],[.75,9],[1.1,8],[1.43,-2],[1.73,0],[3.24,0],[3.66,-4],[4.23,0],[5.8,0]],face,true):
+      swing(animated,8.1,'0 10 -23;0 10 -23;-14 10 -23;-45 10 -23;-42 10 -23;-45 10 -23;-43 10 -23;-7 10 -23;0 10 -23',face))
+  return guide?portrait:group('translate(1160 855)',ground+portrait+butterfly(animated))
 }
 
 function flock(animated) {

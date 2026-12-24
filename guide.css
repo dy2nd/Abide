@@ -1,0 +1,51 @@
+dialog.guide{background:transparent;border:none;padding:0;max-height:94dvh;width:min(360px,92vw);overflow:auto;color:#432d22;box-shadow:none;border-radius:26px;cursor:pointer;overscroll-behavior:contain;scrollbar-width:none}
+.guide::backdrop{background:#26190880;backdrop-filter:blur(3px)}
+.pip-card{background:#fffdf6;overflow:hidden;border-radius:25px;text-align:center}
+.pip-scene{display:block;width:100%;height:auto}
+.pip-text{padding:0 23px 10px}
+.pip-text h2{font-size:clamp(23px,6.9vw,28px);letter-spacing:-.8px;outline:none}
+.pip-text p{margin:10px auto 19px;color:#584a3c;font-size:16px;line-height:1.5;text-wrap:pretty}
+.pip-text button{min-height:44px;font-weight:650}
+.pip-text [data-guide=next]{width:100%;min-height:48px;padding:9px 10px;border-radius:15px;color:#fff;background:#365f40;box-shadow:0 3px 0 #213e28}
+.pip-text [data-guide=next]:active{transform:translateY(2px);box-shadow:none}
+.pip-text [data-guide=skip]{font-size:14px;color:#705e50;margin-top:5px;padding:0 14px}
+.pip-text button:focus-visible{outline:3px solid #ce682d;outline-offset:3px}
+.pip-fly{transform:translate(89px,84px)}
+.pip-shadow{transform-origin:186px 148px}
+@media(prefers-reduced-motion:no-preference){
+ .guide[open]{animation:pip-arrive .43s cubic-bezier(.2,.84,.29,1.15) both}
+ .guide[open]::backdrop{animation:pip-dim .24s ease-out both}
+ .guide .pip-hop{animation:pip-leap .72s .06s both}
+ .guide .pip-shadow{animation:pip-ground .72s .06s both}
+ .guide .pip-fly{animation:pip-drift 6s ease-in-out infinite}
+}
+@keyframes pip-dim{from{opacity:0}to{opacity:1}}
+@keyframes pip-arrive{from{opacity:0;transform:translateY(45px) scale(.92)}to{opacity:1;transform:none}}
+@keyframes pip-leap{
+ 0%{transform:translate(170px,0) rotate(8deg)}
+ 21%{transform:translate(103px,-18px) rotate(-6deg);animation-timing-function:ease-in}
+ 43%{transform:translate(62px,0) scale(1.03,.95);animation-timing-function:ease-out}
+ 65%{transform:translate(24px,-14px) rotate(-5deg);animation-timing-function:ease-in}
+ 84%{transform:scale(1.035,.93)}
+ 94%{transform:scale(.99,1.02)}
+ 100%{transform:none}
+}
+@keyframes pip-ground{
+ 0%{transform:translateX(260px)}
+ 21%{transform:translateX(159px) scale(.7);opacity:.45}
+ 43%{transform:translateX(95px)}
+ 65%{transform:translateX(37px) scale(.75);opacity:.6}
+ 84%,100%{transform:none}
+}
+@keyframes pip-drift{
+ 0%,100%{transform:translate(89px,84px) rotate(-18deg)}
+ 30%{transform:translate(74px,65px) rotate(14deg)}
+ 65%{transform:translate(95px,57px) rotate(25deg)}
+}
+@media(max-height:470px) and (orientation:landscape){
+ dialog.guide{width:min(620px,94vw)}
+ .pip-card{display:flex;align-items:center}
+ .pip-scene{width:42%;border-radius:0 20px 20px 0}
+ .pip-text{padding:12px 15px 4px}
+ .pip-text p{font-size:14px;margin:6px 0 10px}
+}

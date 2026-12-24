@@ -213,3 +213,10 @@ All 60 tests passed with Node 24. Tested phones at 320 and 390 pixels and a 768-
 - Daily Practice offers an eligible retry first and names the passage. Ordinary practice order, fruit, review intervals and the saved format are unchanged. A missed last review now links back to its phrase exercise. With all cards in Review, Practice shows the next review action and keeps Later available when due.
 - 100 automated tests passed. Independent mobile Chromium checks covered eight cases including multiple due reviews, deferral, future reviews and reload. Physical phone and real account sync checks remain open.
 - Verified signed Android code 18, bundled app and installer bytes, all three starters through the next day and Later, checklist, map and mobile regression at five viewport sizes. Next verify Pages and the live guest flow.
+
+## 3.7 · Pip’s first visits
+
+- Confirmed the previous Pages release and guest walkthrough. Adapted the existing vineyard lamb with a greeting, head tilt, blinking, moving ears, hoof, bell and tail. Both static and animated village artwork outside the tutorial stayed identical. The illustrated card reverses from the current pose on tap, including during arrival.
+- Added seven first-visit explanations, a skip option and Settings replay. Tip history is local to the browser or Android installation and separated by account. No changes to learning progress or fruit. Existing installations also get the greeting on first open after updating.
+- All 100 unit tests passed. Independent mobile Chromium checks covered 320 and 390 px, landscape, larger text, six exit timings, all tips, skip, replay, reduced motion, Escape, simulated accounts and Android widget launch. Verified signed Android code 19 and its bundled app. Real-device animation timing and Google sign-in remain unverified.
+- Production first visits and guest regression passed, including a five-width mobile suite, recall, checklist, map and download checks. Next verify GitHub Pages and the deployed guide.

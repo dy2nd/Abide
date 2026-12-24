@@ -38,6 +38,8 @@ with sync_playwright() as pw:
         page.route("**/*", serve)
     page.clock.set_fixed_time("2026-07-01T12:00:00Z")
     page.goto("https://dy2nd.github.io/Abide/" if live else "https://localhost/Abide/")
+    page.locator('[data-guide="skip"]').tap()
+    page.wait_for_selector("dialog.guide", state="detached")
     page.wait_for_selector(".understand")
     assert "John 15:4" in page.inner_text("#card-prompt")
     tap("skip")

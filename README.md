@@ -2,6 +2,10 @@
 
 Phone-first Bible memory cards. Open the site in a phone browser to practice, share, or save it to your home screen. The browser requires your confirmation to install.
 
+## First visits
+
+Pip, the vineyard lamb, offers one tip on the first visit to Practice, Review, My verses, Village, Discover, the daily checklist and Upgrades. Tap anywhere to continue or choose Skip all tips. Settings → Replay Pip’s tips restarts the welcome and the first-visit tips. The app remembers these choices separately for each account and guest on this device. Reduced motion keeps Pip still.
+
 ## Daily checklist
 
 Practice and Review show what’s left today above the card. Tap the checklist to choose a task or keep practicing. Recall two passages without hints, get one Review right and mark the recommended reading as read. The last task you finish gives you 15 fruit automatically, once per local day. The reading is free. Adding it to your library is optional.

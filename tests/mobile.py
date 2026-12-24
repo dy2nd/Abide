@@ -33,6 +33,8 @@ def check(browser, width, height, native=False):
     if native:
         page.clock.set_fixed_time('2026-08-01T23:59:05Z')
     page.goto('https://' + host + '/Abide/')
+    page.locator('[data-guide="skip"]').tap()
+    page.wait_for_selector("dialog.guide", state="detached")
 
     def tap(action):
         page.locator(f'[data-do="{action}"]:visible').first.tap()
