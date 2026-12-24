@@ -77,6 +77,8 @@ with sync_playwright() as pw:
     # A pinch that begins on Harvest must zoom without collecting fruit.
     page.locator(".v-map").evaluate("m => m.scrollIntoView({block:'start'})")
     svg = page.locator(".valley")
+    # Let the first expansion finish before comparing the full-map bounds.
+    page.wait_for_selector(".v-map[data-overview]")
     overview = svg.get_attribute("viewBox")
     pin = page.locator(".v-pick").bounding_box()
     x, y = pin["x"] + pin["width"]/2, pin["y"] + pin["height"]/2
