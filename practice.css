@@ -80,3 +80,15 @@
 /* Match the lines under the blanks, without changing the NIV wording. */
 .lesson.back mark{color:inherit;background:linear-gradient(transparent 82%,#e9ae69a1 82%);border-radius:2px}
 .lesson .face p{ text-wrap:pretty }
+
+/* Match the quiet Shuffle action, with a full finger-sized target. */
+.deck .controls .named-control{width:54px}
+.item .verse-heading,.item .verse-actions{display:flex;align-items:center;gap:4px 12px}
+.item .verse-heading{justify-content:space-between}
+.item .verse-heading button{min-width:44px;min-height:44px;color:#5b5149}
+.item .verse-heading+p{margin-top:0}
+.item .verse-actions{flex-wrap:wrap}
+.item .verse-actions .study-link{margin:0}
+.item .verse-actions .remove-verse{min-height:44px;padding:0 6px;gap:5px;margin-left:auto;color:#6c5a4e;font-size:14px;border-radius:12px}
+.item .verse-actions .remove-verse svg{width:16px}
+.item .verse-actions .remove-verse:hover{color:#903b21;background:var(--soft)}

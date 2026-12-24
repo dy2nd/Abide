@@ -10,7 +10,7 @@ This is the standing scope. Check marks in PROGRESS.md record the evidence for e
 
 - [x] P5. Generate word gaps and progressive hints locally. Verify all catalog passages, short verses, ranges, punctuation and custom text. Preserve original wording. No first-letter, typing or audio requirement.
 - [x] P6. Offer dismissible due reviews. Exercise due success, early and due Almost returning to Practice for one unaided recitation, next-day scheduling after recovery, early attempts and review bonuses once per reference and due date. Exercise restore, overlap, calendar and simulated account behavior.
-- [x] P7. Preserve the starter rules and allow confirmed removal from Practice, Review and My verses thereafter. Check five mobile widths and the signed Android bundle.
+- [x] P7. Offer a discreet labeled Remove button in Practice, Review and My verses, including starters. Confirm or cancel without exposing hidden answers. Retain fruit, ownership and village rewards. Check five mobile widths and the signed Android bundle.
 
 ## Library
 - [x] L1. Offer 1,000 intentionally selected, distinct Bible passages with NIV references. Keep existing identifiers stable. Count the individual verse numbers separately when a card spans a range.
@@ -23,7 +23,7 @@ This is the standing scope. Check marks in PROGRESS.md record the evidence for e
 - [x] L8. Give every catalog passage a Verse context button with an individual explanation, surrounding events, writer, audience, purpose and reading references. Distinguish commentary from Scripture and qualify uncertain attributions. Check coverage across all 66 books, unchanged scores and retained Discover position.
 - [x] L8a. Give a short, clear account of who wrote each book and who the person was when known. Explain uncertain authorship plainly. Check all 1,002 distinct passages, the opening three on mobile and specific Psalm and Proverbs attributions.
 - [x] L8b. Clarify namesakes, alternate names and the difference between letter writers and recipients. Distinguish John of Patmos from assumptions about his identity. Check the shared profiles and passage notes in Practice and Discover.
-- [x] L9. Start new guests and accounts with John 15:4, John 15:5 and Matthew 7:20 in NIV. Allow browsing and context immediately. Require mastery of all three before adding or deleting cards. Keep Romans 8:38–39 together in Discover. Preserve existing libraries, including deliberately empty ones.
+- [x] L9. Start new guests and accounts with John 15:4, John 15:5 and Matthew 7:20 in NIV. Allow browsing and context immediately. Unlock additions after all three are learned or the learner confirms removal of an unfinished starter. Keep Romans 8:38–39 together in Discover. Preserve existing libraries, including deliberately empty ones.
 
 ## People and privacy
 - [x] A1. Let guests start without a login. Keep verses, bookmarks, ratings and streaks local to the browser profile unless the user chooses to transfer them. Sharing must never include personal progress.

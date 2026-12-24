@@ -651,7 +651,7 @@ function study(){
  ${actions}</div></div>
  <div class="controls">${!intro&&back?contextButton(c,'saved-study'):btn('shuffle','Shuffle queue',icon('shuffle')+'Shuffle','named-control')}
  <div>${btn('prev','Previous verse',icon('chevron-left'))}<span class="position">${cards.indexOf(c)+1} / ${cards.length}</span>${btn('next','Next verse',icon('chevron-right'))}</div>
- ${starterLocked(state)?'':btn('delete:'+c.id,'Remove verse',icon('trash-2'),'named-control')}</div>
+ ${removeButton(c)}</div>
  ${page?`<p role="status">${nextDue}</p>`:''}`}</div>
  <section class="queue"><h2>${page?'Review':'Practice'} queue <b>${cards.length}</b></h2>${starterLocked(state)?starterProgress():''}<div class="rows">${cards.map((v,i)=>{
  const label=hidden?'Card '+(i+1):esc(v.ref)
@@ -659,9 +659,17 @@ function study(){
  return btn('select:'+v.id,label+' · '+due,badge(v)+`<span>${label}</span><small class="dots">${due}</small>`,v===c?'selected':'')
  }).join('')}</div></section></div>`
 }
+function removeButton(c,libraryView=false){
+ // Never reveal the answer through a practice button's title or accessible name.
+ const label=libraryView?'Remove '+esc(c.ref):'Remove verse'
+ return btn('delete:'+c.id,label,icon('trash-2')+'Remove',libraryView?'remove-verse':'named-control remove-verse')
+}
 function library(){
  return `<div class="filters">${btn('all','All verses','All verses',!filter?'active':'')}${btn('stars','Bookmarked',icon('bookmark')+'Bookmarked',filter?'active':'')}</div>`+
- (state.cards.filter(c=>!filter||c.star).map(c=>`<section class="item">${badge(c)}<div><strong>${esc(c.ref)}</strong> · NIV<p>${esc(c.words)}</p>${contextButton(c,'saved-study')}${btn('open:'+c.id,c.n===3?'Review':'Practice',(c.n===3?'Review':'Practice')+icon('arrow-right'))}</div>${btn('star:'+c.id,c.star?'Remove bookmark':'Bookmark',icon('bookmark'),c.star?'marked':'')}${starterLocked(state)?'':btn('delete:'+c.id,'Remove verse',icon('trash-2'))}</section>`).join('')||'<p>No verses here yet.</p>')
+ (state.cards.filter(c=>!filter||c.star).map(c=>`<section class="item">${badge(c)}<div>
+ <span class="verse-heading"><span><strong>${esc(c.ref)}</strong> · NIV</span>${btn('star:'+c.id,c.star?'Remove bookmark':'Bookmark',icon('bookmark'),c.star?'marked':'')}</span>
+ <p>${esc(c.words)}</p><span class="verse-actions">${contextButton(c,'saved-study')}${btn('open:'+c.id,c.n===3?'Review':'Practice',(c.n===3?'Review':'Practice')+icon('arrow-right'))}${removeButton(c,true)}</span>
+ </div></section>`).join('')||'<p>No verses here yet.</p>')
 }
 function renderHeader(){
  const control=$('header :focus-visible')?.dataset.do
@@ -822,10 +830,23 @@ function update(rated=false,importDays=false){
 function guide(area,reset=false){
  visit(area,account?.id,{reset,locked:starterLocked(state)})
 }
+function leavesIntro(card){
+ return starterLocked(state)&&starters.some(s=>s.ref===canonicalReference(card.ref)&&!state.mastered.includes(s.ref))
+}
+function confirmRemoval(card){
+ const hidden=page===0&&!back&&stageOf(card)===4
+ const listed=catalog.some(v=>v.ref===card.ref)
+ const info=leavesIntro(card)?'You can choose your own verses now and add this one back for free.':
+  listed?'You can add it again for free.':'Save a copy of your verse text if you want to add it again.'
+ dialog(hidden?'Remove this verse?':'Remove '+esc(card.ref)+'?',`<p>This clears the card and its practice progress. You keep your fruit and village.</p>
+ <p>${info}</p><div class="remove-actions">${btn('close','Cancel','Cancel','option')}
+ ${btn('remove:'+card.id,'Remove verse','Remove','primary')}</div>`)
+ $('.remove-actions .option').focus({preventScroll:true})
+}
 function act(action){
  const [a,num]=action.split(':'),k=Number(num),c=current(),list=queue(),v=state.cards.find(c=>c.id===k)
  const next=delta=>list[(list.indexOf(c)+delta+list.length)%list.length]?.id
- if(starterLocked(state)&&['custom','pick','remove','delete'].includes(a))return
+ if(starterLocked(state)&&['custom','pick'].includes(a))return
  if(a==='guide'){modal.close();return guide('practice',true)}
  if(a==='daily'){checklist();return guide('daily')}
  if(a==='daily-practice'||a==='daily-review')return startTask(a==='daily-review')
@@ -922,7 +943,7 @@ function act(action){
  </details>${reminderOption()}<p>${account?'Changes sync to your signed-in account.':'Use Move progress to back up your library.'}</p>${downloadAction('option')}${standalone()?'':btn('install','Add to Home screen','Add to Home screen'+icon('plus'),'option')}${btn('transfer','Move progress','Move progress'+icon('arrow-right'),'option')}`)
  if(a==='streak')return showStreak()
  if(a==='copyright')return dialog('New International Version',`<p>${esc(niv.copyright)}</p>`)
- if(a==='delete')return dialog('Remove '+esc(v.ref)+'?',`<p>Remove this card and its practice progress? You keep your rewards and can add it again for free.</p>${btn('remove:'+k,'Remove','Remove','primary')}`)
+ if(a==='delete'&&v)return confirmRemoval(v)
  switch(a){
  case 'later':
  dismissedReview=day()
@@ -1015,7 +1036,30 @@ function act(action){
  else toast(result)
  break
  case 'pick':return pick(k)
- case 'remove':if(!v||starterLocked(state))return;state.cards=state.cards.filter(c=>c!==v);modal.close();break
+ case 'remove':{
+  if(!v||!modal.open||!modal.querySelector(`.remove-actions [data-do="remove:${k}"]`))return
+  // Missing, unlearned starter cards would otherwise make the introduction
+  // impossible to finish and cause older clients to reject the save.
+  if(leavesIntro(v))delete state.starter
+  const index=state.cards.indexOf(v)
+  state.cards.splice(index,1)
+  if(state.mix){
+   state.mix.ids=state.mix.ids.filter(key=>key!==k)
+   if(state.mix.resume===k)delete state.mix.resume
+  }
+  if(state.last===k||(!page&&c===v)){
+   const ordered=state.cards.slice(index).concat(state.cards.slice(0,index))
+   state.last=(ordered.find(card=>card.id===state.mix?.resume)||ordered.find(card=>card.n!==3))?.id
+   if(!page)id=state.last
+  }
+  if(page===1&&c===v)id=undefined
+  modal.close()
+  resetAttempt()
+  update()
+  showCard(true)
+  toast('Verse removed')
+  return
+ }
  case 'stars':case 'all':filter=a==='stars';render();return
  case 'shuffle':{
  const list=state.cards.filter(v=>(v.n===3)===(page===1))

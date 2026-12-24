@@ -278,3 +278,7 @@ button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #a7
  aside:not(:empty){bottom:calc(74px + env(safe-area-inset-bottom));font-size:13px;padding:5px 10px}
  aside .earned{margin-top:0}
 }
+
+.remove-actions{display:flex;gap:12px;margin-top:20px}
+.remove-actions button{flex:1;justify-content:center;min-height:46px;margin:0}
+.remove-actions .primary{background:#993b25}

@@ -66,7 +66,12 @@ def check(browser, width, height, native=False):
     assert not page.locator('[data-do^="pick:"],[data-do=custom]').count()
     tap('close')
     tap('page:2')
-    assert not page.locator('[data-do^="delete:"]').count()
+    remove = page.locator('[data-do^="delete:"]')
+    assert remove.count() == 3 and all('Remove' in label for label in remove.all_inner_texts())
+    remove.first.tap()
+    assert 'John 15:4' in page.inner_text('#dialog-title')
+    page.locator('.remove-actions .option').tap()
+    assert remove.count() == 3
     tap('page:0')
     tap('page:3')
     assert '20 fruit' in page.inner_text('.farm')

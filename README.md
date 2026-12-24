@@ -52,7 +52,9 @@ Share https://dy2nd.github.io/Abide/ on every platform. Visitors can practice im
 
 For a release affecting the app, increment the Android version code, follow android/README.md to set up signing, and run `npm run release:android` before `npm test` and `npm run build`. Include both files under release/ in the commit. The Pages build checks the source fingerprint and package checksum, then publishes the signed download at Abide.apk and its code at android-version.txt. Neither file enters the offline cache.
 
-## Learning and backup in 3.9
+## Learning and backup in 3.10
+
+Tap **Remove** below a Practice or Review card or beside the verse in My verses. Cancel keeps your place. Confirming clears that card and its practice progress. Your fruit, village, streak and previous mastery rewards stay intact. You can add a catalog verse back free. Save a copy of personal verse text before removing it. Removing an unfinished starter lets you choose your own passages immediately.
 
 Pip recommends five active passages. When you add a sixth you can keep practicing or add it anyway. Reviews are separate. With five active cards, the oldest due reviews appear after the second and fourth learning turns. One due review appears halfway through. Extra reviews stay in Review until a later round. Six active cards leave room for one review. With seven or more, use the Review tab. No existing passages are removed.
 
@@ -68,7 +70,7 @@ Initial mastery still earns 10 fruit per newly learned verse number plus 5 every
 
 Review always presents the reference. Return after 1, 3, 7, 14, 30, 60 and then every 90 calendar days. Due successes award 2, 2, 3, 3, 4, 5 and 5 fruit per passage respectively. In Review, Almost returns the card to Practice for one recitation from the reference. This also applies to early reviews and assisted successes. A correct answer without hints puts it back in Review for the following day and restarts the intervals. An early correct answer without hints leaves the date alone. Missed it in Review or on the retry returns to phrase practice. Older Review cards without a schedule are due immediately. A practice reminder can be dismissed with Later.
 
-Update older installed apps before continuing on another device. Version 3.9 reads older saves. Older clients may lose the order of upcoming turns or repeat a test when saving.
+Update older installed apps before continuing on another device. Version 3.10 reads older saves. Older clients may lose the order of upcoming turns or repeat a test when saving.
 
 Discover supports partial references, common book abbreviations and remembered words. Read the [source notes](docs/Study-sources.md) for the study aids. A link preview uses a sample landscape and never includes user progress.
 
