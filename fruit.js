@@ -29,39 +29,41 @@ const record=value=>value&&typeof value==='object'&&!Array.isArray(value)
 // Derive rewards from completed days so merging a backup cannot pay twice.
 export const dailyBonus=15
 const blankDay=()=>({refs:[],review:false,read:false})
+// Older clients credit two Practice answers. Preserve already paid days, but
+// never let unfinished old Practice answers qualify as a new mastery.
 const complete=entry=>entry.refs.length===2&&entry.review&&entry.read
+const hasMastery=entry=>entry.mastery===true||complete(entry)
 const dailyCredits=fruit=>dailyBonus*Object.values(fruit.daily||{}).filter(complete).length
 export function dailyStatus(state,today){
  const entry=state.fruit.daily?.[today]||blankDay()
- return {practice:entry.refs.length,review:entry.review,read:entry.read,bonus:complete(entry),
-  hasReview:state.cards.some(c=>c.n===3),refs:[...entry.refs]}
+ return {practice:Number(hasMastery(entry)),review:entry.review,read:entry.read,bonus:complete(entry),
+  hasReview:state.cards.some(c=>c.n===3),refs:hasMastery(entry)?entry.refs.slice(0,1):[]}
 }
 
-// Called on an explicit reading or an unhinted correct answer BEFORE rating
-// moves a card to Review. Each answer advances at most one checklist slot.
+// Called after a successful unhinted rating. Only the caller knows whether
+// moving to Review added new verse numbers to the lifetime mastery list.
 export function recordDaily(state,today,kind,card){
  if(!validDay(today))return 0
  const entry=state.fruit.daily?.[today]||blankDay()
  if(complete(entry))return 0
+ if(!hasMastery(entry)&&entry.refs.length)entry.refs=[]
  if(kind==='read')entry.read=true
  else{
   if(!card||!state.cards.includes(card))return 0
-  const extra=kind==='extra',repeat=kind==='repeat'
-  if(extra||repeat){
-   if((card.n===3)!==repeat)return 0
-  }else if(kind!==(card.n===3?'review':'practice'))return 0
   const ref=canonicalReference(card.ref)
   if(!ref)return 0
-  const practice=state.cards.filter(c=>c.n!==3)
-  if(extra&&practice.length!==state.cards.length||repeat&&practice.length)return 0
-  // A player with only reviews can still practice them. With just one
-  // available passage, two separate recalls of that passage are enough.
-  const pool=practice.length?practice:state.cards
-  const canPractice=entry.refs.length<2&&(!entry.refs.includes(ref)||pool.length===1)
-  if((kind==='review'||extra)&&!entry.review)entry.review=true
-  else if(canPractice&&(card.n!==3||!practice.length))entry.refs.push(ref)
-  else if(practice.length===state.cards.length&&!entry.review)entry.review=true
-  else return 0
+  if(kind==='mastery'){
+   if(card.n!==3||hasMastery(entry))return 0
+   // Mirror a completed pair for older apps so a paid bonus remains
+   // spendable when the same account opens an older Android install.
+   entry.refs=[ref,ref]
+   entry.mastery=true
+  }else{
+   const extra=(kind==='practice'||kind==='extra')&&!state.cards.some(c=>c.n===3)
+   const review=kind==='review'&&card.n===3
+   if(entry.review||!(extra||review))return 0
+   entry.review=true
+  }
  }
  state.fruit.daily??={}
  state.fruit.daily[today]=entry
@@ -96,7 +98,8 @@ export function cleanFruit(raw={owned:{},harvests:{},upgrades:[]},cards=[],count
    const {refs,review,read}=entry
    if(!Array.isArray(refs)||refs.length>2||typeof review!=='boolean'||typeof read!=='boolean')invalid()
    for(const ref of refs)if(typeof ref!=='string'||ref.length>60||canonicalReference(ref)!==ref)invalid()
-   fruit.daily[day]={refs:[...refs],review,read}
+   if(entry.mastery!==undefined&&(entry.mastery!==true||refs.length!==2||refs[0]!==refs[1]))invalid()
+   fruit.daily[day]={refs:hasMastery(entry)?[...refs]:[],review,read,...(entry.mastery?{mastery:true}:{})}
   }
  }
  for(const id of fruit.upgrades){
@@ -194,13 +197,12 @@ export function mergeFruit(state,other){
   a.daily??={}
   for(const [day,otherDay] of Object.entries(b.daily)){
    const entry=a.daily[day]??=blankDay()
+   if(!hasMastery(entry)){
+    entry.refs=hasMastery(otherDay)?[...otherDay.refs]:[]
+    if(otherDay.mastery)entry.mastery=true
+   }
    entry.review||=otherDay.review
    entry.read||=otherDay.read
-   // Keep a completed pair, including two recalls in a single-card deck.
-   // Two copies of the same partial attempt count as one.
-   if(entry.refs.length<2){
-    entry.refs=otherDay.refs.length===2?[...otherDay.refs]:[...new Set([...entry.refs,...otherDay.refs])]
-   }
   }
  }
  if(b.reviews)a.reviews??={}

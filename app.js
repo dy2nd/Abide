@@ -59,7 +59,6 @@ let state
 let page=0,id,back=false,filter=false,timer
 let seed=Date.now()>>>0,hints=0
 function resetAttempt(){
- taskIntent=undefined
  back=false
  hints=0
  seed=(seed+1)>>>0
@@ -451,7 +450,6 @@ function recommendations(today,pinReading=false){
  return dailyCards
 }
 // The checklist suggests a next card. Ordinary practice earns the same credit.
-let taskIntent
 function houseOffer(id){
  const home=upgrades.find(item=>item.home&&item.id===id)
  if(!home||page!==3||state.fruit.upgrades.includes(id)||state.mastered.length<home.goal)return
@@ -470,16 +468,19 @@ function dailyButton(){
  const {practice,review,read,bonus,hasReview}=dailyStatus(state,displayedDay)
  const steps=practice+Number(review)+Number(read)
  const remaining=[]
- if(practice<2)remaining.push('Practice '+practice+'/2')
- if(!review)remaining.push(hasReview?'Review':'Extra round')
+ if(!practice)remaining.push('Memorize 1')
+ if(!review)remaining.push(hasReview?'Review':'Extra')
  if(!read)remaining.push(remaining.length?'Read':'Read today’s pick')
  const summary=bonus?'All done for today':remaining.join(' · ')
  return `<button data-do="daily" class="today-link" aria-label="Daily checklist, ${summary}, ${dailyBonus} fruit${bonus?' earned':''}">
- <span class="today-ring" style="--done:${steps*25}%" aria-hidden="true">${icon(bonus?'check':'layers')}</span>
+ <span class="today-ring" style="--done:${steps*100/3}%" aria-hidden="true">${icon(bonus?'check':'layers')}</span>
  <span class="today-summary"><span>Daily checklist <strong>+${dailyBonus}${grapes}</strong></span>
  <small>${summary}</small></span>${icon('chevron-right')}</button>`
 }
-const dailyTarget=d=>practiceTarget(state.cards,d.refs,c=>canonicalReference(c.ref),state.last)
+function dailyTarget(){
+ const eligible=state.cards.filter(c=>c.n!==3&&stageOf(c)!==6&&addMastery(new Set(state.mastered),c.ref)>0)
+ return eligible.find(c=>c.id===state.last)||eligible.find(c=>stageOf(c)>0)||eligible[0]
+}
 function checklist(){
  const today=day(),d=dailyStatus(state,today)
  const active=state.cards.filter(c=>c.n!==3)
@@ -488,33 +489,31 @@ function checklist(){
  const task=(action,text,detail,done)=>`<button class="today-task${done?' done':''}" data-do="daily-${action}" ${done&&action!=='read'?'disabled':''}>
  <span>${done?icon('check'):''}</span><span>${text}<small>${detail}</small></span>${done&&action!=='read'?'':icon('chevron-right')}</button>`
  const reviewOnly=!active.length&&hasCards
- const practiceLabel=reviewOnly?'Practice from Review':active.length===1?'Practice twice':'Practice two verses'
- const target=dailyTarget(d)
- const practiceDetail=target&&stageOf(target)===6?'Recite '+esc(target.ref)+' again':!hasCards?'Choose a verse in Discover':active.some(c=>!stageOf(c))?'Start a verse or keep learning':(active.length||state.cards.length)===1?'Get two answers right':'Choose two different passages'
- const reviewLabel=d.hasReview?'Review a verse':'Extra round'
- const reviewDetail=!hasCards?'Add a card to get started':review?(isDue(review,today)?'Start with a due verse':'An early review counts too'):'Practice once more in place of Review'
+ const target=dailyTarget()
+ const practiceDetail=target?'Move '+esc(target.ref)+' or another new verse into Review':'Choose a new verse in Discover'
+ const reviewLabel=d.review?'Review or extra round':d.hasReview?'Review a verse':'Extra round'
+ const reviewDetail=!hasCards?'Add a card to get started':review?(isDue(review,today)?'Start with a due verse':'An early review counts too'):'Get one Practice answer right without hints'
  const reviewTask=task('review',reviewLabel,d.review?'Complete':reviewDetail,d.review)
  dialog('Daily checklist',`<div class="today-panel">
  <div class="today-prize">${grapes}<div><strong>${d.bonus?'Earned':'Finish for'} +${dailyBonus} fruit</strong>
  <small>${d.bonus?'Added to your balance · '+balance(state)+' fruit':'Once a day · Any order'}</small></div></div>
  ${reviewOnly?reviewTask:''}
- ${task('practice',practiceLabel+' · '+d.practice+'/2',d.practice===2?'Complete':practiceDetail,d.practice===2)}
+ ${task('practice','Memorize one new verse',d.practice?'Complete':practiceDetail,d.practice)}
  ${reviewOnly?'':reviewTask}
  ${task('read','Read a recommendation',d.read?'View today’s pick':'Free to read · Adding is optional',d.read)}
- <p>${d.bonus?'All done for today. Come back tomorrow for another bonus.':'Correct answers without hints count.'}</p>
+ <p>${d.bonus?'All done for today. Come back tomorrow for another bonus.':'Only a first-time memorization counts.'}</p>
  </div>`)
 }
 function startTask(review){
  const d=dailyStatus(state,day())
- const active=state.cards.filter(c=>c.n!==3)
- if(!state.cards.length)return browse()
+ if(review&&d.hasReview){
+  modal.close()
+  return act('page:1')
+ }
+ const card=review?practiceTarget(state.cards,[],c=>canonicalReference(c.ref),state.last):dailyTarget()
+ if(!card)return browse()
  modal.close()
- if(review&&d.hasReview)return act('page:1')
- const pool=active.length?active:state.cards
- const target=dailyTarget(review?{refs:[]}:d)
- const card=target||pool[0]
  act('open:'+card.id)
- if(review||!active.length)taskIntent={card,kind:review?'extra':'repeat',today:day()}
 }
 function dailyPickButton(card,added,spent=0){
  if(added){
@@ -983,12 +982,8 @@ function act(action){
  case 'early':finishedReview=false;render();return
  case 'begin':case 'skip':{
   if(!c||!begin(c,a==='skip'))return
-  // Reading is a turn, never a scored recall. Carry an explicitly chosen
-  // extra round through a run of first reads until there's a quiz.
-  const extra=taskIntent?.card===c&&taskIntent.kind==='extra'&&taskIntent.today===day()
   id=a==='skip'?c.id:advanceRound(state,round(),c,false)??c.id
   resetAttempt()
-  if(extra)taskIntent={card:current(),kind:'extra',today:day()}
   update()
   clearTimeout(timer)
   $('aside').replaceChildren()
@@ -1017,8 +1012,6 @@ function act(action){
  const answer=hints&&a==='right'?'almost':a
  const review=c.n===3,rotation=page===0?round():null
  const dueBefore=isDue(c,today),retrying=stageOf(c)===6
- const task=taskIntent?.card===c&&taskIntent.today===today?taskIntent.kind:(review?'review':'practice')
- const prize=answer==='right'?recordDaily(state,today,task,c):0
  const bonus=answer==='right'?creditReview(state,c,today):0
  if(!rate(c,answer,today))return
  finishedReview=page===1&&dueBefore
@@ -1030,7 +1023,7 @@ function act(action){
  const planted=!state.days.includes(today)
  if(planted)state.days.push(today)
  const rewards=[]
- if(prize)rewards.push('Daily checklist +'+prize+' fruit')
+ let task=review?'review':'practice'
  if(bonus)rewards.push('+'+bonus+' fruit')
  if(answer==='right'&&qualifyHarvest(state,today))rewards.push('Harvest ready in Village')
  const starting=starterLocked(state)
@@ -1038,6 +1031,7 @@ function act(action){
   const mastered=new Set(state.mastered)
   const earned=addMastery(mastered,c.ref)
   if(earned){
+   if(!retrying)task='mastery'
    rewards.push('+'+(masteryFruit(mastered.size)-masteryFruit(state.mastered.length))+' fruit')
    state.mastered=[...mastered]
    const built=landmarks.filter(l=>l.goal>mastered.size-earned&&l.goal<=mastered.size)
@@ -1047,6 +1041,8 @@ function act(action){
    else rewards.push(mastered.size+' verses learned')
   }
  }
+ const prize=answer==='right'?recordDaily(state,today,task,c):0
+ if(prize)rewards.unshift('Daily checklist +'+prize+' fruit')
  if(starting&&!starterLocked(state))rewards.unshift('Choose your next verse in Discover')
  if(planted){
   const days=streak()

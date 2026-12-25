@@ -43,13 +43,13 @@ with sync_playwright() as pw:
     page.wait_for_selector(".understand")
     tap("daily")
     tap("close")
-    assert "Practice 0/2" in page.inner_text(".today-link")
+    assert "Memorize 1" in page.inner_text(".today-link")
     tap("daily")
     tap("daily-review")
     for ref in ("John 15:4","John 15:5","Matthew 7:20"):
         assert page.inner_text("#card-prompt h2") == ref
         tap("begin")
-        assert "Practice 0/2" in page.inner_text(".today-link")
+        assert "Memorize 1" in page.inner_text(".today-link")
         assert "Extra" in page.inner_text(".today-link")
     grade("right")
     assert "Extra" not in page.inner_text(".today-link")
@@ -60,8 +60,8 @@ with sync_playwright() as pw:
         assert page.inner_text("#card-prompt h2") == ["John 15:5", "Matthew 7:20"][index]
         grade("right")
         if index == 0:
-            assert "Practice 1/2" in page.inner_text(".today-link")
-    assert "Read today’s pick" in page.inner_text(".today-link")
+            assert "Memorize 1" in page.inner_text(".today-link")
+    assert "Memorize 1" in page.inner_text(".today-link")
     tap("daily")
     tap("daily-read")
     assert page.inner_text(".today-reading blockquote")
@@ -69,23 +69,27 @@ with sync_playwright() as pw:
     assert "Add to Practice" in page.inner_text(".today-reading .fruit-price")
     assert len(state()["cards"]) == 3
     tap("daily-finish")
-    assert "35 fruit" in page.inner_text(".today-prize")
+    assert page.locator(".today-task.done").count() == 2
+    tap("close")
+    # Neither supported practice nor identifying a verse is full mastery.
+    for direction in ["identify", "recite"]:
+        assert state()["cards"][0]["turn"] == direction
+        assert "Memorize 1" in page.inner_text(".today-link")
+        tap("select:1001")
+        grade("right")
+    tap("daily")
+    assert "45 fruit" in page.inner_text(".today-prize")
     assert page.locator(".today-task.done").count() == 3
     tap("close")
     assert "All done for today" in page.inner_text(".today-link")
     page.reload()
     tap("daily")
-    assert "35 fruit" in page.inner_text(".today-prize")
+    assert "45 fruit" in page.inner_text(".today-prize")
     tap("daily-read")
     assert page.inner_text(".today-reading h3") == first_pick
     tap("daily-finish")
-    assert "35 fruit" in page.inner_text(".today-prize")
+    assert "45 fruit" in page.inner_text(".today-prize")
     tap("close")
-    # Finish the first card, then spend the bonus and mastery reward.
-    for direction in ["identify", "recite"]:
-        assert state()["cards"][0]["turn"] == direction
-        tap("select:1001")
-        grade("right")
     tap("page:3")
     assert "45 fruit" in page.inner_text(".farm strong")
     # A pinch that begins on Harvest must zoom without collecting fruit.

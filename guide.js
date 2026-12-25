@@ -36,8 +36,8 @@ function lessons(area,{locked,hasReview,harvest,empty,first,cart}){
   locked?'You can read everything here for free. Learn your three starter verses to unlock “Add” and choose what to learn next.':'Tap “Add” to put a passage in Practice for 2 fruit. Reading is free, and so is adding a verse back.',
   'Browse verses']]
  case 'daily':return [['A few minutes today',
-  empty?'Choose a verse in Discover to start practicing. You can read today’s recommendation for free, even before you add a card.':
-  'Get two Practice answers right without hints and read today’s recommendation for free. '+(hasReview?'Review one verse too. An early review counts.':'Nothing in Review yet? “Extra round” lets you practice once more instead.'),
+  empty?'Choose a new verse in Discover to memorize. You can read today’s recommendation for free, even before you add a card.':
+  'Memorize one new verse and read today’s recommendation for free. '+(hasReview?'Review one verse too. An early review counts.':'Nothing in Review yet? For “Extra round,” get a Practice answer right without hints.'),
   'Pick any task first. Finish all three for 15 bonus fruit, once a day. You can always practice at your own pace.',
   'See today’s tasks']]
  case 'farm':return [['Where should fruit go?',

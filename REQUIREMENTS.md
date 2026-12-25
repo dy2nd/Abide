@@ -86,7 +86,7 @@ Track the reliability, village, learning, discovery, reminder, mobile quality an
 - [x] F6. Keep the connected map and original vineyard. All 25 landmarks open through memorization by 250 verses. Optional fruit purchases add homes without expanding land or generating income. Verify both widget layouts and every landmark.
 - [x] F7. Personalize earned land with fruit. This release offers three optional decorations, previews, map focus and free visibility changes. Verify the reserve, balance, existing saves, sync simulation and both widget sizes. Keep expansion and yields independent of decoration.
 
-- [x] F8. Optional daily checklist. Verify two Practice successes, one Review and a free recommended reading in any order. Permit a separate Add to Practice action before or after marking it read. Preserve the daily pick and prevent duplicate spending. Check single-card and empty-queue alternatives, day rollover, isolation and exactly one 15-fruit award.
+- [x] F8. Optional daily checklist. Require first-time mastery of one new verse, one correct Review (or an extra unhinted Practice answer when Review is empty) and a free recommended reading in any order. Exclude partial practice and Almost retries from mastery. Preserve paid days. Permit a separate Add to Practice action before or after marking it read. Preserve the daily pick and prevent duplicate spending. Check single-card and empty-queue alternatives, day rollover, isolation and exactly one 15-fruit award.
 - [x] F9. Show prices on earned cottage sites. Verify gray unavailable homes, tap-to-confirm purchase, reserve protection, reload and property shortcuts on narrow phones.
 
 ## Usability and feedback

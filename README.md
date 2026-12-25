@@ -12,9 +12,9 @@ Tap a tip to continue, or choose Skip all tips. Settings → Replay Pip’s tips
 
 ## Daily checklist
 
-Practice and Review show what’s left today above the card. Tap the checklist to choose a task or keep practicing. Recall two passages without hints, get one Review right and mark the recommended reading as read. The last task you finish gives you 15 fruit automatically, once per local day. Reading is free. Tap **Add to Practice** to learn the passage for 2 fruit, even during the starter verses. Re-adding a passage you previously owned is free. **Mark as read** completes the reading separately. Tap **View today’s pick** on the same device to return to the passage after marking it read.
+Practice and Review show what’s left today above the card. Tap the checklist to choose a task or keep practicing. Move one new verse into Review for the first time, get one Review right and mark the recommended reading as read. You can finish a verse you started on an earlier day. The last task you finish gives you 15 fruit automatically, once per local day. Reading is free. Tap **Add to Practice** to learn the passage for 2 fruit, even during the starter verses. Re-adding a passage you previously owned is free. **Mark as read** completes the reading separately. Tap **View today’s pick** on the same device to return to the passage after marking it read.
 
-The checklist suggests a pending Almost retry first when it can count toward today’s practice. Then it suggests new passages. Work on ones you already started if you prefer. With no Review cards, do an extra practice round. If all cards are in Review, practice those. A single available passage can be recalled twice.
+If there’s nothing to review, one correct Practice answer without hints counts as the extra round. It can’t also count as memorization. Returning a previously learned verse to Review after a setback doesn’t count as a new verse. When there’s nothing new in Practice, tap the memorization task to choose a verse in Discover.
 
 ## Publishing
 
