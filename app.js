@@ -511,7 +511,7 @@ function startTask(review){
   return act('page:1')
  }
  const card=review?practiceTarget(state.cards,[],c=>canonicalReference(c.ref),state.last):dailyTarget()
- if(!card)return browse()
+ if(!card)return act('more')
  modal.close()
  act('open:'+card.id)
 }
@@ -644,7 +644,8 @@ function study(){
  const dateFormat=new Intl.DateTimeFormat('en',{month:'short',day:'numeric',timeZone:'UTC'})
  const hidden=identify&&!back
  const help=intro||back||identify?{}:exercise(c.words,stage,seed,hints)
- const title=stage===6?'Recite again':stage===5?(isDue(c,displayedDay)?'Review':'Early review'):intro?'Read it':stages[stage]
+ const firstRead=intro&&!state.mastered.length&&state.cards.every(v=>stageOf(v)===0)
+ const title=stage===6?'Recite again':stage===5?(isDue(c,displayedDay)?'Review':'Early review'):intro?(firstRead?'Read it slowly':'Read it'):stages[stage]
  const ref=`<h2>${esc(c.ref)}</h2>`
  // Only render the answers after the learner has flipped the card.
  const words=back&&assisted?exercise(c.words,stage,seed,hints,true).html:esc(c.words)
@@ -655,7 +656,7 @@ function study(){
  const showHint=identify?hints<2:help.canHint
  const prompt=intro||back?ref+text:identify?text+(hints?`<strong>${esc(refHints[hints-1])}</strong>`:''):ref+(help.html?`<p>${help.html}</p>`:'')
  const actions=intro?`${btn('begin','Got it', 'Got it '+icon('arrow-right'),'reveal')}${btn('skip','I already know this','I already know this '+icon('arrow-right'),'skip')}`:
- back?`${hints?'<small>Hint used · Try again later without help</small>':''}
+ back?`${hints?'<small>Hint used · Try again later without help</small>':!state.days.length?'<small>How much did you remember on your own?</small>':''}
  <div class="ratings">${btn('miss','Missed it','Missed it')}${btn('almost','Almost','Almost')}${btn('right','Got it','Got it')}</div>`:
  `<div class="cue">${cue}</div><div class="answer-row">${btn('flip',label,label,'reveal')}${showHint?btn('hint','Hint',icon('lightbulb')+(hints?'More':'Hint'),'hint'):''}</div>`
  const complete=page&&finishedReview&&!cards.some(v=>isDue(v,displayedDay))
@@ -850,7 +851,6 @@ function update(rated=false,importDays=false){
 }
 function guide(area,reset=false){
  visit(area,account?.id,{reset,locked:starterLocked(state),
-  first:page===0&&current()?.ref==='John 15:4'&&stageOf(current())===0,
   empty:state.cards.length===0,hasReview:state.cards.some(c=>c.n===3),
   harvest:harvestStatus(),cart:state.fruit.upgrades.includes('vines')})
 }
@@ -869,6 +869,7 @@ function confirmRemoval(card){
 }
 function act(action){
  const [a,num]=action.split(':'),k=Number(num),c=current(),list=queue(),v=state.cards.find(c=>c.id===k)
+ let firstMastery
  const next=delta=>list[(list.indexOf(c)+delta+list.length)%list.length]?.id
  if(starterLocked(state)&&a==='custom')return
  if(a==='guide'){modal.close();return guide('practice',true)}
@@ -879,7 +880,7 @@ function act(action){
  if(['farm','homes','decor'].includes(a)){dialog('Village upgrades',workshop(state,day(),countdown(),a));return guide('farm')}
  if(a==='earn'){
   if(!state.cards.length){
-   if(!modal.open||!$('#results .find input'))browse()
+   if(!modal.open||!$('#results .find input'))return act('more')
    $('#results .find input').focus()
    return
   }
@@ -1032,7 +1033,9 @@ function act(action){
   const earned=addMastery(mastered,c.ref)
   if(earned){
    if(!retrying)task='mastery'
-   rewards.push('+'+(masteryFruit(mastered.size)-masteryFruit(state.mastered.length))+' fruit')
+   const gained=masteryFruit(mastered.size)-masteryFruit(state.mastered.length)
+   if(!state.mastered.length&&!retrying)firstMastery={firstRef:c.ref,firstReward:gained}
+   rewards.push('+'+gained+' fruit')
    state.mastered=[...mastered]
    const built=landmarks.filter(l=>l.goal>mastered.size-earned&&l.goal<=mastered.size)
    const nextSite=landmarks.find(l=>l.goal>mastered.size)
@@ -1042,6 +1045,7 @@ function act(action){
   }
  }
  const prize=answer==='right'?recordDaily(state,today,task,c):0
+ if(firstMastery)firstMastery.firstBonus=prize
  if(prize)rewards.unshift('Daily checklist +'+prize+' fruit')
  if(starting&&!starterLocked(state))rewards.unshift('Choose your next verse in Discover')
  if(planted){
@@ -1094,6 +1098,8 @@ function act(action){
  }
  resetAttempt();update(['right','almost','miss'].includes(a))
  showCard(['right','almost','miss','next','prev'].includes(a))
+ if(firstMastery)visit('mastery',account?.id,firstMastery)
+ else if(a==='open'&&page===1)guide('review')
 }
 function enableSwipe(card){
  let start

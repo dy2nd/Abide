@@ -50,19 +50,15 @@ with sync_playwright() as pw:
     page.wait_for_function("document.querySelector('.pip-scene').getCurrentTime() >= 1.15")
     assert not page.locator("#pip-title").is_visible()
     check_tip("Welcome to Abide")
+    assert "Let’s get growing!" in page.inner_text("[data-guide=next]")
+    assert not page.locator(".pip-steps,[data-guide=back]").count()
     line = page.inner_text("#pip-line")
     assert all(word in line for word in ["Pip", "Jesus", "John 15", "vine", "branches", "abide", "fruit", "life and nourishment", "think, speak, and live", "memorize Scripture", "your own vineyard"])
     assert page.locator(".pip-hop animateTransform").count()
     page.wait_for_timeout(460)
     page.locator(".pip-scene").tap()
-    check_tip("How to learn a verse")
-    assert all(word in page.inner_text("#pip-line") for word in
-               ["John 15:4", "Understand this verse", "Got it", "gaps", "reference", "10 fruit", "village"])
-    page.locator('[data-guide="back"]').tap()
-    check_tip("Welcome to Abide")
-    page.locator('[data-guide="next"]').tap()
-    check_tip("How to learn a verse")
-    dismiss()
+    page.wait_for_selector("dialog.guide", state="detached")
+    page.wait_for_selector(".understand")
     page.reload()
     page.wait_for_selector(".understand")
     assert not page.locator("dialog.guide").count()
@@ -101,7 +97,6 @@ with sync_playwright() as pw:
     page.reload()
     page.locator("dialog.pip-greeting .pip-scene").tap()
     check_tip("Welcome to Abide")
-    page.locator('[data-guide="next"]').tap()
     dismiss()
     tap("page:1")
     check_tip("Why come back tomorrow?")
@@ -112,6 +107,23 @@ with sync_playwright() as pw:
     page.reload()
     page.wait_for_selector(".understand")
     assert not page.locator("dialog.guide").count()
+    # A first read and partial progress never trigger the celebration.
+    for card_id in (1001,1002):
+        tap(f"select:{card_id}")
+        tap("begin")
+        for turn in range(3):
+            assert not page.locator("dialog.guide").count()
+            tap(f"select:{card_id}")
+            tap("flip")
+            tap("right")
+        if card_id == 1001:
+            check_tip("You memorized your first verse!")
+            assert "John 15:4" in page.inner_text("#pip-line")
+            assert "10 fruit" in page.inner_text("#pip-line")
+            dismiss()
+            page.reload()
+            page.wait_for_selector(".lesson")
+        assert not page.locator("dialog.guide").count()
     # Replay with a mature library. No starter-specific instructions and
     # no change to the user's saved card or reward state.
     saved = dict(cards=[dict(id=501, ref="Psalm 23:1", words="Sample", n=3,
@@ -120,7 +132,6 @@ with sync_playwright() as pw:
     page.reload()
     tap("settings")
     tap("guide")
-    page.locator('[data-guide="next"]').tap()
     assert "John 15:4" not in page.inner_text("#pip-line")
     dismiss()
     for action,terms in [("daily",["early review"]), ("page:1",["Almost","Missed it"]),
@@ -138,7 +149,6 @@ with sync_playwright() as pw:
     page.wait_for_selector("dialog.pip-greeting")
     assert page.url == home
     check_tip("Welcome to Abide")
-    page.locator('[data-guide="next"]').tap()
     dismiss()
     page.reload()
     tap("page:2")

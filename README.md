@@ -4,7 +4,7 @@ Phone-first Bible memory cards. Open the site in a phone browser to practice, sh
 
 ## First visits
 
-Pip jumps into the vineyard, lands and waves twice before the welcome appears. Tap the scene during the greeting to show the welcome immediately. Pip then introduces the vine and branches in John 15 and gives an example of living out Jesus’ words. Tap to see how to practice and earn fruit. Back revisits the first screen. The other six tips appear when you first open Review, My verses, Village, Discover, the daily checklist or Upgrades. They reflect your current library and harvest.
+Pip jumps into the vineyard, lands and waves twice before the welcome appears. Tap the scene during the greeting to show the welcome immediately. Pip explains the vine and branches in John 15. Tap “Let’s get growing!” to start practicing. Review, My verses, Village, Discover, the daily checklist and Upgrades each have their own first-visit message. When you memorize your first verse, Pip celebrates it, shows the fruit you earned and explains tomorrow’s review.
 
 [Replay Pip’s entrance](https://dy2nd.github.io/Abide/?replay=pip) opens the welcome once without clearing progress or resetting other tips.
 

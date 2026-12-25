@@ -276,3 +276,7 @@ All 60 tests passed with Node 24. Tested phones at 320 and 390 pixels and a 768-
 ## 3.17 · Rooted in Scripture
 - Verified the previous daily bonus and download live. Applied the approved Option 1 to the first welcome screen and kept Pip’s second screen, animation and replay behavior.
 - Passed 114 tests and both production web and extracted Android code 30 guide walkthroughs. Independent simulated Chromium review covered nine sizes. Short screens require vertical scrolling for some buttons. Verified local sharing and download. Physical devices untested. Next verify Pages and replay link.
+
+## 3.18 · Pip at first visits and first mastery
+- Verified 3.17 live. Replaced the second welcome screen with a direct start, added in-card cues and six distinct area introductions. First mastery celebrates the passage, actual mastery reward and any simultaneous checklist bonus. Kept existing welcome dismissal, Skip all and saved progress.
+- Passed 114 Node tests, production and extracted Android code 31 guide walkthroughs, daily checklist, sharing and download. Independent mobile Chromium tests confirmed six first visits, one celebration across two masteries, reload and Skip all. No physical device or live account tests. Next verify Pages and live download.
