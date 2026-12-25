@@ -113,3 +113,19 @@ test('names and recipients are explained where readers might confuse them',()=>{
  assert.match(studyNote('John 11:35').scene,/Mary of Bethany/)
  assert.match(studyNote('Mark 10:45').scene,/sons of Zebedee/)
 })
+
+test('Luke distinguishes who told the story, who wrote the Gospel and who received it',()=>{
+ const passages=catalog.filter(c=>c.ref.startsWith('Luke '))
+ assert.ok(passages.length>0)
+ for(const {ref} of passages){
+  const {writer,audience,background}=studyNote(ref)
+  assert.match(writer,/^Early Christians said Luke wrote this Gospel\./)
+  assert.match(writer,/doctor who traveled with the apostle Paul/)
+  assert.match(writer,/doesn’t name its author/)
+  assert.doesNotMatch(writer,/the writer|tradition credits/i)
+  assert.match(audience,/Theophilus/)
+  assert.equal(background,'Luke 1:1–4')
+ }
+ assert.match(studyNote('Luke 15:10').scene,/Jesus answered with a story/)
+ assert.match(studyNote('Acts 1:8').writer,/Luke wrote both/)
+})

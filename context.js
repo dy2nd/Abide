@@ -11,8 +11,8 @@ const openingNotes={
 const psalmWriters=new Map()
 for(const [chapters,writer] of [
  [[3,4,5,8,9,13,16,17,18,19,23,24,25,27,28,29,30,31,32,34,37,40,51,55,56,61,62,63,68,86,103,133,139,143,145],
-  'The heading credits this psalm to David. He was a shepherd and musician who became king of Israel. Many of his songs are prayers to God.'],
- [[42,46,84],'The heading credits the sons of Korah, a family of musicians who helped lead Israel in worship. Several of their songs are in the book of Psalms.'],
+  'The title of this psalm names David. He was a shepherd and musician who became king of Israel. Many of his songs are prayers to God.'],
+ [[42,46,84],'This psalm is one of several songs linked to the sons of Korah. They were a family of musicians who helped lead Israel in worship.'],
  [[73,78],'The heading names Asaph, a musician King David appointed to lead worship. His family continued to serve as temple singers.'],
  [[90],'The heading calls this a prayer of Moses. He led Israel out of slavery in Egypt and through the wilderness.'],
  [[127],'The heading connects this psalm with Solomon, David’s son. Solomon became king of Israel and built the temple in Jerusalem.'],
@@ -29,8 +29,8 @@ function writerFor(book,ref){
  if(chapter===31&&end<=9)return 'King Lemuel learned these sayings from his mother. The book doesn’t give her name, but it preserves her advice about using power wisely.'
  if(chapter===31&&verse>=10)return 'This poem doesn’t name its writer. Each verse begins with the next letter of the Hebrew alphabet as the poet describes a woman of great character.'
  if((chapter===22&&verse>=17)||chapter===23||chapter===24)return 'Proverbs calls this part of the book the sayings of the wise. We don’t know the names of the teachers who passed them on.'
- if(chapter>=25&&chapter<=29)return 'This collection credits Solomon, the king known for his wisdom. Years later, men who worked for King Hezekiah copied these sayings.'
- if(chapter>=10&&(chapter<22||chapter===22&&end<17))return 'This collection credits Solomon, son of David. As king of Israel, Solomon became famous for the wisdom he used to settle difficult disputes.'
+ if(chapter>=25&&chapter<=29)return 'Proverbs 25:1 says these are sayings of King Solomon. Years later, men who worked for King Hezekiah copied these sayings.'
+ if(chapter>=10&&(chapter<22||chapter===22&&end<17))return 'Proverbs 10:1 says these are sayings of Solomon, David’s son. As king of Israel, Solomon became famous for the wisdom he used to settle difficult disputes.'
 }
 
 export function studyNote(reference){

@@ -85,3 +85,7 @@ The notes use an author’s traditional name when telling the story. The writer 
 - [Revelation 1:1–11](https://www.biblegateway.com/passage/?search=Revelation+1%3A1-11&version=NIV) names John and places him on Patmos. John of Patmos is a way to identify him from the text. The book does not identify his father or say he wrote the Gospel.
 - [Mark 1:9–20](https://www.biblegateway.com/passage/?search=Mark+1%3A9-20&version=NIV) distinguishes John the Baptist from the brothers James and John, sons of Zebedee. [Acts 12:1–17](https://www.biblegateway.com/passage/?search=Acts+12%3A1-17&version=NIV) mentions James the brother of John, John also called Mark, and another James. See also Galatians 1:19, James 1:1, Jude 1:1 and Mark 6:3.
 - For alternative names, see John 1:42 (Simon, Cephas and Peter), Acts 13:9 (Saul and Paul) and Daniel 1:7 (Daniel and Belteshazzar). Compare Matthew 9:9 and Mark 2:14 for the traditional identification of Matthew with Levi.
+
+## Luke and the people in his account
+
+[Luke 1:1–4](https://www.biblegateway.com/passage/?search=Luke+1%3A1-4&version=NIV) names Theophilus and explains how the account draws on eyewitness reports. The author does not give his name there. The identification with Luke comes from early Christian tradition. [Colossians 4:14](https://www.biblegateway.com/passage/?search=Colossians+4%3A14&version=NIV) calls Luke a doctor. [Luke 15:1–10](https://www.biblegateway.com/passage/?search=Luke+15%3A1-10&version=NIV) identifies Jesus as the one who tells the parable of the lost coin.

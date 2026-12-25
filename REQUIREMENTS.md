@@ -23,6 +23,7 @@ This is the standing scope. Check marks in PROGRESS.md record the evidence for e
 - [x] L8. Give every catalog passage a Verse context button with an individual explanation, surrounding events, writer, audience, purpose and reading references. Distinguish commentary from Scripture and qualify uncertain attributions. Check coverage across all 66 books, unchanged scores and retained Discover position.
 - [x] L8a. Give a short, clear account of who wrote each book and who the person was when known. Explain uncertain authorship plainly. Check all 1,002 distinct passages, the opening three on mobile and specific Psalm and Proverbs attributions.
 - [x] L8b. Clarify namesakes, alternate names and the difference between letter writers and recipients. Distinguish John of Patmos from assumptions about his identity. Check the shared profiles and passage notes in Practice and Discover.
+- [x] L8c. Identify the Gospel author in plain language. Distinguish early Christian attribution, the person speaking and the reader. Check Luke 15:10 and all Luke profiles.
 - [x] L9. Start new guests and accounts with John 15:4, John 15:5 and Matthew 7:20 in NIV. Allow browsing and context immediately. Allow adding the daily recommendation during the introduction. Unlock other additions after all three are learned or the learner confirms removal of an unfinished starter. Keep Romans 8:38–39 together in Discover. Preserve existing libraries, including deliberately empty ones.
 
 ## People and privacy

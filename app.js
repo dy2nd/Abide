@@ -380,10 +380,10 @@ function openContext(card){
  ${meaning?`<div class="context-summary"><h3>In simple words</h3><p>${esc(meaning)}</p></div>
  <h3>What’s happening?</h3><p>${esc(scene)}</p>`:'<p>This passage has book background only.</p>'}
  ${link('Read',reading)}
- <h3>Who wrote it?</h3><p>${esc(writer)}</p>
+ <h3>${['Matthew','Mark','Luke','John'].includes(book)?'Who wrote this Gospel?':'Who wrote it?'}</h3><p>${esc(writer)}</p>
  <h3>Who was it for, and why?</h3><p>${esc(audience)}</p>
  ${background===reading?'':link('Explore',background)}
- <details><summary>About these notes</summary><p>The explanations are study aids. Only the passage labeled NIV is Scripture quoted from the New International Version. Reading links open Bible Gateway. Some books name their writers. When the writer is uncertain, the notes sometimes use the traditional name. See “Who wrote it?” for details.</p></details>
+ <details><summary>About these notes</summary><p>The explanations are study aids. Only the passage labeled NIV is Scripture quoted from the New International Version. Reading links open Bible Gateway. Some books name their writers. When the writer is uncertain, the notes sometimes use the traditional name. The authorship note explains what we know.</p></details>
  </div>`
  const pane=overlay('context-sheet',body)
  pane.querySelector('button').onclick=()=>pane.close()
