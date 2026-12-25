@@ -52,7 +52,7 @@ Two individual trees grow near the original vineyard on the first two practice d
 
 ## Fruit economy
 
-Fruit is a personal practice reward. There is no real money, trade, or timed crop loss. The starter balance is 20. Tap the vines or Harvest once per account calendar day. First get one Practice or Review card right that day. Rest days and missed answers do not qualify. The first farm produces 2 fruit. Each threshold at 12, 25 and 40 learned adds 1 per day. A harvest is recorded at collection time. No automatic catch-up or streak changes.
+Fruit is a personal practice reward. There is no real money, trade, or timed crop loss. New players start with 10 fruit. Existing saves keep their original starting balance. Tap the vines or Harvest once per account calendar day. First get one Practice or Review card right that day. Rest days and missed answers do not qualify. The first farm produces 2 fruit. Each threshold at 12, 25 and 40 learned adds 1 per day. A harvest is recorded at collection time. No automatic catch-up or streak changes.
 
 Discover opens every preview and context note for free. A new catalog passage costs 2 once, including through the custom form. Other personal passages are free. Each newly learned verse number earns 10 (including prior mastery) and every fifth earns an additional 5. Overlapping ranges and repeat mastery cannot double count.
 

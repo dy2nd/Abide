@@ -280,3 +280,7 @@ All 60 tests passed with Node 24. Tested phones at 320 and 390 pixels and a 768-
 ## 3.18 · Pip at first visits and first mastery
 - Verified 3.17 live. Replaced the second welcome screen with a direct start, added in-card cues and six distinct area introductions. First mastery celebrates the passage, actual mastery reward and any simultaneous checklist bonus. Kept existing welcome dismissal, Skip all and saved progress.
 - Passed 114 Node tests, production and extracted Android code 31 guide walkthroughs, daily checklist, sharing and download. Independent mobile Chromium tests confirmed six first visits, one celebration across two masteries, reload and Skip all. No physical device or live account tests. Next verify Pages and live download.
+
+## 3.19 · Starting fruit
+- Verified 3.18 live. New libraries receive 10 fruit. Existing saves retain their original grant. Merges keep one grant. Older clients still assume 20, so update Android before switching clients.
+- Passed 116 tests, 412 px production web and 320 px simulated Android code 32 purchase walkthroughs, daily checklist, sharing and installer checks. Independent guest and mock account tests verified new and legacy balances, spending, reload and merges. Physical phones and live sign-in untested. Next verify live balance and download.
