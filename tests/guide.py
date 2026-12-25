@@ -51,7 +51,7 @@ with sync_playwright() as pw:
     assert not page.locator("#pip-title").is_visible()
     check_tip("Welcome to Abide")
     line = page.inner_text("#pip-line")
-    assert all(word in line for word in ["Pip", "Jesus", "John 15", "vine", "branches", "abide", "fruit", "love"])
+    assert all(word in line for word in ["Pip", "Jesus", "John 15", "vine", "branches", "abide", "fruit", "life and nourishment", "think, speak, and live", "memorize Scripture", "your own vineyard"])
     assert page.locator(".pip-hop animateTransform").count()
     page.wait_for_timeout(460)
     page.locator(".pip-scene").tap()

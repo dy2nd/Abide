@@ -272,3 +272,7 @@ All 60 tests passed with Node 24. Tested phones at 320 and 390 pixels and a 768-
 ## 3.16 · Daily mastery
 - Verified 3.15 on Pages and the live installer. The 15-fruit checklist now requires first-time mastery of one new verse. The other two tasks remain. Partial answers, re-learning old verses and Almost retries cannot fill the mastery slot. Preserve previously paid days and direct players with no eligible verse to Discover. Older clients may lose unfinished mastery credit if they save mid-day, so update Android before switching clients.
 - All 20 Node test files passed. Independent narrow Chromium checks covered four simulated days. Corrected the completed extra-round label. Production Pages and extracted signed Android code 29 walkthroughs passed including payout, reload, spending, next-day review, sharing and matching download. Physical phones and real cross-device sync untested. Next verify the deployment and live installer.
+
+## 3.17 · Rooted in Scripture
+- Verified the previous daily bonus and download live. Applied the approved Option 1 to the first welcome screen and kept Pip’s second screen, animation and replay behavior.
+- Passed 114 tests and both production web and extracted Android code 30 guide walkthroughs. Independent simulated Chromium review covered nine sizes. Short screens require vertical scrolling for some buttons. Verified local sharing and download. Physical devices untested. Next verify Pages and replay link.

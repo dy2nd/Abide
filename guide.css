@@ -111,3 +111,12 @@ dialog.pip-greeting:focus{outline:none}
  83%{transform:scale(1.08,1)}
  100%{transform:none}
 }
+
+/* Keep the three welcome paragraphs distinct and leave room for the action. */
+.pip-meaning{display:block;margin-top:11px}
+@media (orientation:portrait) and (max-height:850px){
+ .pip-text:has(.pip-meaning){padding:0 15px 4px}
+ .pip-text p:has(.pip-meaning){font-size:15px;line-height:1.36;margin:8px auto 12px}
+ .pip-meaning,.pip-meaning+.pip-fruit{margin-top:8px}
+ .pip-card:has(.pip-meaning) .pip-steps{margin:3px 0 7px}
+}

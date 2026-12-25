@@ -9,8 +9,9 @@ function lessons(area,{locked,hasReview,harvest,empty,first,cart}){
  switch(area){
  case 'practice':return [
   ['Welcome to Abide',
-   'Hi, I’m Pip! In John 15, Jesus calls himself the vine and us the branches. To abide is to stay close to him, like a branch drawing life from its vine.',
-   'We learn his words by heart so they shape what we do. When someone hurts you, choosing to answer with love is one way to bear fruit.',
+   'Hi, I’m Pip! In John 15, Jesus describes himself as the vine and us as the branches. Just as a branch depends on its vine for life and nourishment, we depend on Jesus to grow and bear spiritual fruit.'+
+   '<span class="pip-meaning">But what does it mean to abide? Simply put, it means to remain in him, allowing his words to shape how we think, speak, and live.</span>',
+   "That's where Abide comes in. As you memorize Scripture, you'll grow your own vineyard, a visual reminder of the growth that comes from remaining in Christ.",
    'How does practice work?'],
   ['How to learn a verse',
    first?'Read John 15:4 slowly. Tap “Understand this verse” to see why Jesus spoke about a vine. Then tap “Got it” to try another verse.':
