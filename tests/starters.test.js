@@ -28,8 +28,8 @@ test('fresh guest and signed-in libraries start separately with the same three f
  assert.match(guest.cards[0].words,/^Remain in me, as I also remain in you\./)
  assert.match(guest.cards[1].words,/I am the vine/)
  assert.equal(guest.cards[2].words,'Thus, by their fruit you will recognize them.')
- assert.equal(balance(guest),10)
- assert.equal(balance(account),10)
+ assert.equal(balance(guest),20)
+ assert.equal(balance(account),20)
  assert.ok(guest.cards.every(c=>c.n===0&&price(guest,c.ref)===0))
  assert.equal(starterCount(guest),0)
  assert.equal(starterLocked(guest),true)
@@ -38,21 +38,23 @@ test('fresh guest and signed-in libraries start separately with the same three f
  assert.equal(starters[1].n,0)
 })
 
-test('ten starting fruit survive saves and merges without a second grant',()=>{
+test('3.19 saves move from a ten-fruit start to twenty once across restores and merges',()=>{
  const guest=fresh(),account=libraryFor({id:'new',progress:null})
+ guest.fruit.starter=10
  assert.ok(purchase(guest,'John 3:16'))
- const restored=libraryFor({id:'new',progress:roundTrip(guest)})
- assert.equal(balance(restored),8)
- assert.equal(balance(mergeBackup(account,restored)),8)
+ const restored=libraryFor({id:'new',progress:guest})
+ assert.equal(restored.fruit.starter,undefined)
+ assert.equal(balance(roundTrip(guest)),18)
+ assert.equal(balance(restored),18)
+ assert.equal(balance(mergeBackup(account,restored)),18)
  restored.cards[0].n=3
- assert.equal(balance(roundTrip(restored)),18)
+ assert.equal(balance(roundTrip(restored)),28)
  restored.fruit.starter=1000
  assert.throws(()=>roundTrip(restored),/Invalid fruit history/)
 })
 
 test('legacy starter balances survive purchases, upgrades and imports in either direction',()=>{
  const old=fresh()
- delete old.fruit.starter
  assert.equal(balance(roundTrip(old)),20)
  assert.ok(upgrade(old,'vines'))
  assert.equal(balance(roundTrip(old)),8)

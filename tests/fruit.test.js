@@ -8,7 +8,7 @@ const library=(count=0)=>cleanProgress({cards:[],days:[],reverse:false,
  mastered:Array.from({length:count},(_,i)=>'Psalm 119:'+(i+1))})
 const roundTrip=state=>cleanProgress(JSON.parse(JSON.stringify(state)))
 
-test('legacy starter, permanent verse purchases and a finite daily harvest',()=>{
+test('starter, permanent verse purchases and a finite daily harvest',()=>{
  const s=library()
  assert.equal(balance(s),20)
  assert.equal(purchase(s,'Fake 3:5'),false)

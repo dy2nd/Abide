@@ -79,7 +79,7 @@ Track the reliability, village, learning, discovery, reminder, mobile quality an
 ## Fruit economy and connected village
 
 - [x] F1. Collect a finite harvest from the vineyard. Larger farms produce more. Repeated taps, reloads, backups and reviews cannot duplicate the same harvest or mastery rewards.
-- [x] F1a. Start new guest and signed-in libraries with 10 fruit. Verify persistence, purchases and rewards, preserve legacy balances and prevent double credit on merge.
+- [x] F1a. Use the original 20-fruit starting amount for guests and accounts, including 3.19 saves. Verify persistence, purchases and rewards, preserve legacy balances and prevent double credit on merge.
 - [x] F2. Spend fruit to add new Discover and recommended passages after preview. Keep existing and restored cards, re-adds and personal passages outside the catalog free. Preserve the ten-card warning before charging.
 - [x] F3. Reward new memorization including personal verse numbers and periodic bonuses. Offer meaningful permanent farm upgrades that improve production and appear in the village and widget artwork.
 - [x] F4. Preserve existing practice, trees, accounts, backups and the original share link. Exercise offline and simulated sync paths. Physical acceptance remains under W2 and W3.

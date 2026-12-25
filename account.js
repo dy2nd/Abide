@@ -1,6 +1,5 @@
 import {createOutbox} from './outbox.js'
 import {cleanProgress} from './progress.js'
-import {newFruit} from './fruit.js'
 import {starters} from './starters.js'
 import {client,currentUser} from './auth.js'
 const localZone=Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC'
@@ -26,7 +25,7 @@ export async function requestAccount(method='GET',account,body){
 }
 export function libraryFor(account){
  if(account.progress)return cleanProgress(account.progress)
- return cleanProgress({cards:starters,starter:true,fruit:newFruit(),days:[],reverse:false})
+ return cleanProgress({cards:starters,starter:true,days:[],reverse:false})
 }
 export function writer(account,notify,ack){
  let store

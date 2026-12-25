@@ -284,3 +284,7 @@ All 60 tests passed with Node 24. Tested phones at 320 and 390 pixels and a 768-
 ## 3.19 · Starting fruit
 - Verified 3.18 live. New libraries receive 10 fruit. Existing saves retain their original grant. Merges keep one grant. Older clients still assume 20, so update Android before switching clients.
 - Passed 116 tests, 412 px production web and 320 px simulated Android code 32 purchase walkthroughs, daily checklist, sharing and installer checks. Independent guest and mock account tests verified new and legacy balances, spending, reload and merges. Physical phones and live sign-in untested. Next verify live balance and download.
+
+## 3.20 · Original starting balance
+- Confirmed 3.19 live before this correction. Restored the original 20-fruit starting amount, including for 3.19 saves, with no duplicate grants. Existing purchases and rewards still count.
+- Passed 116 tests, web and extracted Android code 33 purchase and reload checks, sharing and installer verification. Independent Chromium tests on guest and simulated account profiles covered fresh, original and 3.19 saves. No fresh zero reproduced. No physical phone or real account test. Next check Pages and download.

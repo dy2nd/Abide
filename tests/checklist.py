@@ -78,20 +78,20 @@ with sync_playwright() as pw:
         tap("select:1001")
         grade("right")
     tap("daily")
-    assert "35 fruit" in page.inner_text(".today-prize")
+    assert "45 fruit" in page.inner_text(".today-prize")
     assert page.locator(".today-task.done").count() == 3
     tap("close")
     assert "All done for today" in page.inner_text(".today-link")
     page.reload()
     tap("daily")
-    assert "35 fruit" in page.inner_text(".today-prize")
+    assert "45 fruit" in page.inner_text(".today-prize")
     tap("daily-read")
     assert page.inner_text(".today-reading h3") == first_pick
     tap("daily-finish")
-    assert "35 fruit" in page.inner_text(".today-prize")
+    assert "45 fruit" in page.inner_text(".today-prize")
     tap("close")
     tap("page:3")
-    assert "35 fruit" in page.inner_text(".farm strong")
+    assert "45 fruit" in page.inner_text(".farm strong")
     # A pinch that begins on Harvest must zoom without collecting fruit.
     page.locator(".v-map").evaluate("m => m.scrollIntoView({block:'start'})")
     svg = page.locator(".valley")
@@ -113,7 +113,7 @@ with sync_playwright() as pw:
         touch("Move", [(x-offset, y), (x+35+offset, y+35)])
     touch("End", [])
     assert svg.get_attribute("viewBox") != overview
-    assert "35 fruit" in page.inner_text(".farm strong")
+    assert "45 fruit" in page.inner_text(".farm strong")
     page.locator('[data-place="3"]').tap()
     page.locator(".v-visit").tap()
     assert page.locator(".v-focus .v-task").is_visible()
@@ -128,7 +128,7 @@ with sync_playwright() as pw:
     tap("upgrade:growerHome")
     page.reload()
     tap("page:3")
-    assert "5 fruit" in page.inner_text(".farm strong")
+    assert "15 fruit" in page.inner_text(".farm strong")
     assert page.locator("[data-upgrade=growerHome]").count() == 1
     page.clock.set_fixed_time("2026-07-02T12:00:00Z")
     page.reload()
@@ -139,7 +139,7 @@ with sync_playwright() as pw:
     grade("right")
     assert "Review" not in page.inner_text(".today-link")
     tap("page:3")
-    assert "7 fruit" in page.inner_text(".farm strong")
+    assert "17 fruit" in page.inner_text(".farm strong")
     # Adding a daily pick is optional, even with the starter introduction active.
     tap("page:0")
     tap("daily")
@@ -152,7 +152,7 @@ with sync_playwright() as pw:
     assert [c["n"] for c in state()["cards"] if c["ref"] == ref] == [0]
     assert not state()["fruit"]["daily"]["2026-07-02"]["read"]
     tap("daily-finish")
-    assert "5 fruit" in page.inner_text(".today-prize")
+    assert "15 fruit" in page.inner_text(".today-prize")
     page.reload()
     tap("daily")
     tap("daily-read")

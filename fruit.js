@@ -11,10 +11,7 @@ export const upgrades=[
  {id:'wellGarden',name:'Well garden',cost:22,goal:3,decor:true},
  {id:'marketFlags',name:'Festival lights',cost:35,goal:8,decor:true}
 ]
-// Libraries saved before the ten-fruit start already received 20. Keep
-// their original grant so a spent balance stays valid after the update.
-const starter=10,legacyStarter=20,verseCost=2
-export const newFruit=()=>({starter,owned:{},harvests:{},upgrades:[]})
+const starter=20,verseCost=2
 export const masteryFruit=count=>10*count+5*Math.floor(count/5)
 export const harvestGoals=[12,25,40]
 const farmBonus=items=>upgrades.filter(item=>!item.home&&!item.decor&&items.includes(item.id)).length
@@ -23,7 +20,7 @@ const yieldFor=(count,items)=>2+harvestGoals.filter(goal=>count>=goal).length+fa
 const legacyYield=(count,items)=>4+[12,35,75].filter(goal=>count>=goal).length+farmBonus(items)
 const sum=record=>Object.values(record).reduce((total,n)=>total+n,0)
 const spent=fruit=>sum(fruit.owned)+upgrades.reduce((n,item)=>n+(fruit.upgrades.includes(item.id)?item.cost:0),0)
-const amount=(fruit,count)=>(fruit.starter??legacyStarter)+masteryFruit(count)+sum(fruit.harvests)+sum(fruit.reviews||{})+dailyCredits(fruit)+(fruit.overlap||0)-spent(fruit)
+const amount=(fruit,count)=>starter+masteryFruit(count)+sum(fruit.harvests)+sum(fruit.reviews||{})+dailyCredits(fruit)+(fruit.overlap||0)-spent(fruit)
 const validDay=date=>typeof date==='string'&&/^\d{4}-\d\d-\d\d$/.test(date)&&
  Number.isFinite(Date.parse(date))&&new Date(date).toISOString().slice(0,10)===date
 const record=value=>value&&typeof value==='object'&&!Array.isArray(value)
@@ -93,10 +90,9 @@ export function cleanFruit(raw={owned:{},harvests:{},upgrades:[]},cards=[],count
  if(!record(raw)||!record(raw.owned)||!record(raw.harvests)||!Array.isArray(raw.upgrades)||
     Object.keys(raw.owned).length>32000||Object.keys(raw.harvests).length>50000)invalid()
  const fruit={owned:{},harvests:{},upgrades:[...new Set(raw.upgrades)]}
- if(raw.starter!==undefined){
-  if(raw.starter!==starter)invalid()
-  fruit.starter=starter
- }
+ // Version 3.19 marked new libraries with a ten-fruit start. Discard
+ // that marker so every balance uses the same single 20-fruit grant.
+ if(raw.starter!==undefined&&raw.starter!==10)invalid()
  if(raw.daily!==undefined){
   if(!record(raw.daily)||Object.keys(raw.daily).length>50000)invalid()
   fruit.daily={}
@@ -199,8 +195,6 @@ export function upgrade(state,id){
 // Forgive only that shortfall once so a merge never creates harvest debt.
 export function mergeFruit(state,other){
  const a=state.fruit,b=other.fruit
- // Use the larger single grant when restoring an older library.
- if(b.starter===undefined)delete a.starter
  if(b.qualified&&(!a.qualified||b.qualified>a.qualified))a.qualified=b.qualified
  if(b.daily){
   a.daily??={}
