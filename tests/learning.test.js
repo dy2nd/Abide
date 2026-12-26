@@ -120,27 +120,27 @@ test('a supported success removes clues, then testing the reference precedes rec
  assert.equal(balance(stored),30)
 })
 
-test('misses restore support and a gap success always skips straight to the two independent tests',()=>{
- for(const attempt of [[],['right'],['right','right']]){
-  const c=card()
-  begin(c)
-  const grade=answer=>rate(c,answer,'2026-01-01')
-  attempt.forEach(grade)
-  grade('miss')
-  assert.equal(stageOf(c),attempt.length?2:1)
-  assert.equal(c.turn,undefined)
-  assert.equal(c.due,undefined)
-  assert.equal(c.level,undefined)
-  grade('miss')
-  grade('miss')
-  grade('almost')
-  assert.equal(stageOf(c),1)
-  grade('right')
-  assert.equal(stageOf(c),4)
-  grade('right')
-  assert.equal(stageOf(c),3)
-  grade('right')
-  assert.equal(stageOf(c),5)
+test('repeated misses rebuild one step at a time across reloads, without early mastery',()=>{
+ for(const wins of [0,1,2]){
+  let s=reviewState([card()])
+  begin(s.cards[0])
+  const grade=(answer,expected)=>{
+   assert.ok(rate(s.cards[0],answer,'2026-01-01'))
+   s=reload(s)
+   const c=s.cards[0]
+   assert.equal(stageOf(c),expected)
+   assert.equal(c.turn,expected===4?'identify':expected===3?'recite':undefined)
+   assert.equal(c.due,expected===5?'2026-01-02':undefined)
+   assert.deepEqual(s.mastered,expected===5?[c.ref]:[])
+  }
+  for(const stage of [4,3].slice(0,wins))grade('right',stage)
+  grade('miss',wins?2:1)
+  for(let i=0;i<3;i++)grade('miss',1)
+  grade('almost',1)
+  grade('right',2)
+  grade('almost',2)
+  grade('miss',1)
+  for(const stage of [2,4,3,5])grade('right',stage)
  }
 })
 
@@ -349,7 +349,7 @@ test('four first reads wait a complete turn, then a retry is still due after two
  assert.equal(advance(2,'right'),0)
  assert.equal(stageOf(library.cards[0]),1)
  assert.equal(advance(0,'right'),3)
- assert.equal(stageOf(library.cards[0]),4)
+ assert.equal(stageOf(library.cards[0]),2)
  assert.deepEqual(library.mastered,[])
 })
 test('ignores stale, invalid or out-of-bounds waits without changing learning progress',()=>{

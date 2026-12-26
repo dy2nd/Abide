@@ -288,3 +288,7 @@ All 60 tests passed with Node 24. Tested phones at 320 and 390 pixels and a 768-
 ## 3.20 · Original starting balance
 - Confirmed 3.19 live before this correction. Restored the original 20-fruit starting amount, including for 3.19 saves, with no duplicate grants. Existing purchases and rewards still count.
 - Passed 116 tests, web and extracted Android code 33 purchase and reload checks, sharing and installer verification. Independent Chromium tests on guest and simulated account profiles covered fresh, original and 3.19 saves. No fresh zero reproduced. No physical phone or real account test. Next check Pages and download.
+
+## 3.21 · Rebuilding recall after misses
+- Verified 3.20 live. Reproduced four misses followed by a jump from More clues to Name the verse. Restored the regular gaps step between them. Updated feedback and added regression coverage for repeated setbacks and saved turns.
+- Passed 116 automated tests, independent 360px mobile walkthrough with reloads, 412px production web and 320px simulated Android code 34 walkthroughs with purchases and spacing. Verified local share link and installer. No physical device or live account test. Next verify live guest recovery and download.

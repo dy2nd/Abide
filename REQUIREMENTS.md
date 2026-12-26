@@ -6,6 +6,7 @@ This is the standing scope. Check marks in PROGRESS.md record the evidence for e
 - [x] P1. Preserve the Abide name and illustrated flashcards. Reveal the missing side and grade recall with Got it or Missed it without typing the answer.
 - [x] P2. Read with optional context. Got it rotates to the next verse without scoring. On later turns fill gaps, identify the reference, then recite from the reference. Allow direct recitation with a later reference test. Review always prompts with the reference.
 - [x] P3. Save the challenge and spacing for each passage. A miss brings back clues, with extra help on missed gaps. Almost and hinted successes retry the same Practice challenge. Missed reviews return to phrase practice. Preserve prior mastery and schedules.
+- [x] P3a. After repeated misses, rebuild from More clues through Fill the gaps, Name the verse and Recite on separate turns. Verify reload, queue spacing and no early mastery.
 - [x] P4. Accept a chosen reference or range and personal NIV text. Preserve bookmarks, switching cards, removal and progress across reloads. Avoid duplicate references.
 
 - [x] P5. Generate word gaps and progressive hints locally. Verify all catalog passages, short verses, ranges, punctuation and custom text. Preserve original wording. No first-letter, typing or audio requirement.

@@ -68,7 +68,7 @@ Read the verse, open its context if you like and tap **Got it**. This puts the v
 
 On separate turns, fill the gaps, identify the book, chapter and verse from the words, then recite the words from the reference. Flip to check yourself. Underlines show the missing words. **I already know this** skips the gaps and starts with recitation, followed by identifying the reference.
 
-**Almost** or a correct answer after a hint repeats the challenge later. **Missed it** brings back clues. Miss a gap exercise and the next attempt shows more of the verse. When possible, these retries come after two other cards. Your place and the next challenge are saved with each verse. Shuffle starts a new rotation and keeps the challenges.
+**Almost** or a correct answer after a hint repeats the challenge later. **Missed it** brings back clues. Miss a gap exercise and the next attempt shows more of the verse. A correct answer there returns you to the regular gaps before you identify the reference and recite the verse. When possible, these retries come after two other cards. Your place and the next challenge are saved with each verse. Shuffle starts a new rotation and keeps the challenges.
 
 Initial mastery still earns 10 fruit per newly learned verse number plus 5 every fifth. Practice days and existing landmarks are preserved.
 

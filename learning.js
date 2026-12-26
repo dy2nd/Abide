@@ -77,7 +77,10 @@ export function rate(card,answer,today){
    card.level=Math.min((card.level??-1)+1,intervals.length-1)
    schedule(card,today,intervals[card.level])
   }
- }else if(stage===1||stage===2){
+ }else if(stage===1){
+  // Rebuild through the regular gaps before testing either direction unaided.
+  move(card,2)
+ }else if(stage===2){
   move(card,3,'identify')
  }else if(stage===4&&card.turn==='identify'){
   move(card,3,'recite')

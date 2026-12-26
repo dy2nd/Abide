@@ -93,17 +93,21 @@ def check(browser, width, height, native=False):
     tap('page:3')
     assert not page.locator('.farm [data-do=collect]').count()
     tap('earn')
-    for i in range(9):
+    expected = {ref: ['Fill the gaps', 'Name the verse', 'Recite'] for ref in refs}
+    expected[refs[0]].insert(0, 'More clues')
+    for i in range(10):
         if i==4:
             page.reload()
             page.wait_for_selector('.lesson')
         current = progress()
         card = next(c for c in current['cards'] if c['id']==current['last'])
-        if i<3:
+        challenge = expected[card['ref']].pop(0)
+        assert challenge in page.inner_text('.lesson .top')
+        if challenge in ('More clues', 'Fill the gaps'):
             assert page.locator('.word-gap').count()
-            if card['ref'] == refs[0]:
+            if challenge == 'More clues':
                 assert page.locator('.word-gap').count() < before_miss
-        elif i<6:
+        elif challenge == 'Name the verse':
             assert page.inner_text('.cue').startswith('Which book')
             assert card['ref'] not in page.inner_text('main')
             assert page.inner_text('#card-prompt') == card['words']
@@ -112,8 +116,8 @@ def check(browser, width, height, native=False):
         tap('flip')
         tap('right')
         after = progress()
-        assert len(after['mastered']) == max(0,i-5)
-        if i<8:
+        assert set(after['mastered']) == {ref for ref in refs if not expected[ref]}
+        if sum(bool(turns) for turns in expected.values()) > 1:
             assert after['last'] != card['id']
         fits()
     assert set(progress()['mastered']) == {'John 15:4','John 15:5','Matthew 7:20'}

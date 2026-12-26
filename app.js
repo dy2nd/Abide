@@ -1056,7 +1056,7 @@ function act(action){
  const result=answer==='miss'?(review?'Back in Practice':stageOf(c)===1?'More clues next time':'Clues next time'):
   answer==='almost'?(review?'Back in Practice · Recite once without hints':hints?'Try again without hints':'Almost · Keep practicing'):
   review?(dueBefore?'Reviewed · Next '+new Date(c.due).toLocaleDateString('en',{month:'short',day:'numeric',timeZone:'UTC'}):'Early practice complete'):
-  retrying?'Back in Review · Due tomorrow':c.n===3?'Memorized · Review tomorrow':stageOf(c)===4?'Correct · Name it next time':'Correct · Recite it next time'
+  retrying?'Back in Review · Due tomorrow':c.n===3?'Memorized · Review tomorrow':stageOf(c)===2?'Correct · Fewer clues next time':stageOf(c)===4?'Correct · Name it next time':'Correct · Recite it next time'
  if(rewards.length)celebrate(result,rewards)
  else toast(result)
  break
