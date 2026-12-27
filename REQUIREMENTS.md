@@ -35,6 +35,7 @@ This is the standing scope. Check marks in PROGRESS.md record the evidence for e
 ## Distribution
 - [x] D1. Prioritize phones, touch controls and readable text. Test small screens, long verses, guest onboarding and account screens.
 - [ ] D2. Keep a public, easy-to-share GitHub Pages link, home-screen support, automatic updates and progress retention. Respect OS installation prompts. Avoid paid store dependencies.
+- [x] D2a. Share Abide directly from Settings. Verify the original public URL, Android share action and copy fallback.
 - [x] D3. Maintain AGENTS.md, REQUIREMENTS.md and PROGRESS.md on GitHub. Use worker and independent review cycles and verify deployment.
 
 ## Village release

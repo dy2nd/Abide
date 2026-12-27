@@ -48,6 +48,14 @@ def check(browser, width, height, native=False):
     page.wait_for_selector('.lesson')
     fits()
     if native:
+        page.evaluate('window.AbideAndroid.shareApp=()=>{window.shared=true;return true}')
+    else:
+        page.evaluate('navigator.share=async data=>{window.shared=data}')
+    tap('settings')
+    page.locator('dialog[open] [data-do=share]').tap()
+    assert page.evaluate('window.shared') == (True if native else {'url':'https://dy2nd.github.io/Abide/'})
+    tap('close')
+    if native:
         tap('settings')
         tap('reminders')
         page.fill('#reminder', '09:30')

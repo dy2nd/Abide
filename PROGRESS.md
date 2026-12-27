@@ -292,3 +292,7 @@ All 60 tests passed with Node 24. Tested phones at 320 and 390 pixels and a 768-
 ## 3.21 · Rebuilding recall after misses
 - Verified 3.20 live. Reproduced four misses followed by a jump from More clues to Name the verse. Restored the regular gaps step between them. Updated feedback and added regression coverage for repeated setbacks and saved turns.
 - Passed 116 automated tests, independent 360px mobile walkthrough with reloads, 412px production web and 320px simulated Android code 34 walkthroughs with purchases and spacing. Verified local share link and installer. No physical device or live account test. Next verify live guest recovery and download.
+
+## 3.22 · Settings sharing
+- Verified 3.21 live. Added Share Abide below the account section using the existing public link. Kept clipboard and manual copy available in Settings over Village.
+- Passed 116 tests and 412px web and 320px simulated Android code 35 walkthroughs. Independent mobile checks covered cancellation, share content and both fallbacks. No physical phone test. Next verify live Settings and download.

@@ -959,6 +959,7 @@ function act(action){
  }
  if(a==='reminders'&&android?.reminderTime)return reminders(dialog)
  if(a==='settings')return dialog('Settings',`${accountSettings()}
+ ${btn('share','Share Abide','Share Abide'+icon('share-2'),'option')}
  ${btn('guide','Replay Pip’s tips','Replay Pip’s tips'+icon('rotate-ccw'),'option')}
  <details class="quick-guide"><summary>How to use Abide</summary>
  <h3>Practice &amp; Review</h3><p>Aim for five verses at a time. Up to two due reviews join each round. Tap Later to practice without reviews. Read a verse and tap Got it. It comes back after other verses in your queue. Fill the gaps, then on later turns name the reference and recite the words from memory. A miss brings back clues. Almost or a hint lets you try the same challenge again.</p>
@@ -1219,8 +1220,8 @@ if(android)window.addEventListener('abide-update',()=>{
  if(quick&&!quick.querySelector('[data-do="update-apk"]'))quick.insertAdjacentHTML('afterbegin',downloadAction('apk-link'))
 })
 async function copyLink(){
- try{await navigator.clipboard.writeText(appUrl());if(android&&page===3)return;dialog('Link copied','<p>Paste the link into your browser or a message.</p>')}
- catch{if(android&&page===3)return;dialog('Copy link','<input aria-label="App link" readonly>');const link=$('dialog input');link.value=appUrl();link.select()}
+ try{await navigator.clipboard.writeText(appUrl());if(android&&page===3&&!modal.open)return;dialog('Link copied','<p>Paste the link into your browser or a message.</p>')}
+ catch{if(android&&page===3&&!modal.open)return;dialog('Copy link','<input aria-label="App link" readonly>');const link=$('dialog input');link.value=appUrl();link.select()}
 }
 async function shareApp(){
  if(!pages&&import.meta.env.VITE_PUBLIC!=='true'){
