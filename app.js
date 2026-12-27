@@ -24,6 +24,7 @@ import {android,updateWidget,clearWidget,widgetGeneration} from './android-widge
 import './practice.css'
 import './discover.css'
 import './daily.css'
+import {typingPractice} from './typing-ui.js'
 import {dailyStatus,recordDaily,dailyBonus,reviewOffer,creditReview,balance,price,harvest,harvestAmount,qualifyHarvest,needsPractice,purchase,upgrade,masteryFruit,mergeFruit,grant,upgrades,visibleUpgrades,toggleDecor} from './fruit.js'
 import {harvestCountdown} from './harvest-clock.js'
 import {wallet,workshop,grapes,costLabel} from './harvest-ui.js'
@@ -58,7 +59,9 @@ let originalGuest,googleReady=false
 let state
 let page=0,id,back=false,filter=false,timer
 let seed=Date.now()>>>0,hints=0
+const typing=typingPractice(appPath,()=>account?.id,esc)
 function resetAttempt(){
+ typing.reset()
  back=false
  hints=0
  seed=(seed+1)>>>0
@@ -643,27 +646,38 @@ function study(){
  const assisted=stage===1||stage===2
  const dateFormat=new Intl.DateTimeFormat('en',{month:'short',day:'numeric',timeZone:'UTC'})
  const hidden=identify&&!back
- const help=intro||back||identify?{}:exercise(c.words,stage,seed,hints)
+ const typed=!intro&&typing.enabled()
+ const blanks=[]
+ const blank=typed&&assisted?(index,value)=>{
+  blanks.push({index,value})
+  return typing.gap(index,blanks.length)
+ }:null
+ const help=intro||identify||(back&&!assisted)?{}:exercise(c.words,stage,seed,hints,back,blank)
  const firstRead=intro&&!state.mastered.length&&state.cards.every(v=>stageOf(v)===0)
  const title=stage===6?'Recite again':stage===5?(isDue(c,displayedDay)?'Review':'Early review'):intro?(firstRead?'Read it slowly':'Read it'):stages[stage]
  const ref=`<h2>${esc(c.ref)}</h2>`
  // Only render the answers after the learner has flipped the card.
- const words=back&&assisted?exercise(c.words,stage,seed,hints,true).html:esc(c.words)
+ const words=back&&assisted?help.html:esc(c.words)
  const text=`<p>${words}</p>`
- const label=identify?'Reveal reference':'Reveal verse'
+ const writing=typed&&!back&&(!assisted||blanks.length>0)
+ const label=writing?'Check answer':identify?'Reveal reference':'Reveal verse'
  const cue=!identify&&hints&&!help.canHint?'Read it through once more':identify?'Which book, chapter and verse?':assisted?'Say the missing words':'Recite the verse'
  const refHints=[bookOf(c),c.ref.split(':')[0]]
  const showHint=identify?hints<2:help.canHint
- const prompt=intro||back?ref+text:identify?text+(hints?`<strong>${esc(refHints[hints-1])}</strong>`:''):ref+(help.html?`<p>${help.html}</p>`:'')
+ const gapTip=writing&&assisted?'<div class="gap-tip">Type each word · Space moves ahead</div>':''
+ const prompt=intro||back?ref+text:identify?text+(hints?`<strong>${esc(refHints[hints-1])}</strong>`:''):ref+gapTip+(help.html?`<p>${help.html}</p>`:'')
+ const input=writing&&!assisted?typing.field(identify):''
+ const comparison=typed&&back?typing.feedback(assisted?'':identify?c.ref:c.words,blanks):''
+ const instruction=writing?'':cue
  const actions=intro?`${btn('begin','Got it', 'Got it '+icon('arrow-right'),'reveal')}${btn('skip','I already know this','I already know this '+icon('arrow-right'),'skip')}`:
- back?`${hints?'<small>Hint used · Try again later without help</small>':!state.days.length?'<small>How much did you remember on your own?</small>':''}
- <div class="ratings">${btn('miss','Missed it','Missed it')}${btn('almost','Almost','Almost')}${btn('right','Got it','Got it')}</div>`:
- `<div class="cue">${cue}</div><div class="answer-row">${btn('flip',label,label,'reveal')}${showHint?btn('hint','Hint',icon('lightbulb')+(hints?'More':'Hint'),'hint'):''}</div>`
+ back?`${comparison}${hints?'<small>Hint used · Try again later without help</small>':!typed&&!state.days.length?'<small>How much did you remember on your own?</small>':''}
+ <div class="ratings">${btn('miss','Not yet','Not yet')}${btn('almost','Almost','Almost')}${btn('right','Got it','Got it')}</div>`:
+ `${input}${instruction?`<div class="cue">${instruction}</div>`:''}<div class="answer-row">${btn('flip',label,label,'reveal')}${showHint?btn('hint','Hint',icon('lightbulb')+(hints?'More':'Hint'),'hint'):''}</div>`
  const complete=page&&finishedReview&&!cards.some(v=>isDue(v,displayedDay))
  const nextDue=page?reviewStatus(cards,displayedDay):''
  return `<div class="study"><div class="deck">
  ${complete?sessionCard('Reviews complete',retry?esc(retry.ref)+' is ready in Practice.':nextDue,'page:0','Go to Practice',btn('early','Review early','Review early','option')):`
- <div class="card lesson ${intro?'intro':''} ${back?'back':''} ${intro||back||identify||assisted||hints?'words':''}" style="background-image:url('./${c.id%5}.webp')">
+ <div class="card lesson ${typed?'typing':''} ${intro?'intro':''} ${back?'back':''} ${typed||intro||back||identify||assisted||hints?'words':''}" style="background-image:url('./${c.id%5}.webp')">
  <div class="top"><span>NIV</span><strong>${title}</strong>${btn('bookmark',c.star?'Remove bookmark':'Bookmark verse',icon('bookmark'),c.star?'marked':'')}</div>
  <div class="face" aria-live="polite"><div id="card-prompt">${prompt}</div>
  ${intro&&canonicalReference(c.ref)?btn('saved-study:'+c.id,'Understand this verse',icon('book-open')+'Understand this verse','study-link understand'):''}
@@ -720,6 +734,8 @@ function render(keepDaily=false){
   android.practiceToday?.(state.days.includes(displayedDay))
   updateWidget(state.mastered.length,state.days.length,undefined,visibleUpgrades(state.fruit))
  }
+ const typingCard=$('.card.typing')
+ if(typingCard)typing.bind(typingCard)
  if(page===0&&queue().length>1)enableSwipe($('.study .card'))
  const rows=$('.rows'),selected=$('.rows .selected')
  if(selected)rows.scrollTop=selected.getBoundingClientRect().top-rows.getBoundingClientRect().top-(rows.clientHeight-selected.clientHeight)/2
@@ -959,11 +975,12 @@ function act(action){
  }
  if(a==='reminders'&&android?.reminderTime)return reminders(dialog)
  if(a==='settings')return dialog('Settings',`${accountSettings()}
+ ${typing.settings()}
  ${btn('share','Share Abide','Share Abide'+icon('share-2'),'option')}
  ${btn('guide','Replay Pip’s tips','Replay Pip’s tips'+icon('rotate-ccw'),'option')}
  <details class="quick-guide"><summary>How to use Abide</summary>
  <h3>Practice &amp; Review</h3><p>Aim for five verses at a time. Up to two due reviews join each round. Tap Later to practice without reviews. Read a verse and tap Got it. It comes back after other verses in your queue. Fill the gaps, then on later turns name the reference and recite the words from memory. A miss brings back clues. Almost or a hint lets you try the same challenge again.</p>
- <p>Reviews start the next day and earn 2–5 fruit. Almost in Review sends the verse to Practice for one recitation without hints. Missed it brings back clues. Your village keeps its rewards.</p>
+ <p>Reviews start the next day and earn 2–5 fruit. Almost in Review sends the verse to Practice for one recitation without hints. Not yet brings back clues. Your village keeps its rewards.</p>
  <h3>Discover &amp; My verses</h3><p>Once you’ve learned your first three verses, tap Add to spend 2 fruit on a new passage. Reading and adding a passage again are free. Tap the bookmark on a card, then find it under My verses → Bookmarked.</p>
  <h3>Village</h3><p>Earn +10 fruit per new verse and +5 extra every fifth verse. One correct Practice or Review answer unlocks today’s harvest. Tap the vines to collect it. Visit Upgrades to improve your farm or build homes. Tap a building or find it in Landmarks. Memorizing opens the whole valley by 250 verses. Practicing on different days grows trees. Tap the flame to check your streak and rest day.</p>
  </details>${reminderOption()}<p>${account?'Changes sync to your signed-in account.':'Use Move progress to back up your library.'}</p>${downloadAction('option')}${standalone()?'':btn('install','Add to Home screen','Add to Home screen'+icon('plus'),'option')}${btn('transfer','Move progress','Move progress'+icon('arrow-right'),'option')}`)
@@ -1106,7 +1123,7 @@ function enableSwipe(card){
  let start
  card.addEventListener('touchstart',e=>{
   start=null
-  if(e.touches.length!==1||e.target.closest('button'))return
+  if(e.touches.length!==1||e.target.closest('button,input,textarea,details'))return
   // Leave scrolling to the browser for long or partially visible cards.
   const rect=card.getBoundingClientRect()
   const bottom=innerWidth<=800?$('nav').getBoundingClientRect().top:innerHeight
@@ -1138,12 +1155,18 @@ function showCard(newTurn=false){
  if(newTurn)card?.classList.add('new-turn')
  if(innerWidth<=800&&card&&card.getBoundingClientRect().top<0)card.scrollIntoView({block:'start'})
 }
+document.addEventListener('change',e=>{
+ if(e.target.id!=='typing-mode')return
+ if(!typing.toggle(e.target.checked))toast('Typing mode changed for this session only')
+ if(page<=1)render()
+})
 document.onclick=e=>{
  const button=e.target.closest('[data-do]')
  if(button)act(button.dataset.do)
- else if(e.target.closest('.card:not(.welcome)'))act('flip')
+ else if(e.target.closest('.card:not(.welcome,.typing)'))act('flip')
 }
 document.onkeydown=e=>{
+ if(e.target.closest('input,textarea,summary')||e.isComposing)return
  if(!state||$('dialog[open]')||page>=2||!current())return
  if(e.repeat&&['Enter',' '].includes(e.key)&&e.target.closest('.face')){e.preventDefault();return}
  if(e.target.closest('button')&&!(e.target.closest('.face')&&['ArrowLeft','ArrowRight'].includes(e.key)))return

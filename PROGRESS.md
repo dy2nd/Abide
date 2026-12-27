@@ -296,3 +296,7 @@ All 60 tests passed with Node 24. Tested phones at 320 and 390 pixels and a 768-
 ## 3.22 · Settings sharing
 - Verified 3.21 live. Added Share Abide below the account section using the existing public link. Kept clipboard and manual copy available in Settings over Village.
 - Passed 116 tests and 412px web and 320px simulated Android code 35 walkthroughs. Independent mobile checks covered cancellation, share content and both fallbacks. No physical phone test. Next verify live Settings and download.
+
+## 3.23 · Optional typing
+- Verified 3.22 live. Added a per-profile device preference in Settings, off by default. Type missing words, complete references and full verses, check locally, then self-rate. Reworded the negative rating to Not yet. Hints and grading still use the existing schedule.
+- Passed 121 tests covering the catalog, punctuation, typo tolerance, exact numbers and other features. Independent 320px Chromium review covered typing, hints, privacy and toggling. Production web and extracted Android code 36 walkthroughs passed, including ratings, review, sharing and installer. Pip replay checks passed. Physical phone keyboards and real account switching untested. Next check live typing and download.

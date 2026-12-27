@@ -18,7 +18,7 @@ function lesson(area,{locked,hasReview,harvest,empty,cart}){
   'Keep growing']
  case 'review':return [hasReview?'Can you still say it?':'Why come back tomorrow?',
   'A vine needs tending even after it bears fruit. Review helps you keep Scripture close. Try saying the verse from its reference before you reveal the words.',
-  hasReview?'Get it right when it’s due and you’ll have longer between reviews. “Almost” gives you one more try in Practice. “Missed it” brings back the clues.':'Your first review is due the day after you memorize a verse. Remember it then and you’ll see it again three days later.',
+  hasReview?'Get it right when it’s due and you’ll have longer between reviews. “Almost” gives you one more try in Practice. “Not yet” brings back the clues.':'Your first review is due the day after you memorize a verse. Remember it then and you’ll see it again three days later.',
   hasReview?'Try a review':'Got it']
  case 'library':return ['Keep a verse close',
   'Which verse would you like to pray through this week? Tap its bookmark, then choose “Bookmarked” to find it again whenever you need it.',

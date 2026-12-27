@@ -65,7 +65,7 @@ function select(tokens,stage,seed){
  return hidden
 }
 
-export function exercise(words,stage,seed=0,hints=0,reveal=false){
+export function exercise(words,stage,seed=0,hints=0,reveal=false,blank=null){
  const tokens=tokenize(words)
  const independent=stage===3||stage===5||stage===6
  if(!tokens.length)return {html:independent?'':escape(words),canHint:false}
@@ -87,7 +87,8 @@ export function exercise(words,stage,seed=0,hints=0,reveal=false){
  const html=tokens.map(({before,value},i)=>{
   const text=escape(value)
   if(!hidden.has(i))return escape(before)+text
-  return escape(before)+(reveal?'<mark>'+text+'</mark>':gap)
+  const field=blank?.(i,value)
+  return escape(before)+(reveal?'<mark>'+text+'</mark>':field??gap)
  }).join('')
  return {html:html+escape(words.slice(tokens.at(-1).end)),canHint:!reveal}
 }

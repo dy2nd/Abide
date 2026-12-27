@@ -1,0 +1,16 @@
+.typing-setting{display:flex;align-items:center;gap:14px;cursor:pointer}
+.typing-setting small{display:block;color:#665548;font-size:13px;line-height:1.35;font-weight:450;margin-top:3px}
+#typing-mode{appearance:none;width:46px;height:27px;flex:none;background:#847c71;border:none;border-radius:24px;padding:3px;cursor:pointer}
+#typing-mode:before{content:'';display:block;background:white;width:21px;height:21px;border-radius:50%}
+#typing-mode:checked{background:#365f40}
+#typing-mode:checked:before{transform:translateX(19px)}
+#typing-mode:focus-visible,.lesson [data-answer]:focus{outline:3px solid #396548;outline-offset:1px}
+.lesson.typing .face{width:100%}
+.lesson .typed-gap,.lesson .typed-full{font:500 16px/1.4 'DM Sans Variable',sans-serif;background:#fffdf8;color:#35271e;border:1px solid #c59b73;max-width:100%}
+.lesson .typed-gap{vertical-align:middle;text-align:center;border-radius:8px;border-bottom:2px solid #ab512d;padding:7px 3px;margin:3px 1px}
+.lesson .typed-full{display:block;margin:15px auto 0;resize:vertical}
+.lesson .typed-result{background:#fff1d9;color:#6a3f1c;border-radius:14px;padding:9px;margin:14px auto 0;font-weight:700;font-size:15px;overflow-wrap:anywhere}
+.lesson .typed-result.match{background:#edf5e6;color:#2c5735}
+.typed-result details{font-weight:450;font-size:14px;line-height:1.45}
+.typed-result summary{padding-top:4px;cursor:pointer}
+.lesson .gap-tip{font-size:14px;font-weight:600;color:#594934;margin:0 0 10px}
