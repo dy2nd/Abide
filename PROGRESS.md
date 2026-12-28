@@ -349,3 +349,6 @@ All six task orders, eight sign combinations, 15-fruit once-only payment and day
 
 ### Vineyard 11. Refresh at the Stone Well
 156 tests, estate_well and independent 320px checks passed including zero, 1, 3 due, rollover and retries. Early recall keeps schedule and pays no review fruit. Graded success retains existing checklist eligibility.
+
+### Vineyard 12. Strengthen hard verses at the forge
+158 tests and estate_forge passed. Independent 16384 sequences and narrow browser checks for mixed reviews, ties, removal, reload and exit. Stores scores only, never typed answers.

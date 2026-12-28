@@ -1,3 +1,4 @@
+import {readRatings} from './difficulty.js'
 import {albumData,mergeAlbum,streakHistory} from './album.js'
 import {preferences} from './profile.js'
 import {starters} from "./starters.js"
@@ -44,13 +45,13 @@ export function addMastery(mastered,reference){
 export function cleanProgress(data){
  if(!Array.isArray(data.cards)||typeof data.reverse!=='boolean')throw Error('Invalid library')
  const ids=new Set()
- const cards=data.cards.map(({id,n,ref,words,star,due,level,stage,retry,turn,wait})=>{
+ const cards=data.cards.map(({id,n,ref,words,star,due,level,stage,retry,turn,wait,ratings,struggledAt})=>{
   if(!Number.isSafeInteger(id)||id<0||ids.has(id)||![0,1,2,3].includes(n)||typeof ref!=='string'||!ref.trim()||ref.length>60||typeof words!=='string'||!words.trim()||words.length>1500)throw Error('Invalid card')
   ids.add(id)
   // Spacing metadata is optional and can never promote a card. Drop it
   // for Review, a malformed value, or an older library without it.
   const pacing=n!==3&&Number.isFinite(wait)&&Number.isInteger(wait*2)&&Math.abs(wait)<=data.cards.length?{wait}:{}
-  return {id,n,ref,words,star:!!star,...pacing,...readStage(n,stage,retry,turn),...readSchedule(n,due,level)}
+  return {id,n,ref,words,star:!!star,...readRatings(ratings,struggledAt),...pacing,...readStage(n,stage,retry,turn),...readSchedule(n,due,level)}
  })
  const history=data.mastered===undefined?[]:data.mastered
  if(!Array.isArray(history)||history.length>32000)throw Error('Invalid mastery history')

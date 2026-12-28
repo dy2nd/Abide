@@ -50,7 +50,7 @@ Work on vineyard-rebuild, starting at c257b2b. Check off only independently revi
 
 ## 12. Strengthen hard verses at the forge
 
-- [ ] Test repeated misses, ties, a mixed review, removal and exit halfway through. Older profiles start with no fabricated failures. A short hammer-and-spark animation must never obstruct reading.
+- [x] Test repeated misses, ties, a mixed review, removal and exit halfway through. Older profiles start with no fabricated failures. A short hammer-and-spark animation must never obstruct reading.
 
 ## 13. Personalize the Schoolhouse
 

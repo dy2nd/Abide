@@ -1,3 +1,5 @@
+import {forge} from './forge.js'
+import {noteRating,hardest} from './difficulty.js'
 import {well} from './well.js'
 import {libraryThemes} from './themes.js'
 import {recordAlbum,mergeAlbum} from './album.js'
@@ -5,7 +7,7 @@ import {scrapbook} from './scrapbook.js'
 import {scholar} from './scholar.js'
 import {sceneFlags,estateItems,ownsEstate,buyEstate} from './fruit.js'
 import {shopHTML,placeHTML,reveal} from './build-place.js'
-const readyPlaces=new Set(['vineyard','cottage','well','trellis','arbor','scholar','pip','sage','blue','library'])
+const readyPlaces=new Set(['vineyard','cottage','well','trellis','arbor','scholar','pip','sage','blue','library','forge'])
 const openings=new WeakMap()
 import {visit} from './guide.js'
 import {guideLamb} from './village-life.js'
@@ -941,6 +943,7 @@ function visitEstate(place){
   })
   return dialog('Pip’s Hut','<svg width="100%" height="110" viewBox="-78 -98 156 108" aria-hidden="true">'+guideLamb(false)+'</svg><h3>Choose a scarf</h3>'+colors.join('')+btn('album','Open scrapbook','Pip’s scrapbook','option')+btn('guide','Replay tips','Replay Pip’s tips','option'))
  }
+ if(place==='forge')return forge(state,dialog,esc)
  if(place==='library'){
   recommendations(day())
   return libraryThemes({state,catalog,dialog,esc,
@@ -996,6 +999,16 @@ function act(action){
  if(a==='guide'){modal.close();return guide('practice',true)}
  if(a==='daily'){checklist();return guide('daily')}
  if(a==='daily-practice'||a==='daily-review')return startTask(a==='daily-review')
+ if(a==='drill'&&ownsEstate(state,'forge')&&v&&hardest(state.cards).includes(v)){
+  modal.close()
+  resetAttempt()
+  finishedReview=false
+  id=k
+  page=v.n===3?1:0
+  window.scrollTo(0,0)
+  render()
+  return
+ }
  if(a==='manual'&&$('#manual-reading'))return dailyReading(catalog[$('#manual-reading').selectedIndex])
  if(a==='daily-read')return dailyReading()
  if(a==='daily-finish')return finishReading()
@@ -1138,7 +1151,9 @@ function act(action){
  const review=c.n===3,rotation=page===0?round():null
  const dueBefore=isDue(c,today),retrying=stageOf(c)===6,early=stageOf(c)===7
  const bonus=answer==='right'?creditReview(state,c,today):0
+ const unassisted=!hints&&[3,4,5,6].includes(stageOf(c))
  if(!rate(c,answer,today))return
+ noteRating(c,answer,unassisted)
  finishedReview=page===1&&dueBefore
  if(page===1){
   const due=earliestReview(list)

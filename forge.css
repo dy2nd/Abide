@@ -1,0 +1,14 @@
+.smith{text-align:center}
+.smith svg{width:105px;height:auto}
+.smith h3{font:600 1.4rem Lora,serif;margin:5px auto}
+.smith p{margin:10px auto 14px}
+.smith button{display:flex;width:100%;min-height:56px;justify-content:space-between;text-align:left;padding:12px 15px;margin:9px auto;background:#fbf5e6;border-radius:15px;color:#3b553d;overflow-wrap:anywhere}
+.smith small{display:block;margin-top:4px;color:#715b44;font-weight:400}
+.smith>small{margin:14px auto 4px;line-height:1.45}
+.smith-sparks{opacity:0}
+@media(prefers-reduced-motion:no-preference){
+ .smith-hammer{transform-origin:94px 13px;animation:strike-anvil .65s ease-in-out both}
+ .smith-sparks{animation:forge-glow .45s .36s ease-out}
+}
+@keyframes strike-anvil{from{transform:rotate(23deg)}58%{transform:rotate(-2deg)}78%{transform:rotate(5deg)}}
+@keyframes forge-glow{20%{opacity:1}to{transform:translateY(-7px);opacity:0}}
