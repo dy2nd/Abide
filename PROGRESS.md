@@ -361,3 +361,6 @@ All six task orders, eight sign combinations, 15-fruit once-only payment and day
 
 ### Vineyard 15. Combine passages at the Grape Press
 165 tests and estate_press passed. Reviewer tested 256 missing-text combinations, ranges, hidden themes, 2-fruit neighbor addition, Romans 8:38–39 preview and unchanged profile after rehearsal.
+
+### Vineyard 16. Read progress from the Watchtower
+167 tests plus estate_tower passed. Independent three-zone fixture verified 15 unique verses, 8 practice dates, best 8, busiest weekday tie, custom and removed passages. 320px chart and reference links passed.

@@ -1,0 +1,16 @@
+.tower-stats dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:12px 0}
+.tower-stats dl div{display:flex;flex-direction:column-reverse;text-align:center;padding:12px 4px;background:#f1f5e9;border-radius:14px}
+.tower-stats dt{font-size:.9rem;color:#425439}
+.tower-stats dd{font:600 1.55rem Lora,serif;color:#32543c;margin:0}
+.tower-stats small{display:block;line-height:1.4;color:#665641}
+.tower-week{margin:18px 0;padding:12px 8px;background:#fff7e9;border-radius:14px}
+.tower-week figcaption{font-weight:650;text-align:center}
+.tower-week>div{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));align-items:end;margin:8px 0;text-align:center;font-size:clamp(11px,3vw,14px)}
+.tower-week span{display:block;background:#986034;margin:4px auto;width:60%;border-radius:4px 4px 0 0}
+.tower-week abbr{text-decoration:none}
+.tower-week small{padding:2px 6px}
+.tower-stats summary{padding:12px 4px;min-height:46px;cursor:pointer;border-top:1px solid var(--line);font-weight:650}
+.tower-stats summary b{float:right;color:#416143}
+.tower-stats details details{margin-left:10px}
+.tower-stats details div{display:flex;gap:6px;flex-wrap:wrap;padding-bottom:12px}
+.tower-stats button{min-height:44px;border-radius:12px;background:#eef3e7;color:#334c38;padding:8px 10px;font-size:.92rem}

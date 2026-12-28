@@ -66,7 +66,7 @@ Work on vineyard-rebuild, starting at c257b2b. Check off only independently revi
 
 ## 16. Read progress from the Watchtower
 
-- [ ] Compare totals with a known fixture containing overlapping ranges, a removed verse, custom text and a week of mixed practice. Check empty history, ties, color-independent labels and reading the chart without swiping sideways.
+- [x] Compare totals with a known fixture containing overlapping ranges, a removed verse, custom text and a week of mixed practice. Check empty history, ties, color-independent labels and reading the chart without swiping sideways.
 
 ## 17. Organize the Scriptorium
 

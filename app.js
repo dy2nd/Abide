@@ -1,3 +1,4 @@
+import {tower} from './tower.js'
 import {press} from './press.js'
 import {nursery} from './nursery.js'
 import {pruneLater} from './profile.js'
@@ -11,7 +12,7 @@ import {scrapbook} from './scrapbook.js'
 import {scholar} from './scholar.js'
 import {sceneFlags,estateItems,ownsEstate,buyEstate} from './fruit.js'
 import {shopHTML,placeHTML,reveal} from './build-place.js'
-const readyPlaces=new Set(['vineyard','cottage','well','trellis','arbor','scholar','pip','sage','blue','library','forge','school','nursery','press'])
+const readyPlaces=new Set(['vineyard','cottage','well','trellis','arbor','scholar','pip','sage','blue','library','forge','school','nursery','press','tower'])
 const openings=new WeakMap()
 import {visit} from './guide.js'
 import {guideLamb} from './village-life.js'
@@ -381,6 +382,15 @@ function contextButton(card,kind){
  if(!canonicalReference(card.ref))return ''
  return btn(kind+':'+card.id,'Verse context',icon('book-open')+'Verse context','study-link')
 }
+function learnedContext(ref){
+ const options=[...catalog,...state.cards]
+ const card=options.find(c=>canonicalReference(c.ref)===ref)||options.find(c=>{
+  const numbers=new Set()
+  addMastery(numbers,c.ref)
+  return numbers.has(ref)
+ })
+ return openContext(card||{ref,history:true})
+}
 function openContext(card){
  if(!card)return
  const note=studyNote(card.ref)
@@ -389,8 +399,8 @@ function openContext(card){
  const link=(label,range)=>`<a href="${nivLink(range)}" target="_blank" rel="noopener noreferrer">${esc(label)} ${esc(range)} ${icon('external-link')}</a>`
  const body=`<div class="modalTitle"><h2 id="study-ref">${esc(ref)}</h2><button type="button" aria-label="Close verse context" autofocus>${icon('x')}</button></div>
  <div class="context-body">
- <small>${meaning?'NIV':'YOUR VERSE'}</small>
- <blockquote>${esc(niv.verses[ref]||card.words)}</blockquote>
+ <small>${card.history?'HISTORY ONLY':meaning?'NIV':'YOUR VERSE'}</small>
+ <blockquote>${esc(niv.verses[ref]||card.words||'This passage is no longer saved.')}</blockquote>
  ${meaning?`<div class="context-summary"><h3>In simple words</h3><p>${esc(meaning)}</p></div>
  <h3>What’s happening?</h3><p>${esc(scene)}</p>`:'<p>This passage has book background only.</p>'}
  ${link('Read',reading)}
@@ -962,6 +972,7 @@ function visitEstate(place){
   })
   return dialog('Pip’s Hut','<svg width="100%" height="110" viewBox="-78 -98 156 108" aria-hidden="true">'+guideLamb(false)+'</svg><h3>Choose a scarf</h3>'+colors.join('')+btn('album','Open scrapbook','Pip’s scrapbook','option')+btn('guide','Replay tips','Replay Pip’s tips','option'))
  }
+ if(place==='tower')return tower(state,catalog,day(),dialog,esc,learnedContext)
  if(place==='press')return press(state,catalog,dialog,esc,passage)
  if(place==='nursery')return nursery(state,catalog,dialog,esc,passage)
  if(place==='school')return school(state,dialog,typing,(size,extra)=>{
