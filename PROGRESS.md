@@ -504,7 +504,7 @@ Published 6069168 via Actions 52253122294. Confirmed live version 54, Share and 
 
 The owner reported roughly eight queued requests. Five screens are identifiable. The count of screens does not establish the number of requests. The descriptions below record what was visible in 3.41. Keep the requested changes open until their substance is known. Do not treat proposed features as approved.
 
-- [ ] Honey farm — the map shows a description about bees and wildflowers, a help button and no building action.
+- [x] Honey farm — replaced with the free Basket workshop on the same plot.
 - [x] Hilltop chapel — read a verse and pray through it inside the chapel.
 - [x] Lakeside inn — Pip mentions the balcony and the free unlock at 30 verses.
 - [x] Lower vineyard — Pip explains the shared harvest and the hint-free practice requirement.
@@ -554,3 +554,5 @@ Published 536c154 via Actions 52341041037. Live mobile simulation passed the cha
 ## Orchard landmark replacement
 
 Replace the Honey Farm in place. Design choice: adapt the deferred weaving idea into a basket workshop for the orange harvest, distinct from the cloth weaver. Check 59 and 60 verses, illustration, focus and contextual help.
+
+3.45 (59). Art worker replaced hives with a blue-roof workshop, willow bundles and baskets of oranges. Independent reviewer reproduced the original and verified the replacement by roof tap and through the index at 360 × 740. I inspected the art, code and 320 × 568 layout. Tests cover the free 60-verse threshold, locked at 59, first and manual Pip help, unchanged guest progress and map navigation on production web and extracted signed Android assets. All 207 unit checks passed. Next verify the live release. Physical Android testing remains open.

@@ -439,10 +439,28 @@ function amphora(color) {
     line('M-8 -17V-13',light,2)
 }
 
-function hive() {
-  return shadow(4,0,23,5) + box(-19,-5,38,5,'@timber') +
-    seq(6,i=>oval(0,-7-i*6,19-i*i*.48,7,'@straw',1)) +
-    oval(0,-10,4,5,dark) + line('M-14 -12L-12 -23L-6 -33',light,2)
+function orchardBasket(full=false) {
+  const handle='M-20 -21C-19 -64 19 -64 20 -21'
+  return shadow(4,0,25,5)+
+    oval(0,-21,23,7,'#824023',1.5)+
+    line(handle,ink,6)+line(handle,'#f6bc63',3.4)+line('M-18 -34Q-14 -48 0 -51',cream,1.5)+
+    (full ? [[-13,-27],[12,-28],[0,-36],[-3,-25],[6,-23]].map(([x,y])=>
+      oval(x,y,7,7,'@clay',.8)+oval(x-2,y-3,3,2,'#ffce50')).join('')+
+      path('M0 -42Q-4 -53 -14 -44Q-9 -38 0 -42M3 -40Q12 -50 19 -41Q13 -35 3 -40','@olive',.7) : '')+
+    path('M-23 -21Q0 -11 23 -21L17 -4Q0 4 -17 -4Z','@straw',1.5)+
+    line('M-17 -18L-13 -4M-9 -17L-7 -2M0 -16V-2M9 -17L7 -2M17 -18L13 -4','#8b4822',2)+
+    line('M-20 -14Q0 -6 20 -14M-18 -8Q0 -1 18 -8','#ffdf87',2)+
+    line('M-23 -21Q0 -11 23 -21',ink,5)+line('M-23 -21Q0 -11 23 -21','#ffd16c',3)
+}
+
+function basketWorkshop() {
+  const reeds=seq(9,i=>line(`M${i*2-8} 0L${i*4-16} ${-51-i*7%13}`,i%2?'#a65123':'#ffcd69',3))+
+    line('M-11 -22H11M-11 -26H11',sage,3)
+  return at(76,-39,cypress(),1.1)+at(-65,-37,house(94,67,
+    box(6,-55,82,54,dark)+line('M6 -54L22 -39M88 -54L72 -39',plank,5)+
+    at(22,-8,reeds,.65)+at(59,-10,orchardBasket(),.68)+box(1,-11,92,6,'@timber'),{blue:true}))+
+    at(65,-16,reeds)+at(-83,-11,flowerpot('#ffb34c'))+
+    at(-45,-8,orchardBasket(),1.12)+at(15,-4,orchardBasket(true),1.25)+at(83,-6,flowerpot())
 }
 
 function banner(hue) {
@@ -466,9 +484,7 @@ Object.assign(sites,{
   45: inn,
   75: farm,
   125: pottery,
-  150: () => at(70,-38,cypress())+at(-49,-52,house(69,57,at(32,0,door(sage)),{straw:true}),.91) +
-    at(-94,-31,fence(11)) + seq(3,i=>at(-52+i*50,-6,hive(),1.1-i*.1)) +
-    at(-87,-8,flowerpot('#ffcd2e'))+at(80,-8,flowerpot('#ffcd2e')),
+  150: basketWorkshop,
   215: weaver,
   250: () => at(-18,-75,stand('#d98b29',true),.89)+at(70,-56,cypress(),1.23)+at(-85,-16,stand(sage))+
     at(22,-13,stand('#c34632'))+at(5,-6,amphora('#d47239'))+at(-79,-4,flowerpot()),

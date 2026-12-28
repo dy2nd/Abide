@@ -77,7 +77,7 @@ export const buildingHelp={
  site40:harvest('Hilltop farm'),
  site45:places.gate,
  site50:scenery('Pottery workshop','The potter makes jars for the grape harvest.','workshop',50),
- site60:scenery('Honey farm','Bees visit the wildflowers along the river.','farm',60),
+ site60:scenery('Basket workshop','Willow baskets carry fresh oranges from the orchard to market.','workshop',60),
  site70:places.press,
  site80:scenery('Weaver’s house','The weaver makes cloth for the market.','house',80),
  site85:places.market,

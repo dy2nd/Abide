@@ -29,7 +29,7 @@ export const landmarks=[
  [40,75,'Hilltop farm',2188,433,'The farmstead tends the fields beyond the mill.'],
  [45,100,'Village gate',1380,1338,'Pass between stone walls and grapevines from the southern road into the vineyard.'],
  [50,125,'Pottery workshop',776,1254,'The potter supplies jars for the harvest.'],
- [60,150,'Honey farm',-185,760,'Bees visit the wildflowers along the river.'],
+ [60,150,'Basket workshop',-185,760,'Willow baskets carry fresh oranges from the orchard to market.'],
  [70,180,'Grape press',1314,1078,'The growers bring in their baskets at harvest.'],
  [80,215,'Weaver’s house',2540,945,'The weaver prepares cloth for the market.'],
  [85,250,'Market square',1910,1145,'The eastern lanes come together for market day.'],
