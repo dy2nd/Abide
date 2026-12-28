@@ -54,6 +54,7 @@ function draw(snapshot,box,animated,upgrades){
  const owned=e=>!e.cost||built.has(e.id)
  const visible=p=>!built.has('estate-v1')||!realty.has(p.artId)||owned(realty.get(p.artId))
  const annexes=estates.filter(e=>e.goal<=verses&&e.id!=='vineyard'&&!sites.some(s=>s.artId===e.artId))
+ const paths=estates.filter(e=>owned(e)&&e.goal<=verses&&(e.id==='scriptorium'||annexes.includes(e))).map(pathTo).join('')
  const waymarks=sites.map(s=>realty.get(s.artId)).filter(e=>e&&e.artId!==8&&e.artId!==12&&sites.find(s=>s.artId===e.artId).goal>e.goal).map(waymark).join('')
  const improvements=verses>=5&&built.has('trellis')?carvedTrellis():''
  const awning=verses>=12&&built.has('arbor')?shadedArbor():''
@@ -64,7 +65,7 @@ function draw(snapshot,box,animated,upgrades){
   const shape=`<g transform="translate(${x} ${y})" data-site="${goal}"><title>${name}</title>${property(artId,built)}${goal===1?checklistSign(built):""}${goal===3&&built.has("wellGarden")?decoration("wellGarden",51,32):""}${goal===8&&built.has("marketFlags")?decoration("marketFlags",-12,12):""}</g>`
   return estate?`<g data-estate="${estate.id}">${shape}</g>`:shape
  }).join('')
- return `<svg class="valley" xmlns="http://www.w3.org/2000/svg" viewBox="${box}" role="img" aria-label="The vineyard valley with ${sites.length} landmarks and ${trees} practice days" stroke-width="1" stroke-linecap="round" stroke-linejoin="round">${terrain()}${landmarks.filter(p=>p.x>=bounds.x-240&&p.x<=bounds.x+bounds.width+240&&p.y>=bounds.y-240&&p.y<=bounds.y+bounds.height+240).map(p=>plot(p,verses>=p.goal&&visible(p))).join('')}<g data-estate="vineyard">${vines(verses,built.has('vines'))}<g transform="translate(1110 759)">${awning}${improvements}</g></g>${annexes.filter(owned).map(pathTo).join('')}${orchard(trees,bounds)}${buildings}${waymarks}${annexes.map(e=>littleSite(e,owned(e),built)).join('')}${verses>=1&&built.has("bloomGarden")?decoration("bloomGarden",1054,901):""}${life(new Set(sites.filter(visible).map(p=>p.artId)),animated)}</svg>`
+ return `<svg class="valley" xmlns="http://www.w3.org/2000/svg" viewBox="${box}" role="img" aria-label="The vineyard valley with ${sites.length} landmarks and ${trees} practice days" stroke-width="1" stroke-linecap="round" stroke-linejoin="round">${terrain()}${landmarks.filter(p=>p.x>=bounds.x-240&&p.x<=bounds.x+bounds.width+240&&p.y>=bounds.y-240&&p.y<=bounds.y+bounds.height+240).map(p=>plot(p,verses>=p.goal&&visible(p))).join('')}<g data-estate="vineyard">${vines(verses,built.has('vines'))}<g transform="translate(1110 759)">${awning}${improvements}</g></g>${paths}${orchard(trees,bounds)}${buildings}${waymarks}${annexes.map(e=>littleSite(e,owned(e),built)).join('')}${verses>=1&&built.has("bloomGarden")?decoration("bloomGarden",1054,901):""}${life(new Set(sites.filter(visible).map(p=>p.artId)),animated)}</svg>`
 }
 
 // One opening frame, then one nested region for every earned property.

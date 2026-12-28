@@ -1,3 +1,4 @@
+import {scriptorium} from './scriptorium.js'
 import {tower} from './tower.js'
 import {press} from './press.js'
 import {nursery} from './nursery.js'
@@ -12,7 +13,7 @@ import {scrapbook} from './scrapbook.js'
 import {scholar} from './scholar.js'
 import {sceneFlags,estateItems,ownsEstate,buyEstate} from './fruit.js'
 import {shopHTML,placeHTML,reveal} from './build-place.js'
-const readyPlaces=new Set(['vineyard','cottage','well','trellis','arbor','scholar','pip','sage','blue','library','forge','school','nursery','press','tower'])
+const readyPlaces=new Set(['vineyard','cottage','well','trellis','arbor','scholar','pip','sage','blue','library','forge','school','nursery','press','tower','scriptorium'])
 const openings=new WeakMap()
 import {visit} from './guide.js'
 import {guideLamb} from './village-life.js'
@@ -384,7 +385,7 @@ function contextButton(card,kind){
 }
 function learnedContext(ref){
  const options=[...catalog,...state.cards]
- const card=options.find(c=>canonicalReference(c.ref)===ref)||options.find(c=>{
+ const card=options.find(c=>canonicalReference(c.ref)===canonicalReference(ref))||options.find(c=>{
   const numbers=new Set()
   addMastery(numbers,c.ref)
   return numbers.has(ref)
@@ -972,6 +973,7 @@ function visitEstate(place){
   })
   return dialog('Pip’s Hut','<svg width="100%" height="110" viewBox="-78 -98 156 108" aria-hidden="true">'+guideLamb(false)+'</svg><h3>Choose a scarf</h3>'+colors.join('')+btn('album','Open scrapbook','Pip’s scrapbook','option')+btn('guide','Replay tips','Replay Pip’s tips','option'))
  }
+ if(place==='scriptorium')return scriptorium(state,day(),day(-1),dialog,esc,learnedContext)
  if(place==='tower')return tower(state,catalog,day(),dialog,esc,learnedContext)
  if(place==='press')return press(state,catalog,dialog,esc,passage)
  if(place==='nursery')return nursery(state,catalog,dialog,esc,passage)
@@ -1187,7 +1189,7 @@ function act(action){
   if(!c||back||!stageOf(c))return
   hints++
   render();showCard();return
- case 'page':return navigate(k)
+ case 'page':modal.close();return navigate(k)
  case 'prev':case 'next':
  id=next(a==='prev'?-1:1);break
  case 'open':if(!v)return;modal.close();page=v.n===3?1:0;window.scrollTo(0,0)

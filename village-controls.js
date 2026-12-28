@@ -426,6 +426,12 @@ export function mountVillage(root,onHarvest,ready=0){
   if((showingTree||!focus.hidden)&&Math.hypot(p.x-start.x,p.y-start.y)>.18)unfocus()
   draw(x,y,w)
  })
+ // SVG destinations are handled on pointerup. After the camera scrolls,
+ // Android can retarget the synthetic click to a newly exposed button.
+ // Cancel only that touch gesture, leaving HTML markers and keys alone.
+ map.addEventListener('touchend',e=>{
+  if(e.cancelable&&e.target.closest('svg.valley'))e.preventDefault()
+ },{passive:false})
  function release(e){
   if(!pointers.delete(e.pointerId))return
   if(pointers.size)start=gesture()

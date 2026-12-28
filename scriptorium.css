@@ -1,0 +1,10 @@
+dialog[open]:has(.learned-shelf){display:flex;flex-direction:column;height:min(800px,90dvh);overflow:hidden}
+.learned-shelf{display:flex;flex-direction:column;min-height:0;gap:6px}
+.shelf-filters,.shelf-links{display:flex;align-items:center;justify-content:space-between;gap:5px}
+.learned-shelf :is(input,select){min-height:44px;font:inherit;width:100%;min-width:0;color:inherit;padding:7px;border:1px solid #d5c6b4;background:#fffaf1;border-radius:12px;margin:0}
+.shelf-links button{min-height:44px;color:#31593d}
+.shelf-rows{overflow:auto;overscroll-behavior:contain}
+.shelf-rows button{display:block;width:100%;text-align:left;min-height:46px;padding:12px 6px;border-top:1px solid var(--line)}
+.shelf-rows button:focus-visible{outline-offset:-3px}
+.shelf-rows button:before{content:'›';float:right;color:#79482c;font-size:24px}
+.shelf-rows span{display:block;margin-top:4px;font-weight:450;color:#615244;font-size:.92rem}

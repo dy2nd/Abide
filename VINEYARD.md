@@ -70,7 +70,7 @@ Work on vineyard-rebuild, starting at c257b2b. Check off only independently revi
 
 ## 17. Organize the Scriptorium
 
-- [ ] Verify today, tomorrow, later, overdue, missing dates and formerly learned passages. Tapping a row must show the correct context or review. Check a passage spanning two verse numbers and ensure opening a record never changes progress.
+- [x] Verify today, tomorrow, later, overdue, missing dates and formerly learned passages. Tapping a row must show the correct context or review. Check a passage spanning two verse numbers and ensure opening a record never changes progress.
 
 ## 18. Open Market Square and the Treasury
 

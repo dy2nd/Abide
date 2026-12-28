@@ -70,6 +70,12 @@ export function checklistSign(built){
  return `<g data-checklist="${count}" cursor="pointer"><title>Daily checklist, ${count} of 3 done</title>${g(50,18,1,board)}</g>`
 }
 export function waymark({id,name,x,y}){
+ // The permanent Scriptorium stands west of the original reading annex.
+ if(id==='scriptorium'){
+  const sign=p('M-3 0V-41H3V0Z',wood)+p('M-30 -25L-16 -39H22V-11H-16Z',wood)+
+   g(3,-24,1,book)+p('M-13 -25h-10l5 -5m-5 5l5 5','none',2,cream)
+  return `<g data-estate="${id}" cursor="pointer"><title>${name} directions</title>${g(x,y,1,'<rect x="-35" y="-48" width="70" height="54" fill="transparent"/>'+use('flowers',-25,0,.46)+sign)}</g>`
+ }
  const arrow=p('M-2 0V-32H2V0Z',wood)+p('M-14 -29H9L15 -23L9 -17H-14Z',cream)+p('M-9 -23H8L4 -26M8 -23L4 -20','none',2,water)
  return `<g data-estate="${id}" cursor="pointer"><title>${name} directions</title>${g(x,y,1,use('flowers',-25,0,.46)+arrow)}</g>`
 }

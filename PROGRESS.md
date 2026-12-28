@@ -364,3 +364,6 @@ All six task orders, eight sign combinations, 15-fruit once-only payment and day
 
 ### Vineyard 16. Read progress from the Watchtower
 167 tests plus estate_tower passed. Independent three-zone fixture verified 15 unique verses, 8 practice dates, best 8, busiest weekday tie, custom and removed passages. 320px chart and reference links passed.
+
+### Vineyard 17. Organize the Scriptorium
+169 tests plus estate_script, direct sign taps and separate 320px filter tests passed. Fixed reproduced second click on mobile recenter. Verified range contexts, upcoming, missing, overdue, returning, history, 99 to 100 and legacy grants.
