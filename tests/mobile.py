@@ -92,18 +92,33 @@ def check(browser, width, height, native=False):
         tap('begin')
         assert progress()['days'] == [] and not progress()['mastered']
         assert not progress()['fruit'].get('qualified')
+    assert refs[0] not in page.inner_text('main')
+    tap('flip')
+    tap('miss')
+    assert not progress()['fruit'].get('qualified')
+    tap('page:3')
+    assert not page.locator('.farm [data-do=collect]').count()
+    tap('earn')
+    for ref in refs[1:] + refs[:1]:
+        assert ref not in page.inner_text('main')
+        assert ref.split(':')[0] in page.inner_text('#card-prompt')
+        tap('flip')
+        assert page.inner_text('#card-prompt h2') == ref
+        tap('right')
+        assert not progress()['mastered']
+    for ref in refs[1:]:
+        assert page.inner_text('#card-prompt h2') == ref
+        tap('flip')
+        tap('right')
     assert page.inner_text('#card-prompt h2') == refs[0]
     before_miss = page.locator('.word-gap').count()
     assert before_miss
     tap('flip')
     tap('miss')
-    assert page.inner_text('#card-prompt h2') != refs[0]
-    tap('page:3')
-    assert not page.locator('.farm [data-do=collect]').count()
-    tap('earn')
-    expected = {ref: ['Fill the gaps', 'Name the verse', 'Recite'] for ref in refs}
-    expected[refs[0]].insert(0, 'More clues')
-    for i in range(10):
+    assert progress()['last'] != 1001
+    expected = {ref: ['Name the verse', 'Recite'] for ref in refs}
+    expected[refs[0]][:0] = ['More clues', 'Fill the gaps']
+    for i in range(8):
         if i==4:
             page.reload()
             page.wait_for_selector('.lesson')

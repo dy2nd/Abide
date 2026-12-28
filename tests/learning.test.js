@@ -8,7 +8,7 @@ const card=()=>({id:3,n:0,ref:'Psalm 23:1',words:'test'})
 test('mastery, voluntary early review, due dates and increasing intervals',()=>{
  const c=card(),today='2024-02-28'
  begin(c)
- for(let i=0;i<3;i++)rate(c,'right',today)
+ for(let i=0;i<4;i++)rate(c,'right',today)
  assert.equal(c.n,3)
  assert.equal(c.due,'2024-02-29')
  assert.equal(isDue(c,today),false)
@@ -72,7 +72,7 @@ test('the intro never awards progress, and skipping still requires both independ
   assert.deepEqual(c,card())
   assert.equal(begin(c,skip),true)
   assert.equal(begin(c,!skip),false)
-  for(const stage of skip?[3,4]:[2,4,3]){
+  for(const stage of skip?[3,4]:[7,2,4,3]){
    assert.equal(stageOf(c),stage)
    assert.ok(c.n<3)
    assert.equal(reviewBonus(c,today),0)
@@ -97,10 +97,36 @@ test('the intro never awards progress, and skipping still requires both independ
   assert.deepEqual(cleanProgress(learned).mastered,[c.ref])
  }
 })
+test('the early reference turn survives reload, near misses and misses without changing older saves',()=>{
+ const day='2026-05-07'
+ let saved=reviewState([card()])
+ begin(saved.cards[0])
+ for(const answer of ['almost','miss','miss','right']){
+  const c=saved.cards[0]
+  assert.equal(stageOf(c),7)
+  assert.equal(c.turn,'number')
+  assert.ok(rate(c,answer,day))
+  saved=reload(saved)
+  assert.deepEqual(saved.mastered,[])
+  assert.equal(saved.cards[0].due,undefined)
+  assert.equal(balance(saved),20)
+ }
+ assert.equal(stageOf(saved.cards[0]),2)
+ assert.equal(saved.cards[0].turn,undefined)
+ for(const old of [{n:1},{n:1,stage:2}]){
+  const c=reviewState([{...card(),...old}]).cards[0]
+  assert.equal(stageOf(c),2)
+  rate(c,'right',day)
+  assert.equal(stageOf(c),4)
+ }
+})
+
 test('a supported success removes clues, then testing the reference precedes reciting the words',()=>{
  const today='2026-09-05'
  let c=card()
  begin(c)
+ assert.equal(stageOf(c),7)
+ rate(c,'right',today)
  assert.equal(stageOf(c),2)
  for(const turn of ['identify','recite']){
   rate(c,'right',today)
@@ -133,6 +159,7 @@ test('repeated misses rebuild one step at a time across reloads, without early m
    assert.equal(c.due,expected===5?'2026-01-02':undefined)
    assert.deepEqual(s.mastered,expected===5?[c.ref]:[])
   }
+  grade('right',2)
   for(const stage of [4,3].slice(0,wins))grade('right',stage)
   grade('miss',wins?2:1)
   for(let i=0;i<3;i++)grade('miss',1)
@@ -347,7 +374,7 @@ test('four first reads wait a complete turn, then a retry is still due after two
  assert.equal(advance(0,'miss'),1)
  assert.equal(advance(1,'right'),2)
  assert.equal(advance(2,'right'),0)
- assert.equal(stageOf(library.cards[0]),1)
+ assert.equal(stageOf(library.cards[0]),7)
  assert.equal(advance(0,'right'),3)
  assert.equal(stageOf(library.cards[0]),2)
  assert.deepEqual(library.mastered,[])

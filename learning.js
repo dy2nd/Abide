@@ -12,12 +12,14 @@ export function readSchedule(n,due,level){
 // Keep n compatible with existing library filters. Older cards without a
 // stage retain their previous progress, including unscheduled Review cards.
 // Prompt codes, not consecutive steps: read, missing words, missing
-// phrases, recite, identify, review, and one recitation after Almost.
+// phrases, recite, identify, review, one recitation after Almost, and
+// the early verse-number prompt. Older clients resume that prompt at gaps.
 // Both new unassisted directions save as 3. Older clients will ask for
 // both tests again instead of mistaking identification for final mastery.
 const score=[0,0,1,2,2,3]
 const legacyStage=[0,2,3,5]
 export function stageOf(card){
+ if(card.stage===2&&card.n===1&&card.turn==='number')return 7
  if(card.stage===3&&card.n===2){
   if(card.retry===true)return 6
   if(card.turn==='identify')return 4
@@ -27,6 +29,7 @@ export function stageOf(card){
 export function readStage(n,stage,retry,turn){
  if(stage===undefined)return {}
  if(!Number.isInteger(stage)||score[stage]!==n)throw Error('Invalid learning stage')
+ if(stage===2&&turn==='number')return {stage,turn}
  if(stage===3){
   // Conflicting flags fall back to both tests, as on an older client.
   if(retry===true&&turn===undefined)return {stage,retry:true}
@@ -48,7 +51,8 @@ function move(card,stage,turn){
 }
 export function begin(card,skip=false){
  if(stageOf(card)!==0)return false
- move(card,skip?3:2)
+ if(skip)move(card,3)
+ else move(card,2,'number')
  return true
 }
 const bonuses=[2,2,3,3,4,5,5]
@@ -64,7 +68,11 @@ function schedule(card,today,days){
 export function rate(card,answer,today){
  const stage=stageOf(card)
  if(!stage||!['right','almost','miss'].includes(answer))return false
- if(answer==='miss'){
+ if(stage===7){
+  // The full text is already visible. Repeat the same number prompt
+  // after a miss or a near miss, then progress to the word gaps.
+  if(answer==='right')move(card,2)
+ }else if(answer==='miss'){
   // A miss restores phrase cues. Miss a supported turn and keep
   // more of the words visible until the learner gets one right.
   move(card,stage<=2?1:2)

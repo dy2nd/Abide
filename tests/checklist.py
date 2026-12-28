@@ -57,7 +57,10 @@ with sync_playwright() as pw:
         tap("daily")
         tap("daily-practice")
         # Reopening the checklist must keep the next verse in the rotation.
-        assert page.inner_text("#card-prompt h2") == ["John 15:5", "Matthew 7:20"][index]
+        expected = ["John 15:5", "Matthew 7:20"][index]
+        assert expected not in page.inner_text("main")
+        assert expected.split(":")[0] in page.inner_text("#card-prompt")
+        assert state()["cards"][index+1]["words"] in page.inner_text("#card-prompt")
         grade("right")
         if index == 0:
             assert "Memorize 1" in page.inner_text(".today-link")
@@ -71,7 +74,10 @@ with sync_playwright() as pw:
     tap("daily-finish")
     assert page.locator(".today-task.done").count() == 2
     tap("close")
-    # Neither supported practice nor identifying a verse is full mastery.
+    # Neither the number check, supported practice nor identifying a verse is full mastery.
+    tap("select:1001")
+    assert page.locator(".word-gap").count()
+    grade("right")
     for direction in ["identify", "recite"]:
         assert state()["cards"][0]["turn"] == direction
         assert "Memorize 1" in page.inner_text(".today-link")

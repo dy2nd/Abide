@@ -111,7 +111,7 @@ with sync_playwright() as pw:
     for card_id in (1001,1002):
         tap(f"select:{card_id}")
         tap("begin")
-        for turn in range(3):
+        for turn in range(4):
             assert not page.locator("dialog.guide").count()
             tap(f"select:{card_id}")
             tap("flip")

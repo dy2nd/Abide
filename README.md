@@ -66,7 +66,7 @@ Tap **Later** to set reviews aside for this session today. A mixed review has th
 
 Read the verse, open its context if you like and tap **Got it**. This puts the verse back in the queue. Reading alone earns no credit. With four fresh cards you read all four before the first returns. With only one active card and no due reviews, it returns immediately. You can also select a specific card at any time.
 
-On separate turns, fill the gaps, identify the book, chapter and verse from the words, then recite the words from the reference. Flip to check yourself. Underlines show the missing words. **I already know this** skips the gaps and starts with recitation, followed by identifying the reference.
+After reading, recall the missing verse number or range with the full passage in view. Almost or Not yet repeats this step on a later turn. Then on separate turns, fill the gaps, identify the book, chapter and verse from the words, then recite the words from the reference. Flip to check yourself. Underlines show the missing words. **I already know this** skips the gaps and starts with recitation, followed by identifying the reference.
 
 Turn on **Settings → Typing mode** to type missing words, full verses and references. Space moves to the next blank. Check your answer, then rate yourself with **Got it**, **Almost** or **Not yet**. Capitalization, punctuation and minor typos are flexible. Chapter and verse numbers must match. The setting is saved separately per profile on this device. Typed answers are discarded when you move on.
 

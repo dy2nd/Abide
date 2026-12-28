@@ -26,17 +26,20 @@ export function typingPractice(path,owner,escape){
   const value=drafts.get(String(index))||''
   return `<input class="typed-gap" data-answer="${index}" aria-label="Missing word ${number}" value="${escape(value)}" maxlength="80" enterkeyhint="next" ${attrs}>`
  }
+ function numberField(range){
+  return `<input class="typed-number" data-answer="full" aria-label="${range?'Verse range':'Verse number'}" inputmode="${range?'text':'numeric'}" placeholder="${range?'___–___':'___'}" maxlength="60" enterkeyhint="done" value="${escape(drafts.get('full')||'')}" ${attrs}>`
+ }
  function field(reference){
   const label=reference?'Book, chapter and verse':'Type the verse'
   return `<textarea class="typed-full" data-answer="full" ${attrs} rows="${reference?1:4}" maxlength="${reference?120:16000}" aria-label="${label}" placeholder="${label}" enterkeyhint="done">${escape(drafts.get('full')||'')}</textarea>`
  }
- function feedback(expected,blanks){
+ function feedback(expected,blanks,reference){
   if(!expected&&!blanks.length)return ''
   const supplied=expected?[drafts.get('full')||'']:blanks.map(b=>drafts.get(String(b.index))||'')
   if(!supplied.some(v=>v.trim()))return ''
-  const correct=expected?matchesAnswer(supplied[0],expected):blanks.every((b,i)=>matchesAnswer(supplied[i],b.value))
+  const correct=expected?(matchesAnswer(supplied[0],expected)||matchesAnswer(supplied[0],reference)):blanks.every((b,i)=>matchesAnswer(supplied[i],b.value))
   const answer=supplied.map(v=>escape(v.trim()||'___')).join(' · ')
-  return `<div class="typed-result ${correct?'match':''}" role="status">${correct?'Looks right!':'Check your wording'}<details><summary>Your answer</summary>${answer}</details></div>`
+  return `<div class="typed-result ${correct?'match':''}" role="status">${correct?'Looks right!':reference?'Check the verse number':'Check your wording'}<details><summary>Your answer</summary>${answer}</details></div>`
  }
  function bind(card){
   const fields=Array.from(card.querySelectorAll('[data-answer]'))
@@ -68,5 +71,5 @@ export function typingPractice(path,owner,escape){
    }
   })
  }
- return {enabled,settings,toggle,gap,field,feedback,bind,reset:()=>drafts.clear()}
+ return {enabled,settings,toggle,gap,field,numberField,feedback,bind,reset:()=>drafts.clear()}
 }

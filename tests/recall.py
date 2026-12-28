@@ -65,8 +65,11 @@ with sync_playwright() as pw:
             assert card["n"] == 2 and card["retry"] and "due" not in card
             assert state()["mastered"] == ["John 15:4"]
             tap("daily")
-            assert "John 15:4" in page.inner_text("[data-do=daily-practice]")
-            tap("daily-practice")
+            # An Almost retry can never count as first-time mastery.
+            assert "John 15:4" not in page.inner_text("[data-do=daily-practice]")
+            tap("close")
+            tap("page:0")
+            tap("select:1001")
             assert page.inner_text("#card-prompt") == "John 15:4"
             page.reload()
             assert page.inner_text("#card-prompt") == "John 15:4"
@@ -122,10 +125,13 @@ with sync_playwright() as pw:
         page.reload()
 
     start_queue()
-    for turn in ("clues", "identify", "recite"):
+    for turn in ("number", "clues", "identify", "recite"):
         for ref in refs:
             prompt = page.inner_text("#card-prompt").strip()
-            if turn == "clues":
+            if turn == "number":
+                assert words[ref] in prompt and ref.split(":")[0] in prompt
+                assert ref not in page.inner_text("main")
+            elif turn == "clues":
                 assert prompt.startswith(ref) and page.locator(".word-gap").count()
                 assert words[ref] not in page.inner_text("main")
             elif turn == "identify":
@@ -141,6 +147,9 @@ with sync_playwright() as pw:
     assert all(c["due"] == "2026-07-08" for c in state()["cards"])
 
     start_queue()
+    for ref in refs:
+        assert words[ref] in page.inner_text("#card-prompt")
+        grade("right")
     initial = page.locator(".word-gap").count()
     assert "God" in page.inner_text("#card-prompt")
     grade("miss")

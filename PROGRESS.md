@@ -304,3 +304,7 @@ All 60 tests passed with Node 24. Tested phones at 320 and 390 pixels and a 768-
 ## 3.24 · Fresh-install restore
 - Verified 3.23 live. Reproduced a one-card backup returning four cards. Fresh installs now resume the imported queue. Backup and guest-account merges distinguish untouched introduction cards from practiced, custom or bookmarked passages. Guest activity still prompts for import. No retroactive deletion from ambiguous older saves.
 - 124 tests passed. Independent Chromium checks exercised fresh guest, simulated account, deleted cards and transfers. Web and extracted Android code 37 walkthroughs passed cancel, restore, repeat merge, replacement, reload and sharing checks. No physical phone or real account test. Next verify live restore and installer.
+
+## 3.25 · Early reference recall
+- Verified 3.24 live. New learning cards return with their verse number blank before the regular gap, full reference and recitation turns. Almost and Not yet repeat the number prompt. Prior saves, explicit skip and scheduled reviews retain their existing flow.
+- 125 tests passed, signed code 38 and built Pages. Chromium checks covered retries, typed ranges, reload, hidden answers, checklist, removal, guide and a 320×568 mock Android walkthrough. Checked typing and sharing with extracted APK assets and simulated bridge. Physical phones and live Google account tests remain unverified. Next verify Pages, live recall and download.

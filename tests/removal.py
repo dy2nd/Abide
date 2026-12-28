@@ -69,6 +69,12 @@ with sync_playwright() as pw:
     tap("page:0")
     tap("begin")
     tap("begin")
+    for key, ref in [(338, "John 15:5"), (1002, "Matthew 7:20")]:
+        assert ref not in page.inner_text("main")
+        tap(f"delete:{key}")
+        assert ref not in page.inner_text("body")
+        page.keyboard.press("Escape")
+        grade("right")
     grade("right")
     grade("right")
     before = state()
