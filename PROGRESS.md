@@ -467,3 +467,5 @@ Independent review caught missing red poppies in the flower image. Reproduced th
 Mean frame intervals, 30 frames each in headless Chromium at 390 px with 250 verses and 100 days, 3.37 vs production 3.38, measured in this session. Pinch 112 to 50 ms, animated overview 72 to 40 ms, zoomed animation 60 to 27 ms. This does not guarantee 30 fps or predict physical Samsung timings. Independent screenshots averaged 0.434/255 difference at full view and at most 0.020/255 after zoom. Touch checks passed to 20×, including cancellation, building hits, pause, and unchanged guest saves.
 
 Signed Android 51 passed six map stages using the extracted package. Production checks passed motion, 22 destinations, sharing and download bytes, rewards, purchase, next-day recall and offline reload. Next check Actions, live gestures and public Android download.
+
+Verified 562faa7 deployed by Actions 52248042381. Live guest checks passed decoding all 12 vector images, pinch, pause and resume, recall, saved turns, rewards, purchase, next-day review and sharing. Version 51 download bytes matched the signed installer. Physical Samsung timing is the remaining device check.
