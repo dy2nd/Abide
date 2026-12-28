@@ -1,3 +1,6 @@
+import {track,mergeLedger} from './ledger.js'
+import {treasury} from './treasury.js'
+const observed=new WeakSet()
 import {scriptorium} from './scriptorium.js'
 import {tower} from './tower.js'
 import {press} from './press.js'
@@ -13,7 +16,7 @@ import {scrapbook} from './scrapbook.js'
 import {scholar} from './scholar.js'
 import {sceneFlags,estateItems,ownsEstate,buyEstate} from './fruit.js'
 import {shopHTML,placeHTML,reveal} from './build-place.js'
-const readyPlaces=new Set(['vineyard','cottage','well','trellis','arbor','scholar','pip','sage','blue','library','forge','school','nursery','press','tower','scriptorium'])
+const readyPlaces=new Set(['vineyard','cottage','well','trellis','arbor','scholar','pip','sage','blue','library','forge','school','nursery','press','tower','scriptorium','treasury','market'])
 const openings=new WeakMap()
 import {visit} from './guide.js'
 import {guideLamb} from './village-life.js'
@@ -136,6 +139,8 @@ function status(value){
  banner.innerHTML=banner.hidden?'':feedback[value]+' '+(['offline','unsaved'].includes(value)?btn('retry','Retry','Retry'):btn('reload','Reload','Reload'))+' '+btn('transfer','Back up changes','Copy progress')
 }
 function save(rated=false,importDays=false){
+ track(state,day(),importDays)
+ observed.add(state)
  pruneLater(state)
  recordAlbum(state,day(),importDays)
  if(!account){
@@ -761,6 +766,7 @@ function focusCard(){
  $('.ratings button, .card .reveal, .empty button')?.focus()
 }
 function render(keepDaily=false){
+ if(!observed.has(state)){track(state,day(),true);observed.add(state)}
  if(!state.album?.start)recordAlbum(state,day(),true)
  document.documentElement.dataset.scarf=state.scarf||'red'
  // Only restore keyboard focus. A touchscreen flip should keep the
@@ -880,7 +886,7 @@ function custom(){
    state.cards.unshift({id:cardId(suggested?.id),ref:suggested?.ref||reference,words:t.value.trim(),n:0})
    state.last=state.cards[0].id
    state.focus=focused().map(c=>c.id)
-   if(save()===false){state=old;return}
+   if(save()===false){state=old;track(state,day(),true);return}
    page=0;id=state.last;resetAttempt();pane.close();modal.close();render()
    toast('Added to Practice · '+costLabel(cost))
    window.scrollTo(0,0)
@@ -905,7 +911,7 @@ function pick(k){
   const top=button.getBoundingClientRect().top
   state.cards.push({id:cardId(card.id),ref:card.ref,words:card.words,n:0})
   if(!page)state.last=current()?.id
-  if(save()===false){state=old;return}
+  if(save()===false){state=old;track(state,day(),true);return}
   render(!feed)
   if(feed){
    if(modal.querySelector('.verse-nursery'))return visitEstate('nursery')
@@ -973,6 +979,14 @@ function visitEstate(place){
   })
   return dialog('Pip’s Hut','<svg width="100%" height="110" viewBox="-78 -98 156 108" aria-hidden="true">'+guideLamb(false)+'</svg><h3>Choose a scarf</h3>'+colors.join('')+btn('album','Open scrapbook','Pip’s scrapbook','option')+btn('guide','Replay tips','Replay Pip’s tips','option'))
  }
+ if(place==='market')return act('shop')
+ if(place==='treasury')return treasury(state,dialog,esc,target=>{
+  const old=state.target
+  if(target)state.target=target
+  else delete state.target
+  if(save()===false)state.target=old
+  visitEstate('treasury')
+ },readyPlaces)
  if(place==='scriptorium')return scriptorium(state,day(),day(-1),dialog,esc,learnedContext)
  if(place==='tower')return tower(state,catalog,day(),dialog,esc,learnedContext)
  if(place==='press')return press(state,catalog,dialog,esc,passage)
@@ -1390,6 +1404,7 @@ function replacement(backup){
  backup.days=dayList([...state.days,...backup.days])
  backup.mastered=[...new Set([...state.mastered,...backup.mastered])]
  mergeFruit(backup,state)
+ mergeLedger(backup,state)
  if(!untouchedStarters(state)||!backup.mastered.length)mergeAlbum(backup,state)
  if(!state.starter)delete backup.starter
  return backup

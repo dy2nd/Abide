@@ -1,0 +1,16 @@
+.wallet-total,.treasury dl div,.treasury li{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.wallet-total{background:#f3e9f3;border-radius:14px;color:#633b64;padding:12px 16px;font-weight:600}
+.wallet-total strong{font:600 1.5rem Lora,serif}
+.treasury dl{margin:12px 0 18px}
+.treasury dl div{padding:3px 0}
+.treasury dd{margin:0;font-weight:600}
+.treasury select{font:inherit;background:#fffbf4;color:inherit;width:100%;border:1px solid #d9ccbb;border-radius:12px;min-height:46px;margin:6px 0;padding:7px}
+.treasury small{display:block;color:#695849;font-size:.86rem;margin:4px 0}
+.treasury .option,.wallet-more{width:100%;min-height:44px;color:#315939;justify-content:center}
+.wallet-more[hidden]{display:none}
+.wallet-goal{font-weight:600;color:#34593c}
+.wallet-goal progress{display:block;accent-color:#43713e;width:100%;margin:3px 0}
+.treasury h3{font:600 1.24rem Lora,serif;margin:12px 0}
+.treasury ol{margin:0;padding:0}
+.treasury li{padding:9px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}
+.treasury li strong{flex:none}

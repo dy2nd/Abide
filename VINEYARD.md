@@ -74,7 +74,7 @@ Work on vineyard-rebuild, starting at c257b2b. Check off only independently revi
 
 ## 18. Open Market Square and the Treasury
 
-- [ ] Reconcile every total with the wallet, including imports, milestone rewards, a free re-add and a rejected purchase. The savings target is optional and never locks funds. Check all listings for cost, availability, ownership and exact shortage.
+- [x] Reconcile every total with the wallet, including imports, milestone rewards, a free re-add and a rejected purchase. The savings target is optional and never locks funds. Check all listings for cost, availability, ownership and exact shortage.
 
 ## 19. Plant trees early
 

@@ -1,3 +1,4 @@
+import {ledgerData,mergeLedger} from './ledger.js'
 import {readRatings} from './difficulty.js'
 import {albumData,mergeAlbum,streakHistory} from './album.js'
 import {preferences,pruneLater} from './profile.js'
@@ -65,7 +66,8 @@ export function cleanProgress(data){
  const settings=preferences(data)
  const focus=Array.isArray(data.focus)&&data.focus.length<=(settings.groupSize??3)?
   [...new Set(data.focus.filter(id=>cards.some(c=>c.id===id&&c.n!==3)))]:[]
- return {cards,...albumData(data.album),...settings,...(focus.length?{focus}:{}),...readMix(data.mix),...(data.starter===true?{starter:true}:{}),fruit:cleanFruit(data.fruit,cards,mastered.size),mastered:[...mastered],days:dayList(data.days),reverse:data.reverse,alternate:data.alternate!==false,romansAdded:true,last:ids.has(data.last)?data.last:undefined}
+ const state={cards,...albumData(data.album),...settings,...(focus.length?{focus}:{}),...readMix(data.mix),...(data.starter===true?{starter:true}:{}),fruit:cleanFruit(data.fruit,cards,mastered.size),mastered:[...mastered],days:dayList(data.days),reverse:data.reverse,alternate:data.alternate!==false,romansAdded:true,last:ids.has(data.last)?data.last:undefined}
+ return Object.assign(state,ledgerData(state,data))
 }
 
 // A reference alone is never evidence that a card was installed by Abide.
@@ -121,6 +123,7 @@ export function mergeBackup(current,incoming){
  // Existing players may import their pre-onboarding backup into a fresh app.
  if(!backup.starter)delete state.starter
  mergeFruit(state,backup)
+ mergeLedger(state,backup)
  state.later=[...(state.later??[]),...(backup.later??[])]
  pruneLater(state)
  if(!freshImport)mergeAlbum(state,backup)

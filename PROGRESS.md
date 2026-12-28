@@ -367,3 +367,6 @@ All six task orders, eight sign combinations, 15-fruit once-only payment and day
 
 ### Vineyard 17. Organize the Scriptorium
 169 tests plus estate_script, direct sign taps and separate 320px filter tests passed. Fixed reproduced second click on mobile recenter. Verified range contexts, upcoming, missing, overdue, returning, history, 99 to 100 and legacy grants.
+
+### Vineyard 18. Open Market Square and the Treasury
+173 tests, estate_market and separate 320px reconciliation passed. Identical listings and exact reserve-adjusted savings, purchases signed, rejected orders and merges checked. Latest 100 entries retained, older sums folded into opening balance.
