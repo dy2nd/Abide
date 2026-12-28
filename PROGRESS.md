@@ -530,3 +530,7 @@ Independent review covered small screens, restored purchases, insufficient funds
 Verified free starter and lower-vineyard claims, shared timer after reload, no false quest credit, free scrapbook, six paid outfits and saved selection on the web build and extracted signed Android assets. Next check Pages and APK parity.
 
 Published 6dd10cd via Actions 52339070479. Live 3.42 (56) passed first-day and Lower vineyard harvest, reload, no quest credit, free album, six outfits, rewear, recall and Share. Public APK matched signed bytes. Separate production checks passed the checklist, all 22 locations, direct taps, navigation, Pip help, scrapbook, visit privacy, motion and offline use. Next device check is a physical Android update and widget.
+
+## Lakeside inn feedback recovered
+
+Remove prompts to zoom, find or spot scenery across all property introductions and help. Verify the inn at 30 verses, both text styles and legitimate map controls.
