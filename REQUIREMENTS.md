@@ -5,6 +5,7 @@ This is the standing scope. Check marks in PROGRESS.md record the evidence for e
 ## Practice
 - [x] P1. Preserve the Abide name and illustrated flashcards. Reveal the missing side and grade recall with Got it, Almost or Not yet without typing by default.
 - [x] P1a. Optional Settings typing mode for missing words, verse text, references and reviews. Tolerate punctuation, capitalization and small typos. Preserve numbers, hint rules and self-rating. Keep drafts local to one turn.
+- [x] P1b. Show typed blanks in the full passage. Highlight mismatches in red on the original and the answer. Check swapped, skipped and extra words and accepted spelling slips.
 - [x] P2. Read with optional context. Got it rotates to the next verse without scoring. On later turns recall the missing verse number or range from the text, fill gaps, identify the reference, then recite from the reference. Allow direct recitation with a later reference test. Review always prompts with the reference.
 - [x] P3. Save the challenge and spacing for each passage. A miss brings back clues, with extra help on missed gaps. Almost and hinted successes retry the same Practice challenge. Missed reviews return to phrase practice. Preserve prior mastery and schedules.
 - [x] P3a. After repeated misses, rebuild from More clues through Fill the gaps, Name the verse and Recite on separate turns. Verify reload, queue spacing and no early mastery.

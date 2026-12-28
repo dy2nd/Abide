@@ -649,9 +649,10 @@ function study(){
  const help=intro||asksReference(c)||(back&&!assisted)?{}:exercise(c.words,stage,seed,hints,back,blank)
  const firstRead=intro&&!state.mastered.length&&state.cards.every(v=>stageOf(v)===0)
  const title=stage===7?(partial?(range?'Verse range':'Verse number'):'Name the verse'):stage===6?'Recite again':stage===5?(isDue(c,displayedDay)?'Review':'Early review'):intro?(firstRead?'Read it slowly':'Read it'):stages[stage]
- const ref=`<h2>${esc(c.ref)}</h2>`
+ const result=typed&&back?typing.feedback(c,blanks,assisted,identify,partial):{}
+ const ref=`<h2>${result.ref??esc(c.ref)}</h2>`
  // Only render the answers after the learner has flipped the card.
- const words=back&&assisted?help.html:esc(c.words)
+ const words=result.words??(back&&assisted?help.html:esc(c.words))
  const text=`<p>${words}</p>`
  const writing=typed&&!back&&(!assisted||blanks.length>0)
  const label=writing?'Check answer':partial?(range?'Reveal range':'Reveal number'):identify?'Reveal reference':'Reveal verse'
@@ -662,7 +663,7 @@ function study(){
  const numberPrompt=partial&&!back?`<h2>${esc(partial.split(':')[0])}:${writing?typing.numberField(range):'<span class="number-blank" role="img" aria-label="blank">___</span>'}</h2>${text}`:''
  const prompt=intro||back?ref+text:partial?numberPrompt:identify?text+(hints?`<strong>${esc(refHints[hints-1])}</strong>`:''):ref+gapTip+(help.html?`<p>${help.html}</p>`:'')
  const input=writing&&!assisted&&!partial?typing.field(identify):''
- const comparison=typed&&back?typing.feedback(assisted?'':partial?number:identify?c.ref:c.words,blanks,partial?partial:''):''
+ const comparison=result.html||''
  const instruction=writing?'':cue
  const actions=intro?`${btn('begin','Got it', 'Got it '+icon('arrow-right'),'reveal')}${btn('skip','I already know this','I already know this '+icon('arrow-right'),'skip')}`:
  back?`${comparison}${hints?'<small>Hint used · Try again later without help</small>':!typed&&!state.days.length?'<small>How much did you remember on your own?</small>':''}

@@ -26,6 +26,9 @@ with sync_playwright() as pw:
     def tap(action):
         page.locator(f'[data-do="{action}"]:visible').first.tap()
 
+    def marks(selector):
+        return page.locator(selector+" mark.typed-error").all_text_contents()
+
     def check(matched):
         before = page.evaluate("localStorage.getItem('abide-pages-v1:/Abide/')")
         tap("flip")
@@ -68,6 +71,12 @@ with sync_playwright() as pw:
     tap("hint")
     assert gaps.last.input_value() == "privateDraft"
     check(False)
+    assert page.locator(".typed-answer").is_visible()
+    assert page.inner_text("#card-prompt p")==words
+    assert "privateDraft" in marks(".typed-answer")
+    assert "___" in marks(".typed-answer")
+    assert page.inner_text(".typed-answer").startswith(words.split()[0]+" ")
+    assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
     tap("right")
     tap("select:1001")
     assert gaps.first.input_value() == ""
@@ -85,6 +94,7 @@ with sync_playwright() as pw:
     field = page.locator(".typed-full")
     field.fill("John 15:5")
     check(False)
+    assert marks("#card-prompt")==["4"] and marks(".typed-answer")==["5"]
     tap("almost")
     tap("select:1001")
     field.fill("jhon 15 4")
@@ -93,6 +103,7 @@ with sync_playwright() as pw:
     tap("select:1001")
     field.fill(words.upper().replace("BRANCH", "BRNACH", 1).replace(".", ""))
     check(True)
+    assert marks("#card-prompt")==["branch"] and marks(".typed-answer")==["BRNACH"]
     tap("right")
     tap("page:1")
     field.fill("privateDraft")

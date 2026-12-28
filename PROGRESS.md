@@ -308,3 +308,7 @@ All 60 tests passed with Node 24. Tested phones at 320 and 390 pixels and a 768-
 ## 3.25 · Early reference recall
 - Verified 3.24 live. New learning cards return with their verse number blank before the regular gap, full reference and recitation turns. Almost and Not yet repeat the number prompt. Prior saves, explicit skip and scheduled reviews retain their existing flow.
 - 125 tests passed, signed code 38 and built Pages. Chromium checks covered retries, typed ranges, reload, hidden answers, checklist, removal, guide and a 320×568 mock Android walkthrough. Checked typing and sharing with extracted APK assets and simulated bridge. Physical phones and live Google account tests remain unverified. Next verify Pages, live recall and download.
+
+## 3.26 · Compare typed answers
+- Verified 3.25 live. Rebuild typed blanks in context and open the full comparison for differences. Red underlines on both copies show substitutions, spelling slips and misplaced words. Missing words have a blank opposite. Self-rating and matching rules remain unchanged.
+- 128 tests passed. Independent 320px Chromium walkthrough verified both colors, placement, escaping, hints and storage. Checked web and extracted signed Android code 39 assets with simulated bridge for typing and sharing. No physical device test. Next verify live typing and installer.

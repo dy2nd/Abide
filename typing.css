@@ -16,3 +16,7 @@
 .lesson .gap-tip{font-size:14px;font-weight:600;color:#594934;margin:0 0 10px}
 .lesson .number-blank{color:#a65029;letter-spacing:2px;white-space:nowrap}
 .lesson .typed-number{width:5.3em;max-width:100%;vertical-align:middle;font:600 18px/1.3 'DM Sans Variable',sans-serif;padding:9px 5px;margin:0 0 0 4px;text-align:center;border:1px solid #bd8962;background:#fffdf8;color:#35271e}
+.lesson.typing.back mark.typed-error{background:#ffe0de;color:#971e22;text-decoration:underline;text-underline-offset:.15em;border-radius:3px}
+.lesson.typing .typed-answer{margin-top:6px;font-size:17px;line-height:1.5;white-space:pre-wrap;color:#38291e;overflow-wrap:anywhere}
+.lesson.typing .typed-result:not(.match){background:#fff7ee;color:#7e3023}
+.lesson.typing .typed-result summary{font-weight:650;padding:8px 0 4px}

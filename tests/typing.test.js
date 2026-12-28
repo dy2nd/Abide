@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {matchesAnswer as matches} from '../typing.js'
+import {matchesAnswer as matches,compareWords} from '../typing.js'
 import niv from '../niv-catalog.json' with {type:'json'}
 import {starters} from '../starters.js'
 
@@ -48,4 +48,31 @@ test('large personal passages remain comparable without edit-distance tables',()
  const prefix='testing '.repeat(5000)
  assert.ok(matches(prefix+'testng',prefix+'testing'))
  assert.ok(!matches(prefix+'other',prefix+'testing'))
+})
+
+const compare=(expected,typed)=>compareWords(expected,typed,s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;'))
+const mark=s=>'<mark class="typed-error">'+s+'</mark>'
+test('correct and typed wording highlight only changed words, preserving original punctuation',()=>{
+ assert.deepEqual(compare('“Don’t fear, my friend!”',"dont worry my friend"),{
+  correct:'“Don’t '+mark('fear')+', my friend!”',answer:'dont '+mark('worry')+' my friend',match:false
+ })
+ assert.deepEqual(compare('John 15:4','john 15 5'),{correct:'John 15:'+mark('4'),answer:'john 15 '+mark('5'),match:false})
+ assert.deepEqual(compare('Well-known','wellknown'),{correct:'Well-known',answer:'wellknown',match:true})
+ assert.deepEqual(compare('John','Jhon'),{correct:mark('John'),answer:mark('Jhon'),match:true})
+})
+test('omissions and additions leave a marker and keep later words aligned',()=>{
+ const full='One '+mark('two')+' three four.'
+ const short='One '+mark('___')+' three four.'
+ assert.deepEqual(compare('One two three four.','One three four.'),{correct:full,answer:short,match:false})
+ assert.deepEqual(compare('One three four.','One two three four.'),{correct:short,answer:full,match:false})
+ assert.equal(compare('One two','').answer,mark('___'))
+ assert.equal(compare('One two','two').answer,mark('___')+' two')
+ assert.equal(compare('One two','One.').answer,'One '+mark('___')+'.')
+})
+test('typed and personal content stays escaped, including long unrelated answers',()=>{
+ const result=compare('<one> & two','<script> & two')
+ assert.equal(result.correct,'&lt;'+mark('one')+'&gt; &amp; two')
+ assert.equal(result.answer,'&lt;'+mark('script')+'&gt; &amp; two')
+ const long=compare('one '.repeat(5000)+'end','two '.repeat(5000)+'end')
+ assert.equal(long.answer,(mark('two')+' ').repeat(5000)+'end')
 })

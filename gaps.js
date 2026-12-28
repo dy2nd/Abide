@@ -11,7 +11,7 @@ const article=/^(a|an|the)$/i
 const clause=/^(and|but|for|nor|so|yet|when|that|who|because|though|if|while|until|where|neither)$/i
 const word=/[\p{L}\p{N}][\p{L}\p{N}\p{M}]*(?:['’‑-][\p{L}\p{N}\p{M}]+)*/gu
 
-function tokenize(text){
+export function tokenize(text){
  let end=0
  return Array.from(text.matchAll(word),match=>{
   const value=match[0],before=text.slice(end,match.index)

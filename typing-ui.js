@@ -1,4 +1,5 @@
-import {matchesAnswer} from './typing.js'
+import {tokenize} from './gaps.js'
+import {compareWords,matchesAnswer} from './typing.js'
 import './typing.css'
 
 // Only the preference persists. Drafts belong to a single turn.
@@ -33,13 +34,41 @@ export function typingPractice(path,owner,escape){
   const label=reference?'Book, chapter and verse':'Type the verse'
   return `<textarea class="typed-full" data-answer="full" ${attrs} rows="${reference?1:4}" maxlength="${reference?120:16000}" aria-label="${label}" placeholder="${label}" enterkeyhint="done">${escape(drafts.get('full')||'')}</textarea>`
  }
- function feedback(expected,blanks,reference){
-  if(!expected&&!blanks.length)return ''
-  const supplied=expected?[drafts.get('full')||'']:blanks.map(b=>drafts.get(String(b.index))||'')
-  if(!supplied.some(v=>v.trim()))return ''
-  const correct=expected?(matchesAnswer(supplied[0],expected)||matchesAnswer(supplied[0],reference)):blanks.every((b,i)=>matchesAnswer(supplied[i],b.value))
-  const answer=supplied.map(v=>escape(v.trim()||'___')).join(' · ')
-  return `<div class="typed-result ${correct?'match':''}" role="status">${correct?'Looks right!':reference?'Check the verse number':'Check your wording'}<details><summary>Your answer</summary>${answer}</details></div>`
+ // Keep each entry anchored to its own blank, even for repeated words.
+ function filledVerse(words,blanks){
+  const entries=new Map(blanks.map(({index})=>[index,(drafts.get(String(index))||'').trim()]))
+  if(!Array.from(entries.values()).some(Boolean))return
+  let correct='',answer='',match=true,end=0
+  for(const [i,token] of tokenize(words).entries()){
+   const {value,before}=token
+   end=token.end
+   const part=entries.has(i)?compareWords(value,entries.get(i),escape):null
+   if(part&&!part.match)match=false
+   correct+=escape(before)+(part?.correct??escape(value))
+   answer+=escape(before)+(part?.answer??escape(value))
+  }
+  const tail=escape(words.slice(end))
+  return {correct:correct+tail,answer:answer+tail,match}
+ }
+ function feedback(card,blanks,assisted,identify,partial){
+  const input=(drafts.get('full')||'').trim()
+  const reference=partial||identify
+  let result
+  if(assisted)result=filledVerse(card.words,blanks)
+  else if(input){
+   const expected=partial||(identify?card.ref:card.words)
+   const numberOnly=partial&&!/\p{L}/u.test(input)
+   const prefix=numberOnly?partial.split(':')[0]+':':''
+   result=compareWords(expected,prefix+input,escape)
+   if(numberOnly)result.match=matchesAnswer(input,partial.split(':')[1])
+  }
+  if(!result)return {}
+  const {match,correct,answer}=result
+  const changed=correct.includes('<mark')||answer.includes('<mark')
+  const status=match?(changed?'Close! Check the spelling.':'Looks right!'):
+   reference?'Check the reference':'Compare the highlighted words'
+  const html=`<div class="typed-result ${match?'match':''}" role="status">${status}<details ${changed||!match?'open':''}><summary>Your answer</summary><div class="typed-answer">${answer}</div></details></div>`
+  return {html,ref:reference?correct:undefined,words:reference?undefined:correct}
  }
  function bind(card){
   const fields=Array.from(card.querySelectorAll('[data-answer]'))
