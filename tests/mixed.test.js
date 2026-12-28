@@ -126,3 +126,53 @@ test('due reviews interrupt and resume a small group even with ten learners',()=
  assert.equal(stageOf(s.cards.find(c=>c.id===102)),6)
  assert.ok(s.cards.slice(3,10).every(c=>stageOf(c)===0))
 })
+
+function schooled(size){
+ const s=learners()
+ s.mastered=Array.from({length:6},(_,i)=>'John 1:'+(i+1))
+ s.fruit.estate.paid.school=50
+ return cleanProgress({...s,groupSize:size,extraClues:true})
+}
+test('each Schoolhouse size rotates ten learners to mastery after a miss with reloads',()=>{
+ for(const size of [2,3,4]){
+  let s=schooled(size)
+  const seen=[]
+  for(let i=0;i<51;i++){
+   const active=s.cards.filter(c=>c.n!==3)
+   const selected=focusCards(s,active,s.last)
+   assert.equal(selected.length,Math.min(size,active.length))
+   assert.ok(selected.some(c=>c.id===s.last))
+   assert.equal(s.extraClues,true)
+   assert.equal(s.groupSize,size)
+   seen.push(s.last)
+   s=turn(s,i===size?'miss':'right')
+  }
+  assert.ok(s.cards.every(c=>c.n===3))
+  assert.deepEqual(seen.slice(0,size),Array.from({length:size},(_,i)=>i))
+  assert.equal(seen[size],0)
+  const next=seen.indexOf(0,size+1)-size
+  assert.ok(next>1&&(size===2?next===2:next<size))
+ }
+})
+test('resizing preserves selected learner, progress, and independent review slots',()=>{
+ let s=schooled(4)
+ for(let i=0;i<3;i++)s=turn(s)
+ const snapshot=structuredClone(s.cards)
+ s.groupSize=2
+ s.focus=focusCards(s,s.cards,s.last).map(c=>c.id)
+ assert.deepEqual(s.focus,[0,3])
+ assert.deepEqual(cleanProgress(s).cards,snapshot)
+ s.groupSize=4
+ assert.deepEqual(focusCards(s,s.cards,s.last).map(c=>c.id),[0,3,1,2])
+ const legacy=cleanProgress({...learners(),groupSize:2,extraClues:true})
+ assert.equal(legacy.groupSize,undefined)
+ assert.equal(legacy.extraClues,undefined)
+ assert.equal(focusCards(legacy,legacy.cards).length,3)
+ const due=fixture(10)
+ due.mastered=s.mastered
+ due.fruit.estate.paid.school=50
+ due.groupSize=2
+ const round=practiceRound(cleanProgress(due),today)
+ assert.equal(round.reviews.length,2)
+ assert.equal(focusCards(due,round.active).length,2)
+})

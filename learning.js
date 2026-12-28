@@ -136,18 +136,19 @@ export function practiceTarget(cards,refs,key,currentId){
 // Focus affects automatic turns only. The full list remains available to
 // browse. Save IDs rather than positions so additions and reloads are safe.
 export function focusCards(state,active,selectedId){
+ const limit=[2,4].includes(state.groupSize)?state.groupSize:3
  const group=[]
  function include(card){
-  if(card&&group.length<3&&!group.includes(card))group.push(card)
+  if(card&&group.length<limit&&!group.includes(card))group.push(card)
  }
  for(const id of state.focus??[])include(active.find(c=>c.id===id))
- if(group.length<3){
+ if(group.length<limit){
   for(const c of active){
-   if(group.length===3)break
+   if(group.length===limit)break
    if(stageOf(c)>0)include(c)
   }
   for(const c of active){
-   if(group.length===3)break
+   if(group.length===limit)break
    include(c)
   }
  }

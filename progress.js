@@ -62,9 +62,10 @@ export function cleanProgress(data){
  }
  for(const card of cards)if(card.n===3)addMastery(mastered,card.ref)
  if(data.starter===true&&starters.some(({ref})=>!mastered.has(ref)&&!cards.some(c=>canonicalReference(c.ref)===ref)))throw Error("Incomplete starter library")
- const focus=Array.isArray(data.focus)&&data.focus.length<=3?
+ const settings=preferences(data)
+ const focus=Array.isArray(data.focus)&&data.focus.length<=(settings.groupSize??3)?
   [...new Set(data.focus.filter(id=>cards.some(c=>c.id===id&&c.n!==3)))]:[]
- return {cards,...albumData(data.album),...preferences(data),...(focus.length?{focus}:{}),...readMix(data.mix),...(data.starter===true?{starter:true}:{}),fruit:cleanFruit(data.fruit,cards,mastered.size),mastered:[...mastered],days:dayList(data.days),reverse:data.reverse,alternate:data.alternate!==false,romansAdded:true,last:ids.has(data.last)?data.last:undefined}
+ return {cards,...albumData(data.album),...settings,...(focus.length?{focus}:{}),...readMix(data.mix),...(data.starter===true?{starter:true}:{}),fruit:cleanFruit(data.fruit,cards,mastered.size),mastered:[...mastered],days:dayList(data.days),reverse:data.reverse,alternate:data.alternate!==false,romansAdded:true,last:ids.has(data.last)?data.last:undefined}
 }
 
 // A reference alone is never evidence that a card was installed by Abide.

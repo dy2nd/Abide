@@ -352,3 +352,6 @@ All six task orders, eight sign combinations, 15-fruit once-only payment and day
 
 ### Vineyard 12. Strengthen hard verses at the forge
 158 tests and estate_forge passed. Independent 16384 sequences and narrow browser checks for mixed reviews, ties, removal, reload and exit. Stores scores only, never typed answers.
+
+### Vineyard 13. Personalize the Schoolhouse
+160 tests and estate_school passed. Ten learners graduated at every size. Reviewer retained selected card through 3 to 2 to 4, saw 4 vs 11 gaps, preserved typing and highlighted both answers. Hints can uncover a filled gap.

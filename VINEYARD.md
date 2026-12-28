@@ -54,7 +54,7 @@ Work on vineyard-rebuild, starting at c257b2b. Check off only independently revi
 
 ## 13. Personalize the Schoolhouse
 
-- [ ] Run a ten-card queue at every group size. Verify a miss returns sooner, no card starves, and every card can graduate. Test resizing mid-session, hints, punctuation tolerance, red differences on both answers and reload with old three-card saves.
+- [x] Run a ten-card queue at every group size. Verify a miss returns sooner, no card starves, and every card can graduate. Test resizing mid-session, hints, punctuation tolerance, red differences on both answers and reload with old three-card saves.
 
 ## 14. Save future verses in the Nursery
 
