@@ -98,4 +98,4 @@ Work on vineyard-rebuild, starting at c257b2b. Check off only independently revi
 
 ## 24. Audit and release the complete village
 
-- [ ] When release checks pass, publish the reviewed source and matched signed Android package through the original GitHub Pages workflow. Watch deployment, test the live link, compare download bytes and version metadata, and verify both Share actions. Report the commit, release version, verified results, limitations and rollback point.
+- [x] When release checks pass, publish the reviewed source and matched signed Android package through the original GitHub Pages workflow. Watch deployment, test the live link, compare download bytes and version metadata, and verify both Share actions. Report the commit, release version, verified results, limitations and rollback point.
