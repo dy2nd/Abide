@@ -319,3 +319,6 @@ All 60 tests passed with Node 24. Tested phones at 320 and 390 pixels and a 768-
 
 ### Vineyard 1. Create the new village map
 New map and 22 destinations. The independent review captured 312 renders each before and after across 26 camera levels. Repositioned the nursery and flower bed after collision review, verified again. All 22 list actions reached on 320px Chromium, tested panning at 320/390. 134 tests passed. Recheck the stonemason at Step 21. Live site remains 3.27.
+
+### Vineyard 2. Audit compatibility and protect existing players
+Confirmed origin/main c257b2b, Pages code 40 and isolated branch APK code 41. Clean original build and 132 tests passed. Seven new compatibility fixtures passed and all 23 selections mapped. Reviewer verified six mobile stages, paid first mastery, mixed rotation, imports, cancellation, replacement and reload. Real OAuth and hardware not tested.

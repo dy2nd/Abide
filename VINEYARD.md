@@ -10,7 +10,7 @@ Work on vineyard-rebuild, starting at c257b2b. Check off only independently revi
 
 ## 2. Audit compatibility and protect existing players
 
-- [ ] Demonstrate three rotating learners in a queue of ten, an interleaved review, a first mastery payment and recovery from a saved backup. Record pre-existing failures separately. Leave the live app unchanged.
+- [x] Demonstrate three rotating learners in a queue of ten, an interleaved review, a first mastery payment and recovery from a saved backup. Record pre-existing failures separately. Leave the live app unchanged.
 
 ## 3. Set prices and protect progress
 
