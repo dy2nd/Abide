@@ -33,10 +33,9 @@ function lesson(area,{locked,hasReview,harvest,empty,cart}){
   locked?'Read as many verses as you like for free. Memorize your three starter verses to unlock “Add” and choose what to learn next.':'Tap “Add” to put a passage in Practice for 2 fruit. Reading is free, and so is adding a verse back.',
   'Browse verses']
  case 'daily':return ['A few minutes today',
-  'Even on a busy day, you can make a little room for Scripture. '+(empty?'Choose a verse in Discover or start with today’s free reading.':
-  'Memorize one new verse and read today’s recommendation. '+(hasReview?'Review one verse too. An early review counts.':'Nothing in Review yet? For “Extra round,” get a Practice answer right without hints.')),
-  'Start wherever you like. Finish all three tasks for 15 bonus fruit, once a day.',
-  'See today’s tasks']
+  'Read today’s pick and get one answer right without hints for 5 fruit. Memorize a new verse and complete a review for 15 bonus fruit.',
+  (hasReview?'An early review counts too.':'No reviews yet? An “Extra round” is a correct Practice answer without hints.')+' Reach two new verses and two rounds for another 25 fruit. All three quests count together.',
+  'See daily quests']
  case 'farm':return ['Where should fruit go?',
   'Every verse you learn helps shape this village. '+(cart?'Farm upgrades can grow your harvest, increase fruit per verse or reward more verses a day. Homes bring neighbors to the valley, and Decor lets you change how it looks.':
   'The Harvest cart costs 12 fruit and adds 1 fruit to every daily harvest. Want neighbors instead? Look under Homes to choose a cottage.'),
@@ -81,7 +80,7 @@ export function visit(area,owner,options={}){
  if(area==='mastery'){
   text.querySelector('[data-first-ref]').textContent=options.firstRef
   text.querySelector('[data-first-reward]').textContent=options.firstReward
-  if(options.firstBonus>0)text.querySelector('.pip-fruit').append(' You also earned '+options.firstBonus+' bonus fruit for finishing today’s checklist!')
+  if(options.firstBonus>0)text.querySelector('.pip-fruit').append(' You also earned '+options.firstBonus+' bonus fruit from daily quests!')
  }
  let leaving=false,timeout
  function reveal(){

@@ -49,7 +49,7 @@ import './practice.css'
 import './discover.css'
 import './daily.css'
 import {typingPractice} from './typing-ui.js'
-import {dailyStatus,recordDaily,dailyBonus,reviewOffer,creditReview,balance,price,harvest,harvestAmount,qualifyHarvest,needsPractice,purchase,upgrade,dailyYield,creditMastery,buyTier,paths,mergeFruit,grant,upgrades,visibleUpgrades,toggleDecor} from './fruit.js'
+import {dailyStatus,recordDaily,questStatus,questRewards,resumeQuests,reviewOffer,creditReview,balance,price,harvest,harvestAmount,qualifyHarvest,needsPractice,purchase,upgrade,dailyYield,creditMastery,buyTier,paths,mergeFruit,grant,upgrades,visibleUpgrades,toggleDecor} from './fruit.js'
 import {harvestCountdown} from './harvest-clock.js'
 import {counter,tiers} from './reward-ui.js'
 import {wallet,workshop,grapes,costLabel} from './harvest-ui.js'
@@ -144,6 +144,7 @@ function status(value){
  banner.innerHTML=banner.hidden?'':feedback[value]+' '+(['offline','unsaved'].includes(value)?btn('retry','Retry','Retry'):btn('reload','Reload','Reload'))+' '+btn('transfer','Back up changes','Copy progress')
 }
 function save(rated=false,importDays=false){
+ if(importDays)resumeQuests(state,day())
  track(state,day(),importDays)
  observed.add(state)
  pruneLater(state)
@@ -504,50 +505,61 @@ function houseOffer(id){
  <p>Build a home for ${id==='growerHome'?'the grower by the hillside cottage':'the baker’s family beside the bakery'}. It stays on your map and widget.</p>
  <b>${total} fruit available · Cost ${costLabel(home.cost)}</b>
  <p>${short>0?'Earn '+short+' more fruit to build and keep 2 for a verse.':'You’ll have '+(total-home.cost)+' fruit left.'}</p>
- ${short>0?btn('daily','Daily checklist','Daily checklist','primary'):btn('upgrade:'+id,'Build '+home.name+' for '+home.cost+' fruit','Build · '+costLabel(home.cost),'primary')}
+ ${short>0?btn('daily','Daily quests','Daily quests','primary'):btn('upgrade:'+id,'Build '+home.name+' for '+home.cost+' fruit','Build · '+costLabel(home.cost),'primary')}
  ${btn('close','Back to map','Back to map','option')}</div>`)
 }
 function starterProgress(){
  return '<small class="starter-total">'+starterCount(state)+' of 3 learned</small>'
 }
+const questNames={easy:'Easy',medium:'Medium',hard:'Hard'}
+const levels=Object.keys(questNames)
+const nextQuest=q=>levels.find(level=>!q[level])||'hard'
 function dailyButton(){
- const {practice,review,read,bonus,hasReview}=dailyStatus(state,displayedDay)
- const steps=practice+Number(review)+Number(read)
+ const q=questStatus(state,displayedDay)
+ const {read,hasReview}=dailyStatus(state,displayedDay)
+ const count=levels.filter(level=>q[level]).length
+ const goal=nextQuest(q)==='hard'?2:1
  const remaining=[]
- if(!practice)remaining.push('Memorize 1')
- if(!review)remaining.push(hasReview?'Review':'Extra')
+ if(!q.easy){
+  if(!q.correct)remaining.push(hasReview?'Practice or Review':'Get one right')
+ }else{
+  if(q.mastered<goal)remaining.push('Memorize '+(goal-q.mastered))
+  if(q.reviews<goal)remaining.push((hasReview?'Review ':'Extra ')+(goal-q.reviews))
+ }
  if(!read)remaining.push(remaining.length?'Read':'Read today’s pick')
- const summary=bonus?'All done for today':remaining.join(' · ')
- return `<button data-do="daily" class="today-link" aria-label="Daily checklist, ${summary}, ${dailyBonus} fruit${bonus?' earned':''}">
- <span class="today-ring" style="--done:${steps*100/3}%" aria-hidden="true">${icon(bonus?'check':'layers')}</span>
- <span class="today-summary"><span>Daily checklist <strong>+${dailyBonus}${grapes}</strong></span>
+ const summary=count===3?'All done · +'+q.earned+' fruit':remaining.join(' · ')
+ return `<button data-do="daily" class="today-link" aria-label="Daily quests, ${count} of 3 complete. ${summary}">
+ <span class="today-ring" style="--done:${count*100/3}%" aria-hidden="true">${icon(count===3?'check':'layers')}</span>
+ <span class="today-summary"><span>Daily quests <strong>${count}/3</strong></span>
  <small>${summary}</small></span>${icon('chevron-right')}</button>`
 }
 function dailyTarget(){
  const eligible=state.cards.filter(c=>c.n!==3&&stageOf(c)!==6&&addMastery(new Set(state.mastered),c.ref)>0)
  return eligible.find(c=>c.id===state.last)||focused().find(c=>eligible.includes(c))||eligible.find(c=>stageOf(c)>0)||eligible[0]
 }
-function checklist(){
- const today=day(),d=dailyStatus(state,today)
- const active=state.cards.filter(c=>c.n!==3)
- const hasCards=state.cards.length>0
+function checklist(selected,prize=0){
+ const today=day(),d=dailyStatus(state,today),q=questStatus(state,today)
+ const level=levels.includes(selected)?selected:nextQuest(q)
+ const hard=level==='hard',goal=hard?2:1
  const review=earliestReview(state.cards)
  const task=(action,text,detail,done)=>`<button class="today-task${done?' done':''}" data-do="daily-${action}" ${done&&action!=='read'?'disabled':''}>
  <span>${done?icon('check'):''}</span><span>${text}<small>${detail}</small></span>${done&&action!=='read'?'':icon('chevron-right')}</button>`
- const reviewOnly=!active.length&&hasCards
  const target=dailyTarget()
- const practiceDetail=target&&asksReference(target)?'Finish learning a verse in Practice':target?'Move '+esc(target.ref)+' or another new verse into Review':'Choose a new verse in Discover'
- const reviewLabel=d.review?'Review or extra round':d.hasReview?'Review a verse':'Extra round'
- const reviewDetail=!hasCards?'Add a card to get started':review?(isDue(review,today)?'Start with a due verse':'An early review counts too'):'Get one Practice answer right without hints'
- const reviewTask=task('review',reviewLabel,d.review?'Complete':reviewDetail,d.review)
- dialog('Daily checklist',`<div class="today-panel">
- <div class="today-prize">${grapes}<div><strong>${d.bonus?'Earned':'Finish for'} +${dailyBonus} fruit</strong>
- <small>${d.bonus?'Added to your balance · '+balance(state)+' fruit':'Once a day · Any order'}</small></div></div>
- ${reviewOnly?reviewTask:''}
- ${task('practice','Memorize one new verse',d.practice?'Complete':practiceDetail,d.practice)}
- ${reviewOnly?'':reviewTask}
+ const practiceDetail=target&&asksReference(target)?'Finish learning a verse in Practice':target?'Finish '+esc(target.ref)+' or another new verse':'Choose a new verse in Discover'
+ const reviewDetail=!state.cards.length?'Add a card to get started':review?(isDue(review,today)?'Start with a due verse':'An early review counts too'):'Answer in Practice without hints'
+ const reviewLabel=d.hasReview?'Review':'Extra round'
+ const answerTask=task('review','Get one answer right',q.correct?'Complete':state.cards.length?'Practice or Review without hints':'Choose a verse in Discover',q.correct)
+ const practiceTask=task('practice',hard?'Memorize two new verses · '+q.mastered+'/2':'Memorize one new verse',q.mastered>=goal?'Complete':practiceDetail,q.mastered>=goal)
+ const reviewTask=task('review',hard?(d.hasReview?'Reviews':'Extra rounds')+' · '+q.reviews+'/2':reviewLabel,q.reviews>=goal?'Complete':reviewDetail,q.reviews>=goal)
+ const reward=levels.reduce((sum,key)=>sum+questRewards[key],0)
+ const tabs=levels.map(key=>`<button data-do="quest:${key}" aria-pressed="${level===key}" class="${q[key]?'won':''}">${questNames[key]}<span>${q[key]?'✓ ':''}+${questRewards[key]}</span></button>`).join('')
+ dialog('Daily quests',`<div class="today-panel">
+ <div class="today-prize" role="status">${grapes}<div><strong>${prize?'+'+prize+' fruit earned':q.earned===reward?'All three complete!':q.earned+' of '+reward+' fruit earned'}</strong>
+ <small>${q.earned?'Today +'+q.earned+' · Balance '+balance(state)+' fruit':'One reading counts for all three.'}</small></div></div>
+ <div class="quest-levels" role="group" aria-label="Quest details">${tabs}</div>
+ ${level==='easy'?answerTask:practiceTask+reviewTask}
  ${task('read','Read a recommendation',d.read?'View today’s pick':'Free to read · Adding is optional',d.read)}
- <p>${d.bonus?'All done for today. Come back tomorrow for another bonus.':'Only a first-time memorization counts.'}</p>
+ <p>${q.earned===reward?'All rewards collected. New quests at midnight.':'All three progress together. Fruit is added automatically.'}</p>
  </div>`)
 }
 function startTask(review){
@@ -589,7 +601,7 @@ function dailyReading(selected){
  <small>${esc(card.topic)} · NIV</small><h3>${esc(card.ref)}</h3>
  <blockquote>${esc(card.words)}</blockquote>
  ${contextButton(card,'study')}
- ${btn('daily-finish',read?'View checklist':'Mark as read',read?'View checklist':icon('check')+'Mark as read','primary')}
+ ${btn('daily-finish',read?'View quests':'Mark as read',read?'View quests':icon('check')+'Mark as read','primary')}
  ${dailyPickButton(card,added)}${added?'':laterButton(card)}
  </div>`)
 }
@@ -598,12 +610,14 @@ function finishReading(){
  if(!modal.open||!reading)return
  const today=day()
  if(reading.dataset.day!==today)return dailyReading()
+ let prize=0
  if(!dailyStatus(state,today).read){
-  recordDaily(state,today,'read')
-  save()
+  const before=structuredClone(state)
+  prize=recordDaily(state,today,'read')
+  if(save()===false){state=before;track(state,today,true);return}
   render()
  }
- checklist()
+ checklist(undefined,prize)
 }
 function matches(pool,topic,query,book='',order='book'){
  const subset=pool.filter(c=>(!topic||c.topic===topic)&&(!book||bookOf(c)===book))
@@ -774,7 +788,10 @@ function focusCard(){
  $('.ratings button, .card .reveal, .empty button')?.focus()
 }
 function render(keepDaily=false){
- if(!observed.has(state)){track(state,day(),true);observed.add(state)}
+ if(!observed.has(state)){
+  if(resumeQuests(state,day()))save()
+  else{track(state,day(),true);observed.add(state)}
+ }
  if(!state.album?.start)recordAlbum(state,day(),true)
  document.documentElement.dataset.scarf=state.scarf||'red'
  // Only restore keyboard focus. A touchscreen flip should keep the
@@ -1123,6 +1140,7 @@ function act(action){
   return
  }
  if(a==='guide'){modal.close();return guide('practice',true)}
+ if(a==='quest')return checklist(num)
  if(a==='daily'){checklist();return guide('daily')}
  if(a==='daily-practice'||a==='daily-review')return startTask(a==='daily-review')
  if(['later-save','later-remove'].includes(a)&&ownsEstate(state,'nursery')){
@@ -1326,7 +1344,8 @@ function act(action){
  const planted=!state.days.includes(today)
  if(planted)state.days.push(today)
  const rewards=[]
- let task=review?'review':'practice'
+ let added=[]
+ let task=review?'review':c.n===3?'recall':'practice'
  if(bonus)rewards.push('+'+bonus+' fruit')
  if(answer==='right'&&qualifyHarvest(state,today))rewards.push('Harvest ready in Village')
  const starting=starterLocked(state)
@@ -1336,7 +1355,7 @@ function act(action){
   if(earned){
    if(!retrying)task='mastery'
    const first=state.mastered.length===0
-   const added=[...mastered].slice(state.mastered.length)
+   added=[...mastered].slice(state.mastered.length)
    const newly=estateItems.filter(e=>!e.cost&&e.goal>state.mastered.length&&e.goal<=mastered.size).map(e=>e.id)
    if(newly.length)openings.set(state,[...(openings.get(state)||[]),...newly])
    state.mastered=[...mastered]
@@ -1357,9 +1376,9 @@ function act(action){
    else rewards.push(mastered.size+' verses learned')
   }
  }
- const prize=answer==='right'?recordDaily(state,today,task,c):0
+ const prize=answer==='right'?recordDaily(state,today,task,c,added):0
  if(firstMastery)firstMastery.firstBonus=prize
- if(prize)rewards.unshift('Daily checklist +'+prize+' fruit')
+ if(prize)rewards.unshift('Daily quests +'+prize+' fruit')
  if(starting&&!starterLocked(state))rewards.unshift('Choose your next verse in Discover')
  if(planted){
   const days=streak()

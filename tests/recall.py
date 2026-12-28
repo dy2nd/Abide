@@ -65,6 +65,7 @@ with sync_playwright() as pw:
             assert card["n"] == 2 and card["retry"] and "due" not in card
             assert state()["mastered"] == ["John 15:4"]
             tap("daily")
+            tap("quest:medium")
             # An Almost retry can never count as first-time mastery.
             assert "John 15:4" not in page.inner_text("[data-do=daily-practice]")
             tap("close")
@@ -120,6 +121,7 @@ with sync_playwright() as pw:
     def start_queue():
         page.evaluate("s=>localStorage.setItem('abide-pages-v1:/Abide/', JSON.stringify(s))", seed)
         page.reload()
+        page.wait_for_selector('[data-do="select:5004"]', state="attached")
         assert page.locator('[data-do="select:5004"]').count() == 1
         for ref in group:
             assert page.inner_text("#card-prompt h2") == ref

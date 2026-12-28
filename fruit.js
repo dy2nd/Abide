@@ -29,49 +29,117 @@ const validDay=date=>typeof date==='string'&&/^\d{4}-\d\d-\d\d$/.test(date)&&
  Number.isFinite(Date.parse(date))&&new Date(date).toISOString().slice(0,10)===date
 const record=value=>value&&typeof value==='object'&&!Array.isArray(value)
 
-// The checklist lives in the library, under the same day labels as harvests.
-// Derive rewards from completed days so merging a backup cannot pay twice.
-export const dailyBonus=15
+// Keep Medium's historical fields for existing saves. Only days explicitly
+// upgraded to quests can earn Easy or Hard. Opening an old backup therefore
+// never pays a new bonus for every completed checklist in its history.
+export const questRewards=Object.freeze({easy:5,medium:15,hard:25})
+export const dailyBonus=questRewards.medium
 const blankDay=()=>({refs:[],review:false,read:false})
-// Older clients credit two Practice answers. Preserve already paid days, but
-// never let unfinished old Practice answers qualify as a new mastery.
 const complete=entry=>entry.refs.length===2&&entry.review&&entry.read
 const hasMastery=entry=>entry.mastery===true||complete(entry)
-const dailyCredits=fruit=>dailyBonus*Object.values(fruit.daily||{}).filter(complete).length
+function prizes(entry){
+ const easy=!!entry.quest?.correct&&entry.read
+ const medium=complete(entry)
+ const hard=medium&&entry.quest?.numbers.length===2&&entry.quest.reviews===2
+ return {easy,medium,hard,earned:(easy?questRewards.easy:0)+(medium?dailyBonus:0)+(hard?questRewards.hard:0)}
+}
+const dailyCredits=fruit=>Object.values(fruit.daily??{}).reduce((n,entry)=>n+prizes(entry).earned,0)
 export function dailyStatus(state,today){
  const entry=state.fruit.daily?.[today]||blankDay()
  return {practice:Number(hasMastery(entry)),review:entry.review,read:entry.read,bonus:complete(entry),
   hasReview:state.cards.some(c=>c.n===3),refs:hasMastery(entry)?entry.refs.slice(0,1):[]}
 }
+export function questStatus(state,today){
+ const entry=state.fruit.daily?.[today]??blankDay()
+ return {correct:entry.quest?.correct??(entry.review||hasMastery(entry)),
+  mastered:entry.quest?.numbers.length||Number(hasMastery(entry)),
+  reviews:entry.quest?.reviews??Number(entry.review),...prizes(entry)}
+}
+function startQuests(entry){
+ return {correct:entry.review||hasMastery(entry),numbers:[],reviews:Number(entry.review)}
+}
+function addNumbers(entry,numbers,ref){
+ entry.quest.numbers=[...new Set([...entry.quest.numbers,...numbers])].slice(0,2)
+ if(!entry.quest.numbers.length)return
+ entry.quest.correct=true
+ if(!hasMastery(entry)){
+  const first=ref||entry.quest.numbers[0]
+  entry.refs=[first,first]
+  entry.mastery=true
+ }
+}
+export function resumeQuests(state,today){
+ if(!validDay(today))return false
+ const fruit=state.fruit
+ const entry=fruit.daily?.[today]??blankDay()
+ const numbers=new Set(entry.quest?.numbers)
+ if(numbers.size===2)return false
+ for(const [ref,credit] of Object.entries(fruit.mastery??{})){
+  if(credit.day===today)numbers.add(ref)
+  if(numbers.size===2)break
+ }
+ // Pre-3.32 saves record only the first passage. A single reference
+ // identifies one certain number, while a range may overlap older work.
+ if(entry.mastery&&state.mastered.includes(entry.refs[0])&&!fruit.mastery?.[entry.refs[0]])numbers.add(entry.refs[0])
+ const practiced=fruit.qualified===today||!!fruit.harvests?.[today]
+ if(!numbers.size&&!fruit.daily?.[today]&&!practiced)return false
+ if(entry.quest&&numbers.size===entry.quest.numbers.length&&(!practiced||entry.quest.correct))return false
+ entry.quest??=startQuests(entry)
+ if(practiced)entry.quest.correct=true
+ addNumbers(entry,numbers)
+ fruit.daily??={}
+ fruit.daily[today]=entry
+ return true
+}
 
-// Called after a successful unhinted rating. Only the caller knows whether
-// moving to Review added new verse numbers to the lifetime mastery list.
-export function recordDaily(state,today,kind,card){
+function newNumbers(state,ref,addedRefs,today){
+ const [prefix,range]=ref.split(':')
+ const [start,end=start]=range.split('–').map(Number)
+ const known=new Set(state.mastered)
+ const added=addedRefs===undefined?null:new Set(addedRefs)
+ const numbers=[]
+ for(let n=start;n<=end;n++){
+  const key=prefix+':'+n
+  const credit=state.fruit.mastery?.[key]
+  if(known.has(key)&&(!added||added.has(key))&&(!credit||credit.day===today))numbers.push(key)
+ }
+ return numbers
+}
+// Only successful, unhinted responses reach this function. A mastery is
+// separate from the review of that same card on a later turn.
+export function recordDaily(state,today,kind,card,addedRefs){
  if(!validDay(today))return 0
- const entry=state.fruit.daily?.[today]||blankDay()
- if(complete(entry))return 0
- if(!hasMastery(entry)&&entry.refs.length)entry.refs=[]
+ let ref,numbers
+ if(kind!=='read'){
+  if(!card||!state.cards.includes(card)||!(ref=canonicalReference(card.ref)))return 0
+  if(kind==='mastery'){
+   if(card.n!==3||addedRefs!==undefined&&!Array.isArray(addedRefs))return 0
+   numbers=newNumbers(state,ref,addedRefs,today)
+   if(!numbers.length)return 0
+  }else if(kind==='review'||kind==='recall'){
+   if(card.n!==3)return 0
+  }else if(kind==='practice'||kind==='extra'){
+   if(card.n===3||kind==='extra'&&state.cards.some(c=>c.n===3))return 0
+  }else return 0
+ }
+ const previous=state.fruit.daily?.[today]??blankDay()
+ const paid=prizes(previous).earned,hadMastery=hasMastery(previous)
+ if(!previous.quest)resumeQuests(state,today)
+ state.fruit.daily??={}
+ const entry=state.fruit.daily[today]??=blankDay()
+ entry.quest??=startQuests(entry)
  if(kind==='read')entry.read=true
  else{
-  if(!card||!state.cards.includes(card))return 0
-  const ref=canonicalReference(card.ref)
-  if(!ref)return 0
+  entry.quest.correct=true
   if(kind==='mastery'){
-   if(card.n!==3||hasMastery(entry))return 0
-   // Mirror a completed pair for older apps so a paid bonus remains
-   // spendable when the same account opens an older Android install.
-   entry.refs=[ref,ref]
-   entry.mastery=true
-  }else{
-   const extra=(kind==='practice'||kind==='extra')&&!state.cards.some(c=>c.n===3)
-   const review=kind==='review'&&card.n===3
-   if(entry.review||!(extra||review))return 0
+   addNumbers(entry,numbers,ref)
+   if(!hadMastery)entry.refs=[ref,ref]
+  }else if(kind==='review'||kind==='extra'||kind==='practice'&&!state.cards.some(c=>c.n===3)){
    entry.review=true
+   entry.quest.reviews=Math.min(2,entry.quest.reviews+1)
   }
  }
- state.fruit.daily??={}
- state.fruit.daily[today]=entry
- return complete(entry)?dailyBonus:0
+ return prizes(entry).earned-paid
 }
 
 const ownsDecor=(fruit,id)=>upgrades.some(item=>item.decor&&item.id===id)&&fruit.upgrades.includes(id)
@@ -107,6 +175,15 @@ export function cleanFruit(raw={owned:{},harvests:{},upgrades:[]},cards=[],count
    for(const ref of refs)if(typeof ref!=='string'||ref.length>60||canonicalReference(ref)!==ref)invalid()
    if(entry.mastery!==undefined&&(entry.mastery!==true||refs.length!==2||refs[0]!==refs[1]))invalid()
    fruit.daily[day]={refs:hasMastery(entry)?[...refs]:[],review,read,...(entry.mastery?{mastery:true}:{})}
+   if(entry.quest!==undefined){
+    if(!record(entry.quest))invalid()
+    const {correct,reviews,numbers}=entry.quest
+    if(typeof correct!=='boolean'||![0,1,2].includes(reviews)||review!==(reviews>0)||
+      (!correct&&(review||hasMastery(entry)))||!Array.isArray(numbers)||numbers.length>2||
+      new Set(numbers).size!==numbers.length||numbers.some(ref=>!mastered.has(ref))||
+      (numbers.length&&!hasMastery(entry)))invalid()
+    fruit.daily[day].quest={correct,reviews,numbers:[...numbers]}
+   }
   }
  }
  for(const id of fruit.upgrades){
@@ -223,6 +300,12 @@ export function mergeFruit(state,other){
    }
    entry.review||=otherDay.review
    entry.read||=otherDay.read
+   if(entry.quest||otherDay.quest){
+    const reviews=Math.max(Number(entry.review),entry.quest?.reviews??0,otherDay.quest?.reviews??0)
+    const correct=!!(entry.quest?.correct||otherDay.quest?.correct||reviews||hasMastery(entry))
+    const numbers=[...new Set([...(entry.quest?.numbers??[]),...(otherDay.quest?.numbers??[])])].slice(0,2)
+    entry.quest={correct,reviews,numbers}
+   }
   }
  }
  if(b.reviews)a.reviews??={}
@@ -261,8 +344,8 @@ export function creditReview(state,card,today){
 
 
 export function sceneFlags(state,today){
- const daily=today&&state.fruit?dailyStatus(state,today):{}
- const marks=[daily.practice,daily.review,daily.read,daily.bonus].flatMap((value,i)=>value?[i===3?'bonus':'task'+i]:[])
+ const daily=today&&state.fruit?questStatus(state,today):{}
+ const marks=[daily.easy,daily.medium,daily.hard,daily.hard].flatMap((value,i)=>value?[i===3?'bonus':'task'+i]:[])
  return ['estate-v1',...(Object.keys(state.themes||{}).length?['bookmark']:[]),...marks,...visibleUpgrades(state.fruit),...Object.keys(paidItems(state)),...Object.keys(state.fruit?.tiers??{})]
 }
 

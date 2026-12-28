@@ -27,7 +27,7 @@ export function libraryThemes({state,catalog,dialog,esc,preview,apply}){
   const picks=preview({...draft}).slice(0,3)
   root.querySelector('.library-preview').innerHTML=`<strong>Your picks · Preview</strong>`+
    (picks.length?picks.map(card=>`<div>${esc(card.ref)} · ${esc(card.topic)}</div>`).join(''):
-   '<div>Choose a free reading in the checklist or reset your topics.</div>')
+   '<div>Choose a free reading in Daily quests or reset your topics.</div>')
  }
  selectors.forEach((select,i)=>{
   select.onchange=()=>{

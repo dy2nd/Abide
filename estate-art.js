@@ -68,7 +68,7 @@ export function checklistSign(built){
     (done?p('M-4 10L-1 13L5 9','none',2.6,'#224c30'):'')+'</g>')
   })+
   (built.has('bonus')?'<g data-bonus=""><use href="#vine-bunch1" transform="translate(29 -33) scale(.62)"/></g>':'')
- return `<g data-checklist="${count}" cursor="pointer"><title>Daily checklist, ${count} of 3 done</title>${g(50,18,1,board)}</g>`
+ return `<g data-checklist="${count}" cursor="pointer"><title>Daily quests, ${count} of 3 done</title>${g(50,18,1,board)}</g>`
 }
 export function waymark({id,name,x,y}){
  // The permanent Scriptorium stands west of the original reading annex.

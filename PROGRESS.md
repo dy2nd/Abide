@@ -405,3 +405,11 @@ Added 13 permanent upgrades, milestone plaques, artwork in all village views and
 Build 45 passed 192 Node tests. The five mobile layouts passed, and isolated final browser checks covered all tiers and a 643-fruit final balance, offline study, checklist, Village Gate, sharing, restore and mock web-to-Android capacity sync. Independent review exercised 72 prior profiles, confirmed the fix for mixed legacy and capped credit, and rejected future-dated imports without a write. At 320px the reviewer verified 10/10/0, upgrade, reload, then 10/0 on the same day. Real OAuth and physical Android widget refresh remain device checks.
 
 Only Galatians 5:22 of the ten upgrade passages is in the supplied collection. For the other nine, players can use their own existing verses or follow the direct NIV link and paste the text into a prefilled free personal card. No new source text published. Production rollback reference 206fe80. Keep new saves and use a higher compatible Android version for any recovery.
+
+## 3.33 · Three daily quests
+
+Easy takes an unhinted correct answer and the daily reading. Medium retains the previous checklist. Hard takes two new verse numbers, two successful review rounds and the same reading. Early Review counts. Without cards in Review, correct unhinted Practice rounds count. The three automatic payouts are 5, 15 and 25 fruit. The panel opens on the next unfinished goal. The Practice and Review summaries and the cottage sign count finished quests.
+
+Build 46 passed 197 Node tests and the production quests, checklist, recall and offline browser suites. The 320 px guest test earned 45 bonus fruit, retained an 85 balance after reload and reset to zero quests the next day. Independent review exercised 60 action orders, 16 older save combinations, hints, repeated review and reading last. Older saves keep their payouts. Missing historical review counts cannot be reconstructed.
+
+Local verification included matching APK bytes, the shared URL, rendering extracted Android assets, simulated account switching and stale write protection. Physical Android installation and private sign-in remain untested. Check the Pages workflow, public version, APK bytes, sharing, daily rewards and recall after publication.

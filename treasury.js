@@ -46,7 +46,7 @@ export function treasury(state,dialog,esc,apply,readyPlaces){
   const batch=entries.slice(shown,shown+20)
   for(const entry of batch){
    const row=document.createElement('li')
-   row.innerHTML=`<span>${esc(entry.reason)}<small>${dates.format(new Date(entry.day))}</small></span><strong>${signed(entry.amount)}</strong>`
+   row.innerHTML=`<span>${esc(entry.reason==='Daily checklist'?'Daily quests':entry.reason)}<small>${dates.format(new Date(entry.day))}</small></span><strong>${signed(entry.amount)}</strong>`
    list.append(row)
   }
   shown+=batch.length

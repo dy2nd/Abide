@@ -67,3 +67,11 @@
  .title:has(.primary) .today-link{position:relative}
  .title:has(.primary) .today-link>svg{position:absolute;right:6px;top:5px}
 }
+.quest-levels{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin:8px 0 14px}
+.quest-levels button{display:flex;flex-direction:column;padding:9px 2px;gap:3px;border-radius:13px;background:#f6f2ea;color:#534738;border:1px solid #eae3d8;font-size:15px}
+.quest-levels span{font-size:14px;font-weight:700;color:#724373}
+.quest-levels .won span{color:#35613e}
+.quest-levels [aria-pressed=true]{background:#365e42;color:#fff;border-color:#365e42}
+.quest-levels [aria-pressed=true] span{color:#fff}
+.today-panel .today-prize{margin-bottom:10px}
+.today-panel p{color:#685d53;line-height:1.4}

@@ -37,7 +37,7 @@ export function workshop(state,today,countdown,tab='farm',path='cultivation'){
  pathMenu(state,path)}
  <details><summary>How fruit works</summary>
  <p>Earn +${rewardRate(state)} fruit per new verse up to your daily limit. Every fifth new verse earns +5 extra even at the limit. Each number in a passage counts once.</p>
- <p>Get one card right in Practice or Review, then tap Harvest. Harvest and verse rewards reset at midnight in your practice time zone. Reviews and the checklist pay separately.</p>
+ <p>Get one card right in Practice or Review, then tap Harvest. Harvest and verse rewards reset at midnight in your practice time zone. Reviews and daily quests pay separately.</p>
  <p>A new Discover passage costs 2 fruit. Purchases here always leave at least 2 fruit for a passage.</p></details>
  ${farm&&path==='cultivation'&&installed.length?'<p class="tools-owned">✓ '+installed.map(item=>item.name).join(' · ')+'</p>':''}
  ${farm&&path!=='cultivation'?'':upgrades.filter(item=>!!item.home===homes&&!!item.decor===decor&&(!farm||!equipped.includes(item.id))).map(item=>{

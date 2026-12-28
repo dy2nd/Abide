@@ -77,7 +77,7 @@ function setMotion(root){
 }
 const cottages=improvements.filter(item=>item.home)
 const visitsByGoal={
- 1:['The grower has your tasks for today.','daily','Daily checklist'],
+ 1:['The grower has your tasks for today.','daily','Daily quests'],
  3:['See what’s due or practice early.','place:well','Be refreshed'],
  5:['The miller has a verse to share.','daily-read','Read today’s pick']
 }
@@ -115,7 +115,7 @@ export function village(n,days,upgrades=[],fruitBalance=0,hasReview=true,readyPl
   </div>
   ${shelf?`<div class="v-sales" aria-label="Build cottages" role="group">${offers.map(home=>`<button class="v-price" data-offer="${home.id}">${icon(HousePlus)}${home.id==='growerHome'?'Grower':'Baker'} · −${home.cost}</button>`).join('')}</div>`:''}
   <div class="v-guide">${icon(Hand)}<small id="v-help"></small></div>
-  ${n>=1?`<button class="v-checklist" data-do="daily">${icon(BookOpen)} Daily checklist <strong>${completed} of 3 done</strong>${icon(ArrowRight)}</button>`:''}
+  ${n>=1?`<button class="v-checklist" data-do="daily">${icon(BookOpen)} Daily quests <strong>${completed} of 3 done</strong>${icon(ArrowRight)}</button>`:''}
   <div class="v-totals"><span><b>${n}</b> ${n===1?'verse':'verses'} learned</span><span><b>${days}</b> practice ${days===1?'day':'days'}</span></div>
   <div class="v-shortcuts" role="group" aria-label="Districts">${availableDistricts(n)}</div>
   <small class="v-hint" id="v-keys">Pinch to zoom, then drag to explore.<span> Use arrow keys to pan.</span></small>

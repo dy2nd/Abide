@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {sceneFlags,balance,dailyStatus,recordDaily,upgrade} from '../fruit.js'
+import {questStatus,sceneFlags,balance,dailyStatus,recordDaily,upgrade} from '../fruit.js'
 import {cleanProgress,mergeBackup,calendarDay,addMastery} from '../progress.js'
 import {rate} from '../learning.js'
 
@@ -30,55 +30,65 @@ test('one full new mastery, reading and review pay once in any order',()=>{
   let s=library()
   const before=balance(s)
   assert.deepEqual(status(s),{practice:0,refs:[],read:false,review:false,hasReview:true,bonus:false})
+  let earned=0
   for(const [index,kind] of seq.entries()){
    if(kind==='mastery'){
-    assert.equal(right(s,0),0)
+    const firstCorrect=status(s).read&&!earned?5:0
+    assert.equal(right(s,0),firstCorrect)
+    earned+=firstCorrect
     assert.equal(right(s,0),0)
     assert.equal(status(s).practice,0)
    }
    const prize=kind==='read'?mark(s,'read'):right(s,kind==='mastery'?0:2)
-   assert.equal(prize,index===2?15:0)
+   const expected=index===2?20:index===1&&status(s).read?5:0
+   assert.equal(prize,expected-earned)
+   earned=expected
    s=reload(s)
    const flags=sceneFlags(s,today)
-   for(const [num,task] of ['mastery','review','read'].entries())
-    assert.equal(flags.includes('task'+num),seq.indexOf(task)<=index)
-   assert.equal(flags.includes('bonus'),index===2)
+   assert.equal(flags.includes('task0'),expected>=5)
+   assert.equal(flags.includes('task1'),index===2)
+   assert.equal(flags.includes('task2'),false)
+   assert.equal(flags.includes('bonus'),false)
    assert.equal(sceneFlags(s,'2026-11-02').some(f=>f.startsWith('task')||f==='bonus'),false)
-   assert.equal(balance(s),before+20*status(s).practice+(index===2?15:0))
+   assert.equal(balance(s),before+20*status(s).practice+earned)
   }
   assert.deepEqual(status(s).refs,['Romans 8:38–39'])
   assert.equal(status(s).bonus,true)
   assert.equal(mark(s,'read'),0)
+  assert.equal(right(s,2),25)
   assert.equal(right(s,2),0)
-  assert.equal(balance(s),before+35)
+  assert.equal(questStatus(s,today).earned,45)
+  assert.ok(sceneFlags(s,today).includes('bonus'))
+  assert.equal(balance(s),before+65)
   assert.deepEqual(s.days,[])
   assert.equal(s.fruit.qualified,undefined)
   s.cards=[]
-  assert.equal(balance(reload(s)),before+35)
+  assert.equal(balance(reload(s)),before+65)
   assert.equal(status(reload(s)).bonus,true)
   assert.ok(upgrade(s,'growerHome'))
-  assert.equal(balance(reload(s)),before+35-30)
+  assert.equal(balance(reload(s)),before+65-30)
  }
 })
 
 test('ordinary answers can cover an unavailable Review, never mastery',()=>{
  const s=library([1,1])
  mark(s,'read')
- assert.equal(right(s,0),0)
+ assert.equal(right(s,0),5)
  assert.equal(status(s).review,true)
  for(const i of [1,0,1])assert.equal(right(s,i),0)
  assert.equal(status(s).practice,0)
  assert.equal(right(s,1),15)
- assert.equal(right(s,0),0)
+ assert.equal(right(s,0),25)
  const single=library([1])
  mark(single,'read')
- for(const value of [0,0,15,0])assert.equal(right(single,0),value)
+ for(const value of [5,0,40,0])assert.equal(right(single,0),value)
 })
 
 test('review-only libraries cannot substitute repeat answers for a new mastery',()=>{
  const s=library([3,3])
  mark(s,'read')
- for(const i of [0,1,1,0,0])assert.equal(right(s,i),0)
+ assert.equal(right(s,0),5)
+ for(const i of [1,1,0,0])assert.equal(right(s,i),0)
  assert.equal(status(s).review,true)
  assert.equal(status(s).practice,0)
  assert.equal(status(s).bonus,false)
@@ -91,7 +101,7 @@ test('a just-mastered passage changes queues without counting twice',()=>{
  const s=library([2,2])
  s.cards[0].stage=4
  mark(s,'read')
- assert.equal(right(s,0),0)
+ assert.equal(right(s,0),5)
  assert.equal(status(s).hasReview,true)
  assert.equal(status(s).review,false)
  assert.equal(status(s).practice,1)
@@ -121,7 +131,7 @@ test('partial daily progress merges once and is isolated by library and calendar
  recordDaily(merged,next,'read')
  right(merged,2,next)
  for(const value of [0,0,15])assert.equal(right(merged,0,next),value)
- assert.equal(balance(reload(merged)),before+20+30)
+ assert.equal(balance(reload(merged)),before+20+15+20)
  assert.equal(status(b).bonus,false)
 })
 
@@ -132,6 +142,7 @@ test('legacy paid days keep their fruit, unfinished practice pairs cannot unlock
  const paid=reload(original)
  assert.equal(balance(paid),before+15)
  assert.equal(status(paid).practice,1)
+ assert.equal(mark(paid,'read'),5)
  assert.equal(mark(paid,'read'),0)
  original.fruit.daily[today].review=false
  const partial=reload(original)
@@ -139,10 +150,10 @@ test('legacy paid days keep their fruit, unfinished practice pairs cannot unlock
  assert.equal(status(partial).practice,0)
  const other=library()
  right(other,2)
- assert.equal(balance(mergeBackup(original,other)),before)
- assert.equal(balance(mergeBackup(other,original)),before)
- assert.equal(balance(mergeBackup(other,paid)),before+15)
- assert.equal(right(partial,2),0)
+ assert.equal(balance(mergeBackup(original,other)),before+5)
+ assert.equal(balance(mergeBackup(other,original)),before+5)
+ assert.equal(balance(mergeBackup(other,paid)),before+20)
+ assert.equal(right(partial,2),5)
  for(const value of [0,0,15])assert.equal(right(partial,1),value)
  assert.equal(status(reload(partial)).bonus,true)
 })
