@@ -1,3 +1,4 @@
+import {paidTrees,plots} from './paid-trees.js'
 import {carvedTrellis,shadedArbor} from './estate-vines.js'
 import {estates} from './estates.js'
 export {estates}
@@ -65,7 +66,7 @@ function draw(snapshot,box,animated,upgrades){
   const shape=`<g transform="translate(${x} ${y})" data-site="${goal}"><title>${name}</title>${property(artId,built)}${goal===1?checklistSign(built):""}${goal===3&&built.has("wellGarden")?decoration("wellGarden",51,32):""}${goal===8&&built.has("marketFlags")?decoration("marketFlags",-12,12):""}</g>`
   return estate?`<g data-estate="${estate.id}">${shape}</g>`:shape
  }).join('')
- return `<svg class="valley" xmlns="http://www.w3.org/2000/svg" viewBox="${box}" role="img" aria-label="The vineyard valley with ${sites.length} landmarks and ${trees} practice days" stroke-width="1" stroke-linecap="round" stroke-linejoin="round">${terrain()}${landmarks.filter(p=>p.x>=bounds.x-240&&p.x<=bounds.x+bounds.width+240&&p.y>=bounds.y-240&&p.y<=bounds.y+bounds.height+240).map(p=>plot(p,verses>=p.goal&&visible(p))).join('')}<g data-estate="vineyard">${vines(verses,built.has('vines'))}<g transform="translate(1110 759)">${awning}${improvements}</g></g>${paths}${orchard(trees,bounds)}${buildings}${waymarks}${annexes.map(e=>littleSite(e,owned(e),built)).join('')}${verses>=1&&built.has("bloomGarden")?decoration("bloomGarden",1054,901):""}${life(new Set(sites.filter(visible).map(p=>p.artId)),animated)}</svg>`
+ return `<svg class="valley" xmlns="http://www.w3.org/2000/svg" viewBox="${box}" role="img" aria-label="The vineyard valley with ${sites.length} landmarks and ${trees} practice days" stroke-width="1" stroke-linecap="round" stroke-linejoin="round">${terrain()}${landmarks.filter(p=>p.x>=bounds.x-240&&p.x<=bounds.x+bounds.width+240&&p.y>=bounds.y-240&&p.y<=bounds.y+bounds.height+240).map(p=>plot(p,verses>=p.goal&&visible(p))).join('')}<g data-estate="vineyard">${vines(verses,built.has('vines'))}<g transform="translate(1110 759)">${awning}${improvements}</g></g>${paths}${orchard(trees,bounds)}${paidTrees(built)}${buildings}${waymarks}${annexes.map(e=>littleSite(e,owned(e),built)).join('')}${verses>=1&&built.has("bloomGarden")?decoration("bloomGarden",1054,901):""}${life(new Set(sites.filter(visible).map(p=>p.artId)),animated)}</svg>`
 }
 
 // One opening frame, then one nested region for every earned property.
@@ -101,8 +102,18 @@ export function widgetSVG(n,days,shape='square',upgrades=[]){
  const newest=landmarks.filter(site=>site.goal<=amount(n)).at(-1)
  const centerX=newest?Math.min(newest.x+w/2-120,Math.max(newest.x-w/2+120,(newest.x+1110)/2)):1110
  const centerY=newest?Math.min(newest.y+h/2-245,Math.max(newest.y-h/2+22,(newest.y+640)/2)):787
- const left=Math.max(x,Math.min(x+width-w,centerX-w/2))
- const top=Math.max(y,Math.min(y+height-h,centerY-h/2))
+ // Keep purchased plantings inside a still when that crop can fit them.
+ const planted=plots.filter((_,i)=>['olive','fig','cypress'].some(s=>Array.isArray(upgrades)&&upgrades.includes('tree'+i+s)))
+ function frame(axis,span,center){
+  const preferred=center-span/2
+  if(!planted.length)return preferred
+  const min=Math.min(...planted.map(pt=>pt[axis]-pt[2]*(axis?103:50)))
+  const max=Math.max(...planted.map(pt=>pt[axis]+pt[2]*(axis?6:50)))
+  if(max-min>span)return (min+max-span)/2
+  return Math.min(min,Math.max(max-span,preferred))
+ }
+ const left=Math.max(x,Math.min(x+width-w,frame(0,w,centerX)))
+ const top=Math.max(y,Math.min(y+height-h,frame(1,h,centerY)))
  return draw(villageSnapshot(n,days),[left,top,w,h].join(' '),false,upgrades)
   .replace('<svg ',`<svg width="${wide?1200:600}" height="600" `)
 }

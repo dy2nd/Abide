@@ -1,0 +1,8 @@
+.plant-count{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px;color:#345939;margin-bottom:16px}
+.planting select{display:block;font:inherit;color:inherit;width:100%;min-height:46px;background:#fffcf4;border:1px solid #ccbdab;border-radius:12px;margin:6px 0 14px;padding:6px}
+.plant-options{display:grid;gap:6px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.plant-options button{display:grid;gap:4px;border:1px solid #dfd3be;background:#fffcf4;padding:0 0 8px;border-radius:12px;overflow:hidden;font-size:clamp(.8rem,4vw,1rem);color:#315939;overflow-wrap:anywhere}
+.plant-options button svg{display:block;width:100%;height:auto;background:linear-gradient(#f7d49e,#fff2c7)}
+.plant-options button span{font-size:.94em;color:#744466;font-weight:600}
+.planting p{font-size:.92rem;margin:10px 0}
+.planting summary{padding:10px 0;font-weight:600;color:#315939}

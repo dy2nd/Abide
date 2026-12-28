@@ -78,7 +78,7 @@ Work on vineyard-rebuild, starting at c257b2b. Check off only independently revi
 
 ## 19. Plant trees early
 
-- [ ] Test no purchases, every plot occupied, the final free grove and a 250-verse map. Check sightlines to grapes, paths, signs and doors at every camera scale. Confirm owned trees appear offline and on both widget shapes.
+- [x] Test no purchases, every plot occupied, the final free grove and a 250-verse map. Check sightlines to grapes, paths, signs and doors at every camera scale. Confirm owned trees appear offline and on both widget shapes.
 
 ## 20. Bring animals and fishing to the valley
 

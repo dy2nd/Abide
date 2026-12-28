@@ -370,3 +370,6 @@ All six task orders, eight sign combinations, 15-fruit once-only payment and day
 
 ### Vineyard 18. Open Market Square and the Treasury
 173 tests, estate_market and separate 320px reconciliation passed. Identical listings and exact reserve-adjusted savings, purchases signed, rejected orders and merges checked. Latest 100 entries retained, older sums folded into opening balance.
+
+### Vineyard 19. Plant trees early
+173 tests, 12 plantings, all 36 previews and 78 map/widget combinations checked. Corrected framing. All owned trees render in scene. Early wide widget crops at 1, 3, 5 and 8 can trim peripheral trees to preserve unlocked boundaries. Final crops fit all.
