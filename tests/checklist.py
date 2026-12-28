@@ -125,11 +125,8 @@ with sync_playwright() as pw:
     assert "50 fruit" in page.inner_text(".farm strong")
     page.locator('[data-place="3"]').tap()
     page.locator(".v-visit").tap()
-    assert page.locator(".v-focus .v-task").is_visible()
-    for _ in range(8):
-        if not page.locator("[data-zoom=out]").is_enabled():
-            break
-        page.locator("[data-zoom=out]").tap()
+    assert page.locator(".today-panel").is_visible()
+    tap("close")
     assert page.locator(".v-focus").is_hidden()
     assert svg.get_attribute("viewBox") == overview
     page.locator(".v-price[data-offer=growerHome]").tap()

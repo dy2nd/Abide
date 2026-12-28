@@ -14,7 +14,6 @@ with sync_playwright() as pw:
     p=start(pw,100)
     p.set_viewport_size({'width':320,'height':740})
     p.locator('.valley [data-estate=scriptorium]').last.tap()
-    assert not p.locator('dialog[open]').count()
-    p.tapdo('place:scriptorium')
+    assert p.locator('dialog[open]').count()==1
     assert p.locator('.learned-shelf').is_visible()
     done()

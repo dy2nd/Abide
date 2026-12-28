@@ -12,7 +12,7 @@ export function hall(state,dialog){
  const built=estates.filter(place=>ownsEstate(state,place.id)).length
  const days=new Set(state.days).size
  const honors=[
-  ['First verse by heart',stamp||(n?'Achieved':'Still ahead')],
+  [first?.estimated?'First verse on record':'First verse by heart',[first?.ref,stamp].filter(Boolean).join(' · ')||(n?'Achieved':'Still ahead')],
   ['Verses learned',n],['Practice days',days],
   ['Best streak',(state.album?.streak?.best||0)+' days'],
   ['Village expansions',stage+' of '+landmarks.length],

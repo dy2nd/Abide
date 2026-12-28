@@ -121,3 +121,13 @@ export function widgetSVG(n,days,shape='square',upgrades=[]){
  return draw(villageSnapshot(n,days),[left,top,w,h].join(' '),false,upgrades)
   .replace('<svg ',`<svg width="${wide?1200:600}" height="600" `)
 }
+
+// Photographs have a subject of their own. Keep the widget camera independent.
+export function albumSVG({n,days,flags},[cx,cy,span]){
+ const {x,y,width,height}=growth(n)
+ const size=Math.min(width,height,span)
+ const left=Math.max(x,Math.min(x+width-size,cx-size/2))
+ const top=Math.max(y,Math.min(y+height-size,cy-size/2))
+ return draw(villageSnapshot(n,days),[left,top,size,size].join(' '),false,flags)
+  .replace('<svg ','<svg width="720" height="720" ')
+}

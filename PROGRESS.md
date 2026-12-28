@@ -489,3 +489,11 @@ A separate worker revised building purposes. Reviewed the resulting Find list, V
 Both the production web bundle and the signed Android asset bundle passed tests/reward_paths.py, including saved return, 13 purchases and balance persistence. Next verify the published link and signed download.
 
 Published a71c116 via Actions 52251827921. Live version 53 passed Isaiah and Psalm direct learning, upgrades, reload, recall, mixed reviews, six vineyard views and Share. The live download matched the signed APK byte for byte. An obsolete external motion test compared layers during the temporary zoom transform. The current repository test verified animation immediately on release and matching layers after redraw on Pages. Local production checks also passed Pip, all 22 places, daily checklist and offline reload. Next device check is a physical Android upgrade with existing progress.
+
+## 3.41 • Personal scrapbook and direct visits
+
+Reproduced identical widget framing and generic first-verse text, along with a second tap to enter buildings. The map worker separated entering a building from finding it. The manager checked routing, purchases and event handling and implemented separate photo framing, saved references, personal milestones and the Great Hall reference. New photos capture canonical verse numbers only. Historic references use saved order and are labeled as on record. Old saves without reliable chronology cannot establish an exact original order. Sharing still uses only the public scene.
+
+Independent mobile review verified 11 distinct images, two home variants, nine direct menu visits, unchanged saved data, and correct earlier dated references on merge. Fixed clipped controls and retested three long book names at 320×568. Node suite passed 204 checks and the production build succeeded. Pending deployment and live download checks. Physical Android testing remains separate.
+
+Signed package assets and production Pages bundle passed direct tap and eleven-photo tests. A first web run missed a coordinate after a drag. The test now centers instantly before measuring the target. Rechecked direct purchases, unchanged camera and fruit, owned homes, visiting, gestures and zoom.

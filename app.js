@@ -797,7 +797,7 @@ function render(keepDaily=false){
   if(resumeQuests(state,day()))save()
   else{track(state,day(),true);observed.add(state)}
  }
- if(!state.album?.start)recordAlbum(state,day(),true)
+ if(!state.album?.start||state.mastered.length&&!state.album.first)recordAlbum(state,day(),true)
  document.documentElement.dataset.scarf=state.scarf||'red'
  // Only restore keyboard focus. A touchscreen flip should keep the
  // beginning of a long passage in view, even when ratings are below it.
@@ -819,7 +819,7 @@ function render(keepDaily=false){
   mountVillage($('.village'),()=>{
    const status=harvestStatus()
    act(status<0?'earn':status?'collect':'farm')
-  },harvestStatus())
+  },harvestStatus(),openMapMenu)
   const pendingSites=openings.get(state)
   if(pendingSites?.length){openings.delete(state);reveal($('.village'),pendingSites)}
   if(android&&!testing)$('.v-reward').insertAdjacentHTML('beforeend',btn('widget','Add home screen widget',icon('plus')+'Add home screen widget','option'))
@@ -1022,6 +1022,15 @@ function navigate(k){
 }
 function focusVineyard(){
  $('.village')?.dispatchEvent(new CustomEvent('focusvineyard'))
+}
+function openMapMenu(place){
+ // Some landmarks share a menu. Keep their own first-visit introduction.
+ if(place==='homes')return act('homes')
+ if(place==='site5')dailyReading()
+ else if(place==='vineyard'||place.startsWith('site'))act('path:cultivation')
+ else if(place==='cottage')checklist()
+ else return act('place:'+place)
+ guide('building:'+place)
 }
 function visitEstate(place){
  modal.close()

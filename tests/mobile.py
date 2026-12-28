@@ -161,8 +161,8 @@ def check(browser, width, height, native=False):
     assert page.locator('.v-pick').is_visible()
     assert 'Harvest +2' in page.text_content('.v-pick')
     page.tap('.v-visit')
-    assert page.locator('.v-focus').is_visible()
-    page.tap('[data-dismiss]')
+    assert page.locator('dialog[open]').count()==1
+    tap('close')
     page.tap('[data-sapling]')
     assert page.locator('.tree-pin').count() == 1
     assert page.evaluate('''() => {
@@ -188,7 +188,7 @@ def check(browser, width, height, native=False):
     assert '−12 fruit' in page.inner_text('aside')
     assert page.locator('[data-upgrade=vines]').count() == 1
     assert '26 fruit' in page.inner_text('.farm')
-    # The vines open the same information panel as other map destinations.
+    # The vines open Farm directly without auto-collecting.
     target=page.evaluate('''() => {
       const svg=document.querySelector('.valley')
       const p=new DOMPoint(1060,690).matrixTransform(svg.getScreenCTM())
@@ -196,9 +196,10 @@ def check(browser, width, height, native=False):
     }''')
     page.touchscreen.tap(*target)
     assert '26 fruit' in page.inner_text('.farm')
-    assert 'Vineyard' in page.inner_text('.v-focus')
-    assert page.locator('.v-focus [data-pip-help]').is_visible()
-    page.tap('.v-focus .v-harvest')
+    assert page.locator('.workshop').is_visible()
+    assert page.locator('dialog[open] .modalTitle [data-pip-help]').is_visible()
+    page.tap('.workshop [data-do=collect]')
+    tap('close')
     assert '29 fruit' in page.inner_text('.farm')
     assert page.locator('.farm [data-do=collect]').is_disabled()
     assert page.inner_text('.farm [data-countdown]')

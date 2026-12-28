@@ -120,3 +120,5 @@ Track the reliability, village, learning, discovery, reminder, mobile quality an
 - [x] Remove the 160 ms navigation timer, prepare the map for gestures before contact, prioritize touch movement and resume animation before the final detail pass. Measure first-pinch latency separately from frame pacing and report remaining hitches.
 - [x] Include every upgrade passage in the app. Verify full words and context, direct Practice entry, saved passages and no repeat charge. Cover Isaiah 5:2 in both builds.
 - [x] Show the purpose of a destination before instructions in Find, map selections, Pip and purchase previews. Retain flavor text, yield, price and the next requirement in Farm.
+- [x] Personalize Pip’s scrapbook with the recorded first reference, verse milestones, neighboring verses, books and distinct photos. Retain the taped print and protect personal text. Check legacy profiles, imports, small phones and real captures.
+- [x] Open a building’s existing menu or purchase preview directly on a tap. Keep Find for locating, preserve zoom on close and avoid triggering a purchase or harvest by visiting. Drags and pinches must not open a building.

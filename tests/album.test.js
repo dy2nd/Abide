@@ -61,3 +61,33 @@ test('fresh reinstall does not date the initial vineyard of a veteran backup',as
  assert.equal(r.album.start.recreated,true)
  assert.equal(r.album.start.date,undefined)
 })
+
+import {memories} from '../memories.js'
+test('a photo remembers its real reference across reload and a newer device merge',()=>{
+ const older=library(),recent=library()
+ older.mastered=['Job 1:21','John 15:5','Job 1:20','1 John 4:19',...refs(10)]
+ recent.mastered=['Luke 15:10']
+ recordAlbum(older,d)
+ recordAlbum(recent,'2026-06-04')
+ const copy=cleanProgress(JSON.parse(JSON.stringify(older)))
+ assert.equal(copy.album.first.ref,'Job 1:21')
+ assert.equal(copy.album.v10.ref,'Psalm 119:6')
+ assert.equal(mergeBackup(recent,copy).album.first.ref,'Job 1:21')
+ const pages=memories(copy)
+ assert.equal(pages.find(p=>p.key==='pair').detail,'Job 1:20–21')
+ assert.equal(pages.find(p=>p.key==='books').detail,'Job\nJohn\n1 John')
+ assert.equal(new Set(pages.map(p=>p.frame.join())).size,pages.length)
+ assert.ok(!memories(recent).some(p=>['books','pair'].includes(p.key)))
+})
+test('older photos recover recorded order and reject untrusted references',()=>{
+ const s=library()
+ s.mastered=['Luke 15:10','Job 1:21']
+ recordAlbum(s,d)
+ delete s.album.first.ref
+ const old=cleanProgress(s)
+ assert.equal(old.album.first.ref,'Luke 15:10')
+ assert.ok(old.album.first.estimated)
+ s.album.first.ref='<img src=x>'
+ assert.equal(cleanProgress(s).album.first.ref,'Luke 15:10')
+ assert.equal(albumData(s.album).album.first.ref,undefined)
+})

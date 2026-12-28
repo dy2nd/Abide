@@ -13,3 +13,21 @@ dialog:has(.pip-album){background:#fff8e9}
 .album-turn span{font-size:.86rem;color:#635437}
 @media(max-width:350px){.album-turn button{padding:6px;font-size:.88rem}}
 .pip-album p{min-height:4.35em}.pip-album figcaption{min-height:3.6rem}
+.pip-album small{display:block;font-size:.88rem;line-height:1.35;overflow-wrap:anywhere}
+.pip-album figcaption b{display:block;font-weight:650;color:#864521;margin:3px 0}
+.pip-album figcaption{min-height:5rem}
+.pip-album[data-memory="home"] figure,.pip-album[data-memory="books"] figure,.pip-album[data-memory="v25"] figure{transform:rotate(1deg)}
+@media(max-height:740px){
+ dialog:has(.pip-album){padding:12px 15px}
+ dialog:has(.pip-album)>.modalTitle{margin-bottom:6px}
+ .pip-album figure{width:min(96%,calc(90dvh - 318px),284px);min-width:min(150px,100%);padding:8px}
+ .pip-album figcaption{min-height:4.55rem}
+ .pip-album strong{margin-top:5px;font-size:1rem}
+ .pip-album p{margin:12px auto 8px;font-size:.96rem;line-height:1.32;min-height:4em}
+}
+.pip-album[data-memory="books"] figcaption b{white-space:pre-line;font-size:.92rem;line-height:1.25}
+@media(max-height:650px){
+ .pip-album[data-memory="books"] figure{width:min(96%,calc(90dvh - 348px))}
+ .pip-album[data-memory="books"] p{min-height:0}
+ .pip-album figcaption b{font-size:.9rem;line-height:1.2}
+}

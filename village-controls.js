@@ -158,7 +158,7 @@ export function village(n,days,upgrades=[],fruitBalance=0,hasReview=true,readyPl
 }
 
 const clamp=(n,min,max)=>Math.max(min,Math.min(max,n))
-export function mountVillage(root,onHarvest,ready=0){
+export function mountVillage(root,onHarvest,ready=0,openMenu){
  const map=root.querySelector('.v-map'),svg=map.querySelector('.valley')
  const focus=root.querySelector('.v-focus')
  const sapling=root.querySelector('[data-sapling]')
@@ -466,6 +466,21 @@ export function mountVillage(root,onHarvest,ready=0){
   details(id,home.name,offer?`<button data-offer="${id}">${icon(HousePlus)}Preview · ${home.cost} fruit</button>`:'')
   if(offer)homePrices(Number(root.dataset.fruit))
  }
+ // Find moves the camera. A tap on the art or its Visit pin opens the
+ // destination in place, preserving the user's zoom and pan on return.
+ function enterPlot(id){
+  const estate=estates.find(e=>e.id===id)
+  if(!estate||estate.goal>n)return
+  if(!root.dataset.ready.split(',').includes(id))return visitPlot(id)
+  openMenu(id)
+ }
+ function enterSite(site){
+  if(!site||site.goal>n)return
+  const destination=estates.find(e=>e.artId===site.artId)
+  if(destination)return enterPlot(destination.id)
+  if(site.goal===5||[35,60,75].includes(site.artId))return openMenu('site'+site.goal)
+  locate(site)
+ }
  function locate(site){
   const destination=estates.find(e=>e.artId===site.artId)
   if(destination)return visitPlot(destination.id)
@@ -503,7 +518,7 @@ export function mountVillage(root,onHarvest,ready=0){
   if(b.dataset.plot)return visitPlot(b.dataset.plot)
   if(b.dataset.offer)return showOffer(b.dataset.offer)
   if(b===pick)onHarvest?.()
-  if(b===visit&&marker)locate(marker)
+  if(b===visit&&marker)return enterSite(marker)
   if(place==='3'||direction){
    const scroll=map.getBoundingClientRect().top<0
    if(direction)zoom(direction==='in'?1/1.4:1.4)
@@ -657,10 +672,14 @@ export function mountVillage(root,onHarvest,ready=0){
    dropFocus=false
    pins()
   }
-  else if(tapped?.startsWith('plot:')&&e.type==='pointerup')visitPlot(tapped.slice(5))
+  else if(tapped?.startsWith('plot:')&&e.type==='pointerup')enterPlot(tapped.slice(5))
   else if(tapped==='daily'&&e.type==='pointerup')root.querySelector('.v-checklist')?.click()
-  else if(tapped?.startsWith('home:')&&e.type==='pointerup')visitHome(tapped.slice(5))
-  else if(tapped&&e.type==='pointerup')locate(landmarks.find(site=>site.goal===Number(tapped)))
+  else if(tapped?.startsWith('home:')&&e.type==='pointerup'){
+   const id=tapped.slice(5)
+   if(offers.some(home=>home.id===id))showOffer(id)
+   else openMenu('homes')
+  }
+  else if(tapped&&e.type==='pointerup')enterSite(landmarks.find(site=>site.goal===Number(tapped)))
   tapped=null
  }
  for(const type of ['pointerup','pointercancel','lostpointercapture'])map.addEventListener(type,release)

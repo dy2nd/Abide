@@ -1,3 +1,4 @@
+import {canonicalReference} from './references.js'
 import {vineyardFlags} from './vineyard-flags.js'
 import {estateItems,sceneFlags,upgrades} from './fruit.js'
 
@@ -9,13 +10,23 @@ const count=(n,max)=>Number.isInteger(n)&&n>=0&&n<=max
 
 // Copy the small scene description only. Personal verse text, account
 // details and arbitrary SVG never belong in a photo.
-export function albumData(raw){
+const rank=key=>key==='first'?1:key.startsWith('v')?Number(key.slice(1)):0
+const validRef=ref=>typeof ref==='string'&&ref.length<=60&&!ref.includes('–')&&canonicalReference(ref)===ref
+
+export function albumData(raw,history){
  const album={}
  for(const key of albumKeys){
   const entry=raw?.[key]
   if(entry?.version!==1||!count(entry.n,32000)||!count(entry.days,50000)||
      !Array.isArray(entry.flags)||entry.flags.length>flags.size)continue
   const photo={version:1,n:entry.n,days:entry.days,flags:[...new Set(entry.flags.filter(f=>flags.has(f)))]}
+  const number=rank(key)
+  if(number){
+   // Bind older snapshots before merging libraries, while their order is intact.
+   if(validRef(entry.ref)&&(!history||history.includes(entry.ref)))photo.ref=entry.ref
+   else if(validRef(history?.[number-1]))photo.ref=history[number-1]
+   if(photo.ref&&(entry.estimated===true||entry.ref!==photo.ref))photo.estimated=true
+  }
   if(validDate(entry.date))photo.date=entry.date
   if(entry.recreated===true||!photo.date)photo.recreated=true
   if(key==='streak'){
@@ -28,7 +39,7 @@ export function albumData(raw){
 }
 
 export function mergeAlbum(state,other){
- for(const [key,photo] of Object.entries(albumData(other.album).album||{})){
+ for(const [key,photo] of Object.entries(albumData(other.album,other.mastered).album||{})){
   const existing=state.album?.[key]
   if(existing){
    if(existing.best!==photo.best){
@@ -54,13 +65,18 @@ export function recordAlbum(state,today,recreated=false){
   const photo=inferred?
    {version:1,n:goal,days:0,flags:['estate-v1'],recreated:true}:
    {version:1,n,days,flags:[...scene],date:today}
-  if(key==='home'&&inferred)photo.flags.push(scene.includes('growerHome')?'growerHome':'bakerHome')
+  if(key==='home'&&inferred)photo.flags.push(goal===1?'growerHome':'bakerHome')
+  if(rank(key)){
+   photo.ref=state.mastered[goal-1]
+   if(inferred)photo.estimated=true
+  }
   archive[key]={...photo,...extra}
   changed=true
  }
  add('start',0)
  if(n)add('first',1)
- if(scene.includes('growerHome')||scene.includes('bakerHome'))add('home',scene.includes('growerHome')?1:18)
+ const home=state.fruit.upgrades.find(id=>id==='growerHome'||id==='bakerHome')
+ if(home)add('home',home==='growerHome'?1:18)
  for(const goal of steps)if(n>=goal)add('v'+goal,goal)
  const {best,bestDate}=streakHistory(state.days,today)
  if(best>(archive.streak?.best||0))add('streak',n,{best,date:bestDate,days:state.days.filter(d=>d<=bestDate).length})
