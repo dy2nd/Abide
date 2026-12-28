@@ -316,3 +316,6 @@ All 60 tests passed with Node 24. Tested phones at 320 and 390 pixels and a 768-
 ## 3.27 · Three verses at a time
 - Verified 3.26 live. Keep the full queue available while automatically rotating three learning passages. Prioritize started cards, replace one slot on manual choice, refill on completion or removal and retry difficult cards sooner. Allow up to two due reviews even with ten learners.
 - 132 tests passed. Independent 320px phone simulation with ten learners and a repeat using extracted code 40 APK assets covered mastery, manual swaps, removal, retries, reviews and reloads. Checked checklist, sharing, 360px recall and 320px simulated Android. The removal test initially failed on the price check. Confirmed free re-add in a repeat and verified the test after waiting for the visible search result. No physical device test. Next verify live recall and download.
+
+### Vineyard 1. Create the new village map
+New map and 22 destinations. The independent review captured 312 renders each before and after across 26 camera levels. Repositioned the nursery and flower bed after collision review, verified again. All 22 list actions reached on 320px Chromium, tested panning at 320/390. 134 tests passed. Recheck the stonemason at Step 21. Live site remains 3.27.

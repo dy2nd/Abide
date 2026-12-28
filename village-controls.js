@@ -1,4 +1,4 @@
-import {mapSVG,landmarks,growth} from './village.js'
+import {estates,mapSVG,landmarks,growth} from './village.js'
 import {upgrades as improvements} from './fruit.js'
 import {createElement,Minus,Plus,Pause,Play,Map as MapIcon,MapPin,ChevronDown,Grape,BookOpen,Hand,Hammer,Trees,Store,X,ArrowRight,HousePlus} from 'lucide'
 import './village.css'
@@ -92,6 +92,8 @@ export function village(n,days,upgrades=[],fruitBalance=0,hasReview=true){
    `<div>${site.name}<span>${verses(site.goal)}</span></div>`}${offers.filter(home=>home.goal===site.goal).map(home=>
    `<button data-offer="${home.id}">${home.name}<span>${icon(HousePlus)}−${home.cost} fruit</span></button>`).join('')}</li>`).join('')}</ol>
   </details>
+  <details class="v-index v-properties"><summary>Village places ${icon(ChevronDown)}</summary>
+  <ol>${estates.map(e=>`<li>${e.goal<=n?`<button data-plot="${e.id}">${e.name}<span>${icon(MapPin)}Find</span></button>`:`<div>${e.name}<span>${verses(e.goal)}</span></div>`}</li>`).join('')}</ol></details>
   <p class="v-note">${icon(Trees)}<span>${days>=100?'All groves earned!':'Rate a card on 100 different days to earn every grove. '+days+' of 100 days complete.'} The first two days plant one tree each. Later days add small groups, sometimes beyond your current view. Learn verses to reveal them.</span></p>
  </div></div>`
 }
@@ -267,6 +269,20 @@ export function mountVillage(root,onHarvest,ready=0){
   const w=widthFor(width)
   draw(x-w/2,y-heightFor(w)/2,w,i)
  }
+ function visitPlot(id){
+  const estate=estates.find(e=>e.id===id)
+  const site=landmarks.find(s=>s.artId===estate?.artId&&s.goal<=n)||estate
+  if(!site||site.goal>n)return
+  if(id==='vineyard')return go(0)
+  unfocus()
+  const w=widthFor(Math.max(315,280*maxWidth/maxHeight))
+  draw(site.x-w/2,site.y-44-heightFor(w)/2,w)
+  svg.querySelector(`[data-estate="${id}"]`)?.classList.add('v-chosen')
+  focus.hidden=false
+  focus.innerHTML=`<div><strong>${site.name}</strong></div><button aria-label="Close landmark details" data-dismiss>${icon(X)}</button>`
+  map.focus({preventScroll:true})
+  map.scrollIntoView({block:'start'})
+ }
  function locate(site){
   unfocus()
   const home=improvements.find(item=>item.home&&item.goal===site.goal&&svg.querySelector(`[data-upgrade="${item.id}"]`))
@@ -294,7 +310,7 @@ export function mountVillage(root,onHarvest,ready=0){
   draw(view.x+(view.width-w)/2,view.y+(view.height-heightFor(w))/2,w)
  }
  root.addEventListener('focusdecor',({detail:id})=>{
-  const point={bloomGarden:[1038,890],wellGarden:[1441,778],marketFlags:[798,634]}[id]
+  const point={bloomGarden:[1054,885],wellGarden:[1441,778],marketFlags:[798,634]}[id]
   if(!point)return
   cancelAnimationFrame(frame)
   unfocus()
@@ -311,6 +327,7 @@ export function mountVillage(root,onHarvest,ready=0){
   if(!b)return
   const {place,zoom:direction,find,motion,dismiss}=b.dataset
   cancelAnimationFrame(frame)
+  if(b.dataset.plot)return visitPlot(b.dataset.plot)
   if(b.dataset.offer)return showOffer(b.dataset.offer)
   if(b===pick)onHarvest?.()
   if(b===visit&&marker)locate(marker)
@@ -379,7 +396,8 @@ export function mountVillage(root,onHarvest,ready=0){
   target.setPointerCapture(e.pointerId)
   pointers.set(e.pointerId,e)
   const site=e.target.closest('[data-site]')?.dataset.site
-  tapped=pointers.size===1?(e.target.closest('[data-preview]')?.dataset.preview||site||(e.target.closest('[data-vineyard]')?'harvest':null)):null
+  const plot=e.target.closest('[data-estate]')?.dataset.estate
+  tapped=pointers.size===1?(e.target.closest('[data-preview]')?.dataset.preview||site||(e.target.closest('[data-vineyard]')||plot==='vineyard'?'harvest':plot?'plot:'+plot:null)):null
   start=gesture()
  })
  map.addEventListener('pointermove',e=>{
@@ -397,6 +415,7 @@ export function mountVillage(root,onHarvest,ready=0){
  function release(e){
   if(!pointers.delete(e.pointerId))return
   if(pointers.size)start=gesture()
+  else if(tapped?.startsWith('plot:')&&e.type==='pointerup')visitPlot(tapped.slice(5))
   else if(tapped==='harvest'&&e.type==='pointerup')onHarvest?.()
   else if(tapped&&e.type==='pointerup'&&offers.some(home=>home.id===tapped))showOffer(tapped)
   else if(tapped&&e.type==='pointerup')locate(landmarks.find(site=>site.goal===Number(tapped)))
