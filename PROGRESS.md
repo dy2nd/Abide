@@ -455,3 +455,5 @@ The input worker batched pointer moves, cached gesture geometry and deferred mar
 Independent mobile Chromium review passed repeated touch zoom to 20× and back, crossing buffer edges, panning, cancellation, alignment, buttons, manual pause and automatic resume, reduced motion, marker drag, tower taps and unchanged guest saves. Temporary softness during motion clears on release. Added touch regression coverage to tests/estate_motion.py. All 201 Node tests passed. Physical Samsung smoothness remains unmeasured.
 
 Signed build 50 passed six camera stages on extracted app assets. Production motion regression, all 22 destinations at 320 px, checklist, one-time rewards, map purchase, next-day review, offline reload, sharing and APK byte checks passed. Next verify Actions and the original public link.
+
+Verified 09e0f48 deployed by Actions run 52245506698. Public build 50 passed the mobile touch and animation regression, guest checklist, purchase, next-day review, recall, recovery and sharing checks. The public APK matched the signed build byte for byte. Next compare real-device frame pacing on a Samsung when available.
