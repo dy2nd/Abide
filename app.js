@@ -49,8 +49,9 @@ import './practice.css'
 import './discover.css'
 import './daily.css'
 import {typingPractice} from './typing-ui.js'
-import {dailyStatus,recordDaily,dailyBonus,reviewOffer,creditReview,balance,price,harvest,harvestAmount,qualifyHarvest,needsPractice,purchase,upgrade,masteryFruit,mergeFruit,grant,upgrades,visibleUpgrades,toggleDecor} from './fruit.js'
+import {dailyStatus,recordDaily,dailyBonus,reviewOffer,creditReview,balance,price,harvest,harvestAmount,qualifyHarvest,needsPractice,purchase,upgrade,dailyYield,creditMastery,buyTier,paths,mergeFruit,grant,upgrades,visibleUpgrades,toggleDecor} from './fruit.js'
 import {harvestCountdown} from './harvest-clock.js'
+import {counter,tiers} from './reward-ui.js'
 import {wallet,workshop,grapes,costLabel} from './harvest-ui.js'
 import {createIcons,Layers,House,UserRound,Download,Share2,Link,Compass,BookOpen,RotateCcw,Settings,Plus,ChevronLeft,ChevronRight,Shuffle,Bookmark,ArrowRightLeft,Check,X,Lightbulb,ArrowRight,RefreshCw,Sun,Mountain,Leaf,Waves,Flower2,Heart,Flame,Sprout,Shield,Trash2,ExternalLink} from 'lucide'
 import {starters,starterLocked,starterCount} from './starters.js'
@@ -183,6 +184,7 @@ function refreshDay(){
  document.querySelector('.queue-warning[open]:has([data-countdown])')?.close()
  if(modal.open&&modal.querySelector('[data-streak]'))showStreak()
  if(modal.open&&modal.querySelector('.today-panel'))checklist()
+ if(modal.open&&modal.querySelector('.workshop')&&!modal.querySelector('dialog[open]'))refreshWorkshop()
  if(modal.open&&modal.querySelector('.stone-well'))well(state,day(),day(-1),dialog)
  if(modal.open&&modal.querySelector('.today-reading'))dailyReading()
 }
@@ -743,7 +745,7 @@ function study(){
  <div class="controls">${!intro&&back?contextButton(c,'saved-study'):btn('shuffle','Shuffle queue',icon('shuffle')+'Shuffle','named-control')}
  <div>${btn('prev','Previous verse',icon('chevron-left'))}<span class="position">${cards.indexOf(c)+1} / ${cards.length}</span>${btn('next','Next verse',icon('chevron-right'))}</div>
  ${removeButton(c)}</div>
- ${page?`<p role="status">${nextDue}</p>`:''}`}</div>
+ ${page?`<p role="status">${nextDue}</p>`:counter(state,displayedDay,grapes)}`}</div>
  <section class="queue"><h2>${page?'Review':'Practice'} queue <b>${cards.length}</b></h2>${starterLocked(state)?starterProgress():''}${group?'<small class="starter-total">Practice cycles through '+groupLabel()+' verses. Finish one to bring in the next, or tap any verse to swap it in.</small>':''}<div class="rows">${cards.map((v,i)=>{
  const label=hidden?'Card '+(i+1):esc(v.ref)
  const due=page?(isDue(v,displayedDay)?'Due':dateFormat.format(new Date(v.due))):group&&v.n!==3&&!group.includes(v)?'Waiting':stages[stageOf(v)]
@@ -856,7 +858,7 @@ function confirmPractice(reference,saveCard,cost){
  }
  warning.querySelector('.option').onclick=()=>warning.close()
 }
-function custom(){
+function custom(target=''){
  const pane=overlay('custom-verse',`<div class="modalTitle"><h2>Add verse</h2><button aria-label="Close">${icon('x')}</button></div>
  <form><label>Verse reference<input required maxlength="60" placeholder="e.g. Matthew 5:9"></label><a target="_blank" rel="noopener">Find in the NIV on Bible Gateway ${icon('external-link')}</a><label>Verse text (NIV)<textarea required maxlength="1500" rows="5" placeholder="Paste the New International Version text here"></textarea></label><small>Catalog passages fill automatically and cost 2 fruit the first time. Other passages are free. Check other passages against the NIV before saving. ${account?'Your text syncs to your account.':'Your text stays in this browser.'}</small><button class="primary">Add to practice</button></form>`)
  pane.querySelector('.modalTitle button').onclick=()=>pane.close()
@@ -875,6 +877,7 @@ function custom(){
   t.readOnly=!!match
   if(match)t.value=match.words
  }
+ if(target){r.value=target;r.readOnly=true}
  r.oninput()
  t.oninput=()=>t.setCustomValidity('')
  pane.querySelector('form').onsubmit=e=>{
@@ -1060,6 +1063,34 @@ function visitEstate(place){
  if(place==='cottage')return act('daily')
  if(place==='well')return well(state,day(),day(-1),dialog)
 }
+function refreshWorkshop(){
+ act($('.path-menu [aria-pressed=true]')?.dataset.do||$('.workshop').dataset.shop)
+}
+function scripturePlaque({ref,name}){
+ if(!ref)return
+ const known=state.mastered.includes(ref)
+ const saved=state.cards.find(c=>canonicalReference(c.ref)===ref)||state.cards.find(c=>{
+  const numbers=new Set()
+  addMastery(numbers,c.ref)
+  return numbers.has(ref)
+ })
+ const words=niv.verses[ref]||(saved&&canonicalReference(saved.ref)===ref?saved.words:'')
+ const locked=starterLocked(state)&&!saved
+ const pane=overlay('reward-verse',`<div class="modalTitle"><h2>${ref}</h2><button aria-label="Close">${icon('x')}</button></div>
+  <p>${known?'✓ Learned':'Memorize to unlock'} · ${name}</p>
+  ${words?'<blockquote>'+esc(words)+'</blockquote>':''}
+  <a href="${nivLink(ref)}" target="_blank" rel="noopener noreferrer">Read ${ref} in the NIV ${icon('external-link')}</a>
+  ${known?'':locked?'<p>Finish your three starter verses to add this passage.</p>':
+   (!saved&&!words?'<p>This verse is outside the collection. Copy it from the NIV link, then paste it on the next screen.</p>':'')+
+   '<button class="primary">'+(saved?'Practice '+esc(saved.ref):words?'Learn this verse':'Add NIV text')+'</button>'}`)
+ pane.querySelector('button').onclick=()=>pane.close()
+ const learn=pane.querySelector('.primary')
+ if(learn)learn.onclick=()=>{
+  pane.close()
+  if(saved)return act('open:'+saved.id)
+  custom(ref)
+ }
+}
 function act(action){
  const [a,num]=action.split(':'),k=Number(num),c=current(),list=queue(),v=state.cards.find(c=>c.id===k)
  let firstMastery
@@ -1118,6 +1149,26 @@ function act(action){
  if(a==='manual'&&$('#manual-reading'))return dailyReading(catalog[$('#manual-reading').selectedIndex])
  if(a==='daily-read')return dailyReading()
  if(a==='daily-finish')return finishReading()
+ if(a==='rewards'){
+  navigate(3)
+  return act('path:capacity')
+ }
+ if(a==='path'&&Object.hasOwn(paths,num)&&page===3){
+  return dialog('Village upgrades',workshop(state,day(),countdown(),'farm',num))
+ }
+ if((a==='tier'||a==='plaque')&&page===3&&modal.open&&modal.querySelector('.workshop')){
+  const item=tiers().find(t=>t.id===num)
+  if(!item)return
+  if(a==='plaque')return scripturePlaque(item)
+  const before=structuredClone(state)
+  if(!buyTier(state,num,day()))return
+  if(save()===false){state=before;track(state,day(),true);return}
+  modal.close()
+  render()
+  $('[data-place="0"]')?.click()
+  $('.v-map')?.scrollIntoView({block:'center'})
+  return toast(item.name+' · '+costLabel(item.cost))
+ }
  if(['farm','homes','decor'].includes(a)){dialog('Village upgrades',workshop(state,day(),countdown(),a));return guide('farm')}
  if(a==='earn'){
   if(!state.cards.length){
@@ -1131,11 +1182,12 @@ function act(action){
   return toast('Get one card right to unlock today’s harvest')
  }
  if(a==='collect'){
+  const before=structuredClone(state)
   const amount=harvest(state,day())
   if(amount){
-   save()
+   if(save()===false){state=before;track(state,day(),true);return}
    refreshWallet()
-   if(modal.open&&$('.workshop'))act($('.workshop').dataset.shop)
+   if(modal.open&&$('.workshop'))refreshWorkshop()
    if(!modal.open)toast('Harvested +'+amount+' fruit')
   }
   return
@@ -1147,9 +1199,14 @@ function act(action){
    if(!(item.home||item.decor)||!visibleUpgrades(state.fruit).includes(num))return
   }else if(a==='toggle'){
    if(!toggleDecor(state,num))return
-  }else if(!upgrade(state,num))return
+  }else{
+   const original=structuredClone(state)
+   if(!upgrade(state,num))return
+   if(save()===false){state=original;track(state,day(),true);return}
+  }
   modal.close()
-  if(a!=='locate')update()
+  if(a==='upgrade')render()
+  else if(a!=='locate')update()
   if(item.decor){
    const visible=visibleUpgrades(state.fruit).includes(num)
    $('.village').dispatchEvent(new CustomEvent('focusdecor',{detail:num}))
@@ -1159,7 +1216,7 @@ function act(action){
   $(item.goal?`[data-find="${item.goal}"]`:'[data-place="0"]')?.click()
   $('.v-map')?.scrollIntoView({block:'center'})
   if(a==='locate')return
-  return toast(item.name+' · '+costLabel(item.cost)+(item.home?'':' · +1 daily'))
+  return toast(item.name+' · '+costLabel(item.cost)+(item.home?'':' · '+dailyYield(state)+' per harvest'))
  }
  if(a==='study')return openContext(catalog.find(card=>card.id===k))
  if(a==='saved-study')return openContext(v)
@@ -1207,7 +1264,7 @@ function act(action){
  <h3>Practice &amp; Review</h3><p>Practice cycles through ${groupLabel()} verses at a time. When you finish one, the next joins in. Tap a waiting verse to practice it sooner. Up to two due reviews join each round. Tap Later to practice without reviews. Read a verse and tap Got it. It comes back after other verses in your queue. First recall the missing verse number. On later turns, fill the gaps, name the full reference and recite the words from memory. A miss brings back clues. Almost or a hint lets you try the same challenge again.</p>
  <p>Reviews start the next day and earn 2–5 fruit. Almost in Review sends the verse to Practice for one recitation without hints. Not yet brings back clues. Your village keeps its rewards.</p>
  <h3>Discover &amp; My verses</h3><p>Once you’ve learned your first three verses, tap Add to spend 2 fruit on a new passage. Reading and adding a passage again are free. Tap the bookmark on a card, then find it under My verses → Bookmarked.</p>
- <h3>Village</h3><p>Earn +10 fruit per new verse and +5 extra every fifth verse. One correct Practice or Review answer unlocks today’s harvest. Tap the vines to collect it. Visit Upgrades to improve your farm or build homes. Tap a building or find it in Landmarks. Memorizing opens the whole valley by 250 verses. Practicing on different days grows trees. Tap the flame to check your streak and rest day.</p>
+ <h3>Village</h3><p>Earn 10–20 fruit per new verse, starting with two rewarded verses per day. Upgrade Daily Capacity for more. Every fifth verse earns +5 extra. One correct Practice or Review answer unlocks today’s harvest. Tap the vines to collect it. Visit Upgrades to improve your farm or build homes. Tap a building or find it in Landmarks. Memorizing opens the whole valley by 250 verses. Practicing on different days grows trees. Tap the flame to check your streak and rest day.</p>
  </details>${reminderOption()}<p>${account?'Changes sync to your signed-in account.':'Use Move progress to back up your library.'}</p>${downloadAction('option')}${standalone()?'':btn('install','Add to Home screen','Add to Home screen'+icon('plus'),'option')}${btn('transfer','Move progress','Move progress'+icon('arrow-right'),'option')}`)
  if(a==='streak')return showStreak()
  if(a==='copyright')return dialog('New International Version',`<p>${esc(niv.copyright)}</p>`)
@@ -1278,12 +1335,17 @@ function act(action){
   const earned=addMastery(mastered,c.ref)
   if(earned){
    if(!retrying)task='mastery'
-   const gained=masteryFruit(mastered.size)-masteryFruit(state.mastered.length)
-   if(!state.mastered.length&&!retrying)firstMastery={firstRef:c.ref,firstReward:gained}
-   rewards.push('+'+gained+' fruit')
+   const first=state.mastered.length===0
+   const added=[...mastered].slice(state.mastered.length)
    const newly=estateItems.filter(e=>!e.cost&&e.goal>state.mastered.length&&e.goal<=mastered.size).map(e=>e.id)
    if(newly.length)openings.set(state,[...(openings.get(state)||[]),...newly])
    state.mastered=[...mastered]
+   const gained=creditMastery(state,added,today)
+   if(first&&!retrying)firstMastery={firstRef:c.ref,firstReward:gained}
+   const milestone=5*(Math.floor(mastered.size/5)-Math.floor((mastered.size-earned)/5))
+   if(gained>milestone)rewards.push('+'+(gained-milestone)+' fruit')
+   if(milestone)rewards.push('+'+milestone+' milestone bonus')
+   if(added.some(ref=>state.fruit.mastery?.[ref]?.amount===0))rewards.push('Daily verse limit reached · Progress saved')
    const built=landmarks.filter(l=>l.goal>mastered.size-earned&&l.goal<=mastered.size)
    const nextSite=landmarks.find(l=>l.goal>mastered.size)
    if(built.length){
@@ -1452,6 +1514,7 @@ function restore(){
  pending=cleanProgress(data)
  const refs=new Set(pending.cards.map(c=>refKey(c.ref)))
  const tomorrow=day(-1)
+ if(Object.values(pending.fruit.tiers??{}).some(date=>date>tomorrow)||Object.values(pending.fruit.mastery??{}).some(entry=>entry.day>tomorrow))throw Error()
  if(Object.keys(pending.fruit.daily||{}).some(d=>d>tomorrow)||Object.keys(pending.fruit.reviews||{}).some(k=>k.slice(0,10)>tomorrow)||pending.fruit.qualified>tomorrow||Object.keys(pending.fruit.harvests).some(date=>date>tomorrow)||refs.size!==pending.cards.length||pending.days.some(date=>date>tomorrow))throw Error()
  const merged=mergeBackup(state,pending)
  const count=n=>n+(n===1?' card':' cards')

@@ -1,0 +1,14 @@
+.reward-counter{margin:0 auto 7px;min-height:40px;gap:5px;display:flex;justify-content:center;color:#63436b;font-size:13px;line-height:1.35}
+.reward-counter .bunch{width:18px;height:21px}
+.path-menu{display:grid;gap:5px;margin-bottom:12px}
+.path-menu button{min-height:46px;padding:9px 12px;justify-content:space-between;gap:6px;border-radius:12px;background:#f5f2eb;color:#534b41;text-align:left;font-size:15px;line-height:1.35}
+.path-menu span{font-size:13px;text-align:right;font-weight:500}
+.path-menu [aria-pressed=true]{color:white;background:#365e42}
+.scripture-plaque{display:flex;width:100%;justify-content:space-between;text-align:left;gap:6px;padding:9px 14px;min-height:46px;border-radius:12px;border:1px solid #dab888;background:linear-gradient(#fff5db,#f7e6c7);color:#734520}
+.scripture-plaque span{font-size:22px}
+.workshop .past{background:#f4f6ee;color:#385334;margin-top:10px}
+.workshop .reward-step h3{font:600 21px/1.4 Lora,serif}
+.reward-verse blockquote{font:600 20px/1.55 Lora,serif;margin:12px 0;color:#39583c}
+.reward-verse a{display:block;margin:15px 0;color:#844326;text-decoration:underline}
+.reward-verse .primary{width:100%}
+.workshop .tools-owned{font-size:13px;color:#385334;margin:8px 0}

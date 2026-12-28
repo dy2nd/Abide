@@ -1,3 +1,5 @@
+import {tierOffer,tierCost,cultivationYield,tierHarvest,recordMastery,readCultivation,mergeCultivation,masteryAdjustment} from './cultivation.js'
+export {paths,ownsTier,rewardRate,dailyLimit,rewardedToday} from './cultivation.js'
 import {allowedEstate,combineEstate,estateItems,paidItems,readEstate} from './estate-wallet.js'
 export {allowedEstate,estateItems,paidItems,ownsEstate} from './estate-wallet.js'
 import {reviewBonus} from './learning.js'
@@ -21,8 +23,8 @@ const yieldFor=(count,items)=>2+harvestGoals.filter(goal=>count>=goal).length+fa
 // Retain older collections even though a fully developed farm now yields 8.
 const legacyYield=(count,items)=>4+[12,35,75].filter(goal=>count>=goal).length+farmBonus(items)
 const sum=record=>Object.values(record).reduce((total,n)=>total+n,0)
-const spent=fruit=>sum(fruit.estate?.paid||{})+sum(fruit.owned)+upgrades.reduce((n,item)=>n+(fruit.upgrades.includes(item.id)?item.cost:0),0)
-const amount=(fruit,count)=>starter+masteryFruit(count)+sum(fruit.harvests)+sum(fruit.reviews||{})+dailyCredits(fruit)+(fruit.overlap||0)-spent(fruit)
+const spent=fruit=>tierCost(fruit)+sum(fruit.estate?.paid||{})+sum(fruit.owned)+upgrades.reduce((n,item)=>n+(fruit.upgrades.includes(item.id)?item.cost:0),0)
+const amount=(fruit,count)=>starter+masteryFruit(count)+masteryAdjustment(fruit)+sum(fruit.harvests)+sum(fruit.reviews||{})+dailyCredits(fruit)+(fruit.overlap||0)-spent(fruit)
 const validDay=date=>typeof date==='string'&&/^\d{4}-\d\d-\d\d$/.test(date)&&
  Number.isFinite(Date.parse(date))&&new Date(date).toISOString().slice(0,10)===date
 const record=value=>value&&typeof value==='object'&&!Array.isArray(value)
@@ -87,7 +89,7 @@ export function toggleDecor({fruit},id){
 
 // Keep evidence of each unique reward or expense. A repeated review, restore,
 // or unlock never increments a client-supplied wallet total.
-export function cleanFruit(raw={owned:{},harvests:{},upgrades:[]},cards=[],count=0){
+export function cleanFruit(raw={owned:{},harvests:{},upgrades:[]},cards=[],count=0,mastered=new Set()){
  const invalid=()=>{throw Error('Invalid fruit history')}
  if(!record(raw)||!record(raw.owned)||!record(raw.harvests)||!Array.isArray(raw.upgrades)||
     Object.keys(raw.owned).length>32000||Object.keys(raw.harvests).length>50000)invalid()
@@ -131,9 +133,10 @@ export function cleanFruit(raw={owned:{},harvests:{},upgrades:[]},cards=[],count
   if(!validDay(raw.qualified))invalid()
   fruit.qualified=raw.qualified
  }
- const maximum=Math.max(legacyYield(count,fruit.upgrades),yieldFor(count,fruit.upgrades))
+ readCultivation(raw,fruit,mastered,validDay)
+ const maximum=Math.max(legacyYield(count,fruit.upgrades),yieldFor(count,fruit.upgrades),Math.min(8,cultivationYield(fruit)))
  for(const [date,value] of Object.entries(raw.harvests)){
-  if(!validDay(date)||!Number.isInteger(value)||value<2||value>maximum)invalid()
+  if(!validDay(date)||!Number.isInteger(value)||value<2||value>maximum&&!tierHarvest(fruit,date,value))invalid()
   fruit.harvests[date]=value
  }
  for(const [ref,value] of Object.entries(raw.owned)){
@@ -167,7 +170,19 @@ export function purchase(state,ref){
  state.fruit.owned[key]=verseCost
  return true
 }
-export const dailyYield=state=>yieldFor(state.mastered.length,state.fruit.upgrades)
+export const dailyYield=(state,day)=>Math.max(cultivationYield(state.fruit,day),yieldFor(state.mastered.length,state.fruit.upgrades))
+export function buyTier(state,id,today){
+ if(!validDay(today))return false
+ const item=tierOffer(state,id,today)
+ if(!item||balance(state)<item.cost+verseCost)return false
+ state.fruit.tiers??={}
+ state.fruit.tiers[id]=today
+ return true
+}
+export function creditMastery(state,addedRefs,today){
+ if(!validDay(today))return 0
+ return recordMastery(state,addedRefs,today)
+}
 // A streak day may include only misses. Only a correct rating earns this flag.
 export function needsPractice(state,today){
  return validDay(today)&&!Object.hasOwn(state.fruit.harvests,today)&&state.fruit.qualified!==today
@@ -178,7 +193,7 @@ export function qualifyHarvest(state,today){
  return true
 }
 export function harvestAmount(state,today){
- return validDay(today)&&state.fruit.qualified===today&&!Object.hasOwn(state.fruit.harvests,today)?dailyYield(state):0
+ return validDay(today)&&state.fruit.qualified===today&&!Object.hasOwn(state.fruit.harvests,today)?dailyYield(state,today):0
 }
 export function harvest(state,today){
  const amount=harvestAmount(state,today)
@@ -220,6 +235,7 @@ export function mergeFruit(state,other){
   a.decorToggles[id]=Math.max(a.decorToggles[id]||0,n)
  }
  combineEstate(a.estate,b.estate)
+ mergeCultivation(state,other)
  const overlap=Math.min(spent(a),Math.max(a.overlap||0,b.overlap||0,(a.overlap||0)-balance(state)))
  if(overlap)a.overlap=overlap
 }
@@ -247,7 +263,7 @@ export function creditReview(state,card,today){
 export function sceneFlags(state,today){
  const daily=today&&state.fruit?dailyStatus(state,today):{}
  const marks=[daily.practice,daily.review,daily.read,daily.bonus].flatMap((value,i)=>value?[i===3?'bonus':'task'+i]:[])
- return ['estate-v1',...(Object.keys(state.themes||{}).length?['bookmark']:[]),...marks,...visibleUpgrades(state.fruit),...Object.keys(paidItems(state))]
+ return ['estate-v1',...(Object.keys(state.themes||{}).length?['bookmark']:[]),...marks,...visibleUpgrades(state.fruit),...Object.keys(paidItems(state)),...Object.keys(state.fruit?.tiers??{})]
 }
 
 export function buyEstate(state,id,today){

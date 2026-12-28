@@ -38,7 +38,7 @@ function lesson(area,{locked,hasReview,harvest,empty,cart}){
   'Start wherever you like. Finish all three tasks for 15 bonus fruit, once a day.',
   'See today’s tasks']
  case 'farm':return ['Where should fruit go?',
-  'Every verse you learn helps shape this village. '+(cart?'Each Farm upgrade adds 1 fruit to your daily harvest. Homes bring neighbors to the valley, and Decor lets you change how it looks.':
+  'Every verse you learn helps shape this village. '+(cart?'Farm upgrades can grow your harvest, increase fruit per verse or reward more verses a day. Homes bring neighbors to the valley, and Decor lets you change how it looks.':
   'The Harvest cart costs 12 fruit and adds 1 fruit to every daily harvest. Want neighbors instead? Look under Homes to choose a cottage.'),
   'I’ll keep 2 fruit aside for your next verse. Memorizing more Scripture opens up new land for free.',
   'Compare upgrades']

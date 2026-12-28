@@ -143,6 +143,8 @@ def check(browser, width, height, native=False):
             assert after['last'] != card['id']
         fits()
     assert set(progress()['mastered']) == {'John 15:4','John 15:5','Matthew 7:20'}
+    credits=progress()['fruit']['mastery']
+    assert sorted(row['amount'] for row in credits.values())==[0,10,10]
     assert not page.locator('.first-vines').count()
     if native:
         assert page.evaluate('window.practiced')
@@ -174,18 +176,18 @@ def check(browser, width, height, native=False):
     page.tap('.feed .study-link')
     assert page.inner_text('#study-ref') == 'John 3:16'
     page.tap('.context-sheet button')
-    assert '50 fruit' in page.inner_text('#results .harvest-bar')
+    assert '40 fruit' in page.inner_text('#results .harvest-bar')
     assert '−2' in page.inner_text('.feed .fruit-price')
     tap('pick:0')
     assert '−2' in page.inner_text('.feed .fruit-price:disabled')
-    assert '48 fruit' in page.inner_text('#results .harvest-bar')
+    assert '38 fruit' in page.inner_text('#results .harvest-bar')
     tap('close')
     tap('farm')
     assert '−12 fruit' in page.inner_text('[data-do="upgrade:vines"]')
     tap('upgrade:vines')
     assert '−12 fruit' in page.inner_text('aside')
     assert page.locator('[data-upgrade=vines]').count() == 1
-    assert '36 fruit' in page.inner_text('.farm')
+    assert '26 fruit' in page.inner_text('.farm')
     # Harvest directly from the map at a grape trellis in vineyard coordinates.
     target=page.evaluate('''() => {
       const svg=document.querySelector('.valley')
@@ -193,7 +195,7 @@ def check(browser, width, height, native=False):
       return [p.x,p.y]
     }''')
     page.touchscreen.tap(*target)
-    assert '39 fruit' in page.inner_text('.farm')
+    assert '29 fruit' in page.inner_text('.farm')
     assert page.locator('.farm [data-do=collect]').is_disabled()
     assert page.inner_text('.farm [data-countdown]')
     assert 'Upgrades' in page.text_content('.v-pick')
@@ -202,7 +204,7 @@ def check(browser, width, height, native=False):
     page.wait_for_selector('.lesson')
     assert len(progress()['cards']) == 4
     tap('page:3')
-    assert '39 fruit' in page.inner_text('.farm')
+    assert '29 fruit' in page.inner_text('.farm')
     assert page.locator('[data-upgrade=vines]').count() == 1
     if native:
         assert page.inner_text('.farm [data-countdown]') == '55s'
@@ -215,9 +217,9 @@ def check(browser, width, height, native=False):
         tap('flip')
         tap('right')
         tap('page:3')
-        assert '41 fruit' in page.inner_text('.farm')
+        assert '31 fruit' in page.inner_text('.farm')
         page.tap('.v-pick')
-        assert '44 fruit' in page.inner_text('.farm')
+        assert '34 fruit' in page.inner_text('.farm')
         assert '24h' in page.inner_text('.farm')
     tap('farm')
     if native:
@@ -231,10 +233,21 @@ def check(browser, width, height, native=False):
             tap('decor')
             tap('toggle:bloomGarden')
             assert page.locator('[data-upgrade=bloomGarden]').count()==expected
-            assert '32 fruit' in page.inner_text('.farm')
+            assert '22 fruit' in page.inner_text('.farm')
     else:
         tap('homes')
         assert page.locator('[data-do="upgrade:bakerHome"]').is_disabled()
+        assert page.locator('[data-do="upgrade:growerHome"]').is_disabled()
+        tap('close')
+        # A second day earns a review and harvest, enough to buy the cottage.
+        page.clock.set_fixed_time(due+'T12:00:00Z')
+        tap('page:1')
+        tap('flip')
+        tap('right')
+        tap('page:3')
+        tap('collect')
+        tap('farm')
+        tap('homes')
         tap('upgrade:growerHome')
         assert page.locator('[data-upgrade=growerHome]').count()==1
     assert len(progress()['mastered'])==3

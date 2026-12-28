@@ -397,3 +397,11 @@ Compared estates.js against all guide prices and levels. All 22 locations and th
 
 ### Vineyard 24. Audit and release the complete village
 Released [c1c25a3](https://github.com/dy2nd/Abide/commit/c1c25a3) via [successful workflow 52217560012](https://github.com/dy2nd/Abide/actions/runs/52217560012). Live https://dy2nd.github.io/Abide/ checked in temporary Chromium profiles. Quick and Settings Share returned the exact canonical URL, metadata 44, browser APK bytes identical to signed 3.31 (SHA-256 1f8e57f843d0619cd83b5278df6f875d7799bc27886ffcca14b9df3cab1bd6ea). Live rotation, saved turns, daily credit, adaptive hints, mixed reviews, recovery, 20 starting fruit, 250 mastery, 22 places, Vineyard Find and Scholar filter sizing passed. No player records used. Physical install, widget refresh, OS notification delivery and real Google login remain device checks. Rollback point c257b2b.
+
+### Abide 3.32 • Vineyard reward paths
+
+Added 13 permanent upgrades, milestone plaques, artwork in all village views and a Practice shortcut. Capacity starts at 2, then 3, 4 and unlimited for 20, 35 and 50 fruit. The two Scripture paths reach 20 each. Upgrades apply to future rewards. Count each new verse number once and retain separate fifth milestones. Existing yields are a floor. The reserve remains 2 fruit. The 100-fruit ceiling applies to these new tiers.
+
+Build 45 passed 192 Node tests. The five mobile layouts passed, and isolated final browser checks covered all tiers and a 643-fruit final balance, offline study, checklist, Village Gate, sharing, restore and mock web-to-Android capacity sync. Independent review exercised 72 prior profiles, confirmed the fix for mixed legacy and capped credit, and rejected future-dated imports without a write. At 320px the reviewer verified 10/10/0, upgrade, reload, then 10/0 on the same day. Real OAuth and physical Android widget refresh remain device checks.
+
+Only Galatians 5:22 of the ten upgrade passages is in the supplied collection. For the other nine, players can use their own existing verses or follow the direct NIV link and paste the text into a prefilled free personal card. No new source text published. Production rollback reference 206fe80. Keep new saves and use a higher compatible Android version for any recovery.

@@ -66,7 +66,7 @@ export function cleanProgress(data){
  const settings=preferences(data)
  const focus=Array.isArray(data.focus)&&data.focus.length<=(settings.groupSize??3)?
   [...new Set(data.focus.filter(id=>cards.some(c=>c.id===id&&c.n!==3)))]:[]
- const state={cards,...albumData(data.album),...settings,...(focus.length?{focus}:{}),...readMix(data.mix),...(data.starter===true?{starter:true}:{}),fruit:cleanFruit(data.fruit,cards,mastered.size),mastered:[...mastered],days:dayList(data.days),reverse:data.reverse,alternate:data.alternate!==false,romansAdded:true,last:ids.has(data.last)?data.last:undefined}
+ const state={cards,...albumData(data.album),...settings,...(focus.length?{focus}:{}),...readMix(data.mix),...(data.starter===true?{starter:true}:{}),fruit:cleanFruit(data.fruit,cards,mastered.size,mastered),mastered:[...mastered],days:dayList(data.days),reverse:data.reverse,alternate:data.alternate!==false,romansAdded:true,last:ids.has(data.last)?data.last:undefined}
  return Object.assign(state,ledgerData(state,data))
 }
 

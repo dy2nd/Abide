@@ -1,3 +1,4 @@
+import {tiers,masteryAdjustment} from './cultivation.js'
 // Transactions are a bounded, read-only explanation of the wallet. Imported
 // history never changes purchases, rewards or the spendable balance.
 import {balance,estateItems,masteryFruit,ownsEstate,paidItems,upgrades} from './fruit.js'
@@ -9,6 +10,7 @@ function snapshot(state){
  const {fruit,mastered}=state
  const total=balance(state)
  const costs=new Map([['Verse purchase',-sum(fruit.owned)]])
+ for(const item of tiers)if(fruit.tiers?.[item.id])costs.set(item.name,-item.cost)
  for(const item of upgrades)if(fruit.upgrades.includes(item.id))costs.set(item.name,-item.cost)
  for(const item of estateItems){
   const paid=paidItems(state)[item.id]
@@ -16,10 +18,11 @@ function snapshot(state){
  }
  const spent=[...costs.values()].reduce((a,b)=>a-b,0)-(fruit.overlap||0)
  const earned=total-starter+spent
- const mastery=masteryFruit(mastered.length),harvest=sum(fruit.harvests),reviews=sum(fruit.reviews)
+ const adjustment=masteryAdjustment(fruit)
+ const mastery=masteryFruit(mastered.length)+adjustment,harvest=sum(fruit.harvests),reviews=sum(fruit.reviews)
  const amounts=new Map([
-  ['Verse mastery',10*mastered.length],
-  ['Mastery milestone',mastery-10*mastered.length],
+  ['Verse mastery',10*mastered.length+adjustment],
+  ['Mastery milestone',mastery-10*mastered.length-adjustment],
   ['Vineyard harvest',harvest],
   ['Review reward',reviews],
   ['Daily checklist',earned-mastery-harvest-reviews],

@@ -1,3 +1,4 @@
+import {vineyardDetails} from './vineyard-details.js'
 // John 15 vineyard. A shared set of hand-drawn leaves, fruit and timber
 // keeps the close view detailed without hundreds of duplicate paths.
 const each=(count,draw)=>Array.from({length:count},(_,i)=>draw(i)).join('')
@@ -97,8 +98,8 @@ const definitions=`<defs>
  </g>
 </defs>`
 
-export function vines(n,upgraded=false){
- return `<g data-vineyard="">${definitions}${ground}${n<12?backRow+frontRows:wings}${border}${props}${n<12?spade:''}${upgraded?harvestCart:''}</g>`
+export function vines(n,upgraded=false,flags=new Set()){
+ return `<g data-vineyard="">${definitions}${ground}${vineyardDetails(n,flags,true)}${n<12?backRow+frontRows:wings}${border}${props}${n<12?spade:''}${upgraded?harvestCart:''}</g>`
 }
 
 // A planted bed, hand-joined timber rail and a gnarled pair of vines. Offset
