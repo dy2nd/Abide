@@ -109,16 +109,19 @@ with sync_playwright() as pw:
     assert not page.locator('[data-do="review-now"]').count()
     page.locator('.session-card [data-do="page:1"]').tap()
     assert "Review" in page.inner_text(".lesson .top")
-    # A new learner reads the entire queue before guessing missing words.
+    # Only three learning cards rotate, with the fourth still selectable.
     refs = ["Genesis 1:1", "John 3:16", "Philippians 4:13", "Psalm 23:1"]
     words = json.loads(Path("niv-catalog.json").read_text())["verses"]
     seed = dict(cards=[dict(id=i+5001, ref=r, words=words[r], n=0)
                        for i, r in enumerate(refs)], days=[], reverse=False)
 
+    group = refs[:3]
+
     def start_queue():
         page.evaluate("s=>localStorage.setItem('abide-pages-v1:/Abide/', JSON.stringify(s))", seed)
         page.reload()
-        for ref in refs:
+        assert page.locator('[data-do="select:5004"]').count() == 1
+        for ref in group:
             assert page.inner_text("#card-prompt h2") == ref
             tap("begin")
             assert not state()["days"] and not state()["mastered"]
@@ -126,7 +129,7 @@ with sync_playwright() as pw:
 
     start_queue()
     for turn in ("number", "clues", "identify", "recite"):
-        for ref in refs:
+        for ref in group:
             prompt = page.inner_text("#card-prompt").strip()
             if turn == "number":
                 assert words[ref] in prompt and ref.split(":")[0] in prompt
@@ -143,20 +146,24 @@ with sync_playwright() as pw:
                 assert not state()["mastered"]
             if ref == refs[0]:
                 page.reload()
+    assert set(state()["mastered"]) == set(group)
+    assert page.inner_text("#card-prompt h2") == refs[3]
+    tap("begin")
+    for _ in range(4):
+        grade("right")
     assert set(state()["mastered"]) == set(refs)
     assert all(c["due"] == "2026-07-08" for c in state()["cards"])
 
     start_queue()
-    for ref in refs:
+    for ref in group:
         assert words[ref] in page.inner_text("#card-prompt")
         grade("right")
     initial = page.locator(".word-gap").count()
     assert "God" in page.inner_text("#card-prompt")
     grade("miss")
     page.reload()
-    for ref in refs[1:3]:
-        assert page.inner_text("#card-prompt h2") == ref
-        grade("right")
+    assert page.inner_text("#card-prompt h2") == refs[1]
+    grade("right")
     assert page.inner_text("#card-prompt h2") == refs[0]
     supported = page.locator(".word-gap").count()
     assert 0 < supported < initial
@@ -168,7 +175,7 @@ with sync_playwright() as pw:
     assert words[refs[0]] in page.inner_text("#card-prompt")
     tap("right")
     assert state()["cards"][0]["stage"] == 1
-    print("Four-card spacing, saved turns, both directions and adaptive clues passed")
+    print("Three-card focus in a longer queue, saved turns, both directions and adaptive clues passed")
     # Practice mixes only the two oldest due reviews into a five-card round.
     # Earlier checks tapped Later on this date. Begin a fresh guest session.
     page.evaluate("sessionStorage.clear()")
@@ -181,7 +188,11 @@ with sync_playwright() as pw:
     page.reload()
     assert "2 reviews mixed in" in page.inner_text(".due-note")
     assert page.locator(".queue .rows button").count() == 7
-    for index in [0, 1, 6, 2, 3, 7]:
+    for index in [0, 1, 6, 2, 0, 7]:
+        if index == 0 and state()["cards"][0].get("turn") == "number":
+            assert words[refs[0]] in page.inner_text("#card-prompt")
+            grade("right")
+            continue
         assert page.inner_text("#card-prompt h2") == all_refs[index]
         if index < 5:
             tap("begin")
@@ -196,7 +207,8 @@ with sync_playwright() as pw:
         else:
             tap("later")
             page.reload()
-            assert page.inner_text("#card-prompt h2") == all_refs[4]
+            assert words[refs[1]] in page.inner_text("#card-prompt")
+            assert all(not card.get("stage") for card in state()["cards"][3:5])
             assert page.locator(".queue .rows button").count() == 5
             assert state()["cards"][index]["due"] == "2026-07-05"
     print("Two mixed reviews, daily credit, reward and Later resume passed")

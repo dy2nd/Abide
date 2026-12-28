@@ -312,3 +312,7 @@ All 60 tests passed with Node 24. Tested phones at 320 and 390 pixels and a 768-
 ## 3.26 · Compare typed answers
 - Verified 3.25 live. Rebuild typed blanks in context and open the full comparison for differences. Red underlines on both copies show substitutions, spelling slips and misplaced words. Missing words have a blank opposite. Self-rating and matching rules remain unchanged.
 - 128 tests passed. Independent 320px Chromium walkthrough verified both colors, placement, escaping, hints and storage. Checked web and extracted signed Android code 39 assets with simulated bridge for typing and sharing. No physical device test. Next verify live typing and installer.
+
+## 3.27 · Three verses at a time
+- Verified 3.26 live. Keep the full queue available while automatically rotating three learning passages. Prioritize started cards, replace one slot on manual choice, refill on completion or removal and retry difficult cards sooner. Allow up to two due reviews even with ten learners.
+- 132 tests passed. Independent 320px phone simulation with ten learners and a repeat using extracted code 40 APK assets covered mastery, manual swaps, removal, retries, reviews and reloads. Checked checklist, sharing, 360px recall and 320px simulated Android. The removal test initially failed on the price check. Confirmed free re-add in a repeat and verified the test after waiting for the visible search result. No physical device test. Next verify live recall and download.

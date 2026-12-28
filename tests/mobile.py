@@ -99,32 +99,31 @@ def check(browser, width, height, native=False):
     tap('page:3')
     assert not page.locator('.farm [data-do=collect]').count()
     tap('earn')
-    for ref in refs[1:] + refs[:1]:
+    # One other card between a missed number and its retry.
+    for ref in (refs[1], refs[0], refs[2]):
         assert ref not in page.inner_text('main')
         assert ref.split(':')[0] in page.inner_text('#card-prompt')
         tap('flip')
         assert page.inner_text('#card-prompt h2') == ref
         tap('right')
         assert not progress()['mastered']
-    for ref in refs[1:]:
-        assert page.inner_text('#card-prompt h2') == ref
-        tap('flip')
-        tap('right')
-    assert page.inner_text('#card-prompt h2') == refs[0]
-    before_miss = page.locator('.word-gap').count()
-    assert before_miss
-    tap('flip')
-    tap('miss')
-    assert progress()['last'] != 1001
-    expected = {ref: ['Name the verse', 'Recite'] for ref in refs}
-    expected[refs[0]][:0] = ['More clues', 'Fill the gaps']
-    for i in range(8):
+    expected = {ref: ['Fill the gaps', 'Name the verse', 'Recite'] for ref in refs}
+    expected[refs[0]][:0] = ['Miss gaps', 'More clues']
+    for i in range(11):
         if i==4:
             page.reload()
             page.wait_for_selector('.lesson')
         current = progress()
         card = next(c for c in current['cards'] if c['id']==current['last'])
         challenge = expected[card['ref']].pop(0)
+        if challenge == 'Miss gaps':
+            assert 'Fill the gaps' in page.inner_text('.lesson .top')
+            before_miss = page.locator('.word-gap').count()
+            assert before_miss
+            tap('flip')
+            tap('miss')
+            assert progress()['last'] != card['id']
+            continue
         assert challenge in page.inner_text('.lesson .top')
         if challenge in ('More clues', 'Fill the gaps'):
             assert page.locator('.word-gap').count()

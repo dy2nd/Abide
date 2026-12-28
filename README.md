@@ -60,11 +60,11 @@ For a release affecting the app, increment the Android version code, follow andr
 
 Tap **Remove** below a Practice or Review card or beside the verse in My verses. Cancel keeps your place. Confirming clears that card and its practice progress. Your fruit, village, streak and previous mastery rewards stay intact. You can add a catalog verse back free. Save a copy of personal verse text before removing it. Removing an unfinished starter lets you choose your own passages immediately.
 
-Pip recommends five active passages. When you add a sixth you can keep practicing or add it anyway. Reviews are separate. With five active cards, the oldest due reviews appear after the second and fourth learning turns. One due review appears halfway through. Extra reviews stay in Review until a later round. Six active cards leave room for one review. With seven or more, use the Review tab. No existing passages are removed.
+Practice rotates through three learning passages at a time. Completing or removing one opens a spot for another. Your other passages stay in the queue as **Waiting**. Tap one to bring it into rotation without losing any progress. Pip still asks before adding a sixth passage. Up to two due reviews join each round, even with a long queue.
 
 Tap **Later** to set reviews aside for this session today. A mixed review has the same schedule, checklist credit and fruit as one in Review. Almost or a miss moves it into active Practice.
 
-Read the verse, open its context if you like and tap **Got it**. This puts the verse back in the queue. Reading alone earns no credit. With four fresh cards you read all four before the first returns. With only one active card and no due reviews, it returns immediately. You can also select a specific card at any time.
+Read the verse, open its context if you like and tap **Got it**. This puts the verse back in the queue. Reading alone earns no credit. With ten fresh cards you read the first three before the first returns. With only one active card and no due reviews, it returns immediately. You can also select a specific card at any time.
 
 After reading, recall the missing verse number or range with the full passage in view. Almost or Not yet repeats this step on a later turn. Then on separate turns, fill the gaps, identify the book, chapter and verse from the words, then recite the words from the reference. Flip to check yourself. Underlines show the missing words. **I already know this** skips the gaps and starts with recitation, followed by identifying the reference.
 

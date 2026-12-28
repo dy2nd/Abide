@@ -133,6 +133,29 @@ export function practiceTarget(cards,refs,key,currentId){
   eligible.find(c=>c.id===currentId)||eligible[0]
 }
 
+// Focus affects automatic turns only. The full list remains available to
+// browse. Save IDs rather than positions so additions and reloads are safe.
+export function focusCards(state,active,selectedId){
+ const group=[]
+ function include(card){
+  if(card&&group.length<3&&!group.includes(card))group.push(card)
+ }
+ for(const id of state.focus??[])include(active.find(c=>c.id===id))
+ if(group.length<3){
+  for(const c of active){
+   if(group.length===3)break
+   if(stageOf(c)>0)include(c)
+  }
+  for(const c of active){
+   if(group.length===3)break
+   include(c)
+  }
+ }
+ const chosen=active.find(c=>c.id===selectedId)
+ if(chosen&&!group.includes(chosen))group[group.length-1]=chosen
+ return group
+}
+
 // Keep the number of turns to wait with the active card. The half-turn
 // breaks ties in favor of a missed verse. Overdue cards keep aging so
 // even repeated misses leave room for every other verse.
@@ -141,7 +164,8 @@ export function nextPractice(list,card,needsHelp){
  let first,shortest=Infinity
  for(let i=1;i<list.length;i++){
   const other=list[(start+i)%list.length]
-  const remaining=(other.wait??i)-1
+  // Old saves can contain waits from a much larger rotation.
+  const remaining=Math.min(other.wait??i,list.length-1)-1
   other.wait=remaining
   if(remaining<shortest){
    first=other
@@ -151,7 +175,7 @@ export function nextPractice(list,card,needsHelp){
  // A right answer or first read waits a full circuit. After a miss or
  // hint, try again sooner. With two cards, always alternate.
  if(card.n===3||list.length===1)delete card.wait
- else card.wait=needsHelp?1.5:list.length-1
+ else card.wait=needsHelp?(list.length<=3?0.5:1.5):list.length-1
  return first?.id
 }
 
@@ -167,12 +191,12 @@ export function readMix(mix){
 }
 export function practiceRound(state,today,later=false){
  const active=state.cards.filter(c=>c.n!==3)
- const slots=Math.min(2,active.length,7-active.length)
+ const slots=Math.min(2,active.length)
  if(later||slots<=0)return {active,reviews:[]}
  const due=state.cards.filter(c=>isDue(c,today))
  const saved=state.mix?.day===today?state.mix:null
  if(!saved&&!due.length)return {active,reviews:[]}
- const mix=saved||{day:today,size:active.length,turns:0,
+ const mix=saved||{day:today,size:Math.min(5,active.length),turns:0,
   ids:due.sort((a,b)=>(a.due||'').localeCompare(b.due||'')).slice(0,slots).map(c=>c.id)}
  const reviews=mix.ids.map(id=>due.find(c=>c.id===id)).filter(Boolean).slice(0,slots)
  return {active,reviews,mix}
@@ -182,13 +206,21 @@ export function practiceRound(state,today,later=false){
 export function advanceRound(state,round,card,needsHelp){
  const {active,reviews,mix}=round
  if(reviews.includes(card)){
-  const next=active.find(c=>c.id===mix.resume)||active.find(c=>c.id===state.last)||active[0]
+  const group=focusCards(state,active,mix.resume??state.last)
+  state.focus=group.map(c=>c.id)
+  const next=group.find(c=>c.id===mix.resume)||group.find(c=>c.id===state.last)||group[0]
   delete mix.resume
   if(mix.turns>=mix.size)delete state.mix
   else state.mix=mix
   return next.id
  }
- const next=nextPractice(active,card,needsHelp)??(card.n===3?undefined:card.id)
+ const group=focusCards(state,active,card.id)
+ const next=nextPractice(group,card,needsHelp)??(card.n===3?undefined:card.id)
+ state.focus=group.map(c=>c.id)
+ if(card.n===3){
+  // The slot opens immediately, without interrupting the other two learners.
+  state.focus=focusCards(state,active.filter(c=>c!==card)).map(c=>c.id)
+ }
  if(!mix||next===undefined){
   delete state.mix
   return next

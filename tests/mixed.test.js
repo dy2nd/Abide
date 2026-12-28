@@ -1,6 +1,6 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {advanceRound,begin,practiceRound,rate,stageOf} from '../learning.js'
+import {advanceRound,focusCards,begin,practiceRound,rate,stageOf} from '../learning.js'
 import {cleanProgress} from '../progress.js'
 
 const today='2026-04-10'
@@ -20,9 +20,9 @@ function turn(state,answer='right'){
  return cleanProgress(JSON.parse(JSON.stringify(state)))
 }
 
-test('five active cards get two oldest reviews interleaved per rotation across reloads',()=>{
+test('three focused cards out of five get the two oldest reviews per round across reloads',()=>{
  let s=fixture()
- for(const id of [0,1,102,2,3,105,4,0,1,107,2,3,109,4]){
+ for(const id of [0,1,102,2,0,105,1,2,0,107,1,2,109,0]){
   assert.equal(s.last,id)
   s=turn(s)
  }
@@ -32,7 +32,7 @@ test('five active cards get two oldest reviews interleaved per rotation across r
 })
 
 test('reviews never crowd out active cards and Later can defer them all',()=>{
- for(const [size,count] of [[0,0],[1,1],[2,2],[5,2],[6,1],[7,0],[12,0]]){
+ for(const [size,count] of [[0,0],[1,1],[2,2],[5,2],[6,2],[7,2],[12,2]]){
   const s=fixture(size)
   assert.equal(practiceRound(s,today).reviews.length,count)
   assert.equal(practiceRound(s,today,true).reviews.length,0)
@@ -58,4 +58,71 @@ test('invalid or outdated batches cannot pull future cards into practice',()=>{
  assert.equal(practiceRound(s,'2026-04-11').reviews.length,2)
  s.mix.turns=-2
  assert.equal(cleanProgress(s).mix,undefined)
+})
+
+function learners(count=10){
+ const state=fixture(count)
+ state.cards=state.cards.filter(c=>c.n!==3)
+ return state
+}
+
+test('ten queued cards rotate three at a time across reloads until all graduate',()=>{
+ let s=learners()
+ for(let i=0;i<50;i++){
+  const active=practiceRound(s,today).active
+  const focus=focusCards(s,active,s.last)
+  assert.equal(focus.length,Math.min(3,active.length))
+  const selected=active.find(c=>c.id===s.last)
+  assert.ok(focus.includes(selected))
+  if(i<13)assert.equal(s.last,i%3)
+  const next=turn(s)
+  for(const card of active.filter(c=>!focus.includes(c))){
+   assert.deepEqual(next.cards.find(c=>c.id===card.id),card)
+  }
+  if(i===12)assert.deepEqual(next.focus,[1,2,3])
+  s=next
+ }
+ assert.equal(s.cards.length,10)
+ assert.ok(s.cards.every(c=>c.n===3))
+ assert.equal(s.last,undefined)
+})
+
+test('manual practice replaces one slot, leaves other cards untouched and survives reload',()=>{
+ let s=turn(learners())
+ s.last=8
+ assert.deepEqual(focusCards(s,s.cards,s.last).map(c=>c.id),[0,1,8])
+ assert.deepEqual(s.focus,[0,1,2])
+ s=turn(s)
+ assert.deepEqual(s.focus,[0,1,8])
+ s.cards=s.cards.filter(c=>c.id!==8)
+ s.cards[6].n=1
+ assert.deepEqual(focusCards(s,s.cards).map(c=>c.id),[0,1,6])
+ assert.deepEqual(cleanProgress({...s,focus:[8,1,1]}).focus,[1])
+ assert.equal(cleanProgress({...s,focus:[0,1,2,3]}).focus,undefined)
+ assert.equal(cleanProgress({...s,focus:'123'}).focus,undefined)
+})
+
+test('a difficult card comes back after one other turn without starving the third',()=>{
+ for(const answer of ['miss','almost']){
+  let s=turn(turn(turn(learners())))
+  const seen=[]
+  for(let i=0;i<12;i++){
+   seen.push(s.last)
+   s=turn(s,s.last===0?answer:'right')
+  }
+  assert.deepEqual(seen.slice(0,4),[0,1,0,2])
+  assert.ok(seen.filter(id=>id===0).length>seen.filter(id=>id===1).length)
+  assert.ok(seen.filter(id=>id===2).length>=3)
+ }
+})
+
+test('due reviews interrupt and resume a small group even with ten learners',()=>{
+ let s=fixture(10)
+ for(const id of [0,1,102,2,0,105,1]){
+  assert.equal(s.last,id)
+  s=turn(s,id===102?'almost':'right')
+  assert.deepEqual(s.focus,[0,1,2])
+ }
+ assert.equal(stageOf(s.cards.find(c=>c.id===102)),6)
+ assert.ok(s.cards.slice(3,10).every(c=>stageOf(c)===0))
 })

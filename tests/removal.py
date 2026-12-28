@@ -58,7 +58,7 @@ with sync_playwright() as pw:
     assert page.inner_text("#card-prompt h2") == "John 15:5"
     tap("new")
     page.fill(".find input", "John 15:4")
-    assert "free" in page.inner_text('[data-do="pick:1001"]').lower()
+    page.locator('.feed [data-do="pick:1001"]').filter(has_text='Add free').wait_for(state='visible')
     tap("pick:1001")
     tap("close")
     tap("page:2")

@@ -3,7 +3,7 @@ import {guideLamb} from './village-life.js'
 import {reminderOption,reminders} from './reminders.js'
 import {searchFor} from './search.js'
 import {exercise} from './gaps.js'
-import {stageOf,begin,rate,practiceRound,advanceRound,practiceTarget,earliestReview,isDue,reviewStatus} from './learning.js'
+import {stageOf,begin,rate,focusCards,practiceRound,advanceRound,practiceTarget,earliestReview,isDue,reviewStatus} from './learning.js'
 import {studyNote} from './context.js'
 import './context.css'
 import apkManifest from './android/AndroidManifest.xml?raw'
@@ -78,9 +78,12 @@ function queue(){
  const {active,reviews}=round()
  return active.concat(reviews)
 }
+function focused(selectedId=state.last){
+ return focusCards(state,state.cards.filter(c=>c.n!==3),selectedId)
+}
 function current(){
  const list=queue()
- return list.find(c=>c.id===id)||(page===1?earliestReview(list):list.find(c=>c.id===state.mix?.resume)||list[0])
+ return list.find(c=>c.id===id)||(page===1?earliestReview(list):list.find(c=>c.id===state.mix?.resume)||focused()[0]||list[0])
 }
 function available(){
  const refs=new Set(state.cards.map(v=>refKey(v.ref)))
@@ -470,7 +473,7 @@ function dailyButton(){
 }
 function dailyTarget(){
  const eligible=state.cards.filter(c=>c.n!==3&&stageOf(c)!==6&&addMastery(new Set(state.mastered),c.ref)>0)
- return eligible.find(c=>c.id===state.last)||eligible.find(c=>stageOf(c)>0)||eligible[0]
+ return eligible.find(c=>c.id===state.last)||focused().find(c=>eligible.includes(c))||eligible.find(c=>stageOf(c)>0)||eligible[0]
 }
 function checklist(){
  const today=day(),d=dailyStatus(state,today)
@@ -501,7 +504,7 @@ function startTask(review){
   modal.close()
   return act('page:1')
  }
- const card=review?practiceTarget(state.cards,[],c=>canonicalReference(c.ref),state.last):dailyTarget()
+ const card=review?practiceTarget(focused(),[],c=>canonicalReference(c.ref),state.last):dailyTarget()
  if(!card)return act('more')
  modal.close()
  act('open:'+card.id)
@@ -631,6 +634,7 @@ function study(){
   const due=state.cards.some(v=>isDue(v,displayedDay))
   return sessionCard('Practice complete',due?'Your reviews can wait until you’re ready.':reviewStatus(state.cards,displayedDay),'page:1',due?'Go to Review':'Review early')
  }
+ const group=page===0&&cards.filter(v=>v.n!==3).length>3?focused(c.id):null
  const stage=stageOf(c),intro=stage===0
  // Older custom labels may lack a number. Ask for the entire label instead.
  const partial=stage===7&&canonicalReference(c.ref)
@@ -682,9 +686,9 @@ function study(){
  <div>${btn('prev','Previous verse',icon('chevron-left'))}<span class="position">${cards.indexOf(c)+1} / ${cards.length}</span>${btn('next','Next verse',icon('chevron-right'))}</div>
  ${removeButton(c)}</div>
  ${page?`<p role="status">${nextDue}</p>`:''}`}</div>
- <section class="queue"><h2>${page?'Review':'Practice'} queue <b>${cards.length}</b></h2>${starterLocked(state)?starterProgress():''}<div class="rows">${cards.map((v,i)=>{
+ <section class="queue"><h2>${page?'Review':'Practice'} queue <b>${cards.length}</b></h2>${starterLocked(state)?starterProgress():''}${group?'<small class="starter-total">Practice cycles through three verses. Finish one to bring in the next, or tap any verse to swap it in.</small>':''}<div class="rows">${cards.map((v,i)=>{
  const label=hidden?'Card '+(i+1):esc(v.ref)
- const due=page?(isDue(v,displayedDay)?'Due':dateFormat.format(new Date(v.due))):stages[stageOf(v)]
+ const due=page?(isDue(v,displayedDay)?'Due':dateFormat.format(new Date(v.due))):group&&v.n!==3&&!group.includes(v)?'Waiting':stages[stageOf(v)]
  return btn('select:'+v.id,label+' · '+due,badge(v)+`<span>${label}</span><small class="dots">${due}</small>`,v===c?'selected':'')
  }).join('')}</div></section></div>`
 }
@@ -779,7 +783,7 @@ function confirmPractice(reference,saveCard,cost){
  const pip=guideLamb(!matchMedia('(prefers-reduced-motion: reduce)').matches)
  const warning=overlay('queue-warning',`<h2 style="display:flex;align-items:center;gap:12px">
  <svg aria-hidden="true" viewBox="-54 -79 108 90" style="width:72px;height:60px">${pip}</svg>Pip’s tip</h2>
- <p id="practice-limit">You’re learning ${active} verses. With five, each verse comes back sooner while the words are still fresh. Due reviews can join in without counting toward those five.</p>
+ <p id="practice-limit">You’re learning ${active} verses. We’ll practice three at a time. Each time you memorize one, another takes its place.</p>
  <p>Add <strong>${esc(reference)}</strong> anyway?</p>
  <button class="primary">Add anyway · ${costLabel(cost)}</button><button class="option" autofocus>Keep practicing</button>`)
  warning.setAttribute('aria-describedby','practice-limit')
@@ -858,7 +862,10 @@ function pick(k){
  },cost)
 }
 function update(rated=false,importDays=false){
- if(!page)state.last=current()?.id
+ if(!page){
+  state.last=current()?.id
+  state.focus=focused().map(c=>c.id)
+ }
  save(rated,importDays);render()
 }
 function guide(area,reset=false){
@@ -975,7 +982,7 @@ function act(action){
  ${btn('share','Share Abide','Share Abide'+icon('share-2'),'option')}
  ${btn('guide','Replay Pip’s tips','Replay Pip’s tips'+icon('rotate-ccw'),'option')}
  <details class="quick-guide"><summary>How to use Abide</summary>
- <h3>Practice &amp; Review</h3><p>Aim for five verses at a time. Up to two due reviews join each round. Tap Later to practice without reviews. Read a verse and tap Got it. It comes back after other verses in your queue. First recall the missing verse number. On later turns, fill the gaps, name the full reference and recite the words from memory. A miss brings back clues. Almost or a hint lets you try the same challenge again.</p>
+ <h3>Practice &amp; Review</h3><p>Practice cycles through three verses at a time. When you finish one, the next joins in. Tap a waiting verse to practice it sooner. Up to two due reviews join each round. Tap Later to practice without reviews. Read a verse and tap Got it. It comes back after other verses in your queue. First recall the missing verse number. On later turns, fill the gaps, name the full reference and recite the words from memory. A miss brings back clues. Almost or a hint lets you try the same challenge again.</p>
  <p>Reviews start the next day and earn 2–5 fruit. Almost in Review sends the verse to Practice for one recitation without hints. Not yet brings back clues. Your village keeps its rewards.</p>
  <h3>Discover &amp; My verses</h3><p>Once you’ve learned your first three verses, tap Add to spend 2 fruit on a new passage. Reading and adding a passage again are free. Tap the bookmark on a card, then find it under My verses → Bookmarked.</p>
  <h3>Village</h3><p>Earn +10 fruit per new verse and +5 extra every fifth verse. One correct Practice or Review answer unlocks today’s harvest. Tap the vines to collect it. Visit Upgrades to improve your farm or build homes. Tap a building or find it in Landmarks. Memorizing opens the whole valley by 250 verses. Practicing on different days grows trees. Tap the flame to check your streak and rest day.</p>
@@ -1082,13 +1089,14 @@ function act(action){
   if(leavesIntro(v))delete state.starter
   const index=state.cards.indexOf(v)
   state.cards.splice(index,1)
+  if(state.focus)state.focus=state.focus.filter(key=>key!==k)
   if(state.mix){
    state.mix.ids=state.mix.ids.filter(key=>key!==k)
    if(state.mix.resume===k)delete state.mix.resume
   }
   if(state.last===k||(!page&&c===v)){
    const ordered=state.cards.slice(index).concat(state.cards.slice(0,index))
-   state.last=(ordered.find(card=>card.id===state.mix?.resume)||ordered.find(card=>card.n!==3))?.id
+   state.last=(ordered.find(card=>card.id===state.mix?.resume)||ordered.find(card=>card.n!==3&&state.focus?.includes(card.id))||ordered.find(card=>card.n!==3))?.id
    if(!page)id=state.last
   }
   if(page===1&&c===v)id=undefined
@@ -1105,6 +1113,7 @@ function act(action){
  if(list.length<2)return toast('Add another verse to shuffle')
  for(let i=list.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[list[i],list[j]]=[list[j],list[i]]}
  if(list[0]===c)list.push(list.shift())
+ if(!page)state.focus=list.slice(0,3).map(card=>card.id)
  for(const card of list)delete card.wait
  id=list[0].id;state.cards=[...list,...state.cards.filter(c=>!list.includes(c))];toast('Queue shuffled');break
  }
