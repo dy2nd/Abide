@@ -499,3 +499,16 @@ Independent mobile review verified 11 distinct images, two home variants, nine d
 Signed package assets and production Pages bundle passed direct tap and eleven-photo tests. A first web run missed a coordinate after a drag. The test now centers instantly before measuring the target. Rechecked direct purchases, unchanged camera and fruit, owned homes, visiting, gestures and zoom.
 
 Published 6069168 via Actions 52253122294. Confirmed live version 54, Share and byte-identical APK, recall, daily rewards, 11 distinct scrapbook images, gestures and direct building menus. Repeating the raw drag followed by an immediate touchscreen Full map command occasionally produced no browser click, sending the next simulated tap to x=504 on a 320px viewport. The regression test now clicks Full map and waits for overview before calculating touch coordinates. Two live passes succeeded. Ordinary touch Full map passed separate mobile checks. Physical Android confirmation after rapid drags remains open. Offline reload, visit privacy, Pip help, map access and checklist passed locally.
+
+## Village feedback awaiting recovery
+
+The owner reported roughly eight queued requests. Five screens are identifiable. The count of screens does not establish the number of requests. The descriptions below record what was visible in 3.41. Keep the requested changes open until their substance is known. Do not treat proposed features as approved.
+
+- [ ] Honey farm — the map shows a description about bees and wildflowers, a help button and no building action.
+- [ ] Hilltop chapel — Pip mentions 250 verses, prayer and the Full map button.
+- [ ] Lakeside inn — Pip mentions the balcony and the free unlock at 30 verses.
+- [ ] Lower vineyard — Pip explains the shared harvest and the hint-free practice requirement.
+- [ ] Pip’s Hut — red, sage and blue scarf controls, selected blue scarf, scrapbook and tip replay.
+- [ ] Other queued feedback — original text and remaining subjects unavailable.
+
+Preserve the existing one-tap menu requirement. The older plan deferred new functions for the inn, chapel and honey farm. Check for updated directions before changing those mechanics.
