@@ -1,3 +1,4 @@
+import {buildingHelp} from './building-help.js'
 import {estates,mapSVG,landmarks,growth} from './village.js'
 import {upgrades as improvements} from './fruit.js'
 import {createElement,Minus,Plus,Pause,Play,Map as MapIcon,MapPin,ChevronDown,Grape,BookOpen,Hand,Hammer,Trees,Store,X,ArrowRight,HousePlus} from 'lucide'
@@ -76,11 +77,19 @@ function setMotion(root){
  button.setAttribute('aria-label',button.title)
 }
 const cottages=improvements.filter(item=>item.home)
-const visitsByGoal={
- 1:['The grower has your tasks for today.','daily','Daily quests'],
- 3:['See what’s due or practice early.','place:well','Be refreshed'],
- 5:['The miller has a verse to share.','daily-read','Read today’s pick']
+// Keep the map as the main entry point. This compact index is an
+// accessible fallback for tiny targets on the fully expanded map.
+const alphabetic=(a,b)=>a.name.localeCompare(b.name,'en')
+function indexRows(entries,n){
+ return [...entries].sort(alphabetic).map(item=>{
+  const attr=item.home?'home':item.id?'plot':'find'
+  const milestone=item.id&&item.artId&&landmarks.find(s=>s.artId===item.artId)
+  const find=milestone&&milestone.goal<=n?` data-find="${milestone.goal}"`:''
+  return `<li>${item.goal<=n?`<button data-${attr}="${item.id??item.goal}"${find}>${item.name}<span>${icon(MapPin)}Find</span></button>`:`<div>${item.name}<span>${verses(item.goal)}</span></div>`}</li>`
+ }).join('')
 }
+const homeOffset=id=>id==='growerHome'?155:130
+const scenic=landmarks.filter(site=>!estates.some(e=>e.artId===site.artId))
 const homeLabel=home=>home.name+' · −'+home.cost+' fruit'
 export function village(n,days,upgrades=[],fruitBalance=0,hasReview=true,readyPlaces=new Set()){
  const offers=cottages.filter(home=>home.goal<=n&&!upgrades.includes(home.id))
@@ -129,15 +138,13 @@ export function village(n,days,upgrades=[],fruitBalance=0,hasReview=true,readyPl
   <button class="primary" data-do="page:0">Go to practice ${icon(ArrowRight)}</button>
   </section>
   ${days?'<button data-sapling hidden>Find latest planting</button>':''}
-  <details class="v-index"><summary>Landmarks <span>${done.length} of ${landmarks.length}</span>${icon(ChevronDown)}</summary>
-   <ol>${landmarks.map(site=>`<li>${site.goal<=n?
-   `<button data-find="${site.goal}" aria-label="Find ${site.name} on the map">${site.name}<span>${icon(MapPin)}Find</span></button>`:
-   `<div>${site.name}<span>${verses(site.goal)}</span></div>`}${offers.filter(home=>home.goal===site.goal).map(home=>
-   `<button data-offer="${home.id}">${home.name}<span>${icon(HousePlus)}−${home.cost} fruit</span></button>`).join('')}</li>`).join('')}</ol>
+  <details class="v-index v-properties"><summary>Find a building ${icon(ChevronDown)}</summary>
+   <ol>${indexRows([...estates,...cottages],n)}</ol>
   </details>
-  <details class="v-index v-properties"><summary>Village places ${icon(ChevronDown)}</summary>
-  <ol>${estates.map(e=>`<li>${e.goal<=n?`<button data-plot="${e.id}">${e.name}<span>${icon(MapPin)}Find</span></button>`:`<div>${e.name}<span>${verses(e.goal)}</span></div>`}</li>`).join('')}</ol></details>
-  <p class="v-note">${icon(Trees)}<span>${days>=100?'All groves earned!':'Rate a card on 100 different days to earn every grove. '+days+' of 100 days complete.'} The first two days plant one tree each. Later days add small groups, sometimes beyond your current view. Learn verses to reveal them.</span></p>
+  <details class="v-index"><summary>Scenic landmarks ${icon(ChevronDown)}</summary>
+   <ol>${indexRows(scenic,n)}</ol>
+  </details>
+  <p class="v-note">${icon(Trees)}<span>${days>=100?'All groves earned!':'Grow new trees on your first 100 practice days. '+days+' of 100 days complete.'}</span></p>
  </div></div>`
 }
 
@@ -184,6 +191,14 @@ export function mountVillage(root,onHarvest,ready=0){
  }
  homePrices(Number(root.dataset.fruit))
  root.addEventListener('balancechange',e=>homePrices(e.detail))
+ // At wider scales a thumb-sized marker can cover a whole neighborhood.
+ // Leave the roofs unobstructed and keep Harvest in the wallet above.
+ function crowded(){return n>=8&&view?.width>850}
+ function mapHint(){
+  const hint=crowded()?'Tap a building or zoom in for a closer look.':
+   (ready===-1?'Get one card right to harvest.':ready?'Tap grapes to harvest.':'Tap vines for upgrades.')+(visits.length?' Tap buildings to visit.':'')
+  if(help.textContent!==hint)help.textContent=hint
+ }
  function harvestCue(amount){
   ready=amount
   const needsPractice=ready===-1
@@ -193,7 +208,7 @@ export function mountVillage(root,onHarvest,ready=0){
   const extra=focus.querySelector('.v-harvest')
   if(extra)extra.textContent=action
   pick.innerHTML=icon(needsPractice?BookOpen:ready?Grape:Hammer)+'<span>'+action+'</span>'
-  help.textContent=(needsPractice?'Get one card right to harvest.':ready?'Tap vines to harvest.':'Tap vines for upgrades.')+(visits.length?' Tap buildings to visit.':'')
+  mapHint()
  }
  harvestCue(ready)
  root.addEventListener('harvestchange',e=>harvestCue(e.detail))
@@ -221,7 +236,8 @@ export function mountVillage(root,onHarvest,ready=0){
   })
  }
  function pins(){
-  if(!focus.hidden||showingTree){
+  mapHint()
+  if(!focus.hidden||showingTree||crowded()){
    pick.hidden=visit.hidden=true
    if(price)price.hidden=true
    return
@@ -322,47 +338,57 @@ export function mountVillage(root,onHarvest,ready=0){
   const price=item?.cost&&!root.dataset.owned.split(',').includes(id)?'Preview · '+item.cost+' fruit':'Visit'
   return `<button class="v-task" data-do="place:${id}">${price} ${icon(ArrowRight)}</button>`
  }
+ function details(key,name,actions=''){
+  focus.hidden=false
+  const description=buildingHelp[key][1]
+  focus.innerHTML=`<strong>${name}</strong><p>${description}</p>${actions}<button aria-label="Close landmark details" data-dismiss>${icon(X)}</button>`
+  const collect=focus.querySelector('.v-harvest')
+  if(collect){
+   collect.onclick=onHarvest
+   harvestCue(ready)
+  }
+  pins()
+  map.focus({preventScroll:true})
+  map.scrollIntoView({block:'start'})
+  root.dispatchEvent(new CustomEvent('placefocus',{detail:{key,focus}}))
+ }
+ const harvestButton='<button class="v-task v-harvest">Visit harvest</button>'
  function visitPlot(id){
   const estate=estates.find(e=>e.id===id)
   const site=landmarks.find(s=>s.artId===estate?.artId&&s.goal<=n)||estate
   if(!site||site.goal>n)return
   if(id==='vineyard'){
    go(0)
-   map.focus({preventScroll:true})
-   map.scrollIntoView({block:'start'})
-   return
+   return details(id,estate.name,harvestButton)
   }
   unfocus()
   const w=widthFor(Math.max(315,280*maxWidth/maxHeight))
   draw(site.x-w/2,site.y-44-heightFor(w)/2,w)
   svg.querySelector(`[data-estate="${id}"]`)?.classList.add('v-chosen')
-  focus.hidden=false
-  focus.innerHTML=`<div><strong>${estate.name}</strong>${placeAction(id)}</div><button aria-label="Close landmark details" data-dismiss>${icon(X)}</button>`
-  map.focus({preventScroll:true})
-  map.scrollIntoView({block:'start'})
+  details(id,estate.name,placeAction(id))
+ }
+ function visitHome(id){
+  const home=cottages.find(c=>c.id===id)
+  if(!home||home.goal>n)return
+  const site=landmarks.find(s=>s.goal===home.goal)
+  const offer=offers.includes(home)
+  unfocus()
+  const w=widthFor(Math.max(300,260*maxWidth/maxHeight))
+  draw(site.x+homeOffset(id)-w/2,site.y-28-heightFor(w)/2,w)
+  svg.querySelector(`[data-${offer?'preview':'upgrade'}="${id}"]`)?.classList.add('v-chosen')
+  details(id,home.name,offer?`<button data-offer="${id}">${icon(HousePlus)}Preview · ${home.cost} fruit</button>`:'')
+  if(offer)homePrices(Number(root.dataset.fruit))
  }
  function locate(site){
-  unfocus()
   const destination=estates.find(e=>e.artId===site.artId)
-  if(destination?.cost)return visitPlot(destination.id)
-  const home=improvements.find(item=>item.home&&item.goal===site.goal&&svg.querySelector(`[data-upgrade="${item.id}"]`))
-  const offer=offers.find(item=>item.goal===site.goal)
-  const [message,action,label]=visitsByGoal[site.goal]||[]
-  const w=widthFor(Math.max(home||offer?530:390,315*maxWidth/maxHeight))
-  focus.hidden=false
+  if(destination)return visitPlot(destination.id)
+  unfocus()
+  const w=widthFor(Math.max(390,315*maxWidth/maxHeight))
   draw(site.x-w/2,site.y-80-heightFor(w)/2,w)
   svg.querySelector(`[data-site="${site.goal}"]`)?.classList.add('v-chosen')
-  focus.innerHTML=`<div><strong>${site.name}</strong><p>${message||site.description}${home?' Nearby · '+home.name:''}</p>${action?`<button class="v-task" data-do="${action}">${label} ${icon(ArrowRight)}</button>`:''}
-  ${!action&&destination?placeAction(destination.id):''}${offer?`<button data-offer="${offer.id}">${icon(HousePlus)}${offer.name} · −${offer.cost}</button>`:''}
-  ${[12,35,60,75].includes(site.artId)?'<button class="v-harvest">Visit harvest</button>':''}</div><button aria-label="Close landmark details" data-dismiss>${icon(X)}</button>`
-  if(offer)homePrices(Number(root.dataset.fruit))
-  const collect=focus.querySelector('.v-harvest')
-  if(collect){
-   collect.onclick=onHarvest
-   harvestCue(ready)
-  }
-  map.focus({preventScroll:true})
-  map.scrollIntoView({block:'start'})
+  const action=site.goal===5?`<button class="v-task" data-do="daily-read">Read today’s pick ${icon(ArrowRight)}</button>`:
+   [35,60,75].includes(site.artId)?harvestButton:''
+  details('site'+site.goal,site.name,action)
  }
  function zoom(factor){
   const w=widthFor(view.width*factor)
@@ -386,6 +412,7 @@ export function mountVillage(root,onHarvest,ready=0){
   if(!b)return
   const {place,zoom:direction,find,motion,dismiss}=b.dataset
   cancelAnimationFrame(frame)
+  if(b.dataset.home)return visitHome(b.dataset.home)
   if(b.dataset.plot)return visitPlot(b.dataset.plot)
   if(b.dataset.offer)return showOffer(b.dataset.offer)
   if(b===pick)onHarvest?.()
@@ -446,6 +473,29 @@ export function mountVillage(root,onHarvest,ready=0){
    y:((a.clientY+b.clientY)/2-rect.top)/rect.height,
    distance:Math.max(1,Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)),view}
  }
+ // At full scale a rooftop can be less than ten pixels wide. For taps
+ // just outside the drawing, pick the nearest roof, never a purchase.
+ const roofs=landmarks.filter(site=>site.goal<=n).map(site=>[site.x,site.y-60,String(site.goal)])
+ for(const plot of estates){
+  if(plot.id==='vineyard'||plot.goal>n||landmarks.some(s=>s.goal<=n&&s.artId===plot.artId))continue
+  roofs.push([plot.x,plot.y-35,'plot:'+plot.id])
+ }
+ for(const home of cottages.filter(c=>c.goal<=n)){
+  const site=landmarks.find(s=>s.goal===home.goal)
+  roofs.push([site.x+homeOffset(home.id),site.y-28,'home:'+home.id])
+ }
+ function nearbyRoof(e){
+  const rect=map.getBoundingClientRect()
+  const scale=rect.width/view.width
+  if(scale>.35)return null
+  let distance=17,target=null
+  for(const [x,y,key] of roofs){
+   if(x<view.x||x>view.x+view.width||y<view.y||y>view.y+view.height)continue
+   const d=Math.hypot((x-view.x)*scale+rect.left-e.clientX,(y-view.y)*scale+rect.top-e.clientY)
+   if(d<distance){distance=d;target=key}
+  }
+  return target
+ }
  map.addEventListener('pointerdown',e=>{
   if(e.button!==0||pointers.size===2)return
   cancelAnimationFrame(frame)
@@ -456,7 +506,10 @@ export function mountVillage(root,onHarvest,ready=0){
   pointers.set(e.pointerId,e)
   const site=e.target.closest('[data-site]')?.dataset.site
   const plot=e.target.closest('[data-estate]')?.dataset.estate
-  tapped=pointers.size===1?(e.target.closest('[data-preview]')?.dataset.preview||(e.target.closest('[data-checklist]')||site==='1'?'daily':site)||(e.target.closest('[data-vineyard]')||plot==='vineyard'?'harvest':plot?'plot:'+plot:null)):null
+  const home=e.target.closest('[data-preview],[data-upgrade$="Home"]')
+  const id=home?.dataset.preview||home?.dataset.upgrade
+  tapped=pointers.size!==1||button?null:id?'home:'+id:e.target.closest('[data-checklist]')?'daily':
+    plot?'plot:'+plot:site||(e.target.closest('[data-vineyard]')?'plot:vineyard':nearbyRoof(e))
   start=gesture()
  })
  map.addEventListener('pointermove',e=>{
@@ -482,8 +535,7 @@ export function mountVillage(root,onHarvest,ready=0){
   if(pointers.size)start=gesture()
   else if(tapped?.startsWith('plot:')&&e.type==='pointerup')visitPlot(tapped.slice(5))
   else if(tapped==='daily'&&e.type==='pointerup')root.querySelector('.v-checklist')?.click()
-  else if(tapped==='harvest'&&e.type==='pointerup')onHarvest?.()
-  else if(tapped&&e.type==='pointerup'&&offers.some(home=>home.id===tapped))showOffer(tapped)
+  else if(tapped?.startsWith('home:')&&e.type==='pointerup')visitHome(tapped.slice(5))
   else if(tapped&&e.type==='pointerup')locate(landmarks.find(site=>site.goal===Number(tapped)))
   tapped=null
  }

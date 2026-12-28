@@ -8,7 +8,7 @@ def start(pw,n=250,**extra):
     data.update(extra)
     p.evaluate("([k,d])=>localStorage.setItem(k,JSON.stringify(d))",[key,data])
     p.reload()
-    p.tapdo=lambda action:p.locator('[data-do="'+action+'"]:visible').first.tap()
+    p.tapdo=lambda action:tap_action(p,action)
     p.saved=lambda:p.evaluate('k=>JSON.parse(localStorage.getItem(k))',key)
     p.tapdo('page:3')
     def visit(place):

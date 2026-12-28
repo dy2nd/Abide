@@ -9,6 +9,11 @@ import json,shutil
 base=Path(argv[1] if len(argv)>1 else "pages").resolve()
 refs=[r for r in json.loads(Path("niv-catalog.json").read_text())["verses"] if "–" not in r and "-" not in r]
 key="abide-pages-v1:/Abide/"
+def tap_action(p,action):
+    target='[data-do="'+action+'"]'
+    group=p.locator('dialog[open] .estate-shop details:not([open]):has('+target+') summary')
+    if group.count():group.tap()
+    p.locator(target+':visible').first.tap()
 def seed(p,n,days=1):
     data=dict(cards=[],mastered=refs[:n],days=[str(date(2025,1,1)+timedelta(i)) for i in range(days)],reverse=False,romansAdded=True)
     p.evaluate("([k,v])=>localStorage.setItem(k,JSON.stringify(v))",[key,data])

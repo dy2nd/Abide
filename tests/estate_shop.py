@@ -4,7 +4,7 @@ with sync_playwright() as pw:
     errors=[]
     p=phone(b,errors,320)
     def tap(action):
-        p.locator('[data-do="'+action+'"]:visible').first.tap()
+        tap_action(p,action)
     def saved():
         return p.evaluate('k=>JSON.parse(localStorage.getItem(k))',key)
     seed(p,1)

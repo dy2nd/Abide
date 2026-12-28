@@ -34,7 +34,7 @@ with sync_playwright() as pw:
         p.add_init_script(bridge)
         p.goto('https://'+host+'/Abide/')
         def tap(action):
-            p.locator('[data-do="'+action+'"]:visible').first.tap()
+            tap_action(p,action)
         def visit():
             if not p.locator('.v-properties[open]').count():p.locator('.v-properties summary').tap()
             p.locator('[data-plot="bell"]').first.tap()

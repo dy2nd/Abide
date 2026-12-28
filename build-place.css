@@ -1,5 +1,5 @@
 .estate-shop .property-row,.estate-sheet button{width:100%;min-height:48px;margin:6px 0;justify-content:center}
-.estate-shop .property-row{text-align:left;display:flex;gap:10px;justify-content:space-between;background:#faf5ec;padding:13px;border-radius:14px;color:#433328}
+.estate-shop .property-row{text-align:left;display:flex;gap:10px;justify-content:space-between;background:#faf5ec;padding:10px 12px;border-radius:10px;color:#433328;font-size:15px}
 .property-row small,.estate-sheet small{display:block;font-size:14px;line-height:1.45;color:#624839;font-weight:500;margin-top:3px}
 .property-row strong{color:#3b633e;white-space:nowrap;font-size:14px}
 .estate-shop .waiting{background:#f1f0ed;color:#625b53}
@@ -28,3 +28,12 @@ dialog .hut-portrait{display:block;width:100%;height:132px;margin:0 auto}
 dialog .habitat-portrait{display:block;width:100%;height:auto}
 dialog .masonry-sample{width:92px;height:65px}
 dialog>.property-row:has(.masonry-sample){display:flex;justify-content:flex-start;text-align:left;width:100%;padding:6px;gap:10px;margin:8px 0;border-radius:14px;background:#faf5ec}
+
+.estate-shop{border:0;box-shadow:none}
+.estate-shop p{padding:10px 12px;margin:6px 0 14px;border-radius:12px;background:#f5eef7;color:#603868;display:flex;justify-content:space-between}
+.estate-shop details{border-top:1px solid var(--line)}
+.estate-shop summary{display:flex;align-items:center;justify-content:space-between;min-height:52px;padding:0 5px;font-weight:700;cursor:pointer}
+.estate-shop summary::-webkit-details-marker{display:none}
+.estate-shop summary::after{content:"";border:solid currentColor;border-width:0 2px 2px 0;width:8px;height:8px;transform:rotate(45deg);margin:0 5px 5px 9px}
+.estate-shop details[open] summary::after{transform:rotate(225deg);margin-bottom:-4px}
+.estate-shop .property-row span{overflow-wrap:anywhere}

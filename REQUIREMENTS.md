@@ -111,3 +111,7 @@ Track the reliability, village, learning, discovery, reminder, mobile quality an
 
 ## Owner testing
 - [x] Permit only the enrolled signed-in owner to enter an unlocked temporary village from Settings. Verify denial for guests, other users and failed access checks. Verify no account saves, guest writes, backup exports, widget replacements or preference changes. Exit must reopen normal play.
+
+## Pip and map navigation
+- [x] Give each building, cottage and scenic landmark a short description on the map. Introduce the destination through Pip on first visit, with manual help even if automatic tips are off. Keep testing-mode visits separate.
+- [x] Use one recognizable sheep face in the main navigation, building details and menus. Opening and closing a tip must preserve the underlying activity, search and edits. Keep shopping optional and group items for quick access.

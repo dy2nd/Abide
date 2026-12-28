@@ -306,7 +306,8 @@ function wavingLeg(pose){
       '<g>'+reach+lower+'</g><g>'+tween('transform',([,,,,s])=>'0 '+((s-1)*8),'translate')+shoe+'</g>'))+'</g>'
 }
 
-function lamb(animated,guide=false,greeting=false) {
+export function pipFace(){return lamb(false,false,false,true)}
+function lamb(animated,guide=false,greeting=false,faceOnly=false) {
   const pose=(pivot,frames,art,loop=false)=>{
     if(!animated)return art
     const duration=frames.at(-1)[0]
@@ -362,6 +363,7 @@ function lamb(animated,guide=false,greeting=false) {
     wash('#eec78e','M-37-55Q-32-51-27-55Q-24-51-18-54Q-13-50-8-54Q-2-52 0-56Q0-50-8-52Q-12-48-17-52Q-21-48-26-52Q-34-48-37-55')+
     line('#fffef4','M-35-57Q-35-60-30-60Q-29-67-21-65M-16-66Q-12-68-9-63',2.5)+
     curl(-22,-59,.72)+curl(-8,-57,.54)
+  if(faceOnly)return face
   const ground=
     '<ellipse fill="#886034" opacity=".32" cx="2" rx="38" ry="6.5"/>'+
     wash('#6b7736','M-29 1Q-33-7-44-7Q-35-9-26-4L-31-14Q-23-9-24-4Q-19-9-18-10L-22 1Z')+

@@ -1,3 +1,4 @@
+import {helpButton,helpCopy,menuKey} from './pip-help.js'
 import {ownerSample,sampleProgress} from './testing.js'
 import {gate,hall} from './celebration.js'
 import {sanitizeName} from './visit.js'
@@ -94,6 +95,7 @@ function resetAttempt(){
  hints=0
  seed=(seed+1)>>>0
 }
+const tabTips=['practice','review','library','village']
 const tabs=['Practice','Review','My verses','Village']
 function round(){
  const today=day()
@@ -428,7 +430,7 @@ function openContext(card){
  <details><summary>About these notes</summary><p>The explanations are study aids. Only the passage labeled NIV is Scripture quoted from the New International Version. Reading links open Bible Gateway. Some books name their writers. When the writer is uncertain, the notes sometimes use the traditional name. The authorship note explains what we know.</p></details>
  </div>`
  const pane=overlay('context-sheet',body)
- pane.querySelector('button').onclick=()=>pane.close()
+ pane.querySelector('.modalTitle button:not(.pip-help)').onclick=()=>pane.close()
 }
 function firstVines(){
  return `<div class="first-vines"><div>${icon('sprout')}First fruits <strong>${starterCount(state)} of 3 learned</strong></div>
@@ -638,7 +640,7 @@ function browse(){
  </div><div class="ordering"><small role="status" id="count"></small>
  <select id="order" aria-label="Sort verses"><option value="book">Bible order</option><option value="topic">By topic</option></select></div></div>
  <div class="feed"></div></div>`)
- if(!starterLocked(state))$('dialog .modalTitle h2').insertAdjacentHTML('afterend',btn('custom','Add your own verse','Your own verse','custom-button'))
+ if(!starterLocked(state))$('dialog .modalTitle h2').insertAdjacentHTML('afterend',btn('custom','Add your own verse','Add yours','custom-button'))
  const search=$('.find input'),topic=$('#topic'),book=$('#book'),order=$('#order'),results=$('#results'),feed=$('.feed')
  function list(){
   const cards=matches(available(),topic.value,search.value,book.value,order.value)
@@ -783,7 +785,7 @@ function library(){
 }
 function renderHeader(){
  const control=$('header :focus-visible')?.dataset.do
- $('header').innerHTML=`<div class="wrap"><div class="brand"><img src="./logo.svg" alt="">Abide</div><nav>${tabs.map((t,k)=>btn('page:'+k,t,icon(['layers','rotate-ccw','book-open','house'][k])+t,k===page?'chosen':'')).join('')}${btn('more','Discover',icon('compass')+'Discover','discover')}</nav><div class="tools">${btn('streak','Daily streak',icon('flame')+streak()+' day'+(streak()===1?'':'s'),'streak')}${googleReady&&!account?btn('signin','Sign in with Google',icon('user-round'),'account-btn'):''}${btn('settings','Settings',icon('settings'))}</div></div>`
+ $('header').innerHTML=`<div class="wrap"><div class="brand"><img src="./logo.svg" alt="">Abide</div><nav>${tabs.map((t,k)=>btn('page:'+k,t,icon(['layers','rotate-ccw','book-open','house'][k])+t,k===page?'chosen':'')).join('')}${btn('more','Discover',icon('compass')+'Discover','discover')}</nav><div class="tools">${helpButton(tabTips[page])}${btn('streak','Daily streak',icon('flame')+streak()+' day'+(streak()===1?'':'s'),'streak')}${googleReady&&!account?btn('signin','Sign in with Google',icon('user-round'),'account-btn'):''}${btn('settings','Settings',icon('settings'))}</div></div>`
  $('nav .chosen')?.setAttribute('aria-current','page')
  if(control)$(`header [data-do="${control}"]`)?.focus({preventScroll:true})
 }
@@ -806,6 +808,13 @@ function render(keepDaily=false){
  (page===0&&queue().length?invitation():'')+(page===3?fruitBar(true)+village(state.mastered.length,state.days.length,sceneFlags(state,day()),balance(state),state.cards.some(c=>c.n===3),readyPlaces):page===2?library():study())+
  (page===0&&!starterLocked(state)&&(keepDaily||available().length)?`<div class="subtitle"><h2>Recommended for you</h2>${btn('more','View all','View all'+icon('arrow-right'))}</div>${fruitBar()}${recs(keepDaily)}`:'')+(page===0?quickActions():'')+`<footer>New International Version (NIV) · ${btn('copyright','Copyright information','Copyright information')}</footer>`
  if(page===3){
+  $('.village').addEventListener('placefocus',({detail:{key,focus}})=>{
+   const area='building:'+key
+   if(!helpCopy(area))return
+   focus.querySelector('[data-pip-help]')?.remove()
+   focus.querySelector('[data-dismiss]')?.insertAdjacentHTML('beforebegin',helpButton(area))
+   guide(area)
+  })
   $('.village').addEventListener('homeoffer',event=>houseOffer(event.detail))
   mountVillage($('.village'),()=>{
    const status=harvestStatus()
@@ -833,11 +842,14 @@ function render(keepDaily=false){
  }
 }
 function dialog(title,body){
+ const area=menuKey(title)
  modal.innerHTML=`<div class="modalTitle"><h2 id="dialog-title" tabindex="-1">${title}</h2>${btn('close','Close',icon('x'))}</div>${body}`
+ if(area)modal.querySelector('.modalTitle').insertAdjacentHTML('beforeend',helpButton(area))
  modal.setAttribute('aria-labelledby','dialog-title')
  if(modal.open)$('#dialog-title').focus({preventScroll:true})
  else modal.showModal()
  modal.scrollTop=0
+ if(area?.startsWith('building:'))guide(area)
 }
 const refKey=value=>normalize(canonicalReference(value)||value)
 function cardId(preferred){
@@ -853,6 +865,8 @@ function overlay(cls,body){
  const pane=document.createElement('dialog')
  pane.className=cls
  pane.innerHTML=body
+ const tip={'context-sheet':'Verse context','custom-verse':'Add verse','reward-verse':'Upgrade verse'}[cls]
+ if(tip)pane.querySelector('.modalTitle').insertAdjacentHTML('beforeend',helpButton(tip))
  const heading=pane.querySelector('h2')
  heading.id||=cls+'-title'
  pane.setAttribute('aria-labelledby',heading.id)
@@ -881,7 +895,7 @@ function confirmPractice(reference,saveCard,cost){
 function custom(target=''){
  const pane=overlay('custom-verse',`<div class="modalTitle"><h2>Add verse</h2><button aria-label="Close">${icon('x')}</button></div>
  <form><label>Verse reference<input required maxlength="60" placeholder="e.g. Matthew 5:9"></label><a target="_blank" rel="noopener">Find in the NIV on Bible Gateway ${icon('external-link')}</a><label>Verse text (NIV)<textarea required maxlength="1500" rows="5" placeholder="Paste the New International Version text here"></textarea></label><small>Catalog passages fill automatically and cost 2 fruit the first time. Other passages are free. Check other passages against the NIV before saving. ${testing?'Test verses disappear when you exit.':account?'Your text syncs to your account.':'Your text stays in this browser.'}</small><button class="primary">Add to practice</button></form>`)
- pane.querySelector('.modalTitle button').onclick=()=>pane.close()
+ pane.querySelector('.modalTitle button:not(.pip-help)').onclick=()=>pane.close()
  const r=pane.querySelector('input'),t=pane.querySelector('textarea')
  let match
  r.oninput=()=>{
@@ -961,9 +975,9 @@ function update(rated=false,importDays=false){
  }
  save(rated,importDays);render()
 }
-function guide(area,reset=false){
- if(testing)return
- visit(area,account?.id,{reset,locked:starterLocked(state),
+function guide(area,reset=false,manual=false){
+ if(testing&&!manual&&!reset&&!area.startsWith('building:'))return
+ visit(area,account?.id,{reset,manual,temporary:testing,copy:helpCopy(area),locked:starterLocked(state),
   empty:state.cards.length===0,hasReview:state.cards.some(c=>c.n===3),
   harvest:harvestStatus(),cart:state.fruit.upgrades.includes('vines')})
 }
@@ -995,7 +1009,7 @@ function navigate(k){
  if(!leaving&&(!resume||current()!==suspended.card))resetAttempt()
  if(resume)suspended=null
  render()
- guide(['practice','review','library','village'][k])
+ guide(tabTips[k])
 }
 function visitEstate(place){
  modal.close()
@@ -1030,7 +1044,7 @@ function visitEstate(place){
   return true
  })
  if(place==='hall')return hall(state,dialog)
- if(place==='bell'&&testing)return toast('Device reminders stay off in testing mode.')
+ if(place==='bell'&&testing)return dialog('Bell Tower','<p>Daily reminders are available in the Android app. Exit testing mode to set one on your phone.</p>')
  if(place==='bell')return bell(dialog)
  if(['mason','paths','bridge','walls'].includes(place)){
   return dialog('Stonemason',estateItems.filter(item=>item.parent==='mason').map(item=>{
@@ -1040,7 +1054,7 @@ function visitEstate(place){
    return '<button class="property-row" data-do="place:'+item.id+'" '+(owned?'disabled':'')+'><svg class="masonry-sample" viewBox="-115 -107 230 130" aria-hidden="true">'+stoneSample(item.id).replaceAll('mason-paving','sample-'+item.id)+'</svg><span>'+item.name+'<small>'+detail+'</small></span></button>'
   }).join(''))
  }
- if(place==='market')return act('shop')
+ if(place==='market')return act('shop:market')
  if(place==='treasury')return treasury(state,dialog,esc,target=>{
   const old=state.target
   if(target)state.target=target
@@ -1082,7 +1096,7 @@ function visitEstate(place){
   return scholar({catalog,cards:state.cards,current,esc,dialog,openContext})
  }
  if(place==='vineyard')return act('farm')
- if(place==='cottage')return act('daily')
+ if(place==='cottage')return checklist()
  if(place==='well')return well(state,day(),day(-1),dialog)
 }
 function refreshWorkshop(){
@@ -1105,7 +1119,7 @@ function scripturePlaque({ref,name}){
   ${known?'':locked?'<p>Finish your three starter verses to add this passage.</p>':
    (!saved&&!words?'<p>This verse is outside the collection. Copy it from the NIV link, then paste it on the next screen.</p>':'')+
    '<button class="primary">'+(saved?'Practice '+esc(saved.ref):words?'Learn this verse':'Add NIV text')+'</button>'}`)
- pane.querySelector('button').onclick=()=>pane.close()
+ pane.querySelector('.modalTitle button:not(.pip-help)').onclick=()=>pane.close()
  const learn=pane.querySelector('.primary')
  if(learn)learn.onclick=()=>{
   pane.close()
@@ -1161,7 +1175,7 @@ function act(action){
   render()
   return visitEstate('pip')
  }
- if(a==='shop')return dialog('Vineyard shop',btn('farm','Farm upgrades','Farm upgrades','option')+shopHTML(state,readyPlaces))
+ if(a==='shop')return dialog(num==='market'?'Market Square':'Vineyard shop',btn('farm','Farm upgrades','Farm upgrades','option')+shopHTML(state,readyPlaces))
  if(a==='place'||a==='construct'){
   const item=estateItems.find(e=>e.id===num)
   if(!item||!readyPlaces.has(num))return
@@ -1271,7 +1285,7 @@ function act(action){
    if(a!=='locate')toast(item.name+' · '+(a==='upgrade'?costLabel(item.cost):visible?'Shown':'Hidden'))
    return
   }
-  $(item.goal?`[data-find="${item.goal}"]`:'[data-place="0"]')?.click()
+  $(item.home?`[data-home="${item.id}"]`:item.goal?`[data-find="${item.goal}"]`:'[data-place="0"]')?.click()
   $('.v-map')?.scrollIntoView({block:'center'})
   if(a==='locate')return
   return toast(item.name+' · '+costLabel(item.cost)+(item.home?'':' · '+dailyYield(state)+' per harvest'))
@@ -1315,17 +1329,17 @@ function act(action){
  }
  if(a==='reminders'&&android?.reminderTime)return reminders(dialog)
  if(a==='settings'){
- dialog('Settings',`${accountSettings()}${account?'<div id="testing-option"></div>':''}
+  dialog('Settings',`${accountSettings()}${account?'<div id="testing-option"></div>':''}
  ${typing.settings()}
  ${btn('share','Share Abide','Share Abide'+icon('share-2'),'option')}
  ${btn('guide','Replay Pip’s tips','Replay Pip’s tips'+icon('rotate-ccw'),'option')}
  <details class="quick-guide"><summary>How to use Abide</summary>
- <h3>Practice &amp; Review</h3><p>Practice cycles through ${groupLabel()} verses at a time. When you finish one, the next joins in. Tap a waiting verse to practice it sooner. Up to two due reviews join each round. Tap Later to practice without reviews. Read a verse and tap Got it. It comes back after other verses in your queue. First recall the missing verse number. On later turns, fill the gaps, name the full reference and recite the words from memory. A miss brings back clues. Almost or a hint lets you try the same challenge again.</p>
- <p>Reviews start the next day and earn 2–5 fruit. Almost in Review sends the verse to Practice for one recitation without hints. Not yet brings back clues. Your village keeps its rewards.</p>
- <h3>Discover &amp; My verses</h3><p>Once you’ve learned your first three verses, tap Add to spend 2 fruit on a new passage. Reading and adding a passage again are free. Tap the bookmark on a card, then find it under My verses → Bookmarked.</p>
- <h3>Village</h3><p>Earn 10–20 fruit per new verse, starting with two rewarded verses per day. Upgrade Daily Capacity for more. Every fifth verse earns +5 extra. One correct Practice or Review answer unlocks today’s harvest. Tap the vines to collect it. Visit Upgrades to improve your farm or build homes. Tap a building or find it in Landmarks. Memorizing opens the whole valley by 250 verses. Practicing on different days grows trees. Tap the flame to check your streak and rest day.</p>
+ <h3>Practice</h3><p>Read the verse and tap Got it. We’ll rotate through ${groupLabel()} verses. Each time one comes back, try the missing number, words or reference before you reveal the answer.</p>
+ <h3>Review</h3><p>Try the verse again tomorrow. Almost sends it back to Practice for one more try. Not yet brings back clues.</p>
+ <h3>Discover</h3><p>Reading is free. After your three starter verses, add new passages for 2 fruit each. Find saved cards in My verses.</p>
+ <h3>Village</h3><p>Tap a building or use Find a building. Tap Pip’s face for help. One correct answer without a hint unlocks today’s harvest.</p>
  </details>${reminderOption()}<p>${account?'Changes sync to your signed-in account.':'Use Move progress to back up your library.'}</p>${downloadAction('option')}${standalone()?'':btn('install','Add to Home screen','Add to Home screen'+icon('plus'),'option')}${btn('transfer','Move progress','Move progress'+icon('arrow-right'),'option')}`)
- return offerTesting($('#testing-option'))
+  return offerTesting($('#testing-option'))
  }
  if(a==='streak')return showStreak()
  if(a==='copyright')return dialog('New International Version',`<p>${esc(niv.copyright)}</p>`)
@@ -1520,6 +1534,15 @@ document.addEventListener('change',e=>{
  if(page<=1)render()
 })
 document.onclick=e=>{
+ const help=e.target.closest('[data-pip-help]')
+ if(help){
+  let key=help.dataset.pipHelp
+  if(key==='farm'){
+   const path=$('.path-menu [aria-pressed=true]')?.dataset.do?.split(':')[1]
+   key=({homes:'Homes',decor:'Decor'})[$('.workshop')?.dataset.shop]||(['word','capacity'].includes(path)?path:key)
+  }
+  return guide(key,false,true)
+ }
  const button=e.target.closest('[data-do]')
  if(button)act(button.dataset.do)
  else if(e.target.closest('.card:not(.welcome,.typing)'))act('flip')

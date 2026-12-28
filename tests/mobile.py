@@ -188,13 +188,17 @@ def check(browser, width, height, native=False):
     assert '−12 fruit' in page.inner_text('aside')
     assert page.locator('[data-upgrade=vines]').count() == 1
     assert '26 fruit' in page.inner_text('.farm')
-    # Harvest directly from the map at a grape trellis in vineyard coordinates.
+    # The vines open the same information panel as other map destinations.
     target=page.evaluate('''() => {
       const svg=document.querySelector('.valley')
       const p=new DOMPoint(1060,690).matrixTransform(svg.getScreenCTM())
       return [p.x,p.y]
     }''')
     page.touchscreen.tap(*target)
+    assert '26 fruit' in page.inner_text('.farm')
+    assert 'Vineyard' in page.inner_text('.v-focus')
+    assert page.locator('.v-focus [data-pip-help]').is_visible()
+    page.tap('.v-focus .v-harvest')
     assert '29 fruit' in page.inner_text('.farm')
     assert page.locator('.farm [data-do=collect]').is_disabled()
     assert page.inner_text('.farm [data-countdown]')

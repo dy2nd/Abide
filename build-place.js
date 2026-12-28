@@ -53,15 +53,25 @@ function status(state,item){
  return {owned,canBuy,reason:owned?'Owned':reasons.join(' • ')||(canBuy?'Available':'Unavailable')}
 }
 
+const shopGroups=[
+ ['Study & practice',['library','nursery','school','forge','scriptorium','press']],
+ ['Village life',['treasury','tower','market','bell','gate','hall']],
+ ['Animals & fishing',['sheep','lambs','coop','chicks','fishing','dock']],
+ ['Scenery & scarves',['trees','trellis','arbor','mason','paths','bridge','walls','sage','blue']]
+]
 export function shopHTML(state,ready){
- const offers=estateItems.filter(i=>i.cost&&i.plot===undefined&&ready.has(i.id))
- const rows=offers.map(item=>{
-  const {owned,canBuy,reason}=status(state,item)
-  return `<button class="property-row ${owned?'owned':canBuy?'':'waiting'}" data-do="place:${item.id}">
-    <span>${item.name}<small>${reason}</small></span><strong>${owned?'View':'−'+item.cost+' fruit'}</strong></button>`
- })
+ const sections=shopGroups.map(([label,ids])=>{
+  const offers=ids.filter(id=>ready.has(id)).map(lookup)
+  if(!offers.length)return ''
+  const rows=offers.map(item=>{
+   const {owned,canBuy,reason}=status(state,item)
+   return `<button class="property-row ${owned?'owned':canBuy?'':'waiting'}" data-do="place:${item.id}">
+    <span>${item.name}${owned||canBuy?'':'<small>'+reason+'</small>'}</span><strong>${owned?'View':'−'+item.cost+' fruit'}</strong></button>`
+  })
+  return `<details name="shop-group"><summary>${label}</summary>${rows.join('')}</details>`
+ }).join('')
  return `<section class="estate-shop"><p>Balance <b>${balance(state)} fruit</b></p>
- ${rows.join('')||'<p>More places will open as your vineyard grows.</p>'}</section>`
+ ${sections||'<p>More places will open as your vineyard grows.</p>'}</section>`
 }
 
 // Namespace gradients in miniatures so they do not shadow the map below.

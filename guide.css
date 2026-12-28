@@ -119,3 +119,19 @@ dialog.pip-greeting:focus{outline:none}
 [data-scarf="blue"]{--pip-scarf:#3576af}
 .pip-cloth>path{fill:var(--pip-scarf,#c74026)}
 .pip-cloth>path+path{fill:#fff;opacity:.23}
+
+/* A single recognizable help control for the app bar, sheets and map. */
+button.pip-help{display:inline-flex;align-items:center;justify-content:center;flex:0 0 44px;width:44px;height:44px;min-height:44px;padding:0;background:transparent;border:0;border-radius:50%;position:relative}
+button.pip-help svg{width:35px;height:35px;overflow:visible;background:#fff1d7;border:1px solid #e5c697;border-radius:50%;pointer-events:none}
+button.pip-help::after{content:'?';position:absolute;right:1px;bottom:3px;font:800 11px/15px 'DM Sans Variable',sans-serif;color:white;width:15px;border-radius:50%;background:#345d44;box-shadow:0 0 0 1px white}
+button.pip-help:focus-visible{outline:3px solid #b34c2e}
+button.pip-help:hover svg{background:#ffe3ac}
+.modalTitle:has(.pip-help) h2{min-width:0;flex:1;overflow-wrap:anywhere;order:-2}
+.modalTitle .pip-help{order:-1}
+@media(max-width:440px){header .tools{gap:0}header .brand{gap:3px;font-size:22px}header .brand img{width:29px}}
+@media(max-width:365px){header .wrap:has(.account-btn) .brand img{display:none}header .tools .streak{font-size:12px;white-space:nowrap;padding:5px 4px;gap:2px}}
+.modalTitle .custom-button{order:-1}
+@media(max-width:350px){
+ dialog:has(#results)>.modalTitle:has(.custom-button){padding-inline:12px 5px;gap:2px}
+ dialog:has(#results)>.modalTitle:has(.custom-button) h2{font-size:20px}
+}
