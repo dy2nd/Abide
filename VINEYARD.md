@@ -14,7 +14,7 @@ Work on vineyard-rebuild, starting at c257b2b. Check off only independently revi
 
 ## 3. Set prices and protect progress
 
-- [ ] Simulate insufficient funds, rapid double taps, offline reload, existing purchases, merge, replacement and two users on one phone. Verify no lost items, duplicated payouts, surprise charges or negative balances. Report time to first purchase and to the grape press under each scenario.
+- [x] Simulate insufficient funds, rapid double taps, offline reload, existing purchases, merge, replacement and two users on one phone. Verify no lost items, duplicated payouts, surprise charges or negative balances. Report time to first purchase and to the grape press under each scenario.
 
 ## 4. Build and animate properties
 

@@ -1,3 +1,5 @@
+import {allowedEstate,combineEstate,estateItems,paidItems,readEstate} from './estate-wallet.js'
+export {allowedEstate,estateItems,paidItems,ownsEstate} from './estate-wallet.js'
 import {reviewBonus} from './learning.js'
 import {canonicalReference} from './references.js'
 
@@ -19,7 +21,7 @@ const yieldFor=(count,items)=>2+harvestGoals.filter(goal=>count>=goal).length+fa
 // Retain older collections even though a fully developed farm now yields 8.
 const legacyYield=(count,items)=>4+[12,35,75].filter(goal=>count>=goal).length+farmBonus(items)
 const sum=record=>Object.values(record).reduce((total,n)=>total+n,0)
-const spent=fruit=>sum(fruit.owned)+upgrades.reduce((n,item)=>n+(fruit.upgrades.includes(item.id)?item.cost:0),0)
+const spent=fruit=>sum(fruit.estate?.paid||{})+sum(fruit.owned)+upgrades.reduce((n,item)=>n+(fruit.upgrades.includes(item.id)?item.cost:0),0)
 const amount=(fruit,count)=>starter+masteryFruit(count)+sum(fruit.harvests)+sum(fruit.reviews||{})+dailyCredits(fruit)+(fruit.overlap||0)-spent(fruit)
 const validDay=date=>typeof date==='string'&&/^\d{4}-\d\d-\d\d$/.test(date)&&
  Number.isFinite(Date.parse(date))&&new Date(date).toISOString().slice(0,10)===date
@@ -89,7 +91,7 @@ export function cleanFruit(raw={owned:{},harvests:{},upgrades:[]},cards=[],count
  const invalid=()=>{throw Error('Invalid fruit history')}
  if(!record(raw)||!record(raw.owned)||!record(raw.harvests)||!Array.isArray(raw.upgrades)||
     Object.keys(raw.owned).length>32000||Object.keys(raw.harvests).length>50000)invalid()
- const fruit={owned:{},harvests:{},upgrades:[...new Set(raw.upgrades)]}
+ const fruit={owned:{},harvests:{},upgrades:[...new Set(raw.upgrades)],estate:readEstate(raw.estate,count,validDay)}
  // Version 3.19 marked new libraries with a ten-fruit start. Discard
  // that marker so every balance uses the same single 20-fruit grant.
  if(raw.starter!==undefined&&raw.starter!==10)invalid()
@@ -217,7 +219,8 @@ export function mergeFruit(state,other){
   a.decorToggles??={}
   a.decorToggles[id]=Math.max(a.decorToggles[id]||0,n)
  }
- const overlap=Math.max(a.overlap||0,b.overlap||0,(a.overlap||0)-balance(state))
+ combineEstate(a.estate,b.estate)
+ const overlap=Math.min(spent(a),Math.max(a.overlap||0,b.overlap||0,(a.overlap||0)-balance(state)))
  if(overlap)a.overlap=overlap
 }
 
@@ -238,4 +241,20 @@ export function creditReview(state,card,today){
   state.fruit.reviews[reviewKey(card)]=amount
  }
  return amount
+}
+
+
+export function sceneFlags(state){
+ return ['estate-v1',...visibleUpgrades(state.fruit),...Object.keys(paidItems(state))]
+}
+
+export function buyEstate(state,id,today){
+ if(!allowedEstate(state,id)||!validDay(today))return false
+ const {cost}=estateItems.find(e=>e.id===id)
+ if(balance(state)<cost+verseCost)return false
+ const ledger=state.fruit.estate??=readEstate(undefined,state.mastered.length,validDay)
+ if(Object.hasOwn(ledger.paid,id))return false
+ ledger.paid[id]=cost
+ ledger.dates[id]=today
+ return true
 }

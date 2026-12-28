@@ -322,3 +322,6 @@ New map and 22 destinations. The independent review captured 312 renders each be
 
 ### Vineyard 2. Audit compatibility and protect existing players
 Confirmed origin/main c257b2b, Pages code 40 and isolated branch APK code 41. Clean original build and 132 tests passed. Seven new compatibility fixtures passed and all 23 selections mapped. Reviewer verified six mobile stages, paid first mastery, mixed rotation, imports, cancellation, replacement and reload. Real OAuth and hardware not tested.
+
+### Vineyard 3. Set prices and protect progress
+17 purchases total 1,875 fruit. Seven legacy thresholds keep earned sites free. 146 tests passed after updating the exact save fixture, plus ten independent wallet checks. With one new verse per active day and two spent, nursery then press take 3/30 days without bonuses or 1/15 with 20 extra per day. A 100-verse player with no earlier expenses can afford both. Check device conflicts again at Step 23.
