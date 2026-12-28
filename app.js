@@ -1,3 +1,4 @@
+import {press} from './press.js'
 import {nursery} from './nursery.js'
 import {pruneLater} from './profile.js'
 import {school} from './school.js'
@@ -10,7 +11,7 @@ import {scrapbook} from './scrapbook.js'
 import {scholar} from './scholar.js'
 import {sceneFlags,estateItems,ownsEstate,buyEstate} from './fruit.js'
 import {shopHTML,placeHTML,reveal} from './build-place.js'
-const readyPlaces=new Set(['vineyard','cottage','well','trellis','arbor','scholar','pip','sage','blue','library','forge','school','nursery'])
+const readyPlaces=new Set(['vineyard','cottage','well','trellis','arbor','scholar','pip','sage','blue','library','forge','school','nursery','press'])
 const openings=new WeakMap()
 import {visit} from './guide.js'
 import {guideLamb} from './village-life.js'
@@ -961,6 +962,7 @@ function visitEstate(place){
   })
   return dialog('Pip’s Hut','<svg width="100%" height="110" viewBox="-78 -98 156 108" aria-hidden="true">'+guideLamb(false)+'</svg><h3>Choose a scarf</h3>'+colors.join('')+btn('album','Open scrapbook','Pip’s scrapbook','option')+btn('guide','Replay tips','Replay Pip’s tips','option'))
  }
+ if(place==='press')return press(state,catalog,dialog,esc,passage)
  if(place==='nursery')return nursery(state,catalog,dialog,esc,passage)
  if(place==='school')return school(state,dialog,typing,(size,extra)=>{
   const selected=suspended?.owner===state?suspended.card.id:state.mix?.resume??state.last

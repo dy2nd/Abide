@@ -62,7 +62,7 @@ Work on vineyard-rebuild, starting at c257b2b. Check off only independently revi
 
 ## 15. Combine passages at the Grape Press
 
-- [ ] Check Romans 8:38–39 when stored together and separately, overlapping ranges, missing text, chapter boundaries and a learner with no matches. Do not duplicate words, manufacture missing text, charge twice or inflate village growth.
+- [x] Check Romans 8:38–39 when stored together and separately, overlapping ranges, missing text, chapter boundaries and a learner with no matches. Do not duplicate words, manufacture missing text, charge twice or inflate village growth.
 
 ## 16. Read progress from the Watchtower
 

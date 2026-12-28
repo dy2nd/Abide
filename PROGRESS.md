@@ -358,3 +358,6 @@ All six task orders, eight sign combinations, 15-fruit once-only payment and day
 
 ### Vineyard 14. Save future verses in the Nursery
 162 tests and estate_nursery passed. Independent 320px exercise covered insufficient funds, duplicate saves, free re-add, warning and daily reading. Simulated failed write kept all five cards and the saved passage, retry succeeded.
+
+### Vineyard 15. Combine passages at the Grape Press
+165 tests and estate_press passed. Reviewer tested 256 missing-text combinations, ranges, hidden themes, 2-fruit neighbor addition, Romans 8:38–39 preview and unchanged profile after rehearsal.
