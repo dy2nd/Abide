@@ -1,3 +1,4 @@
+import {sanitizeName} from './visit.js'
 import {ownsEstate} from './estate-wallet.js'
 import catalog from './verses.js'
 import {starters} from './starters.js'
@@ -25,6 +26,8 @@ const availableThemes=['Bearing fruit',...new Set(catalog.map(c=>c.topic))]
 export function preferences(data){
  const later=savedRefs(data)
  const out=later.length?{later}:{}
+ const name=sanitizeName(data.vineyardName)
+ if(name&&ownsEstate(data,'gate'))out.vineyardName=name
  if(ownsEstate(data,'school')){
   if([2,3,4].includes(data.groupSize))out.groupSize=data.groupSize
   if(data.extraClues===true)out.extraClues=true

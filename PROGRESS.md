@@ -381,3 +381,6 @@ Step 19 follow-up. The zoomed audit found late buildings covering three planting
 
 ### Vineyard 21. Improve the roads and ring the bell
 174 tests, estate_mason, estate_bell, Java reminder clock/DST/deduplication, 320px permissions mock, gate locks and manual wall/bridge crops passed. First stone bridge enters at 30 and is fully visible at 40. Physical OS permission and delivery unverified.
+
+### Vineyard 22. Celebrate and share a vineyard
+177 tests and estate_visit passed. Reviewer verified isolated and same-tab visitor transitions, no external calls or writes, invalid fragments rejected, stored names sanitized and static images rendered at 320px. Only public visual buckets and artwork IDs travel with name.

@@ -90,7 +90,7 @@ Work on vineyard-rebuild, starting at c257b2b. Check off only independently revi
 
 ## 22. Celebrate and share a vineyard
 
-- [ ] Open a shared snapshot on another isolated phone. Verify the visitor’s progress is unchanged, malformed or oversized links fail safely and names cannot inject markup. Confirm edits after sharing do not change the snapshot and ordinary app sharing stays unchanged.
+- [x] Open a shared snapshot on another isolated phone. Verify the visitor’s progress is unchanged, malformed or oversized links fail safely and names cannot inject markup. Confirm edits after sharing do not change the snapshot and ordinary app sharing stays unchanged.
 
 ## 23. Verify accounts, widgets and performance
 

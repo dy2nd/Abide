@@ -1,3 +1,5 @@
+import {gate,hall} from './celebration.js'
+import {sanitizeName} from './visit.js'
 import {bell} from './bell.js'
 import {stoneSample} from './masonry.js'
 import {animalSite} from './animal-sites.js'
@@ -21,7 +23,7 @@ import {scrapbook} from './scrapbook.js'
 import {scholar} from './scholar.js'
 import {sceneFlags,estateItems,ownsEstate,buyEstate} from './fruit.js'
 import {shopHTML,placeHTML,reveal} from './build-place.js'
-const readyPlaces=new Set(['vineyard','cottage','well','trellis','arbor','scholar','pip','sage','blue','library','forge','school','nursery','press','tower','scriptorium','treasury','market','trees','bell','mason','paths','bridge','walls',...Object.keys(habitats),...Object.values(habitats),...estateItems.filter(item=>item.species).map(item=>item.id)])
+const readyPlaces=new Set(['vineyard','cottage','well','trellis','arbor','scholar','pip','sage','blue','library','forge','school','nursery','press','tower','scriptorium','treasury','market','trees','bell','mason','gate','hall','paths','bridge','walls',...Object.keys(habitats),...Object.values(habitats),...estateItems.filter(item=>item.species).map(item=>item.id)])
 const openings=new WeakMap()
 import {visit} from './guide.js'
 import {guideLamb} from './village-life.js'
@@ -36,9 +38,6 @@ import {recommend,recommendationKey} from './recommendations.js'
 import {client,googleAvailable,finishGoogle,googleDialog,logout} from './auth.js'
 import {requestAccount,libraryFor,writer} from './account.js'
 import {mergeBackup,untouchedStarters,calendarDay,countStreak,dayList,cleanProgress,normalize,canonicalReference,addMastery} from './progress.js'
-import '@fontsource-variable/dm-sans'
-import '@fontsource/lora/latin-600.css'
-import './style.css'
 import references from './verses'
 import niv from './niv-catalog.json'
 import counts from './counts.js'
@@ -995,6 +994,15 @@ function visitEstate(place){
   return dialog(estateItems.find(item=>item.id===habitat).name,'<svg width="100%" viewBox="-115 -85 230 113" stroke-linejoin="round" stroke-linecap="round" style="background:'+(habitat==='fishing'?'#8bc9c8':'#dfe6a7')+';border-radius:16px">'+art+'</svg>'+price+reading)
  }
  if(place==='trees'||estateItems.some(item=>item.species&&item.id===place))return planting(state,dialog)
+ if(place==='gate')return gate(state,dialog,name=>{
+  const old=state.vineyardName
+  const clean=sanitizeName(name)
+  if(!clean)return false
+  state.vineyardName=clean
+  if(save()===false){state.vineyardName=old;return false}
+  return true
+ })
+ if(place==='hall')return hall(state,dialog)
  if(place==='bell')return bell(dialog)
  if(['mason','paths','bridge','walls'].includes(place)){
   return dialog('Stonemason',estateItems.filter(item=>item.parent==='mason').map(item=>{

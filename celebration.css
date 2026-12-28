@@ -1,0 +1,17 @@
+.hall-honors h3,.gate-share h3,.visit-still h1{font:600 1.55rem Lora,serif;color:#36593d;text-align:center;overflow-wrap:anywhere;margin:14px 0}
+.hall-honors dl{border-radius:16px;padding:5px 12px;background:#fcf4e5}
+.hall-honors dl div{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0}
+.hall-honors dl div+div{border-top:1px solid #eadbc4}
+.hall-honors dd{margin:0;color:#385239;font-weight:650;text-align:right}
+.gate-share input,.gate-share button,.hall-honors button{min-height:46px;width:100%;justify-content:center}
+.gate-share [hidden]{display:none}
+.gate-share small{color:#8a421f}
+.gate-share p{line-height:1.45;font-size:.94rem}
+.visit-still{text-align:center;margin:6dvh auto 0;padding:0 12px}
+.visit-still p{margin:20px auto;max-width:36ch;color:#634f41;line-height:1.5}
+.visit-still img,.gate-photo img{display:block;width:100%;height:auto;border-radius:18px}
+.visit-still a.primary{display:inline-flex;text-decoration:none;align-items:center;justify-content:center;min-height:46px;padding:12px 25px}
+body:has(.visit-still){margin:0;background:#fcfaf6;color:#302820}
+main.visit-still{box-sizing:border-box;max-width:750px;margin:6dvh auto;padding:0 16px;font:1rem/1.5 "DM Sans Variable",system-ui,sans-serif}
+.visit-still a.primary{font-weight:600;color:#fff;background:#385c3d;border-radius:14px;box-sizing:border-box}
+.visit-still h1,.gate-share h3{overflow-wrap:anywhere}

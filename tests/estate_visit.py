@@ -1,0 +1,25 @@
+from places import *
+with sync_playwright() as pw:
+    p=start(pw,210)
+    p.visit('hall')
+    p.tapdo('album')
+    assert p.locator('.pip-photo').count()
+    p.tapdo('close')
+    p.visit('gate')
+    p.evaluate('Object.defineProperty(navigator,"clipboard",{value:{writeText:async url=>window.copied=url}})')
+    p.locator('.gate-share input').first.fill('West <b>Hill</b>')
+    p.tap('.gate-preview')
+    p.tap('.gate-copy')
+    link=p.evaluate('window.copied')
+    assert link.startswith('https://dy2nd.github.io/Abide/#visit=1.')
+    q=phone(p.context.browser,[],320)
+    q.evaluate('k=>localStorage.setItem(k,"not a profile")',key)
+    q.goto('https://localhost/Abide/'+link[link.index('#'):])
+    q.wait_for_selector('.visit-still img')
+    q.locator('.visit-still img').evaluate('el=>el.decode()')
+    assert not q.locator('.visit-still b').count()
+    assert q.evaluate('k=>localStorage.getItem(k)',key)=='not a profile'
+    q.goto('https://localhost/Abide/#visit=bad')
+    q.get_by_text('This visit link is unavailable').wait_for()
+    assert q.evaluate('k=>localStorage.getItem(k)',key)=='not a profile'
+    done()
