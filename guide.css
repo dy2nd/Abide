@@ -114,3 +114,8 @@ dialog.pip-greeting:focus{outline:none}
  .pip-text p:has(.pip-meaning){font-size:15px;line-height:1.36;margin:8px auto 12px}
  .pip-meaning,.pip-meaning+.pip-fruit{margin-top:8px}
 }
+[data-scarf="red"]{--pip-scarf:initial}
+[data-scarf="sage"]{--pip-scarf:#618758}
+[data-scarf="blue"]{--pip-scarf:#3576af}
+.pip-cloth>path{fill:var(--pip-scarf,#c74026)}
+.pip-cloth>path+path{fill:#fff;opacity:.23}

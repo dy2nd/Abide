@@ -1,3 +1,4 @@
+import {guideLamb} from './village-life.js'
 import {carvedTrellis,shadedArbor} from './estate-vines.js'
 import {estateItems,ownsEstate,allowedEstate,balance} from './fruit.js'
 import {littleSite} from './estate-art.js'
@@ -69,7 +70,7 @@ function scene(item,count){
 }
 function visual(item,count){
  if(item.species)return `<use href="#land-${item.species}" transform="scale(.63)"/>`
- if(item.id==='blue'||item.id==='sage')return '<path d="M-29-61Q0-40 31-62L37-44L20-34L47-14L24 1L2-31L-31-38Z" stroke="#714832" stroke-width="2" fill="'+(item.id==='sage'?'#779872':'#4486b0')+'"/><path d="M-27-55Q0-34 32-56M19-12L34-22" stroke="#ffe7ad" stroke-width="4" fill="none"/>'
+ if(item.id==='blue'||item.id==='sage')return '<g data-scarf="'+item.id+'" transform="scale(1.1)">'+guideLamb(false)+'</g>'
  if(item.id==='arbor')return '<g transform="scale(.52)">'+shadedArbor()+property(12)+'</g>'
  if(item.id==='trellis')return '<g transform="translate(0 -20) scale(.81)">'+carvedTrellis()+'</g>'
  return scene(item,count)

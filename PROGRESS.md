@@ -337,3 +337,6 @@ All six task orders, eight sign combinations, 15-fruit once-only payment and day
 
 ### Vineyard 7. Open the Scholar’s House
 148 tests + estate_study on isolated bundle. Gap and reference drafts survived study. Independent 320px review checked 2/3 unlock, 1002 bundled references incl starters and John, Luke, Revelation, Romans. Installed offline check pending 23.
+
+### Vineyard 8. Give Pip a home
+148 tests and estate_pip passed. Independent 320px test checked hut at 5, 25 per scarf once, switching, clean guest, merge, motion and reduced motion. Updated preview uses the same lamb.

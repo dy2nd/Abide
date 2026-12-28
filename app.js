@@ -1,7 +1,7 @@
 import {scholar} from './scholar.js'
 import {sceneFlags,estateItems,ownsEstate,buyEstate} from './fruit.js'
 import {shopHTML,placeHTML,reveal} from './build-place.js'
-const readyPlaces=new Set(['vineyard','cottage','well','trellis','arbor','scholar'])
+const readyPlaces=new Set(['vineyard','cottage','well','trellis','arbor','scholar','pip','sage','blue'])
 const openings=new WeakMap()
 import {visit} from './guide.js'
 import {guideLamb} from './village-life.js'
@@ -721,6 +721,7 @@ function focusCard(){
  $('.ratings button, .card .reveal, .empty button')?.focus()
 }
 function render(keepDaily=false){
+ document.documentElement.dataset.scarf=state.scarf||'red'
  // Only restore keyboard focus. A touchscreen flip should keep the
  // beginning of a long passage in view, even when ratings are below it.
  const control=$('main :focus-visible')?.dataset.do
@@ -915,6 +916,15 @@ function navigate(k){
 function visitEstate(place){
  modal.close()
  if(['trellis','arbor'].includes(place))return $('[data-place="0"]')?.click()
+ if(['pip','sage','blue'].includes(place)){
+  const colors=['red','sage','blue'].map(color=>{
+   const active=color===(state.scarf||'red')
+   const owned=color==='red'||ownsEstate(state,color)
+   const title=color[0].toUpperCase()+color.slice(1)
+   return btn((owned?'scarf:':'place:')+color,title+' scarf',title+(active?' · Wearing':owned?' · Wear':' · Preview · 25 fruit'),active?'primary':'option')
+  })
+  return dialog('Pip’s Hut','<svg width="100%" height="110" viewBox="-78 -98 156 108" aria-hidden="true">'+guideLamb(false)+'</svg><h3>Choose a scarf</h3>'+colors.join('')+btn('guide','Replay tips','Replay Pip’s tips','option'))
+ }
  if(place==='scholar'){
   const last=suspended?.owner===state?suspended.card:state.cards.find(c=>c.id===state.last)
   const current=last&&(!asksReference(last)||back)?last:null
@@ -929,6 +939,13 @@ function act(action){
  let firstMastery
  const next=delta=>list[(list.indexOf(c)+delta+list.length)%list.length]?.id
  if(starterLocked(state)&&a==='custom')return
+ if(a==='scarf'&&ownsEstate(state,'pip')&&(num==='red'||['blue','sage'].includes(num)&&ownsEstate(state,num))){
+  const old=state.scarf
+  state.scarf=num
+  if(save()===false)state.scarf=old
+  render()
+  return visitEstate('pip')
+ }
  if(a==='shop')return dialog('Vineyard shop',btn('farm','Farm upgrades','Farm upgrades','option')+shopHTML(state,readyPlaces))
  if(a==='place'||a==='construct'){
   const item=estateItems.find(e=>e.id===num)
@@ -939,6 +956,7 @@ function act(action){
   if(syncStatus==='conflict')return toast('Resolve the save conflict before building.')
   const old=structuredClone(state)
   if(!buyEstate(state,num,day()))return dialog(item.name,placeHTML(state,num))
+  if(['sage','blue'].includes(num))state.scarf=num
   if(save()===false){state=old;modal.close();return render()}
   modal.close()
   openings.set(state,[num])

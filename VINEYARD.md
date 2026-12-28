@@ -34,7 +34,7 @@ Work on vineyard-rebuild, starting at c257b2b. Check off only independently revi
 
 ## 8. Give Pip a home
 
-- [ ] Verify all three colors, one charge per new color, persistence across reload and backup, reduced motion and correct guest separation. Check that Pip’s wave finishes before new greeting text appears when motion is enabled.
+- [x] Verify all three colors, one charge per new color, persistence across reload and backup, reduced motion and correct guest separation. Check that Pip’s wave finishes before new greeting text appears when motion is enabled.
 
 ## 9. Create Pip’s scrapbook
 
