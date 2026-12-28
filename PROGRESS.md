@@ -340,3 +340,6 @@ All six task orders, eight sign combinations, 15-fruit once-only payment and day
 
 ### Vineyard 8. Give Pip a home
 148 tests and estate_pip passed. Independent 320px test checked hut at 5, 25 per scarf once, switching, clean guest, merge, motion and reduced motion. Updated preview uses the same lamb.
+
+### Vineyard 9. Create Pip’s scrapbook
+152 tests, estate_book and fresh restore passed. Reviewer checked 100 streak histories, 833-byte sample, swipe and 8 veteran photos at 320px. Reserved caption space after an intermittent fast tap in simulation. Physical touch unverified.

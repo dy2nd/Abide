@@ -1,3 +1,4 @@
+import {albumData,mergeAlbum,streakHistory} from './album.js'
 import {preferences} from './profile.js'
 import {starters} from "./starters.js"
 import {readSchedule,readStage,readMix} from './learning.js'
@@ -24,28 +25,7 @@ export function dayList(values){
  }))].sort()
 }
 export function countStreak(days,today){
- // Use the first missed day in each Monday–Sunday week. Walking forward
- // matters when a later absence would otherwise steal that week's rest day.
- const limit=Date.parse(today)/86400000
- const dates=[...new Set(days)].sort()
- let next,total=0,restWeek
- function bridge(before){
-  // Never spend a fresh week's rest on an already broken streak.
-  for(;total&&next<before;next++){
-   const week=Math.floor((next+3)/7) // Epoch day zero was a Thursday.
-   if(week===restWeek)total=0
-   restWeek=week
-  }
- }
- for(const date of dates){
-  const index=Date.parse(date)/86400000
-  if(index>limit)break
-  bridge(index)
-  total++
-  next=index+1
- }
- bridge(limit) // Today is still open for practice.
- return total
+ return streakHistory(days,today).total
 }
 // Store canonical verse numbers so removing a card, missing a review, or
 // mastering overlapping ranges never subtracts or duplicates a reward.
@@ -83,7 +63,7 @@ export function cleanProgress(data){
  if(data.starter===true&&starters.some(({ref})=>!mastered.has(ref)&&!cards.some(c=>canonicalReference(c.ref)===ref)))throw Error("Incomplete starter library")
  const focus=Array.isArray(data.focus)&&data.focus.length<=3?
   [...new Set(data.focus.filter(id=>cards.some(c=>c.id===id&&c.n!==3)))]:[]
- return {cards,...preferences(data),...(focus.length?{focus}:{}),...readMix(data.mix),...(data.starter===true?{starter:true}:{}),fruit:cleanFruit(data.fruit,cards,mastered.size),mastered:[...mastered],days:dayList(data.days),reverse:data.reverse,alternate:data.alternate!==false,romansAdded:true,last:ids.has(data.last)?data.last:undefined}
+ return {cards,...albumData(data.album),...preferences(data),...(focus.length?{focus}:{}),...readMix(data.mix),...(data.starter===true?{starter:true}:{}),fruit:cleanFruit(data.fruit,cards,mastered.size),mastered:[...mastered],days:dayList(data.days),reverse:data.reverse,alternate:data.alternate!==false,romansAdded:true,last:ids.has(data.last)?data.last:undefined}
 }
 
 // A reference alone is never evidence that a card was installed by Abide.
@@ -118,6 +98,7 @@ export function mergeBackup(current,incoming){
  let state=cleanProgress(current),backup=cleanProgress(incoming)
  // Resume the imported queue and its settings after a fresh install.
  if(untouchedStarters(state))[state,backup]=[backup,state]
+ const freshImport=state.mastered.length>0&&untouchedStarters(backup)
  omitDefaults(state,backup)
  omitDefaults(backup,state)
  const key=c=>normalize(canonicalReference(c.ref)||c.ref)
@@ -138,5 +119,6 @@ export function mergeBackup(current,incoming){
  // Existing players may import their pre-onboarding backup into a fresh app.
  if(!backup.starter)delete state.starter
  mergeFruit(state,backup)
+ if(!freshImport)mergeAlbum(state,backup)
  return state
 }

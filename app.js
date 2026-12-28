@@ -1,3 +1,5 @@
+import {recordAlbum,mergeAlbum} from './album.js'
+import {scrapbook} from './scrapbook.js'
 import {scholar} from './scholar.js'
 import {sceneFlags,estateItems,ownsEstate,buyEstate} from './fruit.js'
 import {shopHTML,placeHTML,reveal} from './build-place.js'
@@ -123,6 +125,7 @@ function status(value){
  banner.innerHTML=banner.hidden?'':feedback[value]+' '+(['offline','unsaved'].includes(value)?btn('retry','Retry','Retry'):btn('reload','Reload','Reload'))+' '+btn('transfer','Back up changes','Copy progress')
 }
 function save(rated=false,importDays=false){
+ recordAlbum(state,day(),importDays)
  if(!account){
   try{
    const snapshot=JSON.stringify(state)
@@ -721,6 +724,7 @@ function focusCard(){
  $('.ratings button, .card .reveal, .empty button')?.focus()
 }
 function render(keepDaily=false){
+ if(!state.album?.start)recordAlbum(state,day(),true)
  document.documentElement.dataset.scarf=state.scarf||'red'
  // Only restore keyboard focus. A touchscreen flip should keep the
  // beginning of a long passage in view, even when ratings are below it.
@@ -923,7 +927,7 @@ function visitEstate(place){
    const title=color[0].toUpperCase()+color.slice(1)
    return btn((owned?'scarf:':'place:')+color,title+' scarf',title+(active?' · Wearing':owned?' · Wear':' · Preview · 25 fruit'),active?'primary':'option')
   })
-  return dialog('Pip’s Hut','<svg width="100%" height="110" viewBox="-78 -98 156 108" aria-hidden="true">'+guideLamb(false)+'</svg><h3>Choose a scarf</h3>'+colors.join('')+btn('guide','Replay tips','Replay Pip’s tips','option'))
+  return dialog('Pip’s Hut','<svg width="100%" height="110" viewBox="-78 -98 156 108" aria-hidden="true">'+guideLamb(false)+'</svg><h3>Choose a scarf</h3>'+colors.join('')+btn('album','Open scrapbook','Pip’s scrapbook','option')+btn('guide','Replay tips','Replay Pip’s tips','option'))
  }
  if(place==='scholar'){
   const last=suspended?.owner===state?suspended.card:state.cards.find(c=>c.id===state.last)
@@ -939,6 +943,7 @@ function act(action){
  let firstMastery
  const next=delta=>list[(list.indexOf(c)+delta+list.length)%list.length]?.id
  if(starterLocked(state)&&a==='custom')return
+ if(a==='album'&&ownsEstate(state,'pip'))return scrapbook(state,dialog)
  if(a==='scarf'&&ownsEstate(state,'pip')&&(num==='red'||['blue','sage'].includes(num)&&ownsEstate(state,num))){
   const old=state.scarf
   state.scarf=num
@@ -1289,6 +1294,7 @@ function replacement(backup){
  backup.days=dayList([...state.days,...backup.days])
  backup.mastered=[...new Set([...state.mastered,...backup.mastered])]
  mergeFruit(backup,state)
+ if(!untouchedStarters(state)||!backup.mastered.length)mergeAlbum(backup,state)
  if(!state.starter)delete backup.starter
  return backup
 }

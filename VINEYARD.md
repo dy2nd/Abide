@@ -38,7 +38,7 @@ Work on vineyard-rebuild, starting at c257b2b. Check off only independently revi
 
 ## 9. Create Pip’s scrapbook
 
-- [ ] Verify a fresh player, multiple thresholds crossed together, a veteran import and tied streaks. Reopening, syncing or merging cannot duplicate a milestone. Changing the live vineyard must leave previous photos intact. Check storage growth and small-screen legibility.
+- [x] Verify a fresh player, multiple thresholds crossed together, a veteran import and tied streaks. Reopening, syncing or merging cannot duplicate a milestone. Changing the live vineyard must leave previous photos intact. Check storage growth and small-screen legibility.
 
 ## 10. Tune recommendations in the Library
 
