@@ -114,7 +114,8 @@ export function village(n,days,upgrades=[],fruitBalance=0,hasReview=true,readyPl
  const previous=done.at(-1)?.goal||0
  return `<div class="village" data-level="${n}" data-days="${days}" data-fruit="${fruitBalance}" data-has-review="${hasReview}" data-owned="${upgrades.join(',')}" data-ready="${[...readyPlaces].join(',')}">
  <section class="v-view" aria-label="Explore the valley">
-  <div class="v-map" tabindex="0" role="group" aria-label="Village map" aria-describedby="v-help v-keys">${scene}
+  <div class="v-map" tabindex="0" role="group" aria-label="Village map" aria-describedby="v-help v-keys">
+   <div class="v-scene">${scene}</div>
    <button class="v-marker v-pick" hidden></button>
    <button class="v-marker v-visit" hidden>${icon(MapPin)}</button>
    ${shelf?'':offers.map(home=>`<button class="v-marker v-price" data-offer="${home.id}" aria-label="${homeLabel(home)}" hidden>${icon(HousePlus)}−${home.cost}</button>`).join('')}
@@ -289,17 +290,20 @@ export function mountVillage(root,onHarvest,ready=0){
  }
  // Move cached layers under the fingers. Keep a margin for panning, but
  // never stretch the entire valley twentyfold to show a close-up.
+ // Transform one HTML surface so a pinch needn't rescale the SVGs
+ // individually. Keep the marker buttons in screen space.
+ const scene=map.querySelector('.v-scene')
  const layers=[svg,map.querySelector('.residents')].filter(Boolean)
  let buffer
  function paint(area){
   cull(area)
   const box=[area.x,area.y,area.width,area.height].join(' ')
-  for(const layer of layers)layer.setAttribute('viewBox',box)
+  for(const layer of layers)if(layer.getAttribute('viewBox')!==box)layer.setAttribute('viewBox',box)
  }
  function renderView(){
   if(!dragging){
    buffer=null
-   for(const layer of layers)layer.style.removeProperty('transform')
+   scene.style.removeProperty('transform')
    map.removeAttribute('data-moving')
    paint(view)
    return
@@ -316,7 +320,7 @@ export function mountVillage(root,onHarvest,ready=0){
    paint(buffer)
   }
   const transform=`translate(${(buffer.x-x)*100/width}%,${(buffer.y-y)*100/height}%) scale(${buffer.width/width})`
-  for(const layer of layers)layer.style.transform=transform
+  scene.style.transform=transform
  }
  // All inputs share the same boundary, including the initial reveal.
  function draw(x,y,w,height=heightFor(widthFor(w))){

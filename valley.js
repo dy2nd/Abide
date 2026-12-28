@@ -1,5 +1,6 @@
+import {sceneryImage} from './village-image.js'
 import {stoneRoads,stoneBridges} from './masonry.js'
-import {treeDefs} from './village-trees.js'
+import {treeDefs,treeImages} from './village-trees.js'
 export {vines} from './village-vines.js'
 // Deterministic vector landscape. Every path uses the same world coordinates in
 // the live map and the two still compositions. No web fonts or linked images.
@@ -8,6 +9,11 @@ const noise=i=>Math.abs(Math.sin(i*86.917+1.51)*3579.1)%1
 const use=(what,x,y,s=1)=>`<use href="#land-${what}" transform="translate(${Math.round(x)} ${Math.round(y)}) scale(${+s.toFixed(3)})"/>`
 const ramp=(id,...colors)=>`<linearGradient id="land-${id}" x1=".2" x2=".42" y2="1">${colors.map((c,i)=>`<stop offset="${i/(colors.length-1)}" stop-color="#${c}"/>`).join('')}</linearGradient>`
 
+const poppy=`<g id="land-poppy"><path d="M0 0q-8-11 0-21q-4 14 5 8l-4 7Z" fill="#365936"/>
+<path fill="#bc392b" d="M0-17q-12-1-7-10l6 2q0-6 6-3q8 12-5 11"/><path fill="#ff7848" d="M-8-25q-3-6 6-4l3 5 5-5 3 4-10 5Z"/><circle cy="-22" r="2" fill="#55232d"/></g>`
+const flowers=`<g id="land-flowers">
+${repeat(9,i=>`<g transform="translate(${i*7} ${~~(noise(i)*6)}) rotate(${~~(noise(i+6)*56)-24}) scale(${.3+noise(i+3)*.62})">${i%3?`<path d="M0 1l-3-8 3 2V-21L2-9L8-13Z" fill="#527c2e"/><path d="M0-20v-6m0 6h6m-6 0v6m0-6h-6" stroke="#fff6c2" stroke-width="6"/><circle cy="-20" r="3" fill="#ffab17"/>`:use('poppy',0,0)}</g>`)}
+</g>`
 const definitions=`<defs>
 ${ramp('sky','ec916d','ffcb88','fff1bd','ffe8a0')}
 ${ramp('green','b6c965','94b551','7ba553','427c59')}
@@ -34,11 +40,8 @@ ${ramp('turf','dbe377','b8ce57','83ac43')}
 <pattern id="land-spray" width="186" height="103" patternUnits="userSpaceOnUse">
 ${repeat(18,i=>`<path d="M${~~(182*noise(i))} ${~~(100*noise(i+500))}q8 3 ${~~(noise(i+11)*17)+9} 0" stroke="white" fill="none" stroke-width="${1+i%3}" opacity=".21"/>`)}
 </pattern>
-<g id="land-poppy"><path d="M0 0q-8-11 0-21q-4 14 5 8l-4 7Z" fill="#365936"/>
-<path fill="#bc392b" d="M0-17q-12-1-7-10l6 2q0-6 6-3q8 12-5 11"/><path fill="#ff7848" d="M-8-25q-3-6 6-4l3 5 5-5 3 4-10 5Z"/><circle cy="-22" r="2" fill="#55232d"/></g>
-<g id="land-flowers">
-${repeat(9,i=>`<g transform="translate(${i*7} ${~~(noise(i)*6)}) rotate(${~~(noise(i+6)*56)-24}) scale(${.3+noise(i+3)*.62})">${i%3?`<path d="M0 1l-3-8 3 2V-21L2-9L8-13Z" fill="#527c2e"/><path d="M0-20v-6m0 6h6m-6 0v6m0-6h-6" stroke="#fff6c2" stroke-width="6"/><circle cy="-20" r="3" fill="#ffab17"/>`:use('poppy',0,0)}</g>`)}
-</g>
+${poppy}
+${flowers}
 <g id="land-rocks"><ellipse rx="34" ry="7" fill="#334932" opacity=".38"/><path d="M-29 0l-5-11 15-13 16 3 9 18Z" fill="#805e4e"/><path d="M-34-11l15-13 14 3-12 12Z" fill="#f4d294"/><path d="M-34-11l17 2 5 8-17 1Z" fill="#c58e61"/><path fill="#a07554" d="M-2-2l7-10 19 1 5 12-26 1Z"/><path fill="#fed990" d="M-2-2l7-10 19 1-6 4Z"/></g>
 <g id="land-yacht">
  <ellipse rx="71" ry="12" opacity=".42" fill="#164459"/>
@@ -406,5 +409,9 @@ ${[[448,554],[479,491],[312,556],[290,732],[104,805],[146,1020],[62,1112],[141,1
 `
 const landscape=definitions+water+sky+shore+fields+terrainDetail+lanes
 const paved=stoneRoads(roads),spans=stoneBridges()
-export const terrain=(built=new Set())=>landscape+(built.has('paths')?paved:'')+crossingLane+
+const fieldImages=`<defs>${sceneryImage('farm-vine',farmDefs,-24,-39,48,43)}${sceneryImage('farm-straw',farmDefs,-14,-30,28,34)}${sceneryImage('farm-harvest',farmDefs,-28,-58,62,68)}</defs>`
+const lightLandscape=landscape.replace(treeDefs,treeImages)
+ .replace(farmDefs,fieldImages)
+ .replace(flowers,sceneryImage('land-flowers',poppy+flowers,-12,-34,82,46))
+export const terrain=(built=new Set(),interactive=false)=>(interactive?lightLandscape:landscape)+(built.has('paths')?paved:'')+crossingLane+
  (built.has('bridge')?spans:timber)+piers+woods+edge

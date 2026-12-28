@@ -1,3 +1,4 @@
+import {sceneryImage} from './village-image.js'
 // The trees share one root anchor. The orchard, valley and widget reuse
 // the same vector crowns so even a distant grove holds up on close inspection.
 const grad=(name,...colors)=>`<linearGradient id="bot-${name}" x1=".18" y1="0" x2=".6" y2="1">${colors.map((color,i)=>`<stop offset="${i/(colors.length-1)}" stop-color="#${color}"/>`).join('')}</linearGradient>`
@@ -139,3 +140,13 @@ const cypress=grad('needle','578d49','23674b','164436')+`<g id="land-cypress"><e
  path('b3c65c','M-4-103L-1-97L-1-88ZM-15-56L-11-51L-13-50ZM-8-53L-3-47L-7-49Z')+grass+'</g>'
 
 export const treeDefs=citrusDefs+citrus+olive+gold+fig+palm+pine+blossom+cypress
+
+// Share a self-contained vector image per species in the interactive view.
+// This avoids creating a separate shadow tree for every leaf of every tree.
+const species={fruit:citrusDefs+citrus,olive,gold,fig,palm,pine,blossom,cypress}
+// The marker for the most recent planting uses the top of the image.
+// Match each crown with a one-unit margin for antialiasing.
+const heights={fruit:126,olive:117,gold:121,fig:125,palm:126,pine:125,blossom:114,cypress:156}
+export const treeImages=Object.entries(species).map(([name,art])=>
+ sceneryImage('land-'+name,art,-60,-heights[name],140,heights[name]+12)
+).join('')

@@ -457,3 +457,13 @@ Independent mobile Chromium review passed repeated touch zoom to 20× and back, 
 Signed build 50 passed six camera stages on extracted app assets. Production motion regression, all 22 destinations at 320 px, checklist, one-time rewards, map purchase, next-day review, offline reload, sharing and APK byte checks passed. Next verify Actions and the original public link.
 
 Verified 09e0f48 deployed by Actions run 52245506698. Public build 50 passed the mobile touch and animation regression, guest checklist, purchase, next-day review, recall, recovery and sharing checks. The public APK matched the signed build byte for byte. Next compare real-device frame pacing on a Samsung when available.
+
+## 3.38 · Shared village artwork
+
+Acceptance requires faster gesture rendering on the same simulated fully grown village, sharp original artwork at rest, visible motion, unchanged tap targets and progress, and working offline assets. The input worker grouped the gesture surface and avoided redundant viewBox updates. Timing that change alone was flat. Profiling isolated the repeated foliage. The interactive map now shares self-contained vector artwork for each tree species, field crop and flower cluster. The browser can reuse each image at the current scale. Markers, buildings and residents stay interactive. Standalone artwork and widgets retain inline paths. No changes to player data.
+
+Independent review caught missing red poppies in the flower image. Reproduced the missing dependency with a new test, embedded the poppy and verified all 12 vector images offline. At 3× the corrected flower and field comparison averaged under 0.002/255 absolute RGB difference, and the tree sheet averaged 0.015/255. Adjusted all eight crown bounds to preserve latest-tree marker placement. Manager inspected the diffs, tree sheet, vineyard and full map. All 202 Node tests passed.
+
+Mean frame intervals, 30 frames each in headless Chromium at 390 px with 250 verses and 100 days, 3.37 vs production 3.38, measured in this session. Pinch 112 to 50 ms, animated overview 72 to 40 ms, zoomed animation 60 to 27 ms. This does not guarantee 30 fps or predict physical Samsung timings. Independent screenshots averaged 0.434/255 difference at full view and at most 0.020/255 after zoom. Touch checks passed to 20×, including cancellation, building hits, pause, and unchanged guest saves.
+
+Signed Android 51 passed six map stages using the extracted package. Production checks passed motion, 22 destinations, sharing and download bytes, rewards, purchase, next-day recall and offline reload. Next check Actions, live gestures and public Android download.
