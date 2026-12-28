@@ -983,7 +983,7 @@ function visitEstate(place){
    const title=color[0].toUpperCase()+color.slice(1)
    return btn((owned?'scarf:':'place:')+color,title+' scarf',title+(active?' · Wearing':owned?' · Wear':' · Preview · 25 fruit'),active?'primary':'option')
   })
-  return dialog('Pip’s Hut','<svg width="100%" height="110" viewBox="-78 -98 156 108" aria-hidden="true">'+guideLamb(false)+'</svg><h3>Choose a scarf</h3>'+colors.join('')+btn('album','Open scrapbook','Pip’s scrapbook','option')+btn('guide','Replay tips','Replay Pip’s tips','option'))
+  return dialog('Pip’s Hut','<svg class="hut-portrait" viewBox="-58 -79 116 90" aria-hidden="true">'+guideLamb(false)+'</svg><h3>Choose a scarf</h3>'+colors.join('')+btn('album','Open scrapbook','Pip’s scrapbook','option')+btn('guide','Replay tips','Replay Pip’s tips','option'))
  }
  const habitat=Object.keys(habitats).find(id=>place===id||habitats[id]===place)
  if(habitat){
@@ -991,9 +991,10 @@ function visitEstate(place){
   const owned=ownsEstate(state,extra.id)
   const card=catalog.find(c=>c.ref==='Matthew 4:19')
   const art=animalSite(habitat,owned,false)
+  const frame=habitat==='fishing'?'-115 -85 230 113':habitat==='coop'?'-60 -55 125 75':'-59 -45 118 68'
   const price=owned?'<p>'+extra.name+' · Owned</p>':btn('place:'+extra.id,'Preview '+extra.name,'Preview '+extra.name+' · −'+extra.cost+' fruit','option')
   const reading=habitat==='fishing'?'<div class="shore-reading">'+passage(card)+'</div>':''
-  return dialog(estateItems.find(item=>item.id===habitat).name,'<svg width="100%" viewBox="-115 -85 230 113" stroke-linejoin="round" stroke-linecap="round" style="background:'+(habitat==='fishing'?'#8bc9c8':'#dfe6a7')+';border-radius:16px">'+art+'</svg>'+price+reading)
+  return dialog(estateItems.find(item=>item.id===habitat).name,'<svg class="habitat-portrait" aria-hidden="true" viewBox="' + frame + '" stroke-linejoin="round" stroke-linecap="round" style="background:'+(habitat==='fishing'?'#8bc9c8':'#dfe6a7')+';border-radius:16px">'+art+'</svg>'+price+reading)
  }
  if(place==='trees'||estateItems.some(item=>item.species&&item.id===place))return planting(state,dialog)
  if(place==='gate')return gate(state,dialog,name=>{
@@ -1011,7 +1012,7 @@ function visitEstate(place){
    const owned=ownsEstate(state,item.id)
    const locked=item.id==='walls'&&!ownsEstate(state,'gate')
    const detail=owned?'Installed':(locked?'Build Village Gate first · ':'')+'−'+item.cost+' fruit'
-   return '<button class="property-row" data-do="place:'+item.id+'" '+(owned?'disabled':'')+'><svg width="92" height="65" viewBox="-115 -107 230 130" aria-hidden="true">'+stoneSample(item.id).replaceAll('mason-paving','sample-'+item.id)+'</svg><span>'+item.name+'<small>'+detail+'</small></span></button>'
+   return '<button class="property-row" data-do="place:'+item.id+'" '+(owned?'disabled':'')+'><svg class="masonry-sample" viewBox="-115 -107 230 130" aria-hidden="true">'+stoneSample(item.id).replaceAll('mason-paving','sample-'+item.id)+'</svg><span>'+item.name+'<small>'+detail+'</small></span></button>'
   }).join(''))
  }
  if(place==='market')return act('shop')

@@ -1,3 +1,4 @@
+import './scholar.css'
 import {starters} from './starters.js'
 import {canonicalReference} from './references.js'
 import {searchFor} from './search.js'

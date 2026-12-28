@@ -326,7 +326,12 @@ export function mountVillage(root,onHarvest,ready=0){
   const estate=estates.find(e=>e.id===id)
   const site=landmarks.find(s=>s.artId===estate?.artId&&s.goal<=n)||estate
   if(!site||site.goal>n)return
-  if(id==='vineyard')return go(0)
+  if(id==='vineyard'){
+   go(0)
+   map.focus({preventScroll:true})
+   map.scrollIntoView({block:'start'})
+   return
+  }
   unfocus()
   const w=widthFor(Math.max(315,280*maxWidth/maxHeight))
   draw(site.x-w/2,site.y-44-heightFor(w)/2,w)

@@ -7,6 +7,9 @@ with sync_playwright() as pw:
         p.tapdo('construct:'+site)
         before=p.saved()
         p.visit(site)
+        assert p.locator('dialog[open]').evaluate('el=>el.scrollWidth<=el.clientWidth+1')
+        size=p.locator('dialog[open] .habitat-portrait').bounding_box()
+        assert size['width']>=220 and size['height']>=100, size
         if site=='fishing':
             assert 'Matthew 4:19' in p.inner_text('.shore-reading')
             p.tapdo('study:822')

@@ -9,6 +9,9 @@ with sync_playwright() as pw:
     p.tapdo('construct:mason')
     for upgrade in ('paths','bridge','walls'):
         p.visit('mason')
+        assert p.locator('dialog[open]').evaluate('el=>el.scrollWidth<=el.clientWidth+1')
+        size=p.locator('dialog[open] .masonry-sample').first.bounding_box()
+        assert size['width']>=84 and size['height']>=50, size
         p.tapdo('place:'+upgrade)
         p.tapdo('construct:'+upgrade)
         assert upgrade in p.saved()['fruit']['estate']['paid']

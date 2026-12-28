@@ -14,6 +14,10 @@ with sync_playwright() as pw:
     p.locator('[data-plot="scholar"]').tap()
     tap("place:scholar")
     assert "John 15:4" in p.inner_text("dialog[open]")
+    assert p.locator(".scholar").evaluate("el=>getComputedStyle(el).display==='flex' && el.scrollWidth<=el.clientWidth+1")
+    assert p.locator(".study-list").evaluate("el=>getComputedStyle(el).overflowY==='auto' && el.scrollHeight>el.clientHeight && el.clientHeight>100")
+    assert p.locator(".study-intro svg").bounding_box()["width"]>=60
+    assert p.locator(".study-selects select").first.bounding_box()["height"]>=44
     p.keyboard.press("Escape")
     tap("page:0")
     assert gap.input_value()=="test"
