@@ -10,7 +10,7 @@ import apkManifest from './android/AndroidManifest.xml?raw'
 import {recommend,recommendationKey} from './recommendations.js'
 import {client,googleAvailable,finishGoogle,googleDialog,logout} from './auth.js'
 import {requestAccount,libraryFor,writer} from './account.js'
-import {mergeBackup,calendarDay,countStreak,dayList,cleanProgress,normalize,canonicalReference,addMastery} from './progress.js'
+import {mergeBackup,untouchedStarters,calendarDay,countStreak,dayList,cleanProgress,normalize,canonicalReference,addMastery} from './progress.js'
 import '@fontsource-variable/dm-sans'
 import '@fontsource/lora/latin-600.css'
 import './style.css'
@@ -176,22 +176,7 @@ function claim(){
 function migrate(){
  if(!oldLibrary||importing)return
  if(!account.progress&&!sync.dirty())state=structuredClone(oldLibrary)
- else{
-  const refs=new Set(state.cards.map(c=>refKey(c.ref)))
-  const ids=new Set(state.cards.map(c=>c.id))
-  for(const c of oldLibrary.cards){
-   if(refs.has(refKey(c.ref)))continue
-   refs.add(refKey(c.ref))
-   let nextId=ids.has(c.id)?Date.now():c.id
-   while(ids.has(nextId))nextId++
-   ids.add(nextId)
-   state.cards.push({...c,id:nextId})
-  }
-  state.days=dayList([...state.days,...oldLibrary.days])
-  state.mastered=[...new Set([...state.mastered,...oldLibrary.mastered])]
-  mergeFruit(state,oldLibrary)
-  if(!oldLibrary.starter)delete state.starter
- }
+ else state=mergeBackup(state,oldLibrary)
  importing=true
  page=0;resetAttempt();dismissedReview=undefined;id=state.last
  modal.close();save(false,true);render()
@@ -257,7 +242,10 @@ async function start(){
    originalGuest=localStorage.getItem(key)
    if(originalGuest){
     const previous=cleanProgress(JSON.parse(originalGuest))
-    if(previous.cards.length||previous.days.length||previous.mastered.length||Object.keys(previous.fruit.owned).length||Object.keys(previous.fruit.harvests).length||previous.fruit.upgrades.length)oldLibrary=previous
+    const {owned,harvests,upgrades,daily}=previous.fruit
+    const activity=previous.days.length||previous.mastered.length||Object.keys(harvests).length||
+     upgrades.length||Object.keys(daily||{}).length||Object.keys(owned).length>previous.cards.length
+    if(activity||(!untouchedStarters(previous)&&(previous.cards.length||Object.keys(owned).length)))oldLibrary=previous
    }
   }catch{}
  }
@@ -963,7 +951,7 @@ function act(action){
  if(a==='transfer')return transfer()
  if(a==='copy')return copyProgress()
  if(a==='restore')return restore()
- if(a==='confirm'||a==='merge'){state=a==='merge'?mergeBackup(state,pending):pending;page=0;id=state.last;resetAttempt();modal.close();update(false,true);return toast('Progress imported')}
+ if(a==='confirm'||a==='merge'){state=a==='merge'?mergeBackup(state,pending):replacement(pending);pending=undefined;page=0;id=state.last;resetAttempt();modal.close();update(false,true);return toast('Progress imported')}
  if(a==='install'){
   modal.close()
   if(installPrompt){
@@ -1199,6 +1187,15 @@ async function copyProgress(){
   hint.textContent='Touch and hold the highlighted progress code, then tap Copy.'
  }
 }
+// Keep the backup intact for Merge. Only Replace combines rewards
+// separately, since its library comes exclusively from the backup.
+function replacement(backup){
+ backup.days=dayList([...state.days,...backup.days])
+ backup.mastered=[...new Set([...state.mastered,...backup.mastered])]
+ mergeFruit(backup,state)
+ if(!state.starter)delete backup.starter
+ return backup
+}
 let pending
 function restore(){
  try{
@@ -1207,12 +1204,12 @@ function restore(){
  const refs=new Set(pending.cards.map(c=>refKey(c.ref)))
  const tomorrow=day(-1)
  if(Object.keys(pending.fruit.daily||{}).some(d=>d>tomorrow)||Object.keys(pending.fruit.reviews||{}).some(k=>k.slice(0,10)>tomorrow)||pending.fruit.qualified>tomorrow||Object.keys(pending.fruit.harvests).some(date=>date>tomorrow)||refs.size!==pending.cards.length||pending.days.some(date=>date>tomorrow))throw Error()
- pending.days=dayList([...state.days,...pending.days])
- pending.mastered=[...new Set([...state.mastered,...pending.mastered])]
- mergeFruit(pending,state)
- if(!state.starter)delete pending.starter
- const additions=mergeBackup(state,pending).cards.length-state.cards.length
- dialog('Import progress?',`<p>This backup has ${pending.cards.length} cards. Both options keep all practice days and earned village rewards.</p><p>Merge adds ${additions} new cards and keeps your current settings and scores for matching verses.</p>${btn('merge','Merge progress','Merge progress','primary')}<p>Replace removes your current ${state.cards.length} cards and restores the backup’s library and settings instead.</p>${btn('confirm','Replace progress','Replace progress','option')}`)
+ const merged=mergeBackup(state,pending)
+ const count=n=>n+(n===1?' card':' cards')
+ if(untouchedStarters(state)){
+  return dialog('Restore progress?',`<p>Restore ${count(merged.cards.length)} from your backup. Only verses in the backup will appear in My verses.</p>${btn('merge','Restore progress','Restore progress','primary')}`)
+ }
+ dialog('Import progress?',`<p>This backup has ${count(pending.cards.length)}. Both options keep practice days and earned village rewards.</p><p>Merge keeps your progress on matching verses. You’ll have ${count(merged.cards.length)} in My verses.</p>${btn('merge','Merge progress','Merge progress','primary')}<p>Replace removes your current ${count(state.cards.length)} and restores the backup’s library and settings instead.</p>${btn('confirm','Replace progress','Replace progress','option')}`)
  }catch{$('#hint').textContent='Invalid progress code. Copy the entire code and check the dates and references.'}
 }
 

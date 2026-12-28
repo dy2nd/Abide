@@ -300,3 +300,7 @@ All 60 tests passed with Node 24. Tested phones at 320 and 390 pixels and a 768-
 ## 3.23 · Optional typing
 - Verified 3.22 live. Added a per-profile device preference in Settings, off by default. Type missing words, complete references and full verses, check locally, then self-rate. Reworded the negative rating to Not yet. Hints and grading still use the existing schedule.
 - Passed 121 tests covering the catalog, punctuation, typo tolerance, exact numbers and other features. Independent 320px Chromium review covered typing, hints, privacy and toggling. Production web and extracted Android code 36 walkthroughs passed, including ratings, review, sharing and installer. Pip replay checks passed. Physical phone keyboards and real account switching untested. Next check live typing and download.
+
+## 3.24 · Fresh-install restore
+- Verified 3.23 live. Reproduced a one-card backup returning four cards. Fresh installs now resume the imported queue. Backup and guest-account merges distinguish untouched introduction cards from practiced, custom or bookmarked passages. Guest activity still prompts for import. No retroactive deletion from ambiguous older saves.
+- 124 tests passed. Independent Chromium checks exercised fresh guest, simulated account, deleted cards and transfers. Web and extracted Android code 37 walkthroughs passed cancel, restore, repeat merge, replacement, reload and sharing checks. No physical phone or real account test. Next verify live restore and installer.

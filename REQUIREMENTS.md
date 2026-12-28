@@ -32,6 +32,7 @@ This is the standing scope. Check marks in PROGRESS.md record the evidence for e
 - [x] A1. Let guests start without a login. Keep verses, bookmarks, ratings and streaks local to the browser profile unless the user chooses to transfer them. Sharing must never include personal progress.
 - [ ] A2. Offer optional Google sign-in and cross-device synchronization. Isolate accounts, confirm guest migration, prevent stale overwrites, support sign-out and account deletion. Google supersedes the earlier email-code plan.
 - [ ] A3. Count one practice day per calendar day with accurate streaks across day boundaries and devices. Preserve backup and restore.
+- [x] A3a. Restore the backup library on a fresh install without inserting starter cards. Preserve intentionally saved starter verses, removed cards, progress and new-player onboarding. Check account migration and repeat imports.
 
 ## Distribution
 - [x] D1. Prioritize phones, touch controls and readable text. Test small screens, long verses, guest onboarding and account screens.

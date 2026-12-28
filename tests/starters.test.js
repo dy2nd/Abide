@@ -108,3 +108,50 @@ test('a malformed backup cannot leave a learner locked without a required card',
  s.cards.pop()
  assert.throws(()=>roundTrip(s),/Incomplete starter library/)
 })
+
+test('an untouched install cannot add starter cards or overwrite a personal queue in either direction',()=>{
+ for(const cards of [[],[
+  {id:1001,n:1,ref:'Genesis 1:1',words:'Personal text',stage:2},
+  {id:19,n:3,ref:'John 15:5',words:'Personal text',star:true,level:2,due:'2026-08-12'}
+ ]]){
+  const saved=cleanProgress({cards,days:['2026-08-01'],reverse:true,alternate:false,last:1001})
+  for(const restored of [mergeBackup(fresh(),saved),mergeBackup(saved,fresh())]){
+   assert.deepEqual(restored,saved)
+   assert.deepEqual(roundTrip(restored),saved)
+   assert.deepEqual(mergeBackup(restored,fresh()),saved)
+  }
+ }
+})
+
+test('starter backups keep their saved positions and do not resurrect removed, mastered verses',()=>{
+ const saved=fresh()
+ saved.cards.pop()
+ saved.mastered.push(refs[2])
+ saved.last=saved.cards[1].id
+ Object.assign(saved.cards[1],{n:2,stage:3,turn:'recite',star:true})
+ for(const restored of [mergeBackup(fresh(),saved),mergeBackup(saved,fresh())]){
+  assert.deepEqual(roundTrip(restored),saved)
+  assert.equal(starterLocked(restored),true)
+ }
+ saved.mastered=refs
+ saved.cards=[]
+ saved.last=undefined
+ assert.deepEqual(mergeBackup(fresh(),saved),saved)
+ assert.deepEqual(mergeBackup(saved,fresh()),saved)
+})
+
+test('a merge keeps intentional starter choices, including a missed first attempt or a bookmark',()=>{
+ const partial=fresh()
+ partial.cards[0].stage=1
+ partial.cards[1].star=true
+ partial.last=partial.cards[2].id
+ const empty=cleanProgress({cards:[],days:[],reverse:false})
+ for(const merged of [mergeBackup(partial,empty),mergeBackup(empty,partial)]){
+  assert.deepEqual(merged.cards,partial.cards.slice(0,2))
+  assert.equal(merged.last,undefined)
+  assert.deepEqual(roundTrip(merged),merged)
+ }
+ // Without evidence of automatic enrollment, even identical cards belong to the learner.
+ delete partial.starter
+ assert.deepEqual(mergeBackup(partial,empty),partial)
+})

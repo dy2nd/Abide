@@ -83,10 +83,39 @@ export function cleanProgress(data){
  return {cards,...readMix(data.mix),...(data.starter===true?{starter:true}:{}),fruit:cleanFruit(data.fruit,cards,mastered.size),mastered:[...mastered],days:dayList(data.days),reverse:data.reverse,alternate:data.alternate!==false,romansAdded:true,last:ids.has(data.last)?data.last:undefined}
 }
 
+// A reference alone is never evidence that a card was installed by Abide.
+// Even a missed first attempt (stage 1, n 0) belongs to the learner.
+function untouchedStarter(library,card){
+ return library.starter===true&&card.n===0&&!card.stage&&!card.star&&
+  starters.some(s=>s.id===card.id&&s.ref===card.ref&&s.words===card.words)&&
+  !library.mastered.includes(card.ref)
+}
+export function untouchedStarters(library){
+ return library.cards.length===starters.length&&library.cards.every(c=>untouchedStarter(library,c))
+}
+
+function omitDefaults(library,other){
+ if(!library.starter)return
+ library.cards=library.cards.filter(card=>{
+  if(!untouchedStarter(library,card))return true
+  // Two partially completed introductions can still need the same card.
+  if(other.starter&&!other.mastered.includes(card.ref)&&
+     other.cards.some(c=>canonicalReference(c.ref)===card.ref&&untouchedStarter(other,c)))return true
+  if(library.fruit.owned[card.ref]===0)delete library.fruit.owned[card.ref]
+  if(library.last===card.id)library.last=undefined
+  if(library.mix?.resume===card.id)delete library.mix.resume
+  return false
+ })
+}
+
 // Conservative restore. Keep the current queue, scores and settings when
 // references overlap. An older personal card may reuse a new catalog ID.
 export function mergeBackup(current,incoming){
- const state=cleanProgress(current),backup=cleanProgress(incoming)
+ let state=cleanProgress(current),backup=cleanProgress(incoming)
+ // Resume the imported queue and its settings after a fresh install.
+ if(untouchedStarters(state))[state,backup]=[backup,state]
+ omitDefaults(state,backup)
+ omitDefaults(backup,state)
  const key=c=>normalize(canonicalReference(c.ref)||c.ref)
  const refs=new Set(state.cards.map(key)),ids=new Set(state.cards.map(c=>c.id))
  let free=1000
