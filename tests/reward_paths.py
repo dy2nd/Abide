@@ -4,6 +4,7 @@ with sync_playwright() as pw:
     b=pw.chromium.launch(executable_path=shutil.which('chromium'))
     errors=[]
     p=phone(b,errors,320)
+    p.set_default_timeout(20000)
     def tap(action):
         p.locator('[data-do="'+action+'"]:visible').first.tap()
     def saved():
@@ -15,10 +16,12 @@ with sync_playwright() as pw:
     seed(p,5)
     show('word')
     tap('plaque:word1')
+    words=json.loads(Path('niv-catalog.json').read_text())['verses']
+    assert p.inner_text('.reward-verse blockquote')==words['Psalm 1:3']
+    assert '−2 fruit' in p.inner_text('.reward-verse .primary')
     p.locator('.reward-verse .primary').tap()
-    assert p.input_value('.custom-verse input')=='Psalm 1:3'
-    p.fill('.custom-verse textarea','Sample card for a test')
-    p.tap('.custom-verse .primary')
+    assert not p.locator('.custom-verse').count()
+    assert saved()['cards'][0]['words']==words['Psalm 1:3']
     assert p.inner_text('#card-prompt h2')=='Psalm 1:3'
     assert p.inner_text('.reward-counter').startswith('0 / 2')
     tap('rewards')
@@ -31,6 +34,17 @@ with sync_playwright() as pw:
     tap('plaque:word1')
     p.locator('.reward-verse .primary').tap()
     assert p.inner_text('#card-prompt h2')=='Psalm 1:3'
+    assert len(saved()['cards'])==1
+    tap('page:3')
+    show('cultivation')
+    tap('plaque:grow1')
+    assert p.inner_text('.reward-verse blockquote')==words['Isaiah 5:2']
+    p.locator('.reward-verse .study-link').tap()
+    assert 'vineyard' in p.inner_text('.context-sheet').lower()
+    p.locator('.context-sheet [aria-label="Close verse context"]').tap()
+    p.locator('.reward-verse .primary').tap()
+    assert p.inner_text('#card-prompt h2')=='Isaiah 5:2'
+    assert saved()['cards'][0]['words']==words['Isaiah 5:2']
     mastered=['Psalm 119:'+str(n) for n in range(1,116)]+['Psalm 1:3','Jeremiah 17:8','John 15:2','Galatians 5:22','John 15:16','Isaiah 5:2','Luke 8:15','Psalm 65:9','Matthew 13:8','John 15:8']
     p.evaluate('([k,v])=>localStorage.setItem(k,JSON.stringify(v))',[key,dict(cards=[],days=[],mastered=mastered,reverse=False,romansAdded=True)])
     p.reload()
@@ -56,4 +70,4 @@ with sync_playwright() as pw:
     assert p.locator('.reward-verse blockquote').count()==1
     assert not errors,errors
     b.close()
-    print('Custom learning, saved return, thirteen purchases, final balance, plaques and reload passed')
+    print('Built-in learning, saved return, thirteen purchases, final balance, plaques and reload passed')

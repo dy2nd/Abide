@@ -507,7 +507,7 @@ function houseOffer(id){
  if(!home||page!==3||state.fruit.upgrades.includes(id)||state.mastered.length<home.goal)return
  const total=balance(state),short=home.cost+2-total
  dialog(home.name,`<div class="home-offer">
- <p>Build a home for ${id==='growerHome'?'the grower by the hillside cottage':'the baker’s family beside the bakery'}. It stays on your map and widget.</p>
+ <p>Give ${id==='growerHome'?'the grower':'the baker’s family'} a home. This changes the scenery only.</p>
  <b>${total} fruit available · Cost ${costLabel(home.cost)}</b>
  <p>${short>0?'Earn '+short+' more fruit to build and keep 2 for a verse.':'You’ll have '+(total-home.cost)+' fruit left.'}</p>
  ${short>0?btn('daily','Daily quests','Daily quests','primary'):btn('upgrade:'+id,'Build '+home.name+' for '+home.cost+' fruit','Build · '+costLabel(home.cost),'primary')}
@@ -892,7 +892,7 @@ function confirmPractice(reference,saveCard,cost){
  }
  warning.querySelector('.option').onclick=()=>warning.close()
 }
-function custom(target=''){
+function custom(){
  const pane=overlay('custom-verse',`<div class="modalTitle"><h2>Add verse</h2><button aria-label="Close">${icon('x')}</button></div>
  <form><label>Verse reference<input required maxlength="60" placeholder="e.g. Matthew 5:9"></label><a target="_blank" rel="noopener">Find in the NIV on Bible Gateway ${icon('external-link')}</a><label>Verse text (NIV)<textarea required maxlength="1500" rows="5" placeholder="Paste the New International Version text here"></textarea></label><small>Catalog passages fill automatically and cost 2 fruit the first time. Other passages are free. Check other passages against the NIV before saving. ${testing?'Test verses disappear when you exit.':account?'Your text syncs to your account.':'Your text stays in this browser.'}</small><button class="primary">Add to practice</button></form>`)
  pane.querySelector('.modalTitle button:not(.pip-help)').onclick=()=>pane.close()
@@ -911,7 +911,6 @@ function custom(target=''){
   t.readOnly=!!match
   if(match)t.value=match.words
  }
- if(target){r.value=target;r.readOnly=true}
  r.oninput()
  t.oninput=()=>t.setCustomValidity('')
  pane.querySelector('form').onsubmit=e=>{
@@ -919,22 +918,32 @@ function custom(target=''){
   if(!t.value.trim()){t.setCustomValidity('Enter the NIV text.');t.reportValidity();return}
   const reference=canonicalReference(r.value)
   const suggested=catalog.find(c=>normalize(c.ref)===normalize(reference))
-  const cost=suggested?price(state,suggested.ref):0
-  if(suggested&&!afford(suggested.ref))return
-  confirmPractice(reference,()=>{
-   if(state.cards.some(c=>refKey(c.ref)===normalize(reference))){r.oninput();r.reportValidity();return}
-   const old=structuredClone(state)
-   if(suggested&&!purchase(state,suggested.ref))return
-   if(!suggested)grant(state,reference)
-   state.cards.unshift({id:cardId(suggested?.id),ref:suggested?.ref||reference,words:t.value.trim(),n:0})
-   state.last=state.cards[0].id
-   state.focus=focused().map(c=>c.id)
-   if(save()===false){state=old;track(state,day(),true);return}
-   page=0;id=state.last;resetAttempt();pane.close();modal.close();render()
-   toast('Added to Practice · '+costLabel(cost))
-   window.scrollTo(0,0)
-  },cost)
+  startPassage(pane,reference,suggested,t.value.trim(),()=>{r.oninput();r.reportValidity()})
  }
+}
+// Personal entries and the vineyard share duplicate, cost, queue and save rules.
+function startPassage(pane,reference,suggested,words,duplicate){
+ const cost=suggested?price(state,suggested.ref):0
+ if(suggested&&!afford(suggested.ref))return
+ confirmPractice(reference,()=>{
+  if(!pane.open)return
+  const existing=state.cards.find(c=>refKey(c.ref)===normalize(reference))
+  if(existing){
+   if(duplicate)return duplicate()
+   pane.close()
+   return act('open:'+existing.id)
+  }
+  const old=structuredClone(state)
+  if(suggested&&!purchase(state,suggested.ref))return
+  if(!suggested)grant(state,reference)
+  state.cards.unshift({id:cardId(suggested?.id),ref:reference,words,n:0})
+  state.last=state.cards[0].id
+  state.focus=focused().map(c=>c.id)
+  if(save()===false){state=old;track(state,day(),true);return}
+  page=0;id=state.last;resetAttempt();pane.close();modal.close();render()
+  toast('Added to Practice · '+costLabel(cost))
+  window.scrollTo(0,0)
+ },cost)
 }
 function pick(k){
  const card=available().find(v=>v.id===k)
@@ -1113,21 +1122,19 @@ function scripturePlaque({ref,name}){
   addMastery(numbers,c.ref)
   return numbers.has(ref)
  })
- const words=niv.verses[ref]||(saved&&canonicalReference(saved.ref)===ref?saved.words:'')
+ const card=catalog.find(c=>c.ref===ref)
  const locked=starterLocked(state)&&!saved
+ const action=saved?'Practice '+esc(saved.ref):'Add to Practice · '+costLabel(price(state,ref))
  const pane=overlay('reward-verse',`<div class="modalTitle"><h2>${ref}</h2><button aria-label="Close">${icon('x')}</button></div>
-  <p>${known?'✓ Learned':'Memorize to unlock'} · ${name}</p>
-  ${words?'<blockquote>'+esc(words)+'</blockquote>':''}
-  <a href="${nivLink(ref)}" target="_blank" rel="noopener noreferrer">Read ${ref} in the NIV ${icon('external-link')}</a>
-  ${known?'':locked?'<p>Finish your three starter verses to add this passage.</p>':
-   (!saved&&!words?'<p>This verse is outside the collection. Copy it from the NIV link, then paste it on the next screen.</p>':'')+
-   '<button class="primary">'+(saved?'Practice '+esc(saved.ref):words?'Learn this verse':'Add NIV text')+'</button>'}`)
+  <p class="unlock-note">${known?'✓ Learned · ':'Memorize for '}${name}</p>
+  <blockquote>${esc(card.words)}</blockquote>
+  ${known?'':locked?'<p>Finish your three starter verses to add this passage.</p>':'<button class="primary">'+action+'</button>'}
+  <div class="verse-links">${contextButton(card,'study')}<a href="${nivLink(ref)}" target="_blank" rel="noopener noreferrer">Read in NIV ${icon('external-link')}</a></div>`)
  pane.querySelector('.modalTitle button:not(.pip-help)').onclick=()=>pane.close()
  const learn=pane.querySelector('.primary')
  if(learn)learn.onclick=()=>{
-  pane.close()
-  if(saved)return act('open:'+saved.id)
-  custom(ref)
+  if(saved){pane.close();return act('open:'+saved.id)}
+  startPassage(pane,ref,card,card.words)
  }
 }
 async function offerTesting(slot){

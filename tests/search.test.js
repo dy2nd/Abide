@@ -12,7 +12,7 @@ test('partial references, swapped letters, chapter boundaries, fragments and ran
  assert.ok(find('Psalms 23').includes('Psalm 23:1'))
  assert.ok(find('Psalm 2').every(r=>r.startsWith('Psalm 2:')))
  assert.deepEqual(find('John 3:99'),[])
- assert.equal(find('').length,1000)
+ assert.equal(find('').length,1009)
 })
 test('never infer chapter, verse or numbered book prefixes from a typo',()=>{
  for(const [query,refs] of [['Jn 3:16',['John 3:16']],['1 John 1:1',[]],['Romans 8:38 - 39',['Romans 8:38–39']],['John 1:1',['John 1:1']]]){

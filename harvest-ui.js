@@ -31,14 +31,12 @@ export function workshop(state,today,countdown,tab='farm',path='cultivation'){
  const equipped=state.fruit.upgrades
  const tools=upgrades.filter(item=>!item.home&&!item.decor)
  const installed=tools.filter(item=>equipped.includes(item.id))
- return `<div class="workshop" data-shop="${tab}">${wallet(state,today,countdown,false,true)}
+ return `<div class="workshop" data-shop="${tab}">
+ <p class="shop-purpose">${homes?'Build homes for villagers.':decor?'Decorate your village.':path==='capacity'?'Reward more verses each day.':path==='word'?'Earn more fruit per verse.':'Grow and collect fruit.'}</p>
+ ${wallet(state,today,countdown,false,true)}
  <div class="building-types">${['Farm','Homes','Decor'].map(name=>`<button data-do="${name.toLowerCase()}" aria-pressed="${name.toLowerCase()===tab}">${name}</button>`).join('')}</div>
- ${decor?'<p>Personalize your map and widget. Buy once, then hide or show for free. Decorations don’t change harvests or unlock land.</p>':homes?'<p>Homes appear on your map and widget. They’re optional and don’t increase your harvest. Learn verses to expand your land.</p>':
+ ${decor?'<p>Show or hide decorations for free. They don’t affect your harvest.</p>':homes?'<p>Homes change the scenery. Learning verses expands your land.</p>':
  pathMenu(state,path)}
- <details><summary>How fruit works</summary>
- <p>Earn +${rewardRate(state)} fruit per new verse up to your daily limit. Every fifth new verse earns +5 extra even at the limit. Each number in a passage counts once.</p>
- <p>Get one card right in Practice or Review, then tap Harvest. Harvest and verse rewards reset at midnight in your practice time zone. Reviews and daily quests pay separately.</p>
- <p>A new Discover passage costs 2 fruit. Purchases here always leave at least 2 fruit for a passage.</p></details>
  ${farm&&path==='cultivation'&&installed.length?'<p class="tools-owned">✓ '+installed.map(item=>item.name).join(' · ')+'</p>':''}
  ${farm&&path!=='cultivation'?'':upgrades.filter(item=>!!item.home===homes&&!!item.decor===decor&&(!farm||!equipped.includes(item.id))).map(item=>{
   const {name,id,goal,cost}=item
@@ -53,7 +51,12 @@ export function workshop(state,today,countdown,tab='farm',path='cultivation'){
   <p class="yield">${homes?(bought?'Built':'Available at '+goal+(goal===1?' verse':' verses')):projected===dailyYield(state,today)?'Required for pruning tools':projected+' fruit per harvest'}${bought?'':locked||short>0?' · Cost '+costLabel(cost):''}</p>
   <button class="option" data-do="${bought&&homes?'locate':'upgrade'}:${id}" ${disabled?'disabled':''}>${caption}</button>
   ${!bought&&!locked&&short>0?'<small>Includes 2 fruit set aside for a passage.</small>':''}</section>`
- }).join('')}${farm?pathRows(state,path,today):''}</div>`
+ }).join('')}${farm?pathRows(state,path,today):''}
+ <details><summary>How fruit works</summary>
+ <p>Earn +${rewardRate(state)} fruit per new verse up to your daily limit. Every fifth new verse earns +5 extra even at the limit. Each number in a passage counts once.</p>
+ <p>Get one card right in Practice or Review, then tap Harvest. Harvest and verse rewards reset at midnight in your practice time zone. Reviews and daily quests pay separately.</p>
+ <p>A new Discover passage costs 2 fruit. Purchases here always leave at least 2 fruit for a passage.</p></details>
+</div>`
 }
 
 function decorCard(state,{name,id,cost,goal}){

@@ -5998,5 +5998,59 @@ export default [
   "ref": "1 Samuel 12:23",
   "topic": "Prayer",
   "n": 0
+ },
+ {
+  "id": 1003,
+  "ref": "Isaiah 5:2",
+  "topic": "Faithfulness",
+  "n": 0
+ },
+ {
+  "id": 1004,
+  "ref": "Luke 8:15",
+  "topic": "Perseverance",
+  "n": 0
+ },
+ {
+  "id": 1005,
+  "ref": "Psalm 65:9",
+  "topic": "Gratitude",
+  "n": 0
+ },
+ {
+  "id": 1006,
+  "ref": "Matthew 13:8",
+  "topic": "Faith",
+  "n": 0
+ },
+ {
+  "id": 1007,
+  "ref": "John 15:8",
+  "topic": "Purpose",
+  "n": 0
+ },
+ {
+  "id": 1008,
+  "ref": "Psalm 1:3",
+  "topic": "Scripture",
+  "n": 0
+ },
+ {
+  "id": 1009,
+  "ref": "Jeremiah 17:8",
+  "topic": "Trust",
+  "n": 0
+ },
+ {
+  "id": 1010,
+  "ref": "John 15:2",
+  "topic": "Faithfulness",
+  "n": 0
+ },
+ {
+  "id": 1011,
+  "ref": "John 15:16",
+  "topic": "Purpose",
+  "n": 0
  }
 ]

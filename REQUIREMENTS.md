@@ -118,3 +118,5 @@ Track the reliability, village, learning, discovery, reminder, mobile quality an
 - [x] Keep phone pinch and pan responsive with the full village. Temporarily suspend movement, preserve the player's animation preference and restore sharp art without shifting the map. Verify gestures, landmark taps and saved progress independently.
 - [x] Reduce frame time without visible loss of vineyard detail. Check full and close views, eight tree species, fields, flowers, moving residents, tree marker, gestures, offline rendering and widget compatibility.
 - [x] Remove the 160 ms navigation timer, prepare the map for gestures before contact, prioritize touch movement and resume animation before the final detail pass. Measure first-pinch latency separately from frame pacing and report remaining hitches.
+- [x] Include every upgrade passage in the app. Verify full words and context, direct Practice entry, saved passages and no repeat charge. Cover Isaiah 5:2 in both builds.
+- [x] Show the purpose of a destination before instructions in Find, map selections, Pip and purchase previews. Retain flavor text, yield, price and the next requirement in Farm.

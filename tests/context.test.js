@@ -27,8 +27,8 @@ test('every catalog passage has distinct local context and a plain reading',()=>
   scenes.add(note.scene)
   meanings.add(note.meaning)
  }
- assert.equal(scenes.size,1000)
- assert.equal(meanings.size,1000)
+ assert.equal(scenes.size,1009)
+ assert.equal(meanings.size,1009)
  assert.equal(used.size,66)
  assert.deepEqual(used,new Set(Object.keys(books)))
 })
@@ -42,10 +42,10 @@ test('context uses canonical references, keeps Romans together and avoids guessi
  assert.equal(studyNote('wrong'),undefined)
 })
 
-test('the introduction and catalog cover 1,002 passages with clear, distinct notes',async()=>{
+test('the introduction and catalog cover 1,011 passages with clear, distinct notes',async()=>{
  const {starters}=await import('../starters.js')
  const refs=new Set([...starters,...catalog].map(c=>c.ref))
- assert.equal(refs.size,1002)
+ assert.equal(refs.size,1011)
  const all=Array.from(refs,studyNote)
  for(const field of ['scene','meaning']){
   assert.equal(new Set(all.map(n=>n[field])).size,refs.size)

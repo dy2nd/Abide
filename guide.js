@@ -40,9 +40,8 @@ function lesson(area,{locked,hasReview,harvest,empty,cart,manual}){
   (hasReview?'An early review counts too.':'No reviews yet? An “Extra round” is a correct Practice answer without hints.')+' Reach two new verses and two rounds for another 25 fruit. All three quests count together.',
   'See daily quests']
  case 'farm':return ['Where should fruit go?',
-  'Every verse you learn helps shape this village. '+(cart?'Farm upgrades can grow your harvest, increase fruit per verse or reward more verses a day. Homes bring neighbors to the valley, and Decor lets you change how it looks.':
-  'The Harvest cart costs 12 fruit and adds 1 fruit to every daily harvest. Want neighbors instead? Look under Homes to choose a cottage.'),
-  'I’ll keep 2 fruit aside for your next verse. Memorizing more Scripture opens up new land for free.',
+  'Upgrade your farm to earn more fruit.'+(cart?' Increase your harvest, earn more per verse or raise your daily limit.':' The Harvest cart costs 12 fruit and adds 1 fruit to each daily harvest.'),
+  'Homes and decor change how your village looks. I’ll keep 2 fruit aside for your next verse.',
   'Compare upgrades']
  }
 }

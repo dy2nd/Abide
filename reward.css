@@ -12,3 +12,8 @@
 .reward-verse a{display:block;margin:15px 0;color:#844326;text-decoration:underline}
 .reward-verse .primary{width:100%}
 .workshop .tools-owned{font-size:13px;color:#385334;margin:8px 0}
+.workshop .shop-purpose,.estate-sheet .shop-purpose{font-weight:700;font-size:17px;line-height:1.35;color:#365e42;margin:0 0 12px}
+.workshop>details:last-child{margin:16px 0 0}
+.reward-verse .unlock-note{font-weight:650;font-size:15px;margin:0;color:#67482e}
+.reward-verse .verse-links{display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;margin-top:8px}
+.reward-verse .verse-links>*{display:inline-flex;align-items:center;gap:5px;min-height:44px;margin:0;font-size:14px;color:#844326;padding:0}

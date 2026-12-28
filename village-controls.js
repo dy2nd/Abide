@@ -89,7 +89,11 @@ function indexRows(entries,n){
   const attr=item.home?'home':item.id?'plot':'find'
   const milestone=item.id&&item.artId&&landmarks.find(s=>s.artId===item.artId)
   const find=milestone&&milestone.goal<=n?` data-find="${milestone.goal}"`:''
-  return `<li>${item.goal<=n?`<button data-${attr}="${item.id??item.goal}"${find}>${item.name}<span>${icon(MapPin)}Find</span></button>`:`<div>${item.name}<span>${verses(item.goal)}</span></div>`}</li>`
+  const purpose=buildingHelp[item.id??'site'+item.goal][1]
+  const label=`<b>${item.name}<small>${purpose}</small></b>`
+  return item.goal<=n
+   ?`<li><button data-${attr}="${item.id??item.goal}"${find}>${label}<span>${icon(MapPin)}Find</span></button></li>`
+   :`<li><div>${label}<span>${verses(item.goal)}</span></div></li>`
  }).join('')
 }
 const homeOffset=id=>id==='growerHome'?155:130

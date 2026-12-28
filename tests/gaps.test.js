@@ -8,9 +8,9 @@ const blank=/<span class="word-gap" role="img" aria-label="blank">___<\/span>/g
 const count=html=>html.match(blank)?.length||0
 const plain=html=>html.replaceAll('&#39;',"'").replaceAll('&quot;','"').replaceAll('&lt;','<').replaceAll('&gt;','>').replaceAll('&amp;','&')
 
-test('all 1,000 passages and starter exercises are stable, progressive, and exactly restorable',()=>{
+test('all 1,009 passages and starter exercises are stable, progressive, and exactly restorable',()=>{
  const passages=Object.values(niv.verses)
- assert.equal(passages.length,1000)
+ assert.equal(passages.length,1009)
  for(const text of [...passages,...starters.map(s=>s.words)]){
   const size=text.split(/\s+/).length
   for(const stage of [1,2]){

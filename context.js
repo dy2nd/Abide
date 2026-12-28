@@ -10,7 +10,7 @@ const openingNotes={
 // Use the general book profile for chapters without a specific entry.
 const psalmWriters=new Map()
 for(const [chapters,writer] of [
- [[3,4,5,8,9,13,16,17,18,19,23,24,25,27,28,29,30,31,32,34,37,40,51,55,56,61,62,63,68,86,103,133,139,143,145],
+ [[3,4,5,8,9,13,16,17,18,19,23,24,25,27,28,29,30,31,32,34,37,40,51,55,56,61,62,63,65,68,86,103,133,139,143,145],
   'The title of this psalm names David. He was a shepherd and musician who became king of Israel. Many of his songs are prayers to God.'],
  [[42,46,84],'This psalm is one of several songs linked to the sons of Korah. They were a family of musicians who helped lead Israel in worship.'],
  [[73,78],'The heading names Asaph, a musician King David appointed to lead worship. His family continued to serve as temple singers.'],

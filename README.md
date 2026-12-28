@@ -32,7 +32,7 @@ Recommendations work offline. The app remembers recent suggestions locally for e
 
 ## Built-in NIV catalog
 
-Open Add verse to browse 1,000 full passages. Search by wording, reference or topic, then tap plus to add a Practice card. The catalog ships with the app and remains available after a reset. Previous imports are ignored. Saved cards keep their own wording and progress.
+Open Add verse to browse 1,011 full passages, including every upgrade verse and the introductions. Search by wording, reference or topic, then tap plus to add a Practice card. The catalog ships with the app and remains available after a reset. Previous imports are ignored. Saved cards keep their own wording and progress.
 
 The Holy Bible, New International Version® NIV® Copyright © 1973, 1978, 1984, 2011 by Biblica, Inc. All rights reserved worldwide. The software license excludes Scripture text. NIV redistribution licensing remains unresolved.
 

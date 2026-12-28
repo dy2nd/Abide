@@ -1,3 +1,4 @@
+import {buildingHelp} from './building-help.js'
 import {stoneSample} from './masonry.js'
 import {animalSite} from './animal-sites.js'
 import {silhouette} from './paid-trees.js'
@@ -66,7 +67,7 @@ export function shopHTML(state,ready){
   const rows=offers.map(item=>{
    const {owned,canBuy,reason}=status(state,item)
    return `<button class="property-row ${owned?'owned':canBuy?'':'waiting'}" data-do="place:${item.id}">
-    <span>${item.name}${owned||canBuy?'':'<small>'+reason+'</small>'}</span><strong>${owned?'View':'−'+item.cost+' fruit'}</strong></button>`
+    <span>${item.name}<small>${buildingHelp[item.id]?.[1]||benefits[item.id]}</small>${owned||canBuy?'':'<small>'+reason+'</small>'}</span><strong>${owned?'View':'−'+item.cost+' fruit'}</strong></button>`
   })
   return `<details name="shop-group"><summary>${label}</summary>${rows.join('')}</details>`
  }).join('')
@@ -106,8 +107,9 @@ export function placeHTML(state,id){
  const {owned,canBuy,reason}=status(state,item)
  const left=balance(state)-item.cost
  const verb=item.species?'Plant':item.parent?'Buy':'Build'
- return `<section class="estate-sheet">${preview(item,state.mastered.length)}
- <p>${benefits[id]||'Plant this tree permanently in the selected spot.'}</p>
+ return `<section class="estate-sheet">
+ <p class="shop-purpose">${buildingHelp[id]?.[1]||benefits[id]||'Plant this tree permanently in the selected spot.'}</p>
+ ${preview(item,state.mastered.length)}
  ${owned?'<strong>Already owned</strong>':`<div class="estate-price"><span>Cost <b>−${item.cost} fruit</b></span>
  <span>${left>=0?'After purchase':'Balance'} <b>${left>=0?left:balance(state)} fruit</b></span></div>
  <small id="estate-why">${canBuy?'':reason+'. '}We keep 2 fruit for a new passage.</small>
