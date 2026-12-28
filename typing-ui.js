@@ -3,12 +3,13 @@ import {compareWords,matchesAnswer} from './typing.js'
 import './typing.css'
 
 // Only the preference persists. Drafts belong to a single turn.
-export function typingPractice(path,owner,escape){
+export function typingPractice(path,owner,escape,temporary=()=>false){
  const drafts=new Map(),preferences=new Map()
  const key=()=> 'abide-typing:'+path+':'+(owner()||'guest')
  function enabled(){
   const id=key()
   if(!preferences.has(id)){
+   if(temporary())return false
    try{preferences.set(id,localStorage.getItem(id)==='on')}catch{return false}
   }
   return preferences.get(id)
@@ -20,6 +21,7 @@ export function typingPractice(path,owner,escape){
  function toggle(on){
   preferences.set(key(),on)
   drafts.clear()
+  if(temporary())return true
   try{localStorage.setItem(key(),on?'on':'off');return true}catch{return false}
  }
  const attrs='autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"'

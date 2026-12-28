@@ -282,3 +282,5 @@ button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #a7
 .remove-actions{display:flex;gap:12px;margin-top:20px}
 .remove-actions button{flex:1;justify-content:center;min-height:46px;margin:0}
 .remove-actions .primary{background:#993b25}
+.testing-banner{display:flex;align-items:center;justify-content:space-between;padding:4px 6px 4px 14px;margin:0 0 12px;background:#f0e5f6;color:#583464;border-radius:14px;font-size:14px;font-weight:700}
+.testing-banner button{background:#583464;color:white;min-height:40px;padding:6px 18px;border-radius:11px}

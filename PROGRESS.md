@@ -415,3 +415,11 @@ Build 46 passed 197 Node tests and the production quests, checklist, recall and 
 Local verification included matching APK bytes, the shared URL, rendering extracted Android assets, simulated account switching and stale write protection. Physical Android installation and private sign-in remain untested. Check the Pages workflow, public version, APK bytes, sharing, daily rewards and recall after publication.
 
 Publication verified for 6d23779 in GitHub Actions run 52221414583. Public version 46, shared URL and exact signed APK bytes passed. Disposable live guests passed stacked quests, cottage sign, balance after reload and rollover, purchases, adaptive recall and mixed reviews.
+
+## 3.34 · Private testing village
+
+A single verified Google identity was enrolled privately. The read-only owner policy uses auth.uid(). A database role test confirmed the owner could fetch the 250-verse sample, a different authenticated ID saw zero rows and anonymous reads and authenticated writes were not granted. The public repository contains the schema and client, with no enrollment or unlocked sample. Account deletion cascades to enrollment. A new account would require private enrollment again.
+
+The owner enters from Settings after syncing. The app stops the account writer and runs the sample in memory. The banner and Settings both provide an exit through normal startup. Testing uses 100 days, 250 memorized verse numbers, max upgrades and all plots, with 3,459 fruit and open daily quests. A future change to the unlock list may require refreshing the private fixture.
+
+199 Node tests passed. Separate simulated mobile review covered guest, other account, mismatched and revoked authorization, web and Android behavior, ratings, reading, reconnect, widget refresh and exit without account writes or local preference changes. Removed a dead widget button and fixed the temporary custom-verse explanation. Manager verification covered the full map, date rebasing, temporary grading and typing, zero account saves and exit. Physical Android install and personal Google login remain untested. Verify the published bundle, sharing, signed bytes and guest flow after release.

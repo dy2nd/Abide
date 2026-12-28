@@ -1,3 +1,4 @@
+import {ownerSample,sampleProgress} from './testing.js'
 import {gate,hall} from './celebration.js'
 import {sanitizeName} from './visit.js'
 import {bell} from './bell.js'
@@ -81,10 +82,10 @@ const androidBrowser=pages&&!android&&/Android/i.test(navigator.userAgent)
 const appPath=new URL('./',location.href).pathname
 const key=pages?'abide-pages-v1:'+appPath:'abide-v1'
 let originalGuest,googleReady=false
-let state
+let state,testing=false
 let page=0,id,back=false,filter=false,timer
 let seed=Date.now()>>>0,hints=0
-const typing=typingPractice(appPath,()=>account?.id,esc)
+const typing=typingPractice(appPath,()=>testing?'test':account?.id,esc,()=>testing)
 let suspended
 function resetAttempt(){
  suspended=null
@@ -97,7 +98,7 @@ const tabs=['Practice','Review','My verses','Village']
 function round(){
  const today=day()
  let later=dismissedReview===today
- try{later ||= sessionStorage.getItem(laterKey())===today}catch{}
+ if(!testing)try{later ||= sessionStorage.getItem(laterKey())===today}catch{}
  return practiceRound(state,today,later)
 }
 function queue(){
@@ -149,6 +150,7 @@ function save(rated=false,importDays=false){
  observed.add(state)
  pruneLater(state)
  recordAlbum(state,day(),importDays)
+ if(testing)return
  if(!account){
   try{
    const snapshot=JSON.stringify(state)
@@ -297,8 +299,9 @@ async function start(){
   window.refreshAbideWidget=async()=>{
    const generation=widgetGeneration
    try{
+    if(testing)return
     if(account)await refresh()
-    if(generation!==widgetGeneration)return
+    if(testing||generation!==widgetGeneration)return
     await updateWidget(state.mastered.length,state.days.length,undefined,sceneFlags(state,day()))
    }finally{android.refreshDone()}
   }
@@ -352,7 +355,7 @@ window.addEventListener('storage',event=>{
 async function refresh(){
  refreshDay()
  if(!account){refreshGuest();return checkGoogle()}
- if(checking||!sync)return
+ if(testing||checking||!sync)return
  if(sync.dirty()){
   if(navigator.onLine)sync.retry()
   return
@@ -594,7 +597,7 @@ function dailyReading(selected){
  }
  if(selected){
   dailyHistory.reading=selected.id
-  try{localStorage.setItem(historyOwner,JSON.stringify(dailyHistory))}catch{memoryOnly=true}
+  if(!memoryOnly)try{localStorage.setItem(historyOwner,JSON.stringify(dailyHistory))}catch{memoryOnly=true}
  }
  const added=state.cards.some(c=>refKey(c.ref)===refKey(card.ref))
  dialog('Today’s pick',`<div class="today-reading" data-day="${today}">
@@ -670,7 +673,7 @@ const stages=['Read','More clues','Fill the gaps','Recite','Name the verse','Rev
 const asksReference=c=>[4,7].includes(stageOf(c))
 function invitation(standalone=false){
  if(page||dismissedReview===displayedDay)return ''
- try{if(sessionStorage.getItem(laterKey())===displayedDay)return ''}catch{}
+ if(!testing)try{if(sessionStorage.getItem(laterKey())===displayedDay)return ''}catch{}
  const due=state.cards.filter(v=>isDue(v,displayedDay))
  if(!due.length)return ''
  const first=earliestReview(due),bonus=reviewOffer(state,first,displayedDay)
@@ -799,7 +802,7 @@ function render(keepDaily=false){
  const control=$('main :focus-visible')?.dataset.do
  displayedDay=day()
  renderHeader()
- $('main').innerHTML=`<div class="title"><h1>${page<=1?dailyButton():page===3?'My village':tabs[page]}</h1>${starterLocked(state)?page<=1?'':starterProgress():btn('new','Add verse','Add verse','primary')}</div>`+
+ $('main').innerHTML=(testing?'<div class="testing-banner">Testing mode · Unsaved'+btn('test-exit','Exit testing mode','Exit')+'</div>':'')+`<div class="title"><h1>${page<=1?dailyButton():page===3?'My village':tabs[page]}</h1>${starterLocked(state)?page<=1?'':starterProgress():btn('new','Add verse','Add verse','primary')}</div>`+
  (page===0&&queue().length?invitation():'')+(page===3?fruitBar(true)+village(state.mastered.length,state.days.length,sceneFlags(state,day()),balance(state),state.cards.some(c=>c.n===3),readyPlaces):page===2?library():study())+
  (page===0&&!starterLocked(state)&&(keepDaily||available().length)?`<div class="subtitle"><h2>Recommended for you</h2>${btn('more','View all','View all'+icon('arrow-right'))}</div>${fruitBar()}${recs(keepDaily)}`:'')+(page===0?quickActions():'')+`<footer>New International Version (NIV) · ${btn('copyright','Copyright information','Copyright information')}</footer>`
  if(page===3){
@@ -810,9 +813,9 @@ function render(keepDaily=false){
   },harvestStatus())
   const pendingSites=openings.get(state)
   if(pendingSites?.length){openings.delete(state);reveal($('.village'),pendingSites)}
-  if(android)$('.v-reward').insertAdjacentHTML('beforeend',btn('widget','Add home screen widget',icon('plus')+'Add home screen widget','option'))
+  if(android&&!testing)$('.v-reward').insertAdjacentHTML('beforeend',btn('widget','Add home screen widget',icon('plus')+'Add home screen widget','option'))
  }
- if(android){
+ if(android&&!testing){
   android.practiceToday?.(state.days.includes(displayedDay))
   updateWidget(state.mastered.length,state.days.length,undefined,sceneFlags(state,day()))
  }
@@ -877,7 +880,7 @@ function confirmPractice(reference,saveCard,cost){
 }
 function custom(target=''){
  const pane=overlay('custom-verse',`<div class="modalTitle"><h2>Add verse</h2><button aria-label="Close">${icon('x')}</button></div>
- <form><label>Verse reference<input required maxlength="60" placeholder="e.g. Matthew 5:9"></label><a target="_blank" rel="noopener">Find in the NIV on Bible Gateway ${icon('external-link')}</a><label>Verse text (NIV)<textarea required maxlength="1500" rows="5" placeholder="Paste the New International Version text here"></textarea></label><small>Catalog passages fill automatically and cost 2 fruit the first time. Other passages are free. Check other passages against the NIV before saving. ${account?'Your text syncs to your account.':'Your text stays in this browser.'}</small><button class="primary">Add to practice</button></form>`)
+ <form><label>Verse reference<input required maxlength="60" placeholder="e.g. Matthew 5:9"></label><a target="_blank" rel="noopener">Find in the NIV on Bible Gateway ${icon('external-link')}</a><label>Verse text (NIV)<textarea required maxlength="1500" rows="5" placeholder="Paste the New International Version text here"></textarea></label><small>Catalog passages fill automatically and cost 2 fruit the first time. Other passages are free. Check other passages against the NIV before saving. ${testing?'Test verses disappear when you exit.':account?'Your text syncs to your account.':'Your text stays in this browser.'}</small><button class="primary">Add to practice</button></form>`)
  pane.querySelector('.modalTitle button').onclick=()=>pane.close()
  const r=pane.querySelector('input'),t=pane.querySelector('textarea')
  let match
@@ -959,6 +962,7 @@ function update(rated=false,importDays=false){
  save(rated,importDays);render()
 }
 function guide(area,reset=false){
+ if(testing)return
  visit(area,account?.id,{reset,locked:starterLocked(state),
   empty:state.cards.length===0,hasReview:state.cards.some(c=>c.n===3),
   harvest:harvestStatus(),cart:state.fruit.upgrades.includes('vines')})
@@ -1026,6 +1030,7 @@ function visitEstate(place){
   return true
  })
  if(place==='hall')return hall(state,dialog)
+ if(place==='bell'&&testing)return toast('Device reminders stay off in testing mode.')
  if(place==='bell')return bell(dialog)
  if(['mason','paths','bridge','walls'].includes(place)){
   return dialog('Stonemason',estateItems.filter(item=>item.parent==='mason').map(item=>{
@@ -1108,7 +1113,42 @@ function scripturePlaque({ref,name}){
   custom(ref)
  }
 }
+async function offerTesting(slot){
+ if(slot&&await ownerSample(client,account.id)&&slot.isConnected)
+  slot.innerHTML=btn('test-mode','Testing mode','Testing mode · Unlocked village'+icon('chevron-right'),'option')
+}
+async function enterTesting(){
+ const button=modal.querySelector('[data-do="test-mode"]')
+ if(!account||!modal.open||!button||button.disabled||testing)return
+ button.disabled=true
+ const row=await ownerSample(client,account.id,true)
+ if(!modal.open||!button.isConnected||testing)return
+ button.disabled=false
+ if(!row?.sample)return toast('Could not verify testing access. Check your connection.')
+ if(!sync||checking||importing||sync.dirty()||syncStatus!=='saved')
+  return toast('Wait for your progress to sync, then try again.')
+ let fresh
+ try{fresh=sampleProgress(row.sample,day())}
+ catch{return toast('Could not load the test village.')}
+ // No path back to a writable account in this page. Exit reloads the real library.
+ testing=true
+ sync.stop()
+ sync=null
+ pending=oldLibrary=dismissedReview=dailyHistory=historyOwner=undefined
+ memoryOnly=true
+ state=fresh
+ resetAttempt()
+ modal.close()
+ page=3
+ navigate(3)
+}
 function act(action){
+ if(action==='test-mode')return enterTesting()
+ if(testing){
+  if(action==='test-exit')return location.reload()
+  if(action==='settings')return dialog('Testing mode','<p>This unlocked village is temporary. Exit or refresh to return to your saved progress.</p>'+typing.settings()+btn('test-exit','Exit testing mode','Exit testing mode','primary'))
+  if(['transfer','copy','restore','confirm','merge','claim','migrate','erase','destroy','retry','reload','widget','reminders','signout'].includes(action.split(':')[0]))return
+ }
  const [a,num]=action.split(':'),k=Number(num),c=current(),list=queue(),v=state.cards.find(c=>c.id===k)
  let firstMastery
  const next=delta=>list[(list.indexOf(c)+delta+list.length)%list.length]?.id
@@ -1274,7 +1314,8 @@ function act(action){
   return
  }
  if(a==='reminders'&&android?.reminderTime)return reminders(dialog)
- if(a==='settings')return dialog('Settings',`${accountSettings()}
+ if(a==='settings'){
+ dialog('Settings',`${accountSettings()}${account?'<div id="testing-option"></div>':''}
  ${typing.settings()}
  ${btn('share','Share Abide','Share Abide'+icon('share-2'),'option')}
  ${btn('guide','Replay Pip’s tips','Replay Pip’s tips'+icon('rotate-ccw'),'option')}
@@ -1284,13 +1325,15 @@ function act(action){
  <h3>Discover &amp; My verses</h3><p>Once you’ve learned your first three verses, tap Add to spend 2 fruit on a new passage. Reading and adding a passage again are free. Tap the bookmark on a card, then find it under My verses → Bookmarked.</p>
  <h3>Village</h3><p>Earn 10–20 fruit per new verse, starting with two rewarded verses per day. Upgrade Daily Capacity for more. Every fifth verse earns +5 extra. One correct Practice or Review answer unlocks today’s harvest. Tap the vines to collect it. Visit Upgrades to improve your farm or build homes. Tap a building or find it in Landmarks. Memorizing opens the whole valley by 250 verses. Practicing on different days grows trees. Tap the flame to check your streak and rest day.</p>
  </details>${reminderOption()}<p>${account?'Changes sync to your signed-in account.':'Use Move progress to back up your library.'}</p>${downloadAction('option')}${standalone()?'':btn('install','Add to Home screen','Add to Home screen'+icon('plus'),'option')}${btn('transfer','Move progress','Move progress'+icon('arrow-right'),'option')}`)
+ return offerTesting($('#testing-option'))
+ }
  if(a==='streak')return showStreak()
  if(a==='copyright')return dialog('New International Version',`<p>${esc(niv.copyright)}</p>`)
  if(a==='delete'&&v)return confirmRemoval(v)
  switch(a){
  case 'later':
  dismissedReview=day()
- try{sessionStorage.setItem(laterKey(),dismissedReview)}catch{}
+ if(!testing)try{sessionStorage.setItem(laterKey(),dismissedReview)}catch{}
  if(c?.n===3&&!page){
   id=state.mix?.resume
   resetAttempt()
@@ -1432,7 +1475,7 @@ function act(action){
  }
  resetAttempt();update(['right','almost','miss'].includes(a))
  showCard(['right','almost','miss','next','prev'].includes(a))
- if(firstMastery)visit('mastery',account?.id,firstMastery)
+ if(firstMastery&&!testing)visit('mastery',account?.id,firstMastery)
  else if(a==='open'&&page===1)guide('review')
 }
 function enableSwipe(card){
