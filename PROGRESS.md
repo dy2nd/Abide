@@ -540,3 +540,7 @@ Remove prompts to zoom, find or spot scenery across all property introductions a
 The copy worker replaced visual search tasks with descriptions and milestone text at nine free landmarks. The manager checked all property tips, removed similar prompts from the crowded map and final scrapbook memory, and preserved map controls, harvest and purchases. No new property functions or player data changes. Independent 320×568 review verified all nine scenic messages and no clipping. The inn is locked at 29, opens at 30, and displays the same description and bold green sentence on first visit and manual help. Signed Android assets passed the inn test. Production build and all 207 Node checks passed. Next verify the live inn and download. Physical Android remains untested.
 
 Published 762b8c2 via Actions 52339788887. Corrected the phone test to expand Scenic landmarks instead of Find a building. Final checks passed on the production bundle, extracted Android assets and live app at 29 and 30 verses. Verified live Share, APK byte parity, recall and reviews. Mobile property access, motion, checklist and offline checks also passed.
+
+## Hilltop chapel feedback recovered
+
+Replace the tip-only experience with a working verse and prayer screen. Keep it simple. Verify at 249 and 250 verses, with saved favorites and without any saved cards.
