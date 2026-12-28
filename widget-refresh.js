@@ -30,8 +30,8 @@ export async function runWidgetRefresh(){
   // the two aggregate counters before generating two large SVGs and PNGs.
   const verses=state.mastered.length,days=state.days.length
   android.practiceToday?.(state.days.includes(calendarDay(account.zone)))
-  if(!state.fruit?.upgrades.length&&android.hasSnapshot?.(verses,days))return
-  await updateWidget(verses,days,current,sceneFlags(state))
+  if(!state.fruit&&android.hasSnapshot?.(verses,days))return
+  await updateWidget(verses,days,current,sceneFlags(state,calendarDay(account.zone)))
  }catch{
   // Never replace a saved village with guest data on an auth or network error.
   console.warn('Could not refresh the signed-in village')

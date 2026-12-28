@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {balance,dailyStatus,recordDaily,upgrade} from '../fruit.js'
+import {sceneFlags,balance,dailyStatus,recordDaily,upgrade} from '../fruit.js'
 import {cleanProgress,mergeBackup,calendarDay,addMastery} from '../progress.js'
 import {rate} from '../learning.js'
 
@@ -26,7 +26,7 @@ function right(s,i,date=today){
 }
 
 test('one full new mastery, reading and review pay once in any order',()=>{
- for(const seq of [['read','review','mastery'],['mastery','read','review'],['review','mastery','read']]){
+ for(const seq of [['read','review','mastery'],['mastery','read','review'],['review','mastery','read'],['read','mastery','review'],['mastery','review','read'],['review','read','mastery']]){
   let s=library()
   const before=balance(s)
   assert.deepEqual(status(s),{practice:0,refs:[],read:false,review:false,hasReview:true,bonus:false})
@@ -39,6 +39,11 @@ test('one full new mastery, reading and review pay once in any order',()=>{
    const prize=kind==='read'?mark(s,'read'):right(s,kind==='mastery'?0:2)
    assert.equal(prize,index===2?15:0)
    s=reload(s)
+   const flags=sceneFlags(s,today)
+   for(const [num,task] of ['mastery','review','read'].entries())
+    assert.equal(flags.includes('task'+num),seq.indexOf(task)<=index)
+   assert.equal(flags.includes('bonus'),index===2)
+   assert.equal(sceneFlags(s,'2026-11-02').some(f=>f.startsWith('task')||f==='bonus'),false)
    assert.equal(balance(s),before+20*status(s).practice+(index===2?15:0))
   }
   assert.deepEqual(status(s).refs,['Romans 8:38–39'])

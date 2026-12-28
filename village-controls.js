@@ -59,6 +59,7 @@ export function village(n,days,upgrades=[],fruitBalance=0,hasReview=true,readyPl
  // At the bakery stage, both cottages can be for sale at once.
  // Keep prices in a single row on the frame to leave the valley clear.
  const shelf=offers.length&&n>=18
+ const completed=[0,1,2].filter(i=>upgrades.includes('task'+i)).length
  const done=landmarks.filter(site=>site.goal<=n)
  const next=landmarks[done.length]
  const previous=done.at(-1)?.goal||0
@@ -78,6 +79,7 @@ export function village(n,days,upgrades=[],fruitBalance=0,hasReview=true,readyPl
   </div>
   ${shelf?`<div class="v-sales" aria-label="Build cottages" role="group">${offers.map(home=>`<button class="v-price" data-offer="${home.id}">${icon(HousePlus)}${home.id==='growerHome'?'Grower':'Baker'} · −${home.cost}</button>`).join('')}</div>`:''}
   <div class="v-guide">${icon(Hand)}<small id="v-help"></small></div>
+  ${n>=1?`<button class="v-checklist" data-do="daily">${icon(BookOpen)} Daily checklist <strong>${completed} of 3 done</strong>${icon(ArrowRight)}</button>`:''}
   <div class="v-totals"><span><b>${n}</b> ${n===1?'verse':'verses'} learned</span><span><b>${days}</b> practice ${days===1?'day':'days'}</span></div>
   <div class="v-shortcuts" role="group" aria-label="Districts">${availableDistricts(n)}</div>
   <small class="v-hint" id="v-keys">Pinch to zoom, then drag to explore.<span> Use arrow keys to pan.</span></small>
@@ -410,7 +412,7 @@ export function mountVillage(root,onHarvest,ready=0){
   pointers.set(e.pointerId,e)
   const site=e.target.closest('[data-site]')?.dataset.site
   const plot=e.target.closest('[data-estate]')?.dataset.estate
-  tapped=pointers.size===1?(e.target.closest('[data-preview]')?.dataset.preview||site||(e.target.closest('[data-vineyard]')||plot==='vineyard'?'harvest':plot?'plot:'+plot:null)):null
+  tapped=pointers.size===1?(e.target.closest('[data-preview]')?.dataset.preview||(e.target.closest('[data-checklist]')||site==='1'?'daily':site)||(e.target.closest('[data-vineyard]')||plot==='vineyard'?'harvest':plot?'plot:'+plot:null)):null
   start=gesture()
  })
  map.addEventListener('pointermove',e=>{
@@ -429,6 +431,7 @@ export function mountVillage(root,onHarvest,ready=0){
   if(!pointers.delete(e.pointerId))return
   if(pointers.size)start=gesture()
   else if(tapped?.startsWith('plot:')&&e.type==='pointerup')visitPlot(tapped.slice(5))
+  else if(tapped==='daily'&&e.type==='pointerup')root.querySelector('.v-checklist')?.click()
   else if(tapped==='harvest'&&e.type==='pointerup')onHarvest?.()
   else if(tapped&&e.type==='pointerup'&&offers.some(home=>home.id===tapped))showOffer(tapped)
   else if(tapped&&e.type==='pointerup')locate(landmarks.find(site=>site.goal===Number(tapped)))

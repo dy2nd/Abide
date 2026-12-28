@@ -26,7 +26,7 @@ Work on vineyard-rebuild, starting at c257b2b. Check off only independently revi
 
 ## 6. Give the cottage a working sign
 
-- [ ] Test every completion order, a day with no due reviews, a previously mastered verse, repeated visits and rollover. Verify a single 15-fruit bonus and immediate sign updates following sync. At distant zoom, use a simple completion badge.
+- [x] Test every completion order, a day with no due reviews, a previously mastered verse, repeated visits and rollover. Verify a single 15-fruit bonus and immediate sign updates following sync. At distant zoom, use a simple completion badge.
 
 ## 7. Open the Scholar’s House
 

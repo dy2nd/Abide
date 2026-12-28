@@ -224,7 +224,7 @@ async function start(){
    account.progress=true
    const changed=days.length!==state.days.length
    state.days=days
-   if(changed&&android)updateWidget(state.mastered.length,state.days.length,undefined,sceneFlags(state))
+   if(changed&&android)updateWidget(state.mastered.length,state.days.length,undefined,sceneFlags(state,day()))
    if(page===3&&changed)render()
    const button=$('.streak')
    if(button)button.lastChild.textContent=streak()+' day'+(streak()===1?'':'s')
@@ -266,7 +266,7 @@ async function start(){
    try{
     if(account)await refresh()
     if(generation!==widgetGeneration)return
-    await updateWidget(state.mastered.length,state.days.length,undefined,sceneFlags(state))
+    await updateWidget(state.mastered.length,state.days.length,undefined,sceneFlags(state,day()))
    }finally{android.refreshDone()}
   }
   window.openAbideVillage=()=>{
@@ -724,7 +724,7 @@ function render(keepDaily=false){
  displayedDay=day()
  renderHeader()
  $('main').innerHTML=`<div class="title"><h1>${page<=1?dailyButton():page===3?'My village':tabs[page]}</h1>${starterLocked(state)?page<=1?'':starterProgress():btn('new','Add verse','Add verse','primary')}</div>`+
- (page===0&&queue().length?invitation():'')+(page===3?fruitBar(true)+village(state.mastered.length,state.days.length,sceneFlags(state),balance(state),state.cards.some(c=>c.n===3),readyPlaces):page===2?library():study())+
+ (page===0&&queue().length?invitation():'')+(page===3?fruitBar(true)+village(state.mastered.length,state.days.length,sceneFlags(state,day()),balance(state),state.cards.some(c=>c.n===3),readyPlaces):page===2?library():study())+
  (page===0&&!starterLocked(state)&&(keepDaily||available().length)?`<div class="subtitle"><h2>Recommended for you</h2>${btn('more','View all','View all'+icon('arrow-right'))}</div>${fruitBar()}${recs(keepDaily)}`:'')+(page===0?quickActions():'')+`<footer>New International Version (NIV) · ${btn('copyright','Copyright information','Copyright information')}</footer>`
  if(page===3){
   $('.village').addEventListener('homeoffer',event=>houseOffer(event.detail))
@@ -738,7 +738,7 @@ function render(keepDaily=false){
  }
  if(android){
   android.practiceToday?.(state.days.includes(displayedDay))
-  updateWidget(state.mastered.length,state.days.length,undefined,sceneFlags(state))
+  updateWidget(state.mastered.length,state.days.length,undefined,sceneFlags(state,day()))
  }
  const typingCard=$('.card.typing')
  if(typingCard)typing.bind(typingCard)

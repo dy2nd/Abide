@@ -331,3 +331,6 @@ Previewed staged shop using an isolated all-sites fixture. Verified price, short
 
 ### Vineyard 5. Make the vineyard the center
 Trellis and arbor rendered on both formats. Independent 320px purchases reduced 295 to 75. Yield unchanged. Clock, next-day checklist and farm tests passed with synthetic profiles.
+
+### Vineyard 6. Give the cottage a working sign
+All six task orders, eight sign combinations, 15-fruit once-only payment and day rollover verified. Reviewer tapped the sign and checked the 320px label and next day reset at 250.

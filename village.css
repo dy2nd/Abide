@@ -146,3 +146,7 @@
 .valley .v-unaffordable:not(.v-chosen){filter:grayscale(.7);opacity:.75}
 .v-info>[data-do=shop]{width:100%;margin:0 0 12px;justify-content:center;gap:9px}
 .v-properties button:focus-visible{outline:2px solid var(--olive);outline-offset:-3px}
+.v-view .v-checklist{width:calc(100% - 28px);margin:0 14px 10px;justify-content:center;gap:6px;font-size:14px;color:#415332;background:#f4f4e4;border-radius:13px}
+.v-checklist strong{font-size:13px;white-space:nowrap}
+.v-checklist svg{width:17px;height:17px}
+@media(max-width:360px){.v-checklist svg:first-child{display:none}}

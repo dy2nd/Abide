@@ -47,13 +47,24 @@ export function littleSite(site,built){
 
 // The sign stays beside the front step, leaving the door and path open.
 export function checklistSign(built){
- const board=p('M-13 1V-22H-10V1ZM10 1V-22H13V1Z',wood)+
-  p('M-21 -11V-32L0 -38L21 -32V-11Z',wood)+p('M-18 -14V-29L0 -34L18 -29V-14Z',cream)+
-  p('M-23 -32L0 -39L23 -32','none',3,ink)+
-  repeat(3,i=>g(i*11-11,-22,1,`<g data-task="${i}">`+
-   p('M-4 -4H4V4H-4Z',built.has('task'+i)?water:'#f9dea0')+
-   (built.has('task'+i)?p('M-3 0L-1 2L4 -4','none',1.8,cream):'')+'</g>'))
- return '<g data-checklist="">'+g(50,18,1,board)+'</g>'
+ const icons=[
+  'M-5 5L2 -2M-3 3Q-7 -4 5 -5Q5 6 -3 3',
+  'M4 -2A4.5 4.5 0 1 0 4 2M4 -6V-2H0',
+  'M-6 4V-4Q-3 -5 0 -3Q3 -5 6 -4V4Q3 3 0 5Q-3 3 -6 4M0 -3V5'
+ ]
+ const count=icons.filter((_,i)=>built.has('task'+i)).length
+ const board=p('M-16 1V-22H-12V1ZM12 1V-22H16V1Z',wood)+
+  p('M-30 -9V-36L0 -42L30 -36V-9Z',wood)+p('M-28 -12V-33L0 -39L28 -33V-12Z',cream)+
+  p('M-32 -36L0 -43L32 -36','none',3,ink)+
+  repeat(3,i=>{
+   const done=built.has('task'+i)
+   return g(i*18-18,-23,1,`<g data-task="${i}" data-done="${done}">`+
+    p('M-8 -8H8V8H-8Z',done?water:'#f9dea0')+
+    p(icons[i],'none',1.65,done?cream:ink)+
+    (done?p('M-4 10L-1 13L5 9','none',2.6,'#224c30'):'')+'</g>')
+  })+
+  (built.has('bonus')?'<g data-bonus=""><use href="#vine-bunch1" transform="translate(29 -33) scale(.62)"/></g>':'')
+ return `<g data-checklist="${count}" cursor="pointer"><title>Daily checklist, ${count} of 3 done</title>${g(50,18,1,board)}</g>`
 }
 export function waymark({id,name,x,y}){
  const arrow=p('M-2 0V-32H2V0Z',wood)+p('M-14 -29H9L15 -23L9 -17H-14Z',cream)+p('M-9 -23H8L4 -26M8 -23L4 -20','none',2,water)
