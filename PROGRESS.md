@@ -443,3 +443,5 @@ Removed the row of fixed Vineyard, Orchards and Market camera targets. Full map,
 The opening view, full-map return and Home key passed at 0, 3, 15, 45, 100 and 250 verses. A reviewer checked the 320, 393 and 768 px layouts, the fully upgraded map, direct Market navigation, and the camera after purchases. On the final 320 px shot the arbor clears the top by 16 px and Pip clears the bottom by 30 px. All 201 Node tests, animation culling and navigation to the 22 buildings passed. Tests used isolated browser profiles and synthetic progress.
 
 Build 49 passed the six camera checks using extracted APK assets, daily checklist and cottage purchases, thirteen reward upgrades, final balance and reload. Verify the public map, sharing and APK bytes after publication. Physical installation is untested.
+
+Verified 9766eb7 deployed in run 52244271362. The original public site passed all six village stages, zoom and reset, recall and recovery. Public version 49, sharing and signed download bytes matched.
