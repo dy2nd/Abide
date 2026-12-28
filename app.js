@@ -1011,9 +1011,12 @@ function navigate(k){
  render()
  guide(tabTips[k])
 }
+function focusVineyard(){
+ $('.village')?.dispatchEvent(new CustomEvent('focusvineyard'))
+}
 function visitEstate(place){
  modal.close()
- if(['trellis','arbor'].includes(place))return $('[data-place="0"]')?.click()
+ if(['trellis','arbor'].includes(place))return focusVineyard()
  if(['pip','sage','blue'].includes(place)){
   const colors=['red','sage','blue'].map(color=>{
    const active=color===(state.scarf||'red')
@@ -1237,8 +1240,6 @@ function act(action){
   if(save()===false){state=before;track(state,day(),true);return}
   modal.close()
   render()
-  $('[data-place="0"]')?.click()
-  $('.v-map')?.scrollIntoView({block:'center'})
   return toast(item.name+' · '+costLabel(item.cost))
  }
  if(['farm','homes','decor'].includes(a)){dialog('Village upgrades',workshop(state,day(),countdown(),a));return guide('farm')}
@@ -1285,8 +1286,10 @@ function act(action){
    if(a!=='locate')toast(item.name+' · '+(a==='upgrade'?costLabel(item.cost):visible?'Shown':'Hidden'))
    return
   }
-  $(item.home?`[data-home="${item.id}"]`:item.goal?`[data-find="${item.goal}"]`:'[data-place="0"]')?.click()
-  $('.v-map')?.scrollIntoView({block:'center'})
+  if(item.home||item.goal){
+   $(item.home?`[data-home="${item.id}"]`:`[data-find="${item.goal}"]`)?.click()
+   $('.v-map')?.scrollIntoView({block:'center'})
+  }else focusVineyard()
   if(a==='locate')return
   return toast(item.name+' · '+costLabel(item.cost)+(item.home?'':' · '+dailyYield(state)+' per harvest'))
  }

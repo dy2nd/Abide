@@ -5,21 +5,7 @@ import {createElement,Minus,Plus,Pause,Play,Map as MapIcon,MapPin,ChevronDown,Gr
 import './village.css'
 
 const icon=node=>createElement(node,{'aria-hidden':'true'}).outerHTML
-const places=[
- {name:'Vineyard',icon:Grape,x:1110,y:741,width:280},
- {name:'Orchards',icon:Trees,x:165,y:1150,width:700},
- {name:'Market',icon:Store,x:1910,y:1145,width:780,goal:landmarks.find(site=>site.artId===250).goal},
- {name:'Full map',icon:MapIcon}
-]
-function availableDistricts(n){
- const {x,y,width,height}=growth(n)
- return places.slice(0,3).map((place,i)=>{
-  const inside=place.x>=x&&place.x<=x+width&&place.y>=y&&place.y<=y+height
-  return inside&&n>=(place.goal||0)?placeButton(place,i):''
- }).join('')
-}
 const verses=n=>n+(n===1?' verse':' verses')
-const placeButton=(place,i)=>`<button data-place="${i}" aria-pressed="${i===3}">${icon(place.icon)}${place.name}</button>`
 const motion=matchMedia('(prefers-reduced-motion: reduce)')
 let paused=motion.matches,lastLevel
 motion.addEventListener('change',()=>{
@@ -119,14 +105,13 @@ export function village(n,days,upgrades=[],fruitBalance=0,hasReview=true,readyPl
   <div class="v-tools" role="group" aria-label="Map controls">
    <button data-zoom="out" title="Zoom out" aria-label="Zoom out">${icon(Minus)}</button>
    <button data-zoom="in" title="Zoom in" aria-label="Zoom in">${icon(Plus)}</button>
-   ${placeButton(places[3],3)}
+   <button data-place="3">${icon(MapIcon)}Full map</button>
    <button data-motion aria-label="Pause animations">${icon(Pause)}</button>
   </div>
   ${shelf?`<div class="v-sales" aria-label="Build cottages" role="group">${offers.map(home=>`<button class="v-price" data-offer="${home.id}">${icon(HousePlus)}${home.id==='growerHome'?'Grower':'Baker'} · −${home.cost}</button>`).join('')}</div>`:''}
   <div class="v-guide">${icon(Hand)}<small id="v-help"></small></div>
   ${n>=1?`<button class="v-checklist" data-do="daily">${icon(BookOpen)} Daily quests <strong>${completed} of 3 done</strong>${icon(ArrowRight)}</button>`:''}
   <div class="v-totals"><span><b>${n}</b> ${n===1?'verse':'verses'} learned</span><span><b>${days}</b> practice ${days===1?'day':'days'}</span></div>
-  <div class="v-shortcuts" role="group" aria-label="Districts">${availableDistricts(n)}</div>
   <small class="v-hint" id="v-keys">Pinch to zoom, then drag to explore.<span> Use arrow keys to pan.</span></small>
  </section>
  <div class="v-info">
@@ -169,7 +154,6 @@ export function mountVillage(root,onHarvest,ready=0){
  const heightFor=w=>w*maxHeight/maxWidth
  const closer=root.querySelector('[data-zoom="in"]')
  const farther=root.querySelector('[data-zoom="out"]')
- const shortcuts=root.querySelectorAll('[data-place]')
  let view,frame
  const pick=root.querySelector('.v-pick'),visit=root.querySelector('.v-visit')
  const visits=landmarks.filter(site=>site.goal<=n&&site.artId!==12).reverse()
@@ -270,7 +254,7 @@ export function mountVillage(root,onHarvest,ready=0){
  const cull=updateRegions(svg)
  setMotion(root)
  // All inputs share the same boundary, including the initial reveal.
- function draw(x,y,w,place,height=heightFor(widthFor(w))){
+ function draw(x,y,w,height=heightFor(widthFor(w))){
   const width=widthFor(w)
   height=Math.min(height,maxHeight)
   view={
@@ -287,12 +271,9 @@ export function mountVillage(root,onHarvest,ready=0){
   pins()
   closer.disabled=width<=210
   farther.disabled=width>=maxWidth
-  for(const button of shortcuts){
-   button.setAttribute('aria-pressed',Number(button.dataset.place)===(width===maxWidth?3:place))
-  }
  }
  function overview(){
-  draw(bounds.x,bounds.y,maxWidth,3,maxHeight)
+  draw(bounds.x,bounds.y,maxWidth,maxHeight)
  }
  function reveal(){
   const previous=lastLevel??landmarks.filter(site=>site.goal<=n).at(-2)?.goal??0
@@ -313,10 +294,10 @@ export function mountVillage(root,onHarvest,ready=0){
    const ratio=maxWidth/start.width
    const progress=ratio===1?eased:(ratio**eased-1)/(ratio-1)
    const lerp=key=>start[key]+(bounds[key]-start[key])*progress
-   draw(lerp('x'),lerp('y'),lerp('width'),undefined,lerp('height'))
+   draw(lerp('x'),lerp('y'),lerp('width'),lerp('height'))
    frame=requestAnimationFrame(tick)
   }
-  draw(start.x,start.y,start.width,undefined,start.height)
+  draw(start.x,start.y,start.width,start.height)
   frame=requestAnimationFrame(tick)
  }
  function unfocus(){
@@ -325,13 +306,21 @@ export function mountVillage(root,onHarvest,ready=0){
   svg.querySelector('.tree-pin')?.remove()
   focus.hidden=true
  }
- function go(i){
+ function focusVineyard(){
+  cancelAnimationFrame(frame)
   unfocus()
-  if(i===3)return overview()
-  const {x,y,width}=places[i]
-  const w=widthFor(width)
-  draw(x-w/2,y-heightFor(w)/2,w,i)
+  // Fit the whole opening scene, even in the wide late-game viewport.
+  const home=growth(0)
+  // Leave breathing room above the canopy as more land opens.
+  const headroom=Math.min(24,home.y-bounds.y)
+  const w=widthFor(Math.max(home.width,(home.height+headroom)*maxWidth/maxHeight))
+  draw(home.x+(home.width-w)/2,home.y+(home.height-headroom-heightFor(w))/2,w)
  }
+ root.addEventListener('focusvineyard',()=>{
+  focusVineyard()
+  map.focus({preventScroll:true})
+  map.scrollIntoView({block:'center'})
+ })
  function placeAction(id){
   if(!root.dataset.ready.split(',').includes(id))return ''
   const item=estates.find(e=>e.id===id)
@@ -358,7 +347,7 @@ export function mountVillage(root,onHarvest,ready=0){
   const site=landmarks.find(s=>s.artId===estate?.artId&&s.goal<=n)||estate
   if(!site||site.goal>n)return
   if(id==='vineyard'){
-   go(0)
+   focusVineyard()
    return details(id,estate.name,harvestButton)
   }
   unfocus()
@@ -417,8 +406,9 @@ export function mountVillage(root,onHarvest,ready=0){
   if(b.dataset.offer)return showOffer(b.dataset.offer)
   if(b===pick)onHarvest?.()
   if(b===visit&&marker)locate(marker)
-  if(place!==undefined){
-   go(Number(place))
+  if(place==='3'){
+   unfocus()
+   overview()
    if(map.getBoundingClientRect().top<0)map.scrollIntoView({block:'start'})
   }
   if(direction){
@@ -449,7 +439,7 @@ export function mountVillage(root,onHarvest,ready=0){
   const direction={ArrowLeft:[-step,0],ArrowRight:[step,0],ArrowUp:[0,-step],ArrowDown:[0,step]}[e.key]
   if(direction)draw(view.x+direction[0],view.y+direction[1],view.width)
   else if(['+','=','-'].includes(e.key))zoom(e.key==='-'?1.4:1/1.4)
-  else if(e.key==='Home')go(0)
+  else if(e.key==='Home')focusVineyard()
   else return
   e.preventDefault()
  })

@@ -50,7 +50,8 @@ if __name__=="__main__":
             button.tap()
             if place=="vineyard":
                 assert p.locator('.v-map').evaluate("el=>el===document.activeElement && el.getBoundingClientRect().top>=-1 && el.getBoundingClientRect().bottom<=innerHeight")
-                assert p.locator('[data-place="0"]').get_attribute("aria-pressed")=="true"
+                assert p.locator('.v-focus .v-harvest').is_visible()
+                assert not p.locator('.v-shortcuts').count()
             else:
                 assert p.locator(".v-focus").is_visible(),place
             assert p.evaluate("document.documentElement.scrollWidth<=innerWidth")

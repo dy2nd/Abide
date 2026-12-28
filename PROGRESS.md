@@ -435,3 +435,11 @@ The independent simulated owner sweep exercised 38 destinations (22 properties, 
 Production build 48 passed all five 320–768 px mobile layouts including the explicit Harvest action, offline recovery, onboarding, 22 phone destinations, masonry, gate preview, shared link and local APK bytes. Three initial browser timeouts passed on repeat with less simultaneous browser load. Verify public Pages, help interactions and download after publication.
 
 Verified 8c0958c deployed by GitHub Actions 52243322516. Live guest passed first and repeat introductions, manual replay after Skip all, preview and search preservation, recall, recovery, hints and daily credit. Both Share paths, public version 48 and exact Android download bytes passed.
+
+## 3.36 · Village framing
+
+Removed the row of fixed Vineyard, Orchards and Market camera targets. Full map, direct building taps, Find a building, keyboard navigation, pan and zoom remain. The vineyard view fits the entire original clearing and adds room above the canopy where land allows. Reward tier purchases no longer trigger a vineyard close-up. Physical upgrades can still show their actual location.
+
+The opening view, full-map return and Home key passed at 0, 3, 15, 45, 100 and 250 verses. A reviewer checked the 320, 393 and 768 px layouts, the fully upgraded map, direct Market navigation, and the camera after purchases. On the final 320 px shot the arbor clears the top by 16 px and Pip clears the bottom by 30 px. All 201 Node tests, animation culling and navigation to the 22 buildings passed. Tests used isolated browser profiles and synthetic progress.
+
+Build 49 passed the six camera checks using extracted APK assets, daily checklist and cottage purchases, thirteen reward upgrades, final balance and reload. Verify the public map, sharing and APK bytes after publication. Physical installation is untested.

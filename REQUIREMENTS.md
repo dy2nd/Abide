@@ -66,7 +66,7 @@ See [the vineyard plan and gallery](VILLAGE.md).
 
 ## Vineyard growth and art direction
 
-- [x] V9. Open on a single vineyard close up. Grow the visible and explorable area at each property unlock. Keep earned properties accessible. Restrict gestures, overview and shortcuts to earned land. Animate expansion unless motion is paused or reduced.
+- [x] V9. Open on a single vineyard close up. Grow the visible and explorable area at each property unlock. Keep earned properties accessible. Restrict gestures, overview and building navigation to earned land. Keep the opening vineyard visible when selected at any stage and omit the district preset row. Animate expansion unless motion is paused or reduced.
 - [x] V10. Expand the final world beyond the previous boundaries with distinct places to explore. Rework visual repetition and contrast at both close and wide scales. Differentiate homes, people and tree species. Make oranges, grapes and the vineyard convincing up close.
 - [x] V11. Preserve original thresholds, tree history, practice, offline use, and static widget rendering. Verify actual artwork across stages and test growth with a reviewer.
 

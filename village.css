@@ -31,18 +31,12 @@
 .v-focus strong{font:600 18px Lora}
 .v-focus p{font-size:14px;margin:5px 0 0;line-height:1.45;color:#525044}
 .v-focus button{min-width:44px}
-.v-tools,.v-shortcuts{display:grid;gap:6px;margin:0 14px}
+.v-tools{display:grid;gap:6px;margin:0 14px}
 .v-tools{border-top:1px solid var(--rule);padding:11px 0 9px;grid-template-columns:46px 46px 1fr 46px}
-.v-tools button,.v-shortcuts button{color:#675343;min-width:0;gap:7px;font-size:15px;border-radius:13px}
+.v-tools button{color:#675343;min-width:0;gap:7px;font-size:15px;border-radius:13px}
 .v-tools button{background:#faf6ef;border:1px solid #ece3d7}
 .v-tools button:disabled{opacity:.42;cursor:default}
-.v-tools button:hover:not(:disabled),.v-tools [aria-pressed=true]{background:var(--soft);color:#9c3a16;border-color:#edd6bd}
-.v-shortcuts{grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);background:#f5f2e8;border-radius:16px;padding:4px}
-.v-shortcuts button{color:#546242}
-.v-shortcuts button:hover{background:#fff9}
-.v-shortcuts [aria-pressed=true]{color:#fffefa;background:var(--olive)}
-.v-shortcuts [aria-pressed=true]:hover{background:#47502f}
-.v-shortcuts svg{width:18px}
+.v-tools button:hover:not(:disabled){background:var(--soft);color:#9c3a16;border-color:#edd6bd}
 .v-hint{margin:10px 0 14px;text-align:center;font-size:13px;color:#756853}
 .v-info{min-width:0}
 .v-reward{padding:clamp(18px,3vw,29px)}
@@ -72,14 +66,12 @@
 @media(max-width:800px){
  .village{grid-template-columns:1fr;gap:16px}
  .v-totals{padding:13px 0}
- .v-tools,.v-shortcuts{margin:0 10px;gap:4px}
- .v-tools button,.v-shortcuts button{font-size:14px;gap:5px}
+ .v-tools{margin:0 10px;gap:4px}
+ .v-tools button{font-size:14px;gap:5px}
  .v-hint span{position:absolute;clip-path:inset(100%);width:1px;height:1px;overflow:hidden}
 }
 @media(max-width:390px){
- .v-tools,.v-shortcuts{margin:0 8px;gap:2px}
- .v-shortcuts button{font-size:13px;gap:3px}
- .v-shortcuts svg{width:16px}
+ .v-tools{margin:0 8px;gap:2px}
  .v-totals b{margin-right:1px}
  .v-index summary{font-size:18px;gap:6px}
  .v-index li>*{font-size:14px}
@@ -87,7 +79,6 @@
 @media(max-width:350px){
  .v-tools{grid-template-columns:44px 44px 1fr 44px;gap:4px}
  .v-tools button{font-size:13px}
- .v-shortcuts svg{display:none}
 }
 .village [data-sapling]:not([hidden]){display:flex;align-items:center;justify-content:center;gap:8px;color:#385727;background:#e8efd9;width:100%;border-radius:16px;margin:12px 0;font-weight:650}
 .village [data-sapling] svg{width:20px}

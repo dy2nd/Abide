@@ -9,7 +9,8 @@ with sync_playwright() as pw:
     p.wait_for_function('!'+paused)
     full=p.locator('.valley animateMotion').count()
     assert full>0
-    p.locator('[data-place="0"]').tap()
+    p.locator('.v-properties summary').tap()
+    p.locator('[data-plot="vineyard"]').tap()
     assert p.locator('.valley animateMotion').count()<full
     p.locator('[data-place="3"]').tap()
     assert p.locator('.valley animateMotion').count()==full
