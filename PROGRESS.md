@@ -550,3 +550,7 @@ Replace the tip-only experience with a working verse and prayer screen. Keep it 
 Independent review verified the 249 and 250 threshold, first visit and repeat help, no results, a custom bookmark, and a themed prayer on simulated 320 × 568 Chromium. My checks covered a long saved passage, both entry routes and unchanged guest data in the production bundle and extracted signed Android assets. All 207 unit tests passed. Short screens may require scrolling. Physical Android testing remains open. Next verify Pages, sharing and the live package.
 
 Published 536c154 via Actions 52341041037. Live mobile simulation passed the chapel threshold, roof tap, selection, prayer, long bookmark and guest data checks. Verified version 58, canonical sharing and matching download bytes. Live recall and mixed reviews passed. Local map gestures, motion, Pip help, property access, checklist and offline checks passed. Physical phone testing remains open.
+
+## Orchard landmark replacement
+
+Replace the Honey Farm in place. Design choice: adapt the deferred weaving idea into a basket workshop for the orange harvest, distinct from the cloth weaver. Check 59 and 60 verses, illustration, focus and contextual help.

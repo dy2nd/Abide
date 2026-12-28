@@ -126,3 +126,5 @@ Track the reliability, village, learning, discovery, reminder, mobile quality an
 - [x] Free daily harvest across all vines. No correct card or practice required. Preserve one shared harvest per day, upgrade yields and saved collections.
 - [x] Keep the Lakeside inn scenic. Retain the description and show only “This inn marks 30 memorized verses and opens for free.” in green. Remove visual search tasks from every property tip. Preserve navigation, real actions and unlocks.
 - [x] Give the Hilltop chapel a simple interface to read verses and pray through them. Preserve the 250-verse unlock. Check direct entry, selection, prayer guidance, layout and progress safety.
+
+- [ ] Replace the Honey Farm with a previously passed-over building idea. Check the map art, name, Pip, free 60-verse unlock and unchanged player progress.
