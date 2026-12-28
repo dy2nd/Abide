@@ -122,3 +122,4 @@ Track the reliability, village, learning, discovery, reminder, mobile quality an
 - [x] Show the purpose of a destination before instructions in Find, map selections, Pip and purchase previews. Retain flavor text, yield, price and the next requirement in Farm.
 - [x] Personalize Pip’s scrapbook with the recorded first reference, verse milestones, neighboring verses, books and distinct photos. Retain the taped print and protect personal text. Check legacy profiles, imports, small phones and real captures.
 - [x] Open a building’s existing menu or purchase preview directly on a tap. Keep Find for locating, preserve zoom on close and avoid triggering a purchase or harvest by visiting. Drags and pinches must not open a building.
+- [ ] Pip’s Hut opens with a prominent, free scrapbook button. Separate clothing from memories. Offer more clothing, charge fruit for each item and preserve purchases. Remove the combined tip replay from the hut and keep contextual help.

@@ -512,3 +512,7 @@ The owner reported roughly eight queued requests. Five screens are identifiable.
 - [ ] Other queued feedback — original text and remaining subjects unavailable.
 
 Preserve the existing one-tap menu requirement. The older plan deferred new functions for the inn, chapel and honey farm. Check for updated directions before changing those mechanics.
+
+## Pip’s Hut assignment recovered
+
+The owner confirmed the scrapbook should come first and stay free. Give clothing a separate area, expand the selection and charge fruit for every garment. Remove combined tip replay from the hut. Verify on small phones, check pricing, saved ownership, restore and the paired web and Android builds. Other requests, including those without screenshots, remain open.
