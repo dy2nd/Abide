@@ -33,7 +33,7 @@ import java.util.concurrent.Executors;
 /** A local snapshot of the village, without verse wording or account information. */
 public final class VillageWidget extends AppWidgetProvider {
     private static final String TAG = "VillageWidget";
-    private static final int VERSION = 1;
+    private static final int VERSION = 2;
     static final Executor UPDATES = Executors.newSingleThreadExecutor();
 
     private static AtomicFile cache(Context context) {
@@ -42,13 +42,14 @@ public final class VillageWidget extends AppWidgetProvider {
 
     // Read just the headers from the background JS bridge thread. The APK
     // may contain new artwork even when the user has not practiced since.
-    static synchronized boolean hasSnapshot(Context context, int verses, int days) {
+    static synchronized boolean hasSnapshot(Context context, int verses, int days, String scene) {
         AtomicFile file = cache(context);
         try (DataInputStream in = new DataInputStream(file.openRead())) {
             long installed = context.getPackageManager()
                     .getPackageInfo(context.getPackageName(), 0).lastUpdateTime;
             if (file.getBaseFile().lastModified() < installed || in.readInt() != VERSION
-                    || in.readInt() != verses || in.readInt() != days) return false;
+                    || in.readInt() != verses || in.readInt() != days
+                    || !in.readUTF().equals(scene)) return false;
             int square = in.readInt();
             if (square <= 0 || square > 8 * 1024 * 1024 || in.skipBytes(square) != square) return false;
             int wide = in.readInt();
@@ -60,7 +61,7 @@ public final class VillageWidget extends AppWidgetProvider {
 
     // Called on a worker thread. The caller retains ownership of both bitmaps.
     public static synchronized void publish(Context context, Bitmap square, Bitmap wide,
-                                            int verses, int days) {
+                                            int verses, int days, String scene) {
         AtomicFile file = cache(context);
         FileOutputStream stream = null;
         try {
@@ -70,6 +71,7 @@ public final class VillageWidget extends AppWidgetProvider {
             out.writeInt(VERSION);
             out.writeInt(verses);
             out.writeInt(days);
+            out.writeUTF(scene);
             writeImage(out, square);
             writeImage(out, wide);
             out.flush();
@@ -104,11 +106,16 @@ public final class VillageWidget extends AppWidgetProvider {
         bytes.writeTo(out);
     }
 
-    private static Bitmap readImage(DataInputStream in) throws IOException {
+    private static Bitmap readImage(DataInputStream in, int width, int height) throws IOException {
         int size = in.readInt();
         if (size <= 0 || size > 8 * 1024 * 1024) throw new IOException("Invalid image length");
         byte[] bytes = new byte[size];
         in.readFully(bytes);
+        BitmapFactory.Options bounds = new BitmapFactory.Options();
+        bounds.inJustDecodeBounds = true;
+        BitmapFactory.decodeByteArray(bytes, 0, size, bounds);
+        if (bounds.outWidth != width || bounds.outHeight != height)
+            throw new IOException("Unexpected snapshot dimensions");
         Bitmap image = BitmapFactory.decodeByteArray(bytes, 0, size);
         if (image == null) throw new IOException("Image decoding failed");
         return image;
@@ -137,11 +144,17 @@ public final class VillageWidget extends AppWidgetProvider {
 
     private static synchronized void restore(Context context, AppWidgetManager manager, int[] ids) {
         try (DataInputStream in = new DataInputStream(cache(context).openRead())) {
-            if (in.readInt() != VERSION) throw new IOException("Unknown snapshot version");
+            int version = in.readInt();
+            if (version != VERSION && version != 1) throw new IOException("Unknown snapshot version");
             int verses = in.readInt();
             int days = in.readInt();
-            Bitmap square = readImage(in);
-            Bitmap wide = readImage(in);
+            if (verses < 0 || verses > 32000 || days < 0 || days > 50000)
+                throw new IOException("Invalid snapshot totals");
+            if (version == VERSION && !in.readUTF().matches("[01]{1,256}"))
+                throw new IOException("Invalid scene key");
+            Bitmap square = readImage(in, 450, 450);
+            Bitmap wide = readImage(in, 800, 400);
+            if (in.read() != -1) throw new IOException("Unexpected snapshot data");
             update(context, manager, ids, square, wide, verses, days);
         } catch (IOException error) {
             cache(context).delete();

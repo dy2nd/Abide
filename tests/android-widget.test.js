@@ -70,3 +70,47 @@ test('failed and revoked renders do not suppress a retry with identical counters
  await app.updateWidget(8,2,()=>true)
  assert.deepEqual(calls,[[8,2]])
 })
+
+test('native cache tracks visible art at fixed totals and forgets the previous owner',async()=>{
+ const calls=[],storage=new Map(),decoded=[]
+ globalThis.window={AbideAndroid:{
+  publishScene:(...args)=>calls.push(args),
+  hasScene:(v,d,key)=>calls.some(c=>c[2]===v&&c[3]===d&&c[4]===key),
+  clearWidget:()=>calls.splice(0)
+ }}
+ window.top=window
+ globalThis.location={origin:'https://appassets.androidplatform.net',pathname:'/Abide/'}
+ globalThis.localStorage={getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)}
+ globalThis.Image=class {async decode(){decoded.push(await (await fetch(this.src)).text())}}
+ globalThis.document={createElement:()=>({getContext:()=>({drawImage(){}}),toDataURL:()=> 'data:image/png;base64,abc'})}
+ const app=await import('../android-widget.js?art-key')
+ const flags=['estate-v1','trees','tree0olive','mason','paths','coop','chicks','scriptorium','task1']
+ app.setWidgetOwner('owner-A')
+ await app.updateWidget(100,80,undefined,[...flags,'private user input'])
+ assert.equal(calls.length,1)
+ assert.match(calls[0][4],/^[01]+$/)
+ assert.equal(app.cachedScene(100,80,flags),true)
+ assert.equal(app.cachedScene(100,80,[...flags,'task2']),false)
+ assert.equal(app.cachedScene(100,80,[...flags,'bridge']),false)
+ const {widgetSVG}=await import('../village.js')
+ for(const [i,shape] of ['square','wide'].entries()){
+  assert.equal(decoded[i],widgetSVG(100,80,shape,flags))
+  assert.match(decoded[i],/data-planted="tree0olive"/)
+  assert.doesNotMatch(decoded[i],/private user input|owner-A|<animate/)
+ }
+ await app.updateWidget(100,80,undefined,[...flags].reverse())
+ assert.equal(calls.length,1)
+ await app.updateWidget(100,80,undefined,[...flags,'bridge'])
+ assert.equal(calls.length,2)
+ app.setWidgetOwner('owner-B')
+ assert.equal(calls.length,0)
+ await app.updateWidget(100,80,undefined,flags)
+ assert.equal(calls.length,1)
+ const cold=await import('../android-widget.js?cold')
+ cold.clearSignedWidget()
+ assert.equal(calls.length,0)
+ cold.setWidgetOwner()
+ await cold.updateWidget(0,0)
+ cold.clearSignedWidget()
+ assert.equal(calls.length,1)
+})

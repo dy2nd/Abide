@@ -49,20 +49,53 @@ with ThreadingHTTPServer(("127.0.0.1", 0), Pages) as server, sync_playwright() a
     act("begin")
     assert ref() == "Matthew 7:20"
     act("begin")
-    assert ref() == "John 15:4" and page.locator(".word-gap").count()
-    act("flip")
-    act("right")
-    assert page.reload().from_service_worker
-    assert ref() == "John 15:5"
-    profile.set_offline(False)
-    page.reload()
-    assert ref() == "John 15:5"
-    for _ in range(2):
+    def correct():
         act("flip")
         act("right")
+
+    # A new card asks for the verse number before the first word gaps.
+    assert ref() == "John 15:___" and page.locator(".number-blank").count()
+    assert "remain in me" in page.inner_text("#card-prompt").lower()
+    correct()
+    assert page.reload().from_service_worker
+    assert ref() == "John 15:___"
+    assert "branches" in page.inner_text("#card-prompt").lower()
+    profile.set_offline(False)
+    page.reload()
+    assert ref() == "John 15:___" and "branches" in page.inner_text("#card-prompt").lower()
+    correct()
+    assert ref() == "Matthew 7:___"
+    correct()
+    profile.set_offline(True)
+    assert page.reload().from_service_worker
+    starters = ["John 15:4", "John 15:5", "Matthew 7:20"]
+    for reference in starters:
+        assert ref() == reference and page.locator(".word-gap").count()
+        correct()
     assert "remain in me" in page.inner_text("#card-prompt").lower()
     assert "John 15:4" not in page.inner_text("main")
+    for reference in starters:
+        assert reference not in page.inner_text("#card-prompt")
+        correct()
+    for reference in starters:
+        assert page.inner_text("#card-prompt").strip() == reference
+        correct()
+
+    # Earn the study through real turns, then load the map and bundled
+    # context from the service worker with no network available.
+    assert page.reload().from_service_worker
+    act("page:3")
+    assert page.locator(".village").get_attribute("data-level") == "3"
+    assert page.locator(".valley [data-estate=scholar]").count() == 1
+    page.locator(".v-properties summary").tap()
+    page.locator('[data-plot="scholar"]').tap()
+    act("place:scholar")
+    page.locator(".scholar input").fill("John 15:5")
+    page.locator(".study-list button").filter(has_text="John 15:5").first.tap()
+    assert page.inner_text("#study-ref") == "John 15:5"
+    assert "branches" in page.inner_text(".context-body blockquote").lower()
+    assert "In simple words" in page.inner_text(".context-body")
     assert not errors, errors
     browser.close()
     server.shutdown()
-    print("Guest rotation and recall survived offline reloads and reconnection")
+    print("Guest practice, village and Scholar study passed offline reloads and reconnection")

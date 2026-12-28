@@ -283,7 +283,17 @@ function house(w, h, facade, options = {}) {
 }
 
 const sites = {}
+// Only five properties have a second static variant. Cache by artwork
+// and that one toggle, never by account, session or full inventory.
+const options={1:'growerHome',3:'well',5:'mill',21:'bakerHome',100:'walls'}
+const drawings=new Map()
 export function property(goal,built=new Set()) {
+  if (!sites[goal]) return ''
+  const key=goal+(options[goal]&&built.has(options[goal])?'+':'')
+  if (!drawings.has(key)) drawings.set(key,drawProperty(goal,built))
+  return drawings.get(key)
+}
+function drawProperty(goal,built) {
   if (!sites[goal]) return ''
   if (goal===12) return rendered(goal,sites[goal]())
   return rendered(goal, tint(.26,paint('M-89 -22Q-60 -42 25 -50L85 -42Q114 -32 110 -19L84 -12L103 -8Q78 3 19 4L-29 2L-41 -5L-88 -11Z','#4c3726'))+

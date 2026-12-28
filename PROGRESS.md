@@ -384,3 +384,7 @@ Step 19 follow-up. The zoomed audit found late buildings covering three planting
 
 ### Vineyard 22. Celebrate and share a vineyard
 177 tests and estate_visit passed. Reviewer verified isolated and same-tab visitor transitions, no external calls or writes, invalid fragments rejected, stored names sanitized and static images rendered at 320px. Only public visual buckets and artwork IDs travel with name.
+
+### Vineyard 23. Verify accounts, widgets and performance
+3.29 (42) signed. 180 tests, offline rotation through three masteries and Scholar access, merge/replace, independent widget cache, crop and owner checks passed. Mock OAuth on production web and extracted APK assets tested two accounts, guest sign-out, offline replay, stale purchase rejection and widget publication. Physical hardware and private OAuth untested.
+Five serial Chromium runs per build at 320/390px × six levels vs c257b2b. Pooled medians ms startup 218→230.5, pan 91.5→96.5, zoom 378.5→407, frame 120→121.5, village visible 560.5→561. Shared CPU exaggerated first results. Reviewed increased SVG nodes (5–6% midgame) and first camera culling. Synchronous open 28→31. Level 3 visible 378→500 despite only 0.5ms extra synchronous work, 50 zoom 372→428.5 and 250 visible 1374→1267. Width-dependent variance remains. Recheck on hardware.

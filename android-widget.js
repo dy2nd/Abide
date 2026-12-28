@@ -1,4 +1,14 @@
 import {widgetSVG} from './village.js'
+import {upgrades as improvements,estateItems} from './fruit.js'
+
+// The key describes artwork only. Never send a profile ID, a date, a
+// verse, or any unrecognized field across the native bridge.
+const visible=['estate-v1','bookmark','bonus','task0','task1','task2',
+ ...improvements.map(i=>i.id),...estateItems.filter(e=>e.cost).map(e=>e.id)]
+function sceneKey(flags){
+ const set=new Set(flags)
+ return visible.map(id=>set.has(id)?'1':'0').join('')
+}
 
 // The packaged, top-level page is the only caller of the native bridge.
 // Public deployments must never pass any progress to an injected object.
@@ -33,9 +43,34 @@ async function png({verses,days,upgrades},wide){
 let latest,running
 export let widgetGeneration=0
 
+// Keep the owner guard in private WebView storage, separate from the PNG
+// cache. Cold starts and OAuth callbacks can bypass live auth events.
+const ownerKey='abide-widget-owner-v1'
+let activeOwner
+export function setWidgetOwner(id){
+ if(!android)return
+ const owner=id||'guest'
+ let old=activeOwner
+ try{old??=localStorage.getItem(ownerKey)}catch{}
+ if(owner!==old)clearWidget()
+ activeOwner=owner
+ try{localStorage.setItem(ownerKey,owner)}catch{}
+ return owner!==old
+}
+export function clearSignedWidget(){
+ try{
+  const owner=activeOwner||localStorage.getItem(ownerKey)
+  if(owner&&owner!=='guest')clearWidget()
+ }catch{}
+}
+export function cachedScene(verses,days,flags){
+ return !!android?.hasScene?.(verses,days,sceneKey(flags))
+}
 export function clearWidget(){
  if(!android)return
  widgetGeneration++
+ activeOwner=undefined
+ try{localStorage.removeItem(ownerKey)}catch{}
  latest=undefined
  try{android.clearWidget()}
  catch{console.warn('Could not clear the village widget')}
@@ -43,8 +78,9 @@ export function clearWidget(){
 
 export function updateWidget(verses,days,canPublish,upgrades=[]){
  if(!android)return Promise.resolve()
- if(latest?.verses!==verses||latest.days!==days||latest.upgrades.join()!==upgrades.join()){
-  latest={verses,days,canPublish,upgrades:[...upgrades]}
+ const key=sceneKey(upgrades)
+ if(latest?.verses!==verses||latest.days!==days||latest.key!==key||running&&latest.canPublish!==canPublish){
+  latest={verses,days,canPublish,key,upgrades:visible.filter((_,i)=>key[i]==='1')}
   running??=Promise.resolve().then(renderLatest)
  }
  // Even callers asking for identical totals must wait for both PNGs.
@@ -61,7 +97,8 @@ async function renderLatest(){
    const wide=await png(job,true)
    if(job!==latest)continue
    if(job.canPublish&&!job.canPublish()){latest=undefined;continue}
-   android.publish(square,wide,job.verses,job.days)
+   if(android.publishScene)android.publishScene(square,wide,job.verses,job.days,job.key)
+   else android.publish(square,wide,job.verses,job.days)
   }catch{
    // Keep the last good widget but allow a retry with identical totals.
    if(latest===job)latest=undefined

@@ -94,7 +94,7 @@ Work on vineyard-rebuild, starting at c257b2b. Check off only independently revi
 
 ## 23. Verify accounts, widgets and performance
 
-- [ ] Check no profile data remains visible after switching. Verify older saves and widget snapshots load safely. Measure median startup and pan performance over five runs. Investigate regressions greater than 10 percent. Report real-device, simulated and blocked checks separately.
+- [x] Check no profile data remains visible after switching. Verify older saves and widget snapshots load safely. Measure median startup and pan performance over five runs. Investigate regressions greater than 10 percent. Report real-device, simulated and blocked checks separately.
 
 ## 24. Audit and release the complete village
 

@@ -44,7 +44,7 @@ import counts from './counts.js'
 import {landmarks} from './village.js'
 import {village,mountVillage} from './village-controls.js'
 import {runWidgetRefresh} from './widget-refresh.js'
-import {android,updateWidget,clearWidget,widgetGeneration} from './android-widget.js'
+import {setWidgetOwner,android,updateWidget,clearWidget,widgetGeneration} from './android-widget.js'
 import './practice.css'
 import './discover.css'
 import './daily.css'
@@ -241,8 +241,10 @@ async function checkGoogle(){
  }
 }
 async function start(){
+ if(android&&new URLSearchParams(location.search).has('code'))clearWidget()
  const notice=await finishGoogle()
  account=await requestAccount()
+ setWidgetOwner(account?.id)
  if(!account){
   try{originalGuest=localStorage.getItem(key)}catch{}
   state=cleanProgress(JSON.parse(originalGuest||'null')||libraryFor({}))

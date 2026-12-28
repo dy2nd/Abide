@@ -26,10 +26,46 @@ motion.addEventListener('change',()=>{
  const root=document.querySelector('.village')
  if(root)setMotion(root)
 })
+// Document visibility and scrolling suspend the timeline without changing
+// the player's pause setting or overriding reduced-motion on resume.
+const outside=new WeakSet()
+const visibility=typeof IntersectionObserver==='function'?new IntersectionObserver(entries=>{
+ for(const {target,isIntersecting} of entries){
+  if(!target.isConnected){visibility.unobserve(target);continue}
+  const root=target.closest('.village')
+  if(isIntersecting)outside.delete(root)
+  else outside.add(root)
+  setMotion(root)
+ }
+}):null
+document.addEventListener('visibilitychange',()=>{
+ const root=document.querySelector('.village')
+ if(root)setMotion(root)
+})
+function updateRegions(svg){
+ const regions=[...svg.querySelectorAll('[data-motion-box],[data-estate="coop"],[data-estate="sheep"],[data-estate="fishing"]')].map(node=>{
+  const site=estates.find(e=>e.id===node.dataset.estate)
+  const box=site?[site.x-115,site.y-107,site.x+115,site.y+24]:node.dataset.motionBox.split(' ').map(Number)
+  const tracks=[...node.querySelectorAll('animate,animateMotion,animateTransform')].map(track=>[track,track.parentNode])
+  return {node,box,tracks,active:true}
+ }).filter(region=>region.tracks.length)
+ return view=>{
+  for(const region of regions){
+   const [x,y,right,bottom]=region.box
+   const visible=x<=view.x+view.width&&right>=view.x&&y<=view.y+view.height&&bottom>=view.y
+   if(region.active===visible)continue
+   region.active=visible
+   // SMIL can keep ticking under display:none. Unhook only the animations
+   // and leave the landmark in place for Find and navigation.
+   for(const [track,parent] of region.tracks)visible?parent.append(track):track.remove()
+   region.node.style.display=visible?'':'none'
+  }
+ }
+}
 function setMotion(root){
  const svg=root.querySelector('.valley')
  const button=root.querySelector('[data-motion]')
- if(paused){
+ if(paused||document.hidden||outside.has(root)){
   svg.pauseAnimations()
   // Sample the initial SMIL frame. Otherwise a paused map can leave every
   // walker at the SVG origin until the first playback.
@@ -213,6 +249,9 @@ export function mountVillage(root,onHarvest,ready=0){
   }
   homePin()
  }
+ visibility?.disconnect()
+ visibility?.observe(map)
+ const cull=updateRegions(svg)
  setMotion(root)
  // All inputs share the same boundary, including the initial reveal.
  function draw(x,y,w,place,height=heightFor(widthFor(w))){
@@ -224,6 +263,7 @@ export function mountVillage(root,onHarvest,ready=0){
    width,height
   }
   if(width===maxWidth&&(!focus.hidden||showingTree))unfocus()
+  cull(view)
   svg.setAttribute('viewBox',[view.x,view.y,width,height].join(' '))
   map.style.aspectRatio=width+'/'+height
   map.style.setProperty('--map-ratio',width/height)
@@ -250,7 +290,7 @@ export function mountVillage(root,onHarvest,ready=0){
    // Exclude initial SVG layout and limit jumps after a delayed paint.
    if(lastFrame!==undefined)elapsed+=Math.min(now-lastFrame,120)
    lastFrame=now
-   if(paused||motion.matches||elapsed>=duration)return overview()
+   if(paused||motion.matches||outside.has(root)||document.hidden||elapsed>=duration)return overview()
    const t=elapsed/duration
    // A logarithmic zoom keeps the early frames gentle across several stages.
    const eased=t*t*(3-2*t)

@@ -1,7 +1,7 @@
 import {sceneFlags} from './fruit.js'
 import {calendarDay} from './progress.js'
 import {requestAccount,libraryFor} from './account.js'
-import {android,updateWidget,widgetGeneration} from './android-widget.js'
+import {android,updateWidget,widgetGeneration,setWidgetOwner,cachedScene,clearSignedWidget} from './android-widget.js'
 
 // This local ID is only a guard against an account change during the job.
 // requestAccount verifies the user with Supabase and checks the library owner.
@@ -14,7 +14,8 @@ export async function runWidgetRefresh(){
  if(!android)return
  try{
   const owner=storedOwner()
-  if(!owner)return
+  if(!owner)return clearSignedWidget()
+  const switched=setWidgetOwner(owner)
   const generation=widgetGeneration
   // An unsent practice day or a conflict can make the server's snapshot
   // older than the widget. Never read or upload private drafts in a job.
@@ -26,12 +27,15 @@ export async function runWidgetRefresh(){
   const account=await requestAccount()
   if(account?.id!==owner||!current())return
   const state=libraryFor(account)
-  // A background WebView starts empty on every scheduled run. Compare
-  // the two aggregate counters before generating two large SVGs and PNGs.
+  // Counts alone miss purchases, toggled decorations and today's sign.
+  // Require matching artwork too, including the current APK version.
   const verses=state.mastered.length,days=state.days.length
-  android.practiceToday?.(state.days.includes(calendarDay(account.zone)))
+  const today=calendarDay(account.zone)
+  android.practiceToday?.(state.days.includes(today))
   if(!state.fruit&&android.hasSnapshot?.(verses,days))return
-  await updateWidget(verses,days,current,sceneFlags(state,calendarDay(account.zone)))
+  const flags=sceneFlags(state,today)
+  if(!switched&&cachedScene(verses,days,flags))return
+  await updateWidget(verses,days,current,flags)
  }catch{
   // Never replace a saved village with guest data on an auth or network error.
   console.warn('Could not refresh the signed-in village')

@@ -403,10 +403,20 @@ function flock(animated) {
   </g>`
 }
 
+// Camera bounds for each independent timeline include the full route and
+// its moving silhouette. Stills need no culling metadata.
+function region(animated,bounds,art){
+  return animated?`<g data-motion-box="${bounds.join(' ')}">${art}</g>`:art
+}
+function walkBox(path){
+ const points=path.match(/-?\d+/g).map(Number)
+ const x=points.filter((_,i)=>!(i%2)),y=points.filter((_,i)=>i%2)
+ return [Math.min(...x)-50,Math.min(...y)-100,Math.max(...x)+50,Math.max(...y)+20]
+}
 export function life(siteIds,animated=false) {
   return `<g pointer-events="none" stroke-linecap="round" stroke-linejoin="round">
-    ${flock(animated)}
-    ${walks.filter(([artId])=>siteIds.has(artId)).map(route=>walker(route,animated)).join('')}
-    ${lamb(animated)}
+    ${region(animated,[934,42,1190,130],flock(animated))}
+    ${walks.filter(([artId])=>siteIds.has(artId)).map(route=>region(animated,walkBox(route[1]),walker(route,animated))).join('')}
+    ${region(animated,[1050,770,1220,885],lamb(animated))}
   </g>`
 }

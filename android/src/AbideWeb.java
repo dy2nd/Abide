@@ -265,17 +265,18 @@ final class AbideWeb {
             }
         }
 
-        @JavascriptInterface public boolean hasSnapshot(int verses,int days){
+        @JavascriptInterface public boolean hasScene(int verses,int days,String scene){
             // Foreground pages always seed the widget for the current release.
-            return !closed && activity==null && VillageWidget.hasSnapshot(app,verses,days);
+            return !closed && activity==null && VillageWidget.hasSnapshot(app,verses,days,scene);
         }
 
-        @JavascriptInterface public void publish(String square,String wide,int verses,int days){
-            if(closed||verses<0||days<0)return;
+        @JavascriptInterface public void publishScene(String square,String wide,int verses,int days,String scene){
+            if(closed||verses<0||verses>32000||days<0||days>50000||
+                    scene==null||!scene.matches("[01]{1,256}"))return;
             VillageWidget.UPDATES.execute(()->{
                 if(closed&&activity==null)return;
                 try{
-                    VillageWidget.publish(app,image(square,450,450),image(wide,800,400),verses,days);
+                    VillageWidget.publish(app,image(square,450,450),image(wide,800,400),verses,days,scene);
                 }catch(RuntimeException error){android.util.Log.w("Abide","Could not update widget",error);}
             });
         }
