@@ -1,3 +1,5 @@
+import {animalSite} from './animal-sites.js'
+const habitats={sheep:'lambs',coop:'chicks',fishing:'dock'}
 import {planting} from './planting.js'
 import {track,mergeLedger} from './ledger.js'
 import {treasury} from './treasury.js'
@@ -17,7 +19,7 @@ import {scrapbook} from './scrapbook.js'
 import {scholar} from './scholar.js'
 import {sceneFlags,estateItems,ownsEstate,buyEstate} from './fruit.js'
 import {shopHTML,placeHTML,reveal} from './build-place.js'
-const readyPlaces=new Set(['vineyard','cottage','well','trellis','arbor','scholar','pip','sage','blue','library','forge','school','nursery','press','tower','scriptorium','treasury','market','trees',...estateItems.filter(item=>item.species).map(item=>item.id)])
+const readyPlaces=new Set(['vineyard','cottage','well','trellis','arbor','scholar','pip','sage','blue','library','forge','school','nursery','press','tower','scriptorium','treasury','market','trees',...Object.keys(habitats),...Object.values(habitats),...estateItems.filter(item=>item.species).map(item=>item.id)])
 const openings=new WeakMap()
 import {visit} from './guide.js'
 import {guideLamb} from './village-life.js'
@@ -445,7 +447,7 @@ function afford(ref){
  return false
 }
 function laterButton(card){
- if(!ownsEstate(state,'nursery'))return ''
+ if(!ownsEstate(state,'nursery')||state.cards.some(v=>refKey(v.ref)===normalize(card.ref)))return ''
  const saved=state.later?.includes(card.ref)
  const text=saved?'Remove from Nursery':'Save for later'
  return btn((saved?'later-remove:':'later-save:')+card.id,text,text,'later-button')
@@ -454,7 +456,7 @@ function passage(c,added=false){
  // A first saved recommendation can also be the active flashcard. Never
  // repeat its missing side in the daily list or in an accessible label.
  if(added)return `<article class="rec"><div>${badge(c)}<span><strong>Added to Practice</strong><small>${esc(c.topic)} · NIV</small></span><button data-do="pick:${c.id}" disabled aria-label="Added to Practice">${icon('check')}</button></div></article>`
- return `<article class="rec"><div>${badge(c)}<span><strong>${esc(c.ref)}</strong><small>${c.topic} · NIV</small></span>${pickButton(c,added)}</div>
+ return `<article class="rec"><div>${badge(c)}<span><strong>${esc(c.ref)}</strong><small>${c.topic} · NIV</small></span>${state.cards.some(v=>refKey(v.ref)===normalize(c.ref))?'Saved':pickButton(c,added)}</div>
  <p>${esc(c.words)}</p>${contextButton(c,'study')}${laterButton(c)}</article>`
 }
 let dailyCards=[],dailyHistory,historyOwner,memoryOnly=false
@@ -979,6 +981,16 @@ function visitEstate(place){
    return btn((owned?'scarf:':'place:')+color,title+' scarf',title+(active?' · Wearing':owned?' · Wear':' · Preview · 25 fruit'),active?'primary':'option')
   })
   return dialog('Pip’s Hut','<svg width="100%" height="110" viewBox="-78 -98 156 108" aria-hidden="true">'+guideLamb(false)+'</svg><h3>Choose a scarf</h3>'+colors.join('')+btn('album','Open scrapbook','Pip’s scrapbook','option')+btn('guide','Replay tips','Replay Pip’s tips','option'))
+ }
+ const habitat=Object.keys(habitats).find(id=>place===id||habitats[id]===place)
+ if(habitat){
+  const extra=estateItems.find(item=>item.id===habitats[habitat])
+  const owned=ownsEstate(state,extra.id)
+  const card=catalog.find(c=>c.ref==='Matthew 4:19')
+  const art=animalSite(habitat,owned,false)
+  const price=owned?'<p>'+extra.name+' · Owned</p>':btn('place:'+extra.id,'Preview '+extra.name,'Preview '+extra.name+' · −'+extra.cost+' fruit','option')
+  const reading=habitat==='fishing'?'<div class="shore-reading">'+passage(card)+'</div>':''
+  return dialog(estateItems.find(item=>item.id===habitat).name,'<svg width="100%" viewBox="-115 -85 230 113" stroke-linejoin="round" stroke-linecap="round" style="background:'+(habitat==='fishing'?'#8bc9c8':'#dfe6a7')+';border-radius:16px">'+art+'</svg>'+price+reading)
  }
  if(place==='trees'||estateItems.some(item=>item.species&&item.id===place))return planting(state,dialog)
  if(place==='market')return act('shop')

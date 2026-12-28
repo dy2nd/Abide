@@ -82,7 +82,7 @@ Work on vineyard-rebuild, starting at c257b2b. Check off only independently revi
 
 ## 20. Bring animals and fishing to the valley
 
-- [ ] Test each base property and improvement independently, then together. Inspect feet, shadows, fence crossings, boat placement and zoom. Verify that reading alone does not add a card, start a timer or generate fruit.
+- [x] Test each base property and improvement independently, then together. Inspect feet, shadows, fence crossings, boat placement and zoom. Verify that reading alone does not add a card, start a timer or generate fruit.
 
 ## 21. Improve the roads and ring the bell
 

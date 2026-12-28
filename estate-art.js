@@ -1,3 +1,4 @@
+import {animalSite} from './animal-sites.js'
 // Compact courtyard buildings use the same oblique perspective as the
 // larger properties. All art is self-contained for offline widget renders.
 import {property} from './village-properties.js'
@@ -30,11 +31,11 @@ const cases={
  forge:()=>p('M-6 -25L-1 -78H13L18 -27Z','#905953')+g(0,0,.87,lodge(true,p('M-12 30V8Q0 -8 12 8V30Z','#693025')+p('M-9 28L-4 14L0 20L6 9L9 28Z','#ffad21')))+p('M16 -22H49L45 -16H36L34 -7H40V-4H21V-7H27L26 -16Z','#526169'),
  trees:()=>use('olive',-16,-8,.43)+use('cypress',15,-8,.56)+use('fig',31,0,.34)+g(-22,0,.6,barrier),
  nursery:()=>g(1,-5,.95,lectern)+use('bush',23,2,.58)+use('flowers',-36,2,.46),
- sheep:()=>use('bush',-10,-18,.83)+g(-30,-4,.85,barrier)+use('flowers',-12,6,.38),
+ sheep:(flags,animated)=>animalSite('sheep',flags?.has('lambs'),animated),
  treasury:()=>g(0,0,.76,lodge(false,p('M-10 20V6a10 10 0 1 1 20 0v14Z','#edaf29')+p('M0 4v10','none',4))),
- coop:()=>g(0,-5,.64,lodge(false,p('M-13 25V11a13 13 0 0 1 26 0V25Z',ink)))+p('M-16 -7L-30 5l13 1 9-11Z',wood),
+ coop:(flags,animated)=>animalSite('coop',flags?.has('chicks'),animated),
  mason:()=>g(3,-18,1,masonry)+g(-14,-4,1,masonry)+g(24,-1,.8,masonry)+p('M-23 -12L-9 -43','none',4,wood)+p('M-20 -43l5-7 16 8-4 8Z','#526169'),
- fishing:()=>g(0,0,.92,lodge(true,shelves))+p('M23 -5Q46 -62 56 -45L60 0'),
+ fishing:(flags,animated)=>animalSite('fishing',flags?.has('dock'),animated),
 }
 const barrier=p('M0 -12l69 6v4L0 -8Z',wood)+repeat(6,i=>p(`M${i*13} ${i}v-16l2-2 2 2v16Z`,cream))
 const lanes={trees:'q-9 -62 -21 -108',library:'q-7 -32 -23 -60',nursery:'q0 -23 19 -49',scholar:'q4 18 18 30',school:'q14 74 71 102',forge:'q-42 -8 -71 -32',sheep:'q5 -16 -8 -43',coop:'q-3 -32 11 -56',treasury:'q21 64 3 103',market:'q22 -39 28 -90',press:'q6 -23 8 -55',scriptorium:'q-37 -17 -17 -81',mason:'q10 -25 29 -37',fishing:'q52 84 122 106',hall:'q90 13 146 -79',pip:'q12 35 -20 83'}
@@ -42,9 +43,9 @@ export const pathTo=({x,y,id})=>{
  const route='M'+x+' '+y+lanes[id]
  return p(route,'none',13,'#d3a35b')+p(route,'none',10,'#f5d591')
 }
-export function littleSite(site,built,flags){
+export function littleSite(site,built,flags,animated=false){
  const {x,y,id,name,artId}=site
- const art=built?(cases[id]?.(flags)||g(0,0,.48,property(artId))):use('flowers',-29,3,.65)+use('bush',16,0,.5)+p('M-10 0v-21h3V0Z',wood)+p('M-18 -30h20v18h-20Z',cream)+p('M-13 -21h10m-5 -5v10','none',2,water)
+ const art=built?(cases[id]?.(flags,animated)||g(0,0,.48,property(artId))):use('flowers',-29,3,.65)+use('bush',16,0,.5)+p('M-10 0v-21h3V0Z',wood)+p('M-18 -30h20v18h-20Z',cream)+p('M-13 -21h10m-5 -5v10','none',2,water)
  return `<g transform="translate(${x} ${y})" data-estate="${id}" cursor="pointer"><title>${name}${built?" annex":" plot"}</title><ellipse rx="47" ry="14" fill="#dbb672" opacity=".64"/><ellipse cx="4" cy="-2" rx="36" ry="8" fill="#604329" opacity=".35"/>${art}</g>`
 }
 

@@ -1,3 +1,4 @@
+import {animalSite} from './animal-sites.js'
 import {silhouette} from './paid-trees.js'
 import {guideLamb} from './village-life.js'
 import {carvedTrellis,shadedArbor} from './estate-vines.js'
@@ -70,6 +71,7 @@ function scene(item,count){
  return svg.replaceAll('hut-','preview-hut-').replaceAll('data-estate=', 'data-preview-place=')
 }
 function visual(item,count){
+ if(['sheep','fishing','coop'].includes(item.parent||item.id))return animalSite(item.parent||item.id,!!item.parent,false)
  if(item.species)return silhouette(item.species,item.plot)
  if(item.id==='blue'||item.id==='sage')return '<g data-scarf="'+item.id+'" transform="scale(1.1)">'+guideLamb(false)+'</g>'
  if(item.id==='arbor')return '<g transform="scale(.52)">'+shadedArbor()+property(12)+'</g>'

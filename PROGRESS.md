@@ -375,3 +375,6 @@ All six task orders, eight sign combinations, 15-fruit once-only payment and day
 173 tests, 12 plantings, all 36 previews and 78 map/widget combinations checked. Corrected framing. All owned trees render in scene. Early wide widget crops at 1, 3, 5 and 8 can trim peripheral trees to preserve unlocked boundaries. Final crops fit all.
 
 Step 19 follow-up. The zoomed audit found late buildings covering three planting pockets. Moved them, repeated all 75 nonempty crops and added tests/crops.test.js. All centers now fit both widget shapes at every expansion. Plot 11 shares foliage with the nursery.
+
+### Vineyard 20. Bring animals and fishing to the valley
+174 tests and estate_animals passed. Checked six habitat views, anchored feet and shore, reduced motion and static exports. Independent test confirmed reading Matthew 4:19 preserved state and voluntary addition charged 2 once. Moved the hut sign clear of its flower pot.
