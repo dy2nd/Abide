@@ -1,9 +1,10 @@
+import {libraryThemes} from './themes.js'
 import {recordAlbum,mergeAlbum} from './album.js'
 import {scrapbook} from './scrapbook.js'
 import {scholar} from './scholar.js'
 import {sceneFlags,estateItems,ownsEstate,buyEstate} from './fruit.js'
 import {shopHTML,placeHTML,reveal} from './build-place.js'
-const readyPlaces=new Set(['vineyard','cottage','well','trellis','arbor','scholar','pip','sage','blue'])
+const readyPlaces=new Set(['vineyard','cottage','well','trellis','arbor','scholar','pip','sage','blue','library'])
 const openings=new WeakMap()
 import {visit} from './guide.js'
 import {guideLamb} from './village-life.js'
@@ -426,6 +427,7 @@ function passage(c,added=false){
 let dailyCards=[],dailyHistory,historyOwner,memoryOnly=false
 function recs(keep){
  if(!keep)recommendations(displayedDay)
+ if(!dailyCards.length&&state.themes)return '<p>Change your Library themes or choose a passage in Discover.</p>'+btn('place:library','Library themes','Library themes','option')
  return `<div class="recs">${dailyCards.map(c=>passage(c,state.cards.some(v=>refKey(v.ref)===normalize(c.ref)))).join('')}</div>`
 }
 function recommendations(today,pinReading=false){
@@ -439,14 +441,14 @@ function recommendations(today,pinReading=false){
   try{raw=localStorage.getItem(storageKey)}catch{memoryOnly=true}
   if(raw)try{dailyHistory=JSON.parse(raw)}catch{}
  }
- const result=recommend(catalog,state.cards,today,dailyHistory)
+ const result=recommend(catalog,state.cards,today,dailyHistory,state.themes)
  dailyCards=result.picks
  // The first recommendation on Practice can change when a passage is added.
  // Keep the opened checklist reading stable for the rest of the day.
  const pinned=dailyHistory?.date===today&&catalog.find(c=>c.id===dailyHistory.reading)
  dailyHistory=result.history
- if(pinned)dailyHistory.reading=pinned.id
- else if(pinReading)dailyHistory.reading=dailyCards[0]?.id??catalog[Math.floor(Date.parse(today)/86400000)%catalog.length].id
+ if(pinned&&(dailyStatus(state,today).read||state.themes?.[pinned.topic]!=='hidden'))dailyHistory.reading=pinned.id
+ else if(pinReading)dailyHistory.reading=dailyCards[0]?.id??catalog.find(c=>state.themes?.[c.topic]!=='hidden')?.id
  const next=JSON.stringify(dailyHistory)
  if(!memoryOnly&&next!==raw){
   try{localStorage.setItem(storageKey,next)}catch{memoryOnly=true}
@@ -529,11 +531,19 @@ function dailyPickButton(card,added,spent=0){
  return btn('pick:'+card.id,'Add '+esc(card.ref)+' to Practice '+(cost?'for '+cost+' fruit':'for free'),
   icon('plus')+'Add to Practice <span>'+costLabel(cost)+(cost?grapes:'')+'</span>','fruit-price')
 }
-function dailyReading(){
+function dailyReading(selected){
  const today=day()
  const {read}=dailyStatus(state,today)
  recommendations(today,true)
- const card=catalog.find(c=>c.id===dailyHistory.reading)
+ const card=selected||catalog.find(c=>c.id===dailyHistory.reading)
+ if(!card){
+  dialog('Choose a reading','<p>Your themes are hidden. Choose any passage for today.</p><select aria-label="Passage" id="manual-reading">'+catalog.map(c=>'<option>'+esc(c.ref)+'</option>').join('')+'</select>'+btn('manual','Read','Read for free','primary')+btn('place:library','Library themes','Library themes','option'))
+  return
+ }
+ if(selected){
+  dailyHistory.reading=selected.id
+  try{localStorage.setItem(historyOwner,JSON.stringify(dailyHistory))}catch{memoryOnly=true}
+ }
  const added=state.cards.some(c=>refKey(c.ref)===refKey(card.ref))
  dialog('Today’s pick',`<div class="today-reading" data-day="${today}">
  <small>${esc(card.topic)} · NIV</small><h3>${esc(card.ref)}</h3>
@@ -929,6 +939,18 @@ function visitEstate(place){
   })
   return dialog('Pip’s Hut','<svg width="100%" height="110" viewBox="-78 -98 156 108" aria-hidden="true">'+guideLamb(false)+'</svg><h3>Choose a scarf</h3>'+colors.join('')+btn('album','Open scrapbook','Pip’s scrapbook','option')+btn('guide','Replay tips','Replay Pip’s tips','option'))
  }
+ if(place==='library'){
+  recommendations(day())
+  return libraryThemes({state,catalog,dialog,esc,
+   preview:themes=>recommend(catalog,state.cards,day(),dailyHistory,themes).picks,
+   apply:themes=>{
+    const old=state.themes
+    state.themes=Object.keys(themes).length?themes:undefined
+    if(save()===false){state.themes=old;return}
+    recommendations(day())
+    modal.close();render();toast('Library themes saved')
+   }})
+ }
  if(place==='scholar'){
   const last=suspended?.owner===state?suspended.card:state.cards.find(c=>c.id===state.last)
   const current=last&&(!asksReference(last)||back)?last:null
@@ -972,6 +994,7 @@ function act(action){
  if(a==='guide'){modal.close();return guide('practice',true)}
  if(a==='daily'){checklist();return guide('daily')}
  if(a==='daily-practice'||a==='daily-review')return startTask(a==='daily-review')
+ if(a==='manual'&&$('#manual-reading'))return dailyReading(catalog[$('#manual-reading').selectedIndex])
  if(a==='daily-read')return dailyReading()
  if(a==='daily-finish')return finishReading()
  if(['farm','homes','decor'].includes(a)){dialog('Village upgrades',workshop(state,day(),countdown(),a));return guide('farm')}

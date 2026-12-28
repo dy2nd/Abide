@@ -22,7 +22,10 @@ function lodge(blue,detail,wing=''){
 const masonry=p('M-19 0v-14l13-6 27 2v15L7 3Z','#d5aa7e')+p('M-19 -14L7 -10L21 -18L-6 -20Z','#fff0c5')+p('M7 -10V3M-19 -7l26 3 14-7M-10 -13v7M-3 -5v7')
 const cases={
  scholar:()=>lodge(true,shelves,g(22,-15,1,lectern))+use('cypress',-40,-3,.54),
- library:()=>g(-9,0,1.15,lodge(false,shelves,g(45,-26,.85,shelves)))+g(-11,-51,.69,book),
+ library:flags=>g(-9,0,1.15,lodge(false,shelves,g(45,-26,.85,shelves)))+g(-11,-51,.69,book)+
+   (flags?.has('bookmark')?'<g data-library-filter="active"><title>Library preferences active</title>'+
+    p('M-40 -36h16v25l-8-6-8 6Z','#b62648',1.8)+p('M-41 -37h18v4h-18Z',cream)+
+    p('M-32 -30l4 4-4 4-4-4Z','#ffdf7f',.7)+'</g>':''),
  school:()=>lodge(false,p('M-12 2h24v25h-24Z',water)+p('M-10 9h18m-18 6H2m-12 6H6','none',2,cream),p('M-14 -68v-18l16 5-16 5','#dc5430')),
  forge:()=>p('M-6 -25L-1 -78H13L18 -27Z','#905953')+g(0,0,.87,lodge(true,p('M-12 30V8Q0 -8 12 8V30Z','#693025')+p('M-9 28L-4 14L0 20L6 9L9 28Z','#ffad21')))+p('M16 -22H49L45 -16H36L34 -7H40V-4H21V-7H27L26 -16Z','#526169'),
  trees:()=>use('olive',-16,-8,.43)+use('cypress',15,-8,.56)+use('fig',31,0,.34)+g(-22,0,.6,barrier),
@@ -39,9 +42,9 @@ export const pathTo=({x,y,id})=>{
  const route='M'+x+' '+y+lanes[id]
  return p(route,'none',13,'#d3a35b')+p(route,'none',10,'#f5d591')
 }
-export function littleSite(site,built){
+export function littleSite(site,built,flags){
  const {x,y,id,name,artId}=site
- const art=built?(cases[id]?.()||g(0,0,.48,property(artId))):use('flowers',-29,3,.65)+use('bush',16,0,.5)+p('M-10 0v-21h3V0Z',wood)+p('M-18 -30h20v18h-20Z',cream)+p('M-13 -21h10m-5 -5v10','none',2,water)
+ const art=built?(cases[id]?.(flags)||g(0,0,.48,property(artId))):use('flowers',-29,3,.65)+use('bush',16,0,.5)+p('M-10 0v-21h3V0Z',wood)+p('M-18 -30h20v18h-20Z',cream)+p('M-13 -21h10m-5 -5v10','none',2,water)
  return `<g transform="translate(${x} ${y})" data-estate="${id}" cursor="pointer"><title>${name}${built?" annex":" plot"}</title><ellipse rx="47" ry="14" fill="#dbb672" opacity=".64"/><ellipse cx="4" cy="-2" rx="36" ry="8" fill="#604329" opacity=".35"/>${art}</g>`
 }
 

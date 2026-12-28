@@ -42,7 +42,7 @@ Work on vineyard-rebuild, starting at c257b2b. Check off only independently revi
 
 ## 10. Tune recommendations in the Library
 
-- [ ] Verify all current topics, all hidden, one eligible passage, duplicates, pinned recommendations, offline use and two profiles. Confirm hiding a topic never deletes saved cards or blocks ordinary search.
+- [x] Verify all current topics, all hidden, one eligible passage, duplicates, pinned recommendations, offline use and two profiles. Confirm hiding a topic never deletes saved cards or blocks ordinary search.
 
 ## 11. Refresh at the Stone Well
 

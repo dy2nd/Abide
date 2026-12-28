@@ -247,7 +247,7 @@ export function creditReview(state,card,today){
 export function sceneFlags(state,today){
  const daily=today&&state.fruit?dailyStatus(state,today):{}
  const marks=[daily.practice,daily.review,daily.read,daily.bonus].flatMap((value,i)=>value?[i===3?'bonus':'task'+i]:[])
- return ['estate-v1',...marks,...visibleUpgrades(state.fruit),...Object.keys(paidItems(state))]
+ return ['estate-v1',...(Object.keys(state.themes||{}).length?['bookmark']:[]),...marks,...visibleUpgrades(state.fruit),...Object.keys(paidItems(state))]
 }
 
 export function buyEstate(state,id,today){

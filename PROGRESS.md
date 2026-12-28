@@ -343,3 +343,6 @@ All six task orders, eight sign combinations, 15-fruit once-only payment and day
 
 ### Vineyard 9. Create Pip’s scrapbook
 152 tests, estate_book and fresh restore passed. Reviewer checked 100 streak histories, 833-byte sample, swipe and 8 veteran photos at 320px. Reserved caption space after an intermittent fast tap in simulation. Physical touch unverified.
+
+### Vineyard 10. Tune recommendations in the Library
+156 tests plus estate_shop, estate_library passed. Independent 320px check of 53 filters, search and saved passages, all hidden, pinned reading credit, Reset and duplicate correction.

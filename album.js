@@ -2,7 +2,7 @@ import {estateItems,sceneFlags,upgrades} from './fruit.js'
 
 const steps=[10,25,50,100,250]
 export const albumKeys=['start','first','home',...steps.map(n=>'v'+n),'streak']
-const flags=new Set(['estate-v1','bonus','task0','task1','task2',...upgrades.map(u=>u.id),...estateItems.filter(e=>e.cost).map(e=>e.id)])
+const flags=new Set(['estate-v1','bookmark','bonus','task0','task1','task2',...upgrades.map(u=>u.id),...estateItems.filter(e=>e.cost).map(e=>e.id)])
 const validDate=s=>typeof s==='string'&&/^\d{4}-\d\d-\d\d$/.test(s)&&Number.isFinite(Date.parse(s))&&new Date(s).toISOString().slice(0,10)===s
 const count=(n,max)=>Number.isInteger(n)&&n>=0&&n<=max
 

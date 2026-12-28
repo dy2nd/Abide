@@ -79,3 +79,35 @@ test('a second favorite-topic pick can explore a different book',()=>{
  assert.equal(book(picks[0]),'Mark')
  assert.notEqual(book(picks[1]),'Mark')
 })
+test('ranking respects theme controls and invalidates a pinned slot on change',()=>{
+ const first=recommend(sample,[],date(0),{},{Hope:'more',Peace:'less',Love:'hidden'})
+ assert.equal(first.picks[0].topic,'Hope')
+ assert.equal(first.picks[1].topic,'Creation')
+ assert.equal(first.picks[2].topic,'Peace')
+ assert.deepEqual(recommend(sample,[],date(0),first.history,{Love:'hidden',Peace:'less',Hope:'more'}).picks,first.picks)
+ const next=recommend(sample,[],date(0),first.history,{Peace:'hidden',Love:'hidden',Hope:'hidden'})
+ assert.deepEqual(next.picks,[sample[6]])
+ const reset=recommend(sample,[],date(0),next.history)
+ assert.ok(reset.picks.some(c=>c.topic==='Love'))
+})
+test('hiding all catalog themes permits no automatic recommendations and preserves saved cards',()=>{
+ const themes=Object.fromEntries(catalog.map(c=>[c.topic,'hidden']))
+ const cards=[catalog[0]],before=JSON.stringify(cards)
+ assert.deepEqual(recommend(catalog,cards,date(0),{},themes).picks,[])
+ assert.equal(JSON.stringify(cards),before)
+})
+test('theme preferences survive backups for a library owner only',async()=>{
+ const {cleanProgress}=await import('../progress.js')
+ const {buyEstate}=await import('../fruit.js')
+ const state=cleanProgress({cards:[],days:[],reverse:false})
+ const second=structuredClone(state)
+ state.mastered=Array.from({length:6},(_,i)=>'John 1:'+(i+1))
+ assert.ok(buyEstate(state,'library',date(0)))
+ state.themes={Love:'hidden',Faith:'more',Trust:'less',Foo:'more',Hope:'invalid'}
+ assert.deepEqual(cleanProgress(state).themes,{Love:'hidden',Faith:'more',Trust:'less'})
+ assert.equal(cleanProgress({...second,themes:state.themes}).themes,undefined)
+})
+test('duplicates in an eligible topic cannot fill two positions',()=>{
+ const only=[sample[0],{...sample[0],id:97},sample[1]]
+ assert.deepEqual(recommend(only,[],date(0),{},{Peace:'hidden'}).picks,[sample[0]])
+})

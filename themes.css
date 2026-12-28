@@ -1,0 +1,13 @@
+dialog[open]:has(.library-themes){display:flex;flex-direction:column;height:min(790px,92dvh);overflow:hidden}
+.library-themes{display:flex;flex-direction:column;gap:10px;min-height:0}
+.library-preview{border-radius:14px;padding:10px 14px;color:#324b30;background:#eff4e6;font-size:.91rem;line-height:1.45;overflow:auto;flex-shrink:0;max-height:26dvh}
+.library-tip{font-size:.88rem;color:#655644}
+.library-themes :is(input,select){font:inherit;width:100%;padding:8px 10px;min-height:44px;border-radius:12px;border:1px solid #dad2c8;color:inherit;background:white}
+.library-options{overflow:auto;overscroll-behavior:contain;min-height:55px}
+.library-options label:not([hidden]){display:flex;justify-content:space-between;align-items:center;gap:5px;padding:6px 2px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.library-options select{width:7em;flex:none}
+.library-options select:has(option:checked:not([value="normal"])){background:#fff0db;color:#81411e;border-color:#c8955a}
+.library-save{display:flex;gap:10px}
+.library-save button{min-height:44px;padding:8px 14px;margin:0}
+.library-save .primary{flex:1}
+@media(max-height:560px){dialog[open]:has(.library-themes){overflow:auto}.library-options{min-height:116px}.library-themes{min-height:auto}}
