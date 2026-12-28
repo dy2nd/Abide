@@ -129,4 +129,4 @@ Track the reliability, village, learning, discovery, reminder, mobile quality an
 
 - [x] Replace the Honey Farm with a previously passed-over building idea. Check the map art, name, Pip, free 60-verse unlock and unchanged player progress.
 
-- [ ] Show completed village purchases as individual checked lines, including fully unlocked test villages. Preserve real purchase controls, prices, existing actions and progress.
+- [x] Show completed village purchases as individual checked lines, including fully unlocked test villages. Preserve real purchase controls, prices, existing actions and progress.

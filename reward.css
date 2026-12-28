@@ -11,7 +11,13 @@
 .reward-verse blockquote{font:600 20px/1.55 Lora,serif;margin:12px 0;color:#39583c}
 .reward-verse a{display:block;margin:15px 0;color:#844326;text-decoration:underline}
 .reward-verse .primary{width:100%}
-.workshop .tools-owned{font-size:13px;color:#385334;margin:8px 0}
+.installed-list{margin:14px 0;background:#f2f6ec;padding:12px 14px 4px;border-radius:14px;color:#315b3b}
+.installed-list h3{font-size:16px;margin:0 0 6px}
+.installed-list .installed-line{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:none;width:100%;border-radius:0;border-top:1px solid #d6e2ce;padding:10px 0;justify-content:flex-start;text-align:left;font-size:14px;line-height:1.35;color:inherit}
+.installed-line:before{content:"✓";font-weight:800}
+.installed-line span:first-child{flex:1 1 130px}
+.installed-line small{display:block;font-size:13px;font-weight:500}
+.installed-ref{color:#834521;font-size:13px;margin-left:auto}
 .workshop .shop-purpose,.estate-sheet .shop-purpose{font-weight:700;font-size:17px;line-height:1.35;color:#365e42;margin:0 0 12px}
 .workshop>details:last-child{margin:16px 0 0}
 .reward-verse .unlock-note{font-weight:650;font-size:15px;margin:0;color:#67482e}

@@ -1036,6 +1036,14 @@ function openMapMenu(place){
  else return act('place:'+place)
  guide('building:'+place)
 }
+const habitatDetails={
+ coop:'Two hens live here.',chicks:'Two chicks joined the flock.',
+ sheep:'Two sheep graze here.',lambs:'Two lambs have a place to sleep.',
+ fishing:'A fisherman casts from shore.',dock:'A boat rests by the new dock.'
+}
+function finishedPurchase(item,sample=''){
+ return `<div class="purchase-done">${sample}<span class="purchase-check" role="img" aria-label="Owned">✓</span><span><b>${item.name}</b><small>${habitatDetails[item.id]||'Installed'}</small></span></div>`
+}
 function visitEstate(place){
  modal.close()
  if(['trellis','arbor'].includes(place))return focusVineyard()
@@ -1043,14 +1051,15 @@ function visitEstate(place){
  if(garment(place))return dialog('Pip’s wardrobe',wardrobe(state))
  const habitat=Object.keys(habitats).find(id=>place===id||habitats[id]===place)
  if(habitat){
+  const base=estateItems.find(item=>item.id===habitat)
   const extra=estateItems.find(item=>item.id===habitats[habitat])
   const owned=ownsEstate(state,extra.id)
   const card=catalog.find(c=>c.ref==='Matthew 4:19')
   const art=animalSite(habitat,owned,false)
   const frame=habitat==='fishing'?'-115 -85 230 113':habitat==='coop'?'-60 -55 125 75':'-59 -45 118 68'
-  const price=owned?'<p>'+extra.name+' · Owned</p>':btn('place:'+extra.id,'Preview '+extra.name,'Preview '+extra.name+' · −'+extra.cost+' fruit','option')
+  const upgrade=owned?finishedPurchase(extra):btn('place:'+extra.id,'Preview '+extra.name,'Preview '+extra.name+' · −'+extra.cost+' fruit','option')
   const reading=habitat==='fishing'?'<div class="shore-reading">'+passage(card)+'</div>':''
-  return dialog(estateItems.find(item=>item.id===habitat).name,'<svg class="habitat-portrait" aria-hidden="true" viewBox="' + frame + '" stroke-linejoin="round" stroke-linecap="round" style="background:'+(habitat==='fishing'?'#8bc9c8':'#dfe6a7')+';border-radius:16px">'+art+'</svg>'+price+reading)
+  return dialog(base.name,'<svg class="habitat-portrait" aria-hidden="true" viewBox="' + frame + '" stroke-linejoin="round" stroke-linecap="round" style="background:'+(habitat==='fishing'?'#8bc9c8':'#dfe6a7')+';border-radius:16px">'+art+'</svg>'+finishedPurchase(base)+upgrade+reading)
  }
  if(place==='trees'||estateItems.some(item=>item.species&&item.id===place))return planting(state,dialog)
  if(place==='gate')return gate(state,dialog,name=>{
@@ -1066,10 +1075,11 @@ function visitEstate(place){
  if(place==='bell')return bell(dialog)
  if(['mason','paths','bridge','walls'].includes(place)){
   return dialog('Stonemason',estateItems.filter(item=>item.parent==='mason').map(item=>{
-   const owned=ownsEstate(state,item.id)
+   const sample='<svg class="masonry-sample" viewBox="-115 -107 230 130" aria-hidden="true">'+stoneSample(item.id).replaceAll('mason-paving','sample-'+item.id)+'</svg>'
+   if(ownsEstate(state,item.id))return finishedPurchase(item,sample)
    const locked=item.id==='walls'&&!ownsEstate(state,'gate')
-   const detail=owned?'Installed':(locked?'Build Village Gate first · ':'')+'−'+item.cost+' fruit'
-   return '<button class="property-row" data-do="place:'+item.id+'" '+(owned?'disabled':'')+'><svg class="masonry-sample" viewBox="-115 -107 230 130" aria-hidden="true">'+stoneSample(item.id).replaceAll('mason-paving','sample-'+item.id)+'</svg><span>'+item.name+'<small>'+detail+'</small></span></button>'
+   const detail=(locked?'Build Village Gate first · ':'')+'−'+item.cost+' fruit'
+   return '<button class="property-row" data-do="place:'+item.id+'">'+sample+'<span>'+item.name+'<small>'+detail+'</small></span></button>'
   }).join(''))
  }
  if(place==='market')return act('shop:market')

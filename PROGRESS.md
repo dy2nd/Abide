@@ -562,3 +562,5 @@ Published 4a2a45f via Actions 52341895438. Live guest tests passed for both scen
 ## Completed purchases
 
 Check the Chicken Coop, Sheepfold, fishing, stonework, shop and farm across partial and full ownership. Show the base habitat and its upgrade separately. Verify narrow screens, fully unlocked testing data and paid ownership without repeat charges.
+
+3.46 (60). Worker added checked habitat and Stonemason rows. I inspected those changes, marked owned shop items and built homes, and exposed individual installed farm tools and tiers. The next upgrade remains first. I verified narrow layouts, purchases, all 13 tiers, balance after reload and scripture links. Independent reviewer reproduced the single caption and checked synthetic fully unlocked sampleProgress and partial purchases at 320 and 340px. Reopening did not charge fruit. All 207 unit tests and the extracted signed Android habitat test passed. Next verify live Pages and package. No private account or physical device test.

@@ -64,7 +64,11 @@ with sync_playwright() as pw:
     show('word')
     menu=p.inner_text('.path-menu')
     assert '20 / verse' in menu and '20 / harvest' in menu and 'Unlimited' in menu,menu
-    p.tap('.past summary')
+    for path,total in [('capacity',3),('cultivation',8),('word',5)]:
+        tap('path:'+path)
+        assert p.locator('.installed-line:visible').count()==total
+        assert not p.locator('.workshop [data-do^="tier:"], .workshop [data-do^="upgrade:"]').count()
+        assert p.locator('.workshop').evaluate('el=>el.scrollWidth<=el.clientWidth+1')
     tap('plaque:word4')
     assert 'Galatians 5:22' in p.inner_text('.reward-verse')
     assert p.locator('.reward-verse blockquote').count()==1

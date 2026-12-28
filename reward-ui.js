@@ -24,19 +24,27 @@ export function pathRows(state,path,today){
  const intro=path==='capacity'?`<p>Rewarded today · ${rewardedToday(state,today)}. ${dailyLimit(state)===Infinity?'No daily limit.':'Keep learning after you reach the limit. Rewards reset at midnight.'}</p>`:''
  const cards=items.map(({id,name,cost,ref,value},i)=>{
   const bought=ownsTier(state,id)
+  if(bought){
+   const info=`<span><b>${name}</b><small>${labels[path](value)}</small></span>`
+   return ref?`<button class="installed-line" data-tier="${id}" data-do="plaque:${id}">${info}<span class="installed-ref">${ref} ›</span></button>`
+    :`<div class="installed-line" data-tier="${id}">${info}</div>`
+  }
   const prev=i?items[i-1]:null
   const need=prev&&!ownsTier(state,prev.id)?prev.name:path==='cultivation'?old.find(item=>!state.fruit.upgrades.includes(item.id))?.name:null
   const short=cost+2-balance(state)
   const learn=ref&&!state.mastered.includes(ref)
   const action=need?'Get '+need+' first':learn?(starterLocked(state)?'Finish your starter verses':'Learn this verse'):short>0?'Need '+short+' more fruit':'Upgrade · −'+cost+' fruit'
   const locked=!!need||(learn?starterLocked(state):short>0)
-  return `<section class="reward-step" data-tier="${id}"><h3>${name}${bought?' ✓':''}</h3><p class="yield">${labels[path](value)}${!bought&&(locked||learn)?' · Cost −'+cost+' fruit':''}</p>
+  return `<section class="reward-step" data-tier="${id}"><h3>${name}</h3><p class="yield">${labels[path](value)}${locked||learn?' · Cost −'+cost+' fruit':''}</p>
    ${ref?`<button class="scripture-plaque" data-do="plaque:${id}">${learn?'Learn':'✓ Learned'} · ${ref} <span aria-hidden="true">›</span></button>`:''}
-   ${bought||learn&&!locked?'':`<button class="option" data-do="${learn?'plaque':'tier'}:${id}" ${locked?'disabled':''}>${action}</button>`}
-   ${!bought&&!learn&&!need&&short>0?'<small>Includes 2 fruit set aside for a passage.</small>':''}</section>`
+   ${learn&&!locked?'':`<button class="option" data-do="${learn?'plaque':'tier'}:${id}" ${locked?'disabled':''}>${action}</button>`}
+   ${!learn&&!need&&short>0?'<small>Includes 2 fruit set aside for a passage.</small>':''}</section>`
  })
- const next=items.findIndex(item=>!ownsTier(state,item.id))
- const count=next<0?items.length:next
- const earned=count?`<details class="past"><summary>Installed · ${count} of ${items.length}</summary>${cards.slice(0,count).join('')}</details>`:''
- return intro+earned+(next<0?'<p class="yield">All upgrades installed</p>':cards[next]+(next+1<items.length?'<details class="past"><summary>Later upgrades</summary>'+cards.slice(next+1).join('')+'</details>':''))
+ const pending=cards.filter((_,i)=>!ownsTier(state,items[i].id))
+ const installed=path==='cultivation'?old.filter(item=>state.fruit.upgrades.includes(item.id))
+  .map(item=>`<div class="installed-line"><b>${item.name}</b></div>`):[]
+ installed.push(...cards.filter((_,i)=>ownsTier(state,items[i].id)))
+ const later=pending.length>1?'<details class="past"><summary>Later upgrades</summary>'+pending.slice(1).join('')+'</details>':''
+ const completed=installed.length?`<div class="installed-list"><h3>Installed</h3>${installed.join('')}</div>`:''
+ return intro+(pending[0]||'')+later+completed
 }

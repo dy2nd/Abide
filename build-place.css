@@ -37,3 +37,9 @@ dialog>.property-row:has(.masonry-sample){display:flex;justify-content:flex-star
 .estate-shop summary::after{content:"";border:solid currentColor;border-width:0 2px 2px 0;width:8px;height:8px;transform:rotate(45deg);margin:0 5px 5px 9px}
 .estate-shop details[open] summary::after{transform:rotate(225deg);margin-bottom:-4px}
 .estate-shop .property-row span{overflow-wrap:anywhere}
+
+dialog .purchase-done{display:flex;align-items:center;gap:10px;padding:10px 12px;margin-top:8px;background:#f0f6ea;color:#2d5336;border-radius:13px;line-height:1.3;overflow-wrap:anywhere}
+dialog .purchase-done small{margin:2px 0 0;color:#486247}
+dialog .purchase-check{display:grid;place-items:center;flex:none;width:22px;height:22px;border-radius:50%;color:white;background:#386043;font-size:15px;font-weight:700}
+dialog .habitat-portrait+.purchase-done{margin-top:14px}
+dialog .purchase-done:has(.masonry-sample){padding:6px;gap:6px}

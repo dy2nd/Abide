@@ -65,7 +65,7 @@ export function shopHTML(state,ready){
   const rows=offers.map(item=>{
    const {owned,canBuy,reason}=status(state,item)
    return `<button class="property-row ${owned?'owned':canBuy?'':'waiting'}" data-do="place:${item.id}">
-    <span>${item.name}<small>${buildingHelp[item.id]?.[1]||benefits[item.id]}</small>${owned||canBuy?'':'<small>'+reason+'</small>'}</span><strong>${owned?'View':'−'+item.cost+' fruit'}</strong></button>`
+    <span>${owned?'<span aria-label="Owned">✓ </span>':''}${item.name}<small>${buildingHelp[item.id]?.[1]||benefits[item.id]}</small>${owned||canBuy?'':'<small>'+reason+'</small>'}</span><strong>${owned?'View':'−'+item.cost+' fruit'}</strong></button>`
   })
   return `<details name="shop-group"><summary>${label}</summary>${rows.join('')}</details>`
  }).join('')

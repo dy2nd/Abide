@@ -8,6 +8,8 @@ with sync_playwright() as pw:
         before=p.saved()
         p.visit(site)
         assert p.locator('dialog[open]').evaluate('el=>el.scrollWidth<=el.clientWidth+1')
+        assert p.locator('.purchase-done').count()==1
+        assert p.locator('[data-do="place:'+upgrade+'"]:visible').count()==1
         size=p.locator('dialog[open] .habitat-portrait').bounding_box()
         assert size['width']>=220 and size['height']>=100, size
         if site=='fishing':
@@ -18,6 +20,13 @@ with sync_playwright() as pw:
         assert before==p.saved()
         p.tapdo('construct:'+upgrade)
         assert upgrade in p.saved()['fruit']['estate']['paid']
+        after=p.saved()
+        p.visit(site)
+        assert p.locator('.purchase-done .purchase-check').count()==2
+        assert not p.locator('dialog[open] [data-do^="construct:"],dialog[open] [data-do^="place:"]').count()
+        assert p.locator('dialog[open]').evaluate('el=>el.scrollWidth<=el.clientWidth+1')
+        p.tapdo('close')
+        assert p.saved()==after
     assert not p.saved()['cards']
     p.visit('fishing')
     p.tapdo('pick:822')
