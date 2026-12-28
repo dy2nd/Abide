@@ -1,3 +1,4 @@
+import {stoneWalls} from './masonry.js'
 import {arborCanopy} from './village-vines.js'
 
 // Each landmark uses a local ground anchor. Fronts and returns share an
@@ -500,12 +501,12 @@ function gateDoor() {
     oval(13,-24,2,3,'#f9b33a',1)
 }
 
-function gate() {
+function gate(built) {
   const lane='M-10 -210C-25 -176 6 -148 2 -81Q-5 -20 7 14L22 64'
   const verge = 'M-14 -198C-21 -168 6 -148 2 -81Q-5 -20 7 14L19 55'
   return '<g stroke-linecap="butt">'+line(verge,'#b7814c',35)+line(lane,'#f3c170',32)+line(lane,'#ffdc95',22)+'</g>'+
     line('M16 34l4 1M5 11h6M-4 4h5M-11 -169h6M-17 -185h5','#cc914e',2)+
-    gateWing(false)+gateWing(true)+
+    (built.has('walls')?stoneWalls():'')+gateWing(false)+gateWing(true)+
     path('M-31 -28H31L37 -7H-32Z','#cf995a')+
     line('M-30 -20H32M-30 -13H33M-11 -28V-20M6 -20V-13M-18 -13V-7M21 -13V-7','#ffe3a1',1.5)+
     tint(.24,paint('M-31 -19V-60H29L36 -19Z',dark))+

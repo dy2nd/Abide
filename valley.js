@@ -1,3 +1,4 @@
+import {stoneRoads,stoneBridges} from './masonry.js'
 import {treeDefs} from './village-trees.js'
 export {vines} from './village-vines.js'
 // Deterministic vector landscape. Every path uses the same world coordinates in
@@ -91,7 +92,7 @@ const roads=[
  'M1767 958Q1885 1016 1770 1225M1987 1010Q2189 1014 2370 969Q2422 969 2461 998C2536 1040 2753 953 2740 841Q2632 638 2422 519',
  'M2100 1193Q1988 1142 1987 1010',
  'M611 1042Q626 1225 428 1283Q201 1328 81 1369T-403 1363C-616 1335-633 1057-450 786',
- 'M807 1119Q963 1379 628 1328Q480 1343 452 1284M628 1328Q634 1596 904 1638T1208 1409',
+ 'M807 1119Q963 1379 628 1328Q575 1313 555 1212M628 1328Q634 1596 904 1638T1208 1409',
  'M904 1638Q1007 1810 863 2022Q761 2203 903 2412',
  'M1537 1358Q1472 1573 1642 1690Q1883 1804 1920 2050',
  'M1642 1690Q1904 1460 2187 1584T2778 1775L2874 1856Q3112 1900 3360 1565',
@@ -350,8 +351,10 @@ const edge=`${use('fruit',987,690,.89)}${use('bush',966,693,.69)}
  ${repeat(15,i=>use('poppy',971+noise(i)*42,733+i*4,.28+noise(i+200)*.41))}
  ${repeat(33,i=>`<ellipse cx="${960+~~(noise(i)*285)}" cy="${838+~~(noise(i+62)*38)}" rx="${i%4+1}" ry="1.5" opacity=".35" fill="#ab7741"/>`)}
 `
-const crossings=outline('M2874 1856Q2775 1874 2760 1956T2680 2053','#f3c170',24)+
- use('rocks',2643,2047,.94)+use('bush',2653,2024,.78)+bridge(372,682,9,153)+bridge(421,1278,-18,200)+dock(517,986,87)+dock(1925,2050,-4)+dock(2680,2053,-33)
+const crossingLane=outline('M2874 1856Q2775 1874 2760 1956T2680 2053','#f3c170',24)+
+ use('rocks',2643,2047,.94)+use('bush',2653,2024,.78)
+const timber=bridge(372,682,9,153)+bridge(421,1278,-18,200)
+const piers=dock(517,986,87)+dock(1925,2050,-4)+dock(2680,2053,-33)
 
 // Sandstone shelves follow the peninsula, with light on their upper faces.
 function shelf(x,y,w,h,angle,shade='cliff'){
@@ -401,5 +404,7 @@ ${[[-729,518,.87,14],[-346,700,.66,-26],[0,516,.57,29],[734,397,.46,-16],[1650,4
 ${[[726,782],[873,684],[940,764],[1023,587],[1249,580],[1319,776],[1386,659],[1494,600],[1106,977],[1356,959],[545,777],[910,1154],[1181,1274],[1365,1210],[1596,1197],[1981,1254],[2100,613],[2273,822],[2296,1037],[2401,1472],[2423,1656],[2201,1830],[1851,1483],[1701,1606],[1112,1794],[609,1144],[595,1807],[58,567],[-290,775],[-574,1183],[-758,574],[363,702],[582,515],[1121,2312],[814,1953],[3051,1840],[3000,585],[2809,1002]].map(([x,y],i)=>use('bush',x,y,.6+noise(i)*.62)+use('flowers',x-18,y+8,.62+noise(i+6)*.6)).join('')}
 ${[[448,554],[479,491],[312,556],[290,732],[104,805],[146,1020],[62,1112],[141,1196],[354,1177],[404,1042],[498,881],[424,787],[326,1481],[214,1588],[426,1558]].map(([x,y],i)=>use('rocks',x,y,.61+noise(i)*.83)).join('')}
 `
-const landscape=definitions+water+sky+shore+fields+terrainDetail+lanes+crossings+woods+edge
-export const terrain=()=>landscape
+const landscape=definitions+water+sky+shore+fields+terrainDetail+lanes
+const paved=stoneRoads(roads),spans=stoneBridges()
+export const terrain=(built=new Set())=>landscape+(built.has('paths')?paved:'')+crossingLane+
+ (built.has('bridge')?spans:timber)+piers+woods+edge

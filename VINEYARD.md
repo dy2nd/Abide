@@ -86,7 +86,7 @@ Work on vineyard-rebuild, starting at c257b2b. Check off only independently revi
 
 ## 21. Improve the roads and ring the bell
 
-- [ ] Check each road at both ends, bridge clearance and gate alignment. Test enabled, denied, canceled and disabled reminders. Verify no duplicate schedules. Label phone-only checks unverified unless performed on hardware.
+- [x] Check each road at both ends, bridge clearance and gate alignment. Test enabled, denied, canceled and disabled reminders. Verify no duplicate schedules. Label phone-only checks unverified unless performed on hardware.
 
 ## 22. Celebrate and share a vineyard
 

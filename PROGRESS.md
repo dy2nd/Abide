@@ -378,3 +378,6 @@ Step 19 follow-up. The zoomed audit found late buildings covering three planting
 
 ### Vineyard 20. Bring animals and fishing to the valley
 174 tests and estate_animals passed. Checked six habitat views, anchored feet and shore, reduced motion and static exports. Independent test confirmed reading Matthew 4:19 preserved state and voluntary addition charged 2 once. Moved the hut sign clear of its flower pot.
+
+### Vineyard 21. Improve the roads and ring the bell
+174 tests, estate_mason, estate_bell, Java reminder clock/DST/deduplication, 320px permissions mock, gate locks and manual wall/bridge crops passed. First stone bridge enters at 30 and is fully visible at 40. Physical OS permission and delivery unverified.

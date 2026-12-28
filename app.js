@@ -1,3 +1,5 @@
+import {bell} from './bell.js'
+import {stoneSample} from './masonry.js'
 import {animalSite} from './animal-sites.js'
 const habitats={sheep:'lambs',coop:'chicks',fishing:'dock'}
 import {planting} from './planting.js'
@@ -19,7 +21,7 @@ import {scrapbook} from './scrapbook.js'
 import {scholar} from './scholar.js'
 import {sceneFlags,estateItems,ownsEstate,buyEstate} from './fruit.js'
 import {shopHTML,placeHTML,reveal} from './build-place.js'
-const readyPlaces=new Set(['vineyard','cottage','well','trellis','arbor','scholar','pip','sage','blue','library','forge','school','nursery','press','tower','scriptorium','treasury','market','trees',...Object.keys(habitats),...Object.values(habitats),...estateItems.filter(item=>item.species).map(item=>item.id)])
+const readyPlaces=new Set(['vineyard','cottage','well','trellis','arbor','scholar','pip','sage','blue','library','forge','school','nursery','press','tower','scriptorium','treasury','market','trees','bell','mason','paths','bridge','walls',...Object.keys(habitats),...Object.values(habitats),...estateItems.filter(item=>item.species).map(item=>item.id)])
 const openings=new WeakMap()
 import {visit} from './guide.js'
 import {guideLamb} from './village-life.js'
@@ -993,6 +995,15 @@ function visitEstate(place){
   return dialog(estateItems.find(item=>item.id===habitat).name,'<svg width="100%" viewBox="-115 -85 230 113" stroke-linejoin="round" stroke-linecap="round" style="background:'+(habitat==='fishing'?'#8bc9c8':'#dfe6a7')+';border-radius:16px">'+art+'</svg>'+price+reading)
  }
  if(place==='trees'||estateItems.some(item=>item.species&&item.id===place))return planting(state,dialog)
+ if(place==='bell')return bell(dialog)
+ if(['mason','paths','bridge','walls'].includes(place)){
+  return dialog('Stonemason',estateItems.filter(item=>item.parent==='mason').map(item=>{
+   const owned=ownsEstate(state,item.id)
+   const locked=item.id==='walls'&&!ownsEstate(state,'gate')
+   const detail=owned?'Installed':(locked?'Build Village Gate first · ':'')+'−'+item.cost+' fruit'
+   return '<button class="property-row" data-do="place:'+item.id+'" '+(owned?'disabled':'')+'><svg width="92" height="65" viewBox="-115 -107 230 130" aria-hidden="true">'+stoneSample(item.id).replaceAll('mason-paving','sample-'+item.id)+'</svg><span>'+item.name+'<small>'+detail+'</small></span></button>'
+  }).join(''))
+ }
  if(place==='market')return act('shop')
  if(place==='treasury')return treasury(state,dialog,esc,target=>{
   const old=state.target
