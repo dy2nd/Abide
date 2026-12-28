@@ -558,3 +558,7 @@ Replace the Honey Farm in place. Design choice: adapt the deferred weaving idea 
 3.45 (59). Art worker replaced hives with a blue-roof workshop, willow bundles and baskets of oranges. Independent reviewer reproduced the original and verified the replacement by roof tap and through the index at 360 × 740. I inspected the art, code and 320 × 568 layout. Tests cover the free 60-verse threshold, locked at 59, first and manual Pip help, unchanged guest progress and map navigation on production web and extracted signed Android assets. All 207 unit checks passed. Next verify the live release. Physical Android testing remains open.
 
 Published 4a2a45f via Actions 52341895438. Live guest tests passed for both scenic landmarks, Pip, progress and navigation. Verified version 59 and matching APK bytes, canonical sharing, live recall and reviews. Local map motion, property access, checklist and offline tests passed. No physical phone test.
+
+## Completed purchases
+
+Check the Chicken Coop, Sheepfold, fishing, stonework, shop and farm across partial and full ownership. Show the base habitat and its upgrade separately. Verify narrow screens, fully unlocked testing data and paid ownership without repeat charges.

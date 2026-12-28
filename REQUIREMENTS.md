@@ -128,3 +128,5 @@ Track the reliability, village, learning, discovery, reminder, mobile quality an
 - [x] Give the Hilltop chapel a simple interface to read verses and pray through them. Preserve the 250-verse unlock. Check direct entry, selection, prayer guidance, layout and progress safety.
 
 - [x] Replace the Honey Farm with a previously passed-over building idea. Check the map art, name, Pip, free 60-verse unlock and unchanged player progress.
+
+- [ ] Show completed village purchases as individual checked lines, including fully unlocked test villages. Preserve real purchase controls, prices, existing actions and progress.
