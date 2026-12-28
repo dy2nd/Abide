@@ -1,7 +1,7 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {cleanProgress} from '../progress.js'
-import {balance,buyEstate,harvest,qualifyHarvest,dailyYield,upgrade,sceneFlags} from '../fruit.js'
+import {balance,buyEstate,harvest,dailyYield,upgrade,sceneFlags} from '../fruit.js'
 import {mapSVG,widgetSVG} from '../village.js'
 
 test('woodwork appears on map and both widgets without changing the harvest',()=>{
@@ -21,10 +21,8 @@ test('woodwork appears on map and both widgets without changing the harvest',()=
   }
  }
  assert.equal(balance(s),start-220)
- assert.equal(harvest(s,day),0)
- assert.ok(qualifyHarvest(s,day))
  assert.equal(harvest(s,day),8)
  assert.equal(harvest(s,day),0)
- assert.equal(harvest(s,'2026-09-24'),0)
- assert.equal(balance(cleanProgress(s)),start-212)
+ assert.equal(harvest(s,'2026-09-24'),8)
+ assert.equal(balance(cleanProgress(s)),start-204)
 })

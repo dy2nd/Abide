@@ -1,3 +1,4 @@
+import {outfitFlags} from './wardrobe.js'
 import {vineyardFlags} from './vineyard-flags.js'
 import {widgetSVG} from './village.js'
 import {upgrades as improvements,estateItems} from './fruit.js'
@@ -5,7 +6,7 @@ import {upgrades as improvements,estateItems} from './fruit.js'
 // The key describes artwork only. Never send a profile ID, a date, a
 // verse, or any unrecognized field across the native bridge.
 const visible=['estate-v1','bookmark','bonus','task0','task1','task2',
- ...improvements.map(i=>i.id),...estateItems.filter(e=>e.cost).map(e=>e.id),...vineyardFlags]
+ ...improvements.map(i=>i.id),...estateItems.filter(e=>e.cost).map(e=>e.id),...vineyardFlags,...outfitFlags]
 function sceneKey(flags){
  const set=new Set(flags)
  return visible.map(id=>set.has(id)?'1':'0').join('')

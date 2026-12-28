@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {balance,buyTier,creditMastery,dailyLimit,dailyYield,harvest,ownsTier,paths,qualifyHarvest,rewardRate,rewardedToday,sceneFlags,upgrade} from '../fruit.js'
+import {balance,buyTier,creditMastery,dailyLimit,dailyYield,harvest,ownsTier,paths,rewardRate,rewardedToday,sceneFlags,upgrade} from '../fruit.js'
 import {addMastery,cleanProgress,mergeBackup} from '../progress.js'
 import {track,totals} from '../ledger.js'
 
@@ -76,7 +76,7 @@ test('Word tiers never raise prior credits. Mastered ranges satisfy each prerequ
  assert.equal(creditMastery(s,['Psalm 1:3'],tomorrow),0)
  reconcile(s)
 })
-test('Harvest upgrades preserve old yields. Cultivation requires the starting farm, the right verse and daily practice',()=>{
+test('Harvest upgrades preserve old yields. Cultivation requires the starting farm, the right verse but no practice to collect',()=>{
  const early=fresh(Array.from({length:5},(_,i)=>'Psalm 119:'+(i+1)))
  for(const [i,id] of ['vines','well','mill'].entries()){
   assert.ok(upgrade(early,id))
@@ -89,8 +89,6 @@ test('Harvest upgrades preserve old yields. Cultivation requires the starting fa
  for(const [i,tier] of paths.cultivation.entries()){
   assert.ok(buyTier(s,tier.id,today))
   const day='2026-04-'+(10+i)
-  assert.equal(harvest(s,day),0)
-  qualifyHarvest(s,day)
   assert.equal(harvest(s,day),[10,12,15,17,20][i])
   assert.equal(harvest(restore(s),day),0)
  }

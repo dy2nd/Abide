@@ -7,7 +7,7 @@ This is the starting inventory at c257b2b (3.27, Android code 40) plus the Step 
 | 6 | Vineyard | Harvest and three yield upgrades → shop, decorative improvements | 5 |
 | 1 | Hillside Cottage | Opens checklist → bind sign to earned tasks | 6 |
 | 22 | Scholar’s House | Individual verse context → searchable central study | 7 |
-| 2 | Pip’s Hut | Shepherd art and replay in Settings → tips and scarf selector | 8 |
+| 2 | Pip’s Hut | Shepherd art, free scrapbook, wardrobe and contextual tips | 8 |
 | 56 | Scrapbook | Lifetime totals only → dated private milestone scenes | 9 |
 | 3 | Village Library | Automatic picks → theme preferences and preview | 10 |
 | 4 | Stone Well | Review shortcut → due and tomorrow summary | 11 |

@@ -114,7 +114,17 @@ dialog.pip-greeting:focus{outline:none}
  .pip-text p:has(.pip-meaning){font-size:15px;line-height:1.36;margin:8px auto 12px}
  .pip-meaning,.pip-meaning+.pip-fruit{margin-top:8px}
 }
-[data-scarf="red"]{--pip-scarf:initial}
+/* Reset on each preview, independent of the outfit selected on the page. */
+[data-scarf]{--pip-scarf:initial;--pip-neck:inline;--pip-tailcloth:inline;--pip-straw:none;--pip-blossom:none;--pip-bandana:none}
+[data-scarf="plain"],[data-scarf="straw"],[data-scarf="blossom"]{--pip-neck:none;--pip-tailcloth:none}
+[data-scarf="straw"]{--pip-straw:inline}
+[data-scarf="blossom"]{--pip-blossom:inline}
+[data-scarf="grape"]{--pip-scarf:#75408d;--pip-tailcloth:none;--pip-bandana:inline}
+.pip-straw{display:var(--pip-straw,none)}
+.pip-blossom{display:var(--pip-blossom,none)}
+.pip-bandana{display:var(--pip-bandana,none)}
+.pip-neck{display:var(--pip-neck,inline)}
+.pip-tailcloth{display:var(--pip-tailcloth,inline)}
 [data-scarf="sage"]{--pip-scarf:#618758}
 [data-scarf="blue"]{--pip-scarf:#3576af}
 .pip-cloth>path{fill:var(--pip-scarf,#c74026)}

@@ -507,8 +507,8 @@ The owner reported roughly eight queued requests. Five screens are identifiable.
 - [ ] Honey farm — the map shows a description about bees and wildflowers, a help button and no building action.
 - [ ] Hilltop chapel — Pip mentions 250 verses, prayer and the Full map button.
 - [ ] Lakeside inn — Pip mentions the balcony and the free unlock at 30 verses.
-- [ ] Lower vineyard — Pip explains the shared harvest and the hint-free practice requirement.
-- [ ] Pip’s Hut — red, sage and blue scarf controls, selected blue scarf, scrapbook and tip replay.
+- [x] Lower vineyard — Pip explains the shared harvest and the hint-free practice requirement.
+- [x] Pip’s Hut — red, sage and blue scarf controls, selected blue scarf, scrapbook and tip replay.
 - [ ] Other queued feedback — original text and remaining subjects unavailable.
 
 Preserve the existing one-tap menu requirement. The older plan deferred new functions for the inn, chapel and honey farm. Check for updated directions before changing those mechanics.
@@ -520,3 +520,11 @@ The owner confirmed the scrapbook should come first and stay free. Give clothing
 ## Lower vineyard assignment recovered
 
 Remove the practice requirement from the shared daily harvest and its instructions. Verify first-day collection, duplicate protection, upgrade yield and next-day availability.
+
+## 3.42 • Pip’s Hut and free collection
+
+Kept property prices and yield upgrades unchanged. No practice, fruit or verse is required to collect the daily crop. All vineyard plots share the same claim. Legacy qualification flags remain readable, and a free harvest never counts as a correct answer. Clothing uses the village wallet and its 2-fruit reserve. The scrapbook is first and free, followed by a separate wardrobe with preview, confirmation, permanent ownership and free rewear. Pip starts in natural fleece. The red scarf was previously a default, never a paid purchase. Existing blue and sage purchases remain owned.
+
+Independent review covered small screens, restored purchases, insufficient funds, all six garments and free collection on fresh and restored profiles. Fixed a squashed Polaroid, wrong help on clothing previews and a widget export that included a stylesheet. Static outfits now use SVG attributes. All 206 Node tests and production build passed. Physical Android install and launcher testing remain open.
+
+Verified free starter and lower-vineyard claims, shared timer after reload, no false quest credit, free scrapbook, six paid outfits and saved selection on the web build and extracted signed Android assets. Next check Pages and APK parity.

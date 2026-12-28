@@ -23,6 +23,7 @@ const menus={
  Decor:['Decorate your village','These decorations change how your village looks.','Buy a decoration once, then hide it or show it again for free.'],
  word:['Verse reward','Earn more fruit for each new verse you memorize.','Open the passage for the next tier, memorize it, then return here to upgrade.'],
  capacity:['Daily limit','This sets how many new verses can earn fruit each day.','Buy the next tier to raise the limit. You can keep memorizing even after you reach it.'],
+ 'Pip’s wardrobe':['Pip’s wardrobe','Tap a look to preview it.','Buy it once with fruit, then wear it whenever you like.'],
  'Pip’s scrapbook':['Our scrapbook','I keep pictures of milestones you’ve reached in the vineyard.','Use the arrows to look through the moments you’ve unlocked.'],
  'Keep your progress?':['Guest progress','Only bring over a guest library if it belongs to you.','If someone else used this device, skip the import.'],
  'Restore progress?':['Check your backup','Replacing your library changes the cards you have saved.','Close this window if you’re unsure which copy to keep.'],
@@ -37,6 +38,7 @@ export function menuKey(title){
  if(title.startsWith('Remove '))return 'remove'
  const item=estateItems.find(item=>item.name===title)||upgrades.find(item=>item.home&&item.name===title)
  if(item){
+  if(item.parent==='pip')return 'Pip’s wardrobe'
   const id=item.species?'trees':item.parent||item.id
   if(buildingHelp[id])return 'building:'+id
  }

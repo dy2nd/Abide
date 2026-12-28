@@ -1,3 +1,5 @@
+import {hut,wardrobe,fitting} from './hut.js'
+import {clothes,garment} from './wardrobe.js'
 import {helpButton,helpCopy,menuKey} from './pip-help.js'
 import {ownerSample,sampleProgress} from './testing.js'
 import {gate,hall} from './celebration.js'
@@ -25,7 +27,7 @@ import {scrapbook} from './scrapbook.js'
 import {scholar} from './scholar.js'
 import {sceneFlags,estateItems,ownsEstate,buyEstate} from './fruit.js'
 import {shopHTML,placeHTML,reveal} from './build-place.js'
-const readyPlaces=new Set(['vineyard','cottage','well','trellis','arbor','scholar','pip','sage','blue','library','forge','school','nursery','press','tower','scriptorium','treasury','market','trees','bell','mason','gate','hall','paths','bridge','walls',...Object.keys(habitats),...Object.values(habitats),...estateItems.filter(item=>item.species).map(item=>item.id)])
+const readyPlaces=new Set(['vineyard','cottage','well','trellis','arbor','scholar','pip',...clothes.map(item=>item.id),'library','forge','school','nursery','press','tower','scriptorium','treasury','market','trees','bell','mason','gate','hall','paths','bridge','walls',...Object.keys(habitats),...Object.values(habitats),...estateItems.filter(item=>item.species).map(item=>item.id)])
 const openings=new WeakMap()
 import {visit} from './guide.js'
 import {guideLamb} from './village-life.js'
@@ -51,7 +53,7 @@ import './practice.css'
 import './discover.css'
 import './daily.css'
 import {typingPractice} from './typing-ui.js'
-import {dailyStatus,recordDaily,questStatus,questRewards,resumeQuests,reviewOffer,creditReview,balance,price,harvest,harvestAmount,qualifyHarvest,needsPractice,purchase,upgrade,dailyYield,creditMastery,buyTier,paths,mergeFruit,grant,upgrades,visibleUpgrades,toggleDecor} from './fruit.js'
+import {dailyStatus,recordDaily,questStatus,questRewards,resumeQuests,reviewOffer,creditReview,balance,price,harvest,harvestAmount,purchase,upgrade,dailyYield,creditMastery,buyTier,paths,mergeFruit,grant,upgrades,visibleUpgrades,toggleDecor} from './fruit.js'
 import {harvestCountdown} from './harvest-clock.js'
 import {counter,tiers} from './reward-ui.js'
 import {wallet,workshop,grapes,costLabel} from './harvest-ui.js'
@@ -170,7 +172,7 @@ function day(offset=0){return calendarDay(practiceZone(),new Date(),offset)}
 function countdown(){return harvestCountdown(practiceZone())}
 function harvestStatus(){
  const today=day()
- return needsPractice(state,today)?-1:harvestAmount(state,today)
+ return harvestAmount(state,today)
 }
 function fruitBar(village=false,shop=false){
  return wallet(state,day(),countdown(),village,shop)
@@ -451,8 +453,8 @@ function refreshWallet(){
 }
 function afford(ref){
  if(balance(state)>=price(state,ref))return true
- const ripe=harvestAmount(state,day()),locked=needsPractice(state,day())
- const pane=overlay('queue-warning',`<h2>More fruit needed</h2><p>A new passage costs 2 fruit. You have ${balance(state)}. ${ripe?'Collect your fruit, then tap Add again.':locked?'Get one card right in Practice or Review to unlock today’s harvest.':`Your next harvest is in <b data-countdown>${countdown()}</b>. You can also earn fruit by memorizing new verses.`}</p>${ripe?'<button class="primary">Harvest +'+ripe+'</button>':''}<button class="option">Close</button>`)
+ const ripe=harvestAmount(state,day())
+ const pane=overlay('queue-warning',`<h2>More fruit needed</h2><p>A new passage costs 2 fruit. You have ${balance(state)}. ${ripe?'Collect your fruit, then tap Add again.':`Your next harvest is in <b data-countdown>${countdown()}</b>. You can also earn fruit by memorizing new verses.`}</p>${ripe?'<button class="primary">Harvest +'+ripe+'</button>':''}<button class="option">Close</button>`)
  pane.querySelector('.option').onclick=()=>pane.close()
  if(ripe)pane.querySelector('.primary').onclick=()=>{pane.close();act('collect')}
  return false
@@ -798,7 +800,7 @@ function render(keepDaily=false){
   else{track(state,day(),true);observed.add(state)}
  }
  if(!state.album?.start||state.mastered.length&&!state.album.first)recordAlbum(state,day(),true)
- document.documentElement.dataset.scarf=state.scarf||'red'
+ document.documentElement.dataset.scarf=state.scarf||'plain'
  // Only restore keyboard focus. A touchscreen flip should keep the
  // beginning of a long passage in view, even when ratings are below it.
  const control=$('main :focus-visible')?.dataset.do
@@ -818,7 +820,7 @@ function render(keepDaily=false){
   $('.village').addEventListener('homeoffer',event=>houseOffer(event.detail))
   mountVillage($('.village'),()=>{
    const status=harvestStatus()
-   act(status<0?'earn':status?'collect':'farm')
+   act(status?'collect':'farm')
   },harvestStatus(),openMapMenu)
   const pendingSites=openings.get(state)
   if(pendingSites?.length){openings.delete(state);reveal($('.village'),pendingSites)}
@@ -1035,15 +1037,8 @@ function openMapMenu(place){
 function visitEstate(place){
  modal.close()
  if(['trellis','arbor'].includes(place))return focusVineyard()
- if(['pip','sage','blue'].includes(place)){
-  const colors=['red','sage','blue'].map(color=>{
-   const active=color===(state.scarf||'red')
-   const owned=color==='red'||ownsEstate(state,color)
-   const title=color[0].toUpperCase()+color.slice(1)
-   return btn((owned?'scarf:':'place:')+color,title+' scarf',title+(active?' · Wearing':owned?' · Wear':' · Preview · 25 fruit'),active?'primary':'option')
-  })
-  return dialog('Pip’s Hut','<svg class="hut-portrait" viewBox="-58 -79 116 90" aria-hidden="true">'+guideLamb(false)+'</svg><h3>Choose a scarf</h3>'+colors.join('')+btn('album','Open scrapbook','Pip’s scrapbook','option')+btn('guide','Replay tips','Replay Pip’s tips','option'))
- }
+ if(place==='pip')return dialog('Pip’s Hut',hut(state))
+ if(garment(place))return dialog('Pip’s wardrobe',wardrobe(state))
  const habitat=Object.keys(habitats).find(id=>place===id||habitats[id]===place)
  if(habitat){
   const extra=estateItems.find(item=>item.id===habitats[habitat])
@@ -1187,28 +1182,31 @@ function act(action){
  const next=delta=>list[(list.indexOf(c)+delta+list.length)%list.length]?.id
  if(starterLocked(state)&&a==='custom')return
  if(a==='album'&&ownsEstate(state,'pip'))return scrapbook(state,dialog)
- if(a==='scarf'&&ownsEstate(state,'pip')&&(num==='red'||['blue','sage'].includes(num)&&ownsEstate(state,num))){
+ if(a==='wardrobe'&&ownsEstate(state,'pip'))return dialog('Pip’s wardrobe',wardrobe(state))
+ if(a==='scarf'&&ownsEstate(state,'pip')&&(num==='plain'||garment(num)&&ownsEstate(state,num))){
   const old=state.scarf
-  state.scarf=num
+  if(num==='plain')delete state.scarf
+  else state.scarf=num
   if(save()===false)state.scarf=old
   render()
-  return visitEstate('pip')
+  return act('wardrobe')
  }
  if(a==='shop')return dialog(num==='market'?'Market Square':'Vineyard shop',btn('farm','Farm upgrades','Farm upgrades','option')+shopHTML(state,readyPlaces))
  if(a==='place'||a==='construct'){
   const item=estateItems.find(e=>e.id===num)
   if(!item||!readyPlaces.has(num))return
   if(ownsEstate(state,num))return visitEstate(num)
-  if(a==='place')return dialog(item.name,placeHTML(state,num))
+  if(a==='place')return dialog(item.name,garment(num)?fitting(state,item):placeHTML(state,num))
   if(!modal.open||!modal.querySelector('[data-do="construct:'+num+'"]'))return
   if(syncStatus==='conflict')return toast('Resolve the save conflict before building.')
   const old=structuredClone(state)
-  if(!buyEstate(state,num,day()))return dialog(item.name,placeHTML(state,num))
-  if(['sage','blue'].includes(num))state.scarf=num
+  if(!buyEstate(state,num,day()))return dialog(item.name,garment(num)?fitting(state,item):placeHTML(state,num))
+  if(garment(num))state.scarf=num
   if(save()===false){state=old;modal.close();return render()}
   modal.close()
-  openings.set(state,[num])
+  if(!garment(num))openings.set(state,[num])
   render()
+  if(garment(num))act('wardrobe')
   toast(item.name+' · −'+item.cost+' fruit')
   return
  }
@@ -1259,17 +1257,6 @@ function act(action){
   return toast(item.name+' · '+costLabel(item.cost))
  }
  if(['farm','homes','decor'].includes(a)){dialog('Village upgrades',workshop(state,day(),countdown(),a));return guide('farm')}
- if(a==='earn'){
-  if(!state.cards.length){
-   if(!modal.open||!$('#results .find input'))return act('more')
-   $('#results .find input').focus()
-   return
-  }
-  modal.close()
-  const review=state.cards.some(card=>isDue(card,day()))||state.cards.every(card=>card.n===3)
-  act(review?'page:1':'page:0')
-  return toast('Get one card right to unlock today’s harvest')
- }
  if(a==='collect'){
   const before=structuredClone(state)
   const amount=harvest(state,day())
@@ -1351,12 +1338,12 @@ function act(action){
   dialog('Settings',`${accountSettings()}${account?'<div id="testing-option"></div>':''}
  ${typing.settings()}
  ${btn('share','Share Abide','Share Abide'+icon('share-2'),'option')}
- ${btn('guide','Replay Pip’s tips','Replay Pip’s tips'+icon('rotate-ccw'),'option')}
+ ${btn('guide','Restart first-visit tips','Restart first-visit tips'+icon('rotate-ccw'),'option')}
  <details class="quick-guide"><summary>How to use Abide</summary>
  <h3>Practice</h3><p>Read the verse and tap Got it. We’ll rotate through ${groupLabel()} verses. Each time one comes back, try the missing number, words or reference before you reveal the answer.</p>
  <h3>Review</h3><p>Try the verse again tomorrow. Almost sends it back to Practice for one more try. Not yet brings back clues.</p>
  <h3>Discover</h3><p>Reading is free. After your three starter verses, add new passages for 2 fruit each. Find saved cards in My verses.</p>
- <h3>Village</h3><p>Tap a building or use Find a building. Tap Pip’s face for help. One correct answer without a hint unlocks today’s harvest.</p>
+ <h3>Village</h3><p>Tap a building or use Find a building. Tap Pip’s face for help. Tap Harvest to collect free fruit once a day.</p>
  </details>${reminderOption()}<p>${account?'Changes sync to your signed-in account.':'Use Move progress to back up your library.'}</p>${downloadAction('option')}${standalone()?'':btn('install','Add to Home screen','Add to Home screen'+icon('plus'),'option')}${btn('transfer','Move progress','Move progress'+icon('arrow-right'),'option')}`)
   return offerTesting($('#testing-option'))
  }
@@ -1423,7 +1410,6 @@ function act(action){
  let added=[]
  let task=review?'review':c.n===3?'recall':'practice'
  if(bonus)rewards.push('+'+bonus+' fruit')
- if(answer==='right'&&qualifyHarvest(state,today))rewards.push('Harvest ready in Village')
  const starting=starterLocked(state)
  if(!review&&c.n===3){
   const mastered=new Set(state.mastered)

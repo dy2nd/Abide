@@ -204,18 +204,17 @@ export function mountVillage(root,onHarvest,ready=0,openMenu){
  function crowded(){return n>=8&&view?.width>850}
  function mapHint(){
   const hint=crowded()?'Tap a building or zoom in for a closer look.':
-   (ready===-1?'Get one card right to harvest.':ready?'Tap grapes to harvest.':'Tap vines for upgrades.')+(visits.length?' Tap buildings to visit.':'')
+   (ready?'Tap grapes to harvest.':'Tap vines for upgrades.')+(visits.length?' Tap buildings to visit.':'')
   if(help.textContent!==hint)help.textContent=hint
  }
  function harvestCue(amount){
   ready=amount
-  const needsPractice=ready===-1
-  const action=needsPractice?'Practice':ready?'Harvest +'+ready:'Upgrades'
-  pick.setAttribute('aria-label',needsPractice?'Practice to unlock today’s harvest':ready?'Harvest '+ready+' fruit':'Open vineyard upgrades')
+  const action=ready?'Harvest +'+ready:'Upgrades'
+  pick.setAttribute('aria-label',ready?'Harvest '+ready+' fruit':'Open vineyard upgrades')
   pick.title=pick.getAttribute('aria-label')
   const extra=focus.querySelector('.v-harvest')
   if(extra)extra.textContent=action
-  pick.innerHTML=icon(needsPractice?BookOpen:ready?Grape:Hammer)+'<span>'+action+'</span>'
+  pick.innerHTML=icon(ready?Grape:Hammer)+'<span>'+action+'</span>'
   mapHint()
  }
  harvestCue(ready)

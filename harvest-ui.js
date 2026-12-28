@@ -1,6 +1,6 @@
 import {pathMenu,pathRows} from './reward-ui.js'
 import {decorPreview} from './decor.js'
-import {balance,harvestAmount,upgrades,dailyYield,rewardRate,needsPractice,visibleUpgrades} from './fruit.js'
+import {balance,harvestAmount,upgrades,dailyYield,rewardRate,visibleUpgrades} from './fruit.js'
 import './harvest.css'
 
 // Hand-drawn bunch shared by the orchard, wallet and Discover.
@@ -13,14 +13,14 @@ export const grapes=`<svg class="bunch" aria-hidden="true" viewBox="0 0 46 50">
 export const costLabel=amount=>amount?'−'+amount+' fruit':'Free'
 
 export function wallet(state,today,countdown,village=false,shop=false){
- const ripe=harvestAmount(state,today),locked=needsPractice(state,today)
- const action=locked?(state.cards.length?'Practice':'Find a verse'):'Harvest +'+ripe
+ const ripe=harvestAmount(state,today)
+ const action='Harvest +'+ripe
  return `<div class="harvest-bar${village?' farm':shop?' shop':''}">
  <strong aria-live="polite" title="Fruit balance">${grapes}${balance(state)} fruit</strong>
- <button data-do="${locked?'earn':'collect'}" ${ripe||locked?'':'disabled'}>${ripe||locked?action:
+ <button data-do="collect" ${ripe?'':'disabled'}>${ripe?action:
  `<span>Next harvest</span><b data-countdown>${countdown}</b>`}</button>
  ${village?'<button data-do="farm">Upgrades</button>':''}
- ${locked?`<small>Get one card right in Practice or Review to harvest +${dailyYield(state,today)} fruit today.</small>`:!village&&!shop?'<small>New passages cost 2 fruit. Re-adds are free.</small>':''}
+ ${!village&&!shop?'<small>New passages cost 2 fruit. Re-adds are free.</small>':''}
  </div>`
 }
 
@@ -54,7 +54,7 @@ export function workshop(state,today,countdown,tab='farm',path='cultivation'){
  }).join('')}${farm?pathRows(state,path,today):''}
  <details><summary>How fruit works</summary>
  <p>Earn +${rewardRate(state)} fruit per new verse up to your daily limit. Every fifth new verse earns +5 extra even at the limit. Each number in a passage counts once.</p>
- <p>Get one card right in Practice or Review, then tap Harvest. Harvest and verse rewards reset at midnight in your practice time zone. Reviews and daily quests pay separately.</p>
+ <p>Tap Harvest to collect free fruit once a day. Harvest and verse rewards reset at midnight in your practice time zone. Reviews and daily quests pay separately.</p>
  <p>A new Discover passage costs 2 fruit. Purchases here always leave at least 2 fruit for a passage.</p></details>
 </div>`
 }

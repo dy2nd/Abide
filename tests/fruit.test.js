@@ -1,7 +1,7 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {cleanProgress,mergeBackup,addMastery} from '../progress.js'
-import {balance,price,grant,purchase,harvestAmount,harvest,upgrade,masteryFruit,needsPractice,qualifyHarvest,dailyYield,visibleUpgrades,toggleDecor} from '../fruit.js'
+import {balance,price,grant,purchase,harvestAmount,harvest,upgrade,masteryFruit,recordDaily,resumeQuests,questStatus,dailyYield,visibleUpgrades,toggleDecor} from '../fruit.js'
 import catalog from '../verses.js'
 
 const library=(count=0)=>cleanProgress({cards:[],days:[],reverse:false,
@@ -21,20 +21,10 @@ test('starter, permanent verse purchases and a finite daily harvest',()=>{
  assert.equal(purchase(s,catalog[10].ref),false)
  assert.equal(purchase(s,catalog[0].ref),true)
  assert.equal(harvest(s,'2026-02-29'),0)
- assert.equal(qualifyHarvest(s,'2026-02-29'),false)
- assert.equal(harvest(s,'2026-02-28'),0)
- assert.equal(needsPractice(s,'2026-02-28'),true)
- assert.equal(qualifyHarvest(s,'2026-02-28'),true)
- assert.equal(qualifyHarvest(s,'2026-02-28'),false)
- assert.equal(needsPractice(s,'2026-02-28'),false)
  assert.equal(harvestAmount(roundTrip(s),'2026-02-28'),2)
  assert.equal(harvest(s,'2026-02-28'),2)
- assert.equal(needsPractice(s,'2026-02-28'),false)
- assert.equal(qualifyHarvest(s,'2026-02-28'),false)
  assert.equal(harvestAmount(s,'2026-02-28'),0)
  assert.equal(harvest(roundTrip(s),'2026-02-28'),0)
- assert.equal(harvest(s,'2026-03-01'),0)
- assert.equal(qualifyHarvest(s,'2026-03-01'),true)
  assert.equal(harvest(s,'2026-03-01'),2)
  assert.equal(balance(s),4)
  assert.deepEqual(s.days,[])
@@ -69,29 +59,24 @@ test('farm upgrades preserve a verse in reserve and only increase future harvest
  assert.equal(upgrade(s,'unknown'),false)
  for(const {ref} of catalog.slice(0,4))purchase(s,ref)
  assert.equal(upgrade(s,'vines'),false)
- qualifyHarvest(s,'2026-01-01')
  assert.equal(harvest(s,'2026-01-01'),2)
  assert.equal(upgrade(s,'vines'),true)
  assert.equal(upgrade(s,'vines'),false)
  assert.equal(balance(s),2)
  assert.equal(harvest(s,'2026-01-01'),0)
- qualifyHarvest(s,'2026-01-02')
  assert.equal(harvest(roundTrip(s),'2026-01-02'),3)
  for(const [count,amount] of [[11,2],[12,3],[24,3],[25,4],[39,4],[40,5]]){
   assert.equal(dailyYield(library(count)),amount)
  }
  const town=library(75)
  for(const id of ['vines','well','mill'])assert.ok(upgrade(town,id))
- qualifyHarvest(town,'2026-03-01')
  assert.equal(harvest(roundTrip(town),'2026-03-01'),8)
 })
 
 test('merging two devices never doubles the starter, daily fruit or upgrades',()=>{
  const a=library(),b=library()
- qualifyHarvest(a,'2026-01-01')
  harvest(a,'2026-01-01')
  for(const s of [a,b]){
-  qualifyHarvest(s,'2026-01-01')
   upgrade(s,'vines')
   harvest(s,'2026-01-01')
   purchase(s,'Psalm 1:1')
@@ -110,7 +95,6 @@ test('independent libraries retain purchases without consuming future harvests',
  assert.equal(balance(merged),0)
  assert.equal(Object.keys(merged.fruit.owned).length,20)
  assert.deepEqual(mergeBackup(merged,b),merged)
- qualifyHarvest(merged,'2026-01-02')
  harvest(merged,'2026-01-02')
  assert.equal(balance(roundTrip(merged)),2)
  assert.deepEqual(mergeBackup(merged,a),merged)
@@ -135,7 +119,6 @@ test('daily grape supply supports both a small queue and a high frequency learne
     addMastery(mastered,card.ref)
     s.mastered=[...mastered]
    }
-   qualifyHarvest(s,day)
    harvest(s,day)
    for(const id of ['vines','well','mill'])upgrade(s,id)
    assert.ok(balance(s)>=0)
@@ -144,12 +127,14 @@ test('daily grape supply supports both a small queue and a high frequency learne
  }
 })
 
-test('unclaimed eligibility merges by latest date and cannot duplicate a collected crop',()=>{
+test('legacy qualification does not duplicate a free harvest',()=>{
  const a=library(),b=library()
  const first='2026-01-01',last='2026-01-02'
- qualifyHarvest(a,first)
- qualifyHarvest(b,last)
+ a.fruit.qualified=first
+ assert.equal(harvest(a,first),2)
+ b.fruit.qualified=last
  for(const merged of [mergeBackup(a,b),mergeBackup(b,a)]){
+  assert.equal(merged.fruit.qualified,last)
   assert.equal(harvestAmount(merged,first),0)
   assert.equal(harvest(merged,last),2)
   assert.equal(harvest(mergeBackup(b,merged),last),0)
@@ -164,7 +149,6 @@ test('older harvests and mastery remain credited, even after the maximum yield c
   s.fruit.harvests['2026-01-01']=legacy
   const restored=roundTrip(s)
   assert.equal(balance(restored),20+masteryFruit(count)+legacy-(count>0?62:0))
-  assert.equal(qualifyHarvest(restored,'2026-01-01'),false)
   assert.equal(harvest(restored,'2026-01-01'),0)
  }
 })
@@ -172,7 +156,6 @@ test('older harvests and mastery remain credited, even after the maximum yield c
 test('cottage purchases need land, preserve a verse in reserve and never increase harvests',()=>{
  const s=library(1)
  assert.equal(upgrade(s,'growerHome'),false)
- qualifyHarvest(s,'2026-01-01')
  harvest(s,'2026-01-01')
  assert.equal(upgrade(s,'growerHome'),true)
  assert.equal(balance(s),2)
@@ -190,21 +173,19 @@ test('cottage purchases need land, preserve a verse in reserve and never increas
  assert.deepEqual(restored.fruit.upgrades,['bakerHome','growerHome'])
 })
 
-test('idle or missed days pay nothing, and daily mastery out-earns even fully upgraded review',()=>{
+test('collection is optional and daily mastery out-earns collecting alone',()=>{
  const idle=library(40),review=library(40),learn=library(40)
  for(const s of [idle,review,learn])for(const id of ['vines','well','mill'])upgrade(s,id)
  const base=balance(idle)
  for(let i=0;i<30;i++){
   const day=new Date(Date.UTC(2026,0,i+1)).toISOString().slice(0,10)
   if(i%2)idle.days.push(day)
-  assert.equal(harvest(idle,day),0)
-  qualifyHarvest(review,day)
+  assert.equal(harvestAmount(idle,day),8)
   assert.equal(harvest(review,day),8)
   assert.equal(harvest(review,day),0)
   const ref='Psalm 119:'+(41+i)
   assert.ok(purchase(learn,ref))
   learn.mastered.push(ref)
-  qualifyHarvest(learn,day)
   harvest(learn,day)
  }
  assert.equal(balance(roundTrip(idle))-base,0)
@@ -267,4 +248,24 @@ test('only owned decorations have valid visibility settings',()=>{
  }
  assert.deepEqual(visibleUpgrades(),[])
  assert.deepEqual(visibleUpgrades(s.fruit),s.fruit.upgrades)
+})
+
+test('collecting free fruit is independent of correct answers, quests and practice days',()=>{
+ const today='2026-02-28'
+ const s=library()
+ assert.equal(harvest(s,today),2)
+ assert.equal(resumeQuests(s,today),false)
+ const loaded=roundTrip(s)
+ assert.equal(recordDaily(loaded,today,'read'),0)
+ assert.equal(resumeQuests(loaded,today),false)
+ assert.equal(questStatus(loaded,today).correct,false)
+ assert.equal(questStatus(loaded,today).earned,0)
+ assert.deepEqual(loaded.days,[])
+ assert.equal(balance(loaded),22)
+ assert.equal(harvest(loaded,today),0)
+ const legacy=library()
+ legacy.fruit.qualified=today
+ assert.ok(resumeQuests(legacy,today))
+ assert.equal(questStatus(legacy,today).correct,true)
+ assert.equal(harvest(legacy,today),2)
 })

@@ -2,7 +2,6 @@ import {buildingHelp} from './building-help.js'
 import {stoneSample} from './masonry.js'
 import {animalSite} from './animal-sites.js'
 import {silhouette} from './paid-trees.js'
-import {guideLamb} from './village-life.js'
 import {carvedTrellis,shadedArbor} from './estate-vines.js'
 import {estateItems,ownsEstate,allowedEstate,balance} from './fruit.js'
 import {littleSite} from './estate-art.js'
@@ -31,7 +30,6 @@ const benefits={
  hall:'Revisit achievements and open Pip’s scrapbook.',
  trellis:'Frame the central vines with carved timber.',
  arbor:'Add a shady shelter among the grapes.',
- sage:'Give Pip a soft green scarf.',blue:'Give Pip a river-blue scarf.',
  chicks:'Expand the run and welcome chicks.',lambs:'Build a shelter for the new lambs.',
  dock:'Add a timber dock and a fishing boat.',paths:'Lay stone along the village lanes.',
  bridge:'Upgrade both bridges. The first comes into view at 30 verses and is fully visible at 40.',walls:'Extend the walls on both sides of the gate.'
@@ -58,7 +56,7 @@ const shopGroups=[
  ['Study & practice',['library','nursery','school','forge','scriptorium','press']],
  ['Village life',['treasury','tower','market','bell','gate','hall']],
  ['Animals & fishing',['sheep','lambs','coop','chicks','fishing','dock']],
- ['Scenery & scarves',['trees','trellis','arbor','mason','paths','bridge','walls','sage','blue']]
+ ['Scenery',['trees','trellis','arbor','mason','paths','bridge','walls']]
 ]
 export function shopHTML(state,ready){
  const sections=shopGroups.map(([label,ids])=>{
@@ -86,7 +84,6 @@ function visual(item,count){
  if(item.parent==='mason')return stoneSample(item.id).replaceAll('mason-paving','preview-'+item.id)
  if(['sheep','fishing','coop'].includes(item.parent||item.id))return animalSite(item.parent||item.id,!!item.parent,false)
  if(item.species)return silhouette(item.species,item.plot)
- if(item.id==='blue'||item.id==='sage')return '<g data-scarf="'+item.id+'" transform="scale(1.1)">'+guideLamb(false)+'</g>'
  if(item.id==='arbor')return '<g transform="scale(.52)">'+shadedArbor()+property(12)+'</g>'
  if(item.id==='trellis')return '<g transform="translate(0 -20) scale(.81)">'+carvedTrellis()+'</g>'
  return scene(item,count)

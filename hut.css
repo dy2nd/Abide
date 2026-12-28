@@ -1,0 +1,33 @@
+.hut-choices,.outfits,.fitting{display:grid;gap:14px}
+.hut-choices button{display:flex;align-items:center;width:100%;text-align:left;justify-content:space-between}
+.hut-book{position:relative;isolation:isolate;border-radius:7px 17px 17px 7px;padding:27px 6% 31px 10%;background:linear-gradient(92deg,#234332 3%,#315542 4%,#294934 5%,#426c50 6%,#294b37);color:#fff6dc;box-shadow:inset 0 -4px #183c2b,0 3px #edd9b3,0 5px #294432,0 9px 14px #56290226;margin-bottom:8px}
+.hut-book:before{content:'';position:absolute;inset:9px 8px 12px 7%;border:1px solid #d9b97899;border-radius:2px 11px 11px 2px;z-index:-1}
+.hut-book:after{content:'';position:absolute;width:18px;height:26px;bottom:-11px;right:17%;background:#b2432c;clip-path:polygon(0 0,100% 0,100% 100%,50% 72%,0 100%)}
+.hut-book strong{display:block;font:600 clamp(20px,6vw,29px)/1.12 Lora,serif;letter-spacing:-.6px}
+.hut-choices small,.closet-items small{display:block;font:500 .87rem/1.35 'DM Sans',sans-serif;margin-top:5px}
+.hut-book small{color:#ffe4ac}
+.hut-book b{display:inline-block;margin-top:19px;color:#fff8e8;font-size:.88rem}
+.hut-print{position:relative;width:46%;transform:rotate(7deg);padding:5px 5px 14px;background:#fffdf4;box-shadow:0 3px 9px #14291977}
+.hut-print:before{content:'';position:absolute;top:-6px;width:46%;height:15px;left:25%;transform:rotate(-12deg);background:repeating-linear-gradient(45deg,#f2d592df 0 4px,#e7be74e6 4px 8px)}
+.hut-print svg{display:block;width:100%;background:radial-gradient(circle at 78% 19%,#fffed6 0 10%,transparent 11%),radial-gradient(ellipse 100% 36% at 35% 100%,#97ad4c 97%,transparent 98%),linear-gradient(160deg,#ffcb8c,#fff4c4 57%,#d2ae57 58%)}
+.hut-rack{padding:14px 12px;gap:12px;border:1px solid #e7d9c5;border-radius:16px;background:#fffbf4;color:#493423}
+.hut-rack span{flex:1}
+.hut-rack small{color:#70583f}
+.hut-rack b{font-size:24px}
+.closet-top{display:flex;align-items:center;justify-content:space-between;color:#683b62}
+.closet-top button{color:#385d40;min-height:44px}
+.closet-items{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.closet-items button{display:grid;justify-items:center;padding:6px 3px 10px;border:1px solid #e8d9c5;border-radius:15px;background:#fffbf4;font-size:.91rem;line-height:1.2;color:#433424}
+.closet-items button:disabled{background:#eef5e6;border-color:#518052;opacity:1}
+.closet-items svg{width:100%;height:clamp(62px,11dvh,105px);margin-bottom:4px}
+.closet-items small{color:#713b64;margin-top:3px;font-weight:700}
+.closet-items button:disabled small{color:#34613f}
+.fitting{text-align:center}
+.fitting svg{width:100%;height:min(27dvh,200px);background:#fff6e4;border-radius:18px}
+.fitting p{margin:0}
+@media(max-height:650px){dialog:has(.outfits){padding:12px}.outfits{gap:6px}.closet-items{gap:6px}.closet-items button{padding:3px;font-size:.84rem}dialog:has(.outfits) .modalTitle{margin-bottom:0}}
+.hut-print svg{height:auto;aspect-ratio:108/93}
+.hut-rack>svg{width:42px;height:42px}
+.hut-book b{white-space:nowrap}
+.closet-items button{gap:3px}
+@media(max-width:360px){.hut-book b{font-size:.82rem}.hut-book{gap:4px}.hut-print{width:45%}}

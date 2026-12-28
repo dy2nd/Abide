@@ -1,3 +1,4 @@
+import {photoClothes} from './wardrobe.js'
 import {vineyardDetails} from './vineyard-details.js'
 import {paidTrees,plots} from './paid-trees.js'
 import {carvedTrellis,shadedArbor} from './estate-vines.js'
@@ -70,7 +71,7 @@ function draw(snapshot,box,animated,upgrades,layered=false){
  }).join('')
  // Only the interactive map needs a separate paint layer for the walkers.
  const split=layered?`</svg><svg class="residents" aria-hidden="true" viewBox="${box}" stroke-width="1" stroke-linecap="round" stroke-linejoin="round">`:''
- return `<svg class="valley" xmlns="http://www.w3.org/2000/svg" viewBox="${box}" role="img" aria-label="The vineyard valley with ${sites.length} landmarks and ${trees} practice days" stroke-width="1" stroke-linecap="round" stroke-linejoin="round">${terrain(built,layered)}${landmarks.filter(p=>p.x>=bounds.x-240&&p.x<=bounds.x+bounds.width+240&&p.y>=bounds.y-240&&p.y<=bounds.y+bounds.height+240).map(p=>plot(p,verses>=p.goal&&visible(p))).join('')}<g data-estate="vineyard">${vines(verses,built.has('vines'),built)}<g transform="translate(1110 759)">${awning}${improvements}</g></g>${paths}${orchard(trees,bounds)}${paidTrees(built)}${buildings}<g data-vineyard="">${vineyardDetails(verses,built)}</g>${waymarks}${annexes.map(e=>littleSite(e,owned(e),built,animated)).join('')}${verses>=1&&built.has("bloomGarden")?decoration("bloomGarden",1054,901):""}${split}${life(new Set(sites.filter(visible).map(p=>p.artId)),animated)}</svg>`
+ return `<svg class="valley" xmlns="http://www.w3.org/2000/svg" viewBox="${box}" role="img" aria-label="The vineyard valley with ${sites.length} landmarks and ${trees} practice days" stroke-width="1" stroke-linecap="round" stroke-linejoin="round">${terrain(built,layered)}${landmarks.filter(p=>p.x>=bounds.x-240&&p.x<=bounds.x+bounds.width+240&&p.y>=bounds.y-240&&p.y<=bounds.y+bounds.height+240).map(p=>plot(p,verses>=p.goal&&visible(p))).join('')}<g data-estate="vineyard">${vines(verses,built.has('vines'),built)}<g transform="translate(1110 759)">${awning}${improvements}</g></g>${paths}${orchard(trees,bounds)}${paidTrees(built)}${buildings}<g data-vineyard="">${vineyardDetails(verses,built)}</g>${waymarks}${annexes.map(e=>littleSite(e,owned(e),built,animated)).join('')}${verses>=1&&built.has("bloomGarden")?decoration("bloomGarden",1054,901):""}${split}${life(new Set(sites.filter(visible).map(p=>p.artId)),animated,animated?null:photoClothes(built))}</svg>`
 }
 
 // One opening frame, then one nested region for every earned property.

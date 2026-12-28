@@ -306,8 +306,43 @@ function wavingLeg(pose){
       '<g>'+reach+lower+'</g><g>'+tween('transform',([,,,,s])=>'0 '+((s-1)*8),'translate')+shoe+'</g>'))+'</g>'
 }
 
+// Keep hats inside the moving head group, including the little help portrait.
+// Standalone SVG exports ignore page CSS, so all optional art starts hidden.
+const strawHat=group('translate(-19 -60) rotate(-5)',
+  shape('#dfa151','M-27 1Q-28-3-16-5L15-6Q30-3 27 1Q24 6 1 6Q-23 5-27 1Z','#874727',1.3)+
+  shape('#f6c469','M-17-2Q-16-15-10-16Q-4-17 2-15Q14-18 15-10L17-2Q2 3-17-2Z','#874727',1.45)+
+  wash('#d69344','M7-15Q15-17 16-4L10-2Q13-10 7-15')+
+  line('#ffed9a','M-14-9Q-12-15-7-14L1-13M-14-6Q-9-5-5-5',1.6)+
+  line('#c78137','M-9-11L-7-11M-4-9L-2-9M1-11H3M5-8H7M10-11H11',1.15)+
+  shape('#42827a','M-16-6Q1-2 16-7L17-2Q5 3-17-1Z','#6f4428',1)+
+  line('#8dc8a0','M-14-4L-7-3',1.15)+
+  shape('#ffe096','M-28 0Q-28-2-23-2Q1 2 23-3Q29-4 28 0C16 7-22 5-28 0Z','#92522c',1.1)+
+  line('#d69241','M-22 0L-20 1M-16 1L-14 2M-9 2L-7 3M-2 2L0 3M5 2L7 3M12 1L14 2M19 0L21 1',.9)+
+  shape('#608745','M13-3Q10-9 19-11Q19-5 13-3Z','#534f2b',.8)+
+  shape('#f8ae35','M11-7C12-12 17-10 15-7C21-7 18-2 15-4C17 1 11 2 12-3C8 0 6-6 11-5Q7-8 11-7Z','#93502e',.87)+
+  oval('#8d482b',13,-5,1.68)+oval('#ffe497',12.5,-5.5,.65))
+const daisy=(x,y,s,color)=>group(`translate(${x} ${y}) scale(${s})`,
+  shape(color,'M-2-3C-3-8 3-8 2-3C7-6 8 1 3 1C8 4 2 8 0 3C-1 8-8 5-3 1C-8 2-8-5-2-3Z','#8c4837',1)+
+  oval('#c65e22',0,0,2.4)+oval('#ffb52e',0,-.35,1.96)+oval('#fff6a9',-.6,-1,.8))
+const sprig=shape('#679948','M-6 1Q-14-3-17-10Q-10-10-6-5Q-8-12-1-15Q2-7-3-5Q6-9 8-6Q5-1-6 1Z','#465530',1)+
+  line('#b9d26d','M-7-2L-12-7M-5-3L-3-10M-3-3L2-5',1)
+const flowerCrown=group('translate(-19 -60) rotate(5)',
+  group('translate(-7 0)',sprig)+group('translate(7 0) scale(-1 1)',sprig)+
+  line('#435731','M-21 5Q0-16 21 4',3)+line('#a9c762','M-21 5Q0-16 21 4',1.3)+
+  daisy(-19,3,.68,'#fff1c2')+daisy(19,2,.7,'#ffbe6b')+
+  daisy(-12,-2,.89,'#f99489')+daisy(12,-3,.97,'#f58e89')+
+  daisy(0,-6,1.29,'#fffce6'))
+const grapeBandana=
+  shape('#673682','M-18-32L-5-43Q3-28 15-30Q12-23 4-15L-9-21Z','#53254f',1.45)+
+  wash('#9556aa','M-15-32L-5-41Q2-27 13-29Q4-25 2-19L-6-22Z')+
+  line('#ffe1a5','M-10-24L3-18L11-26',1.32)+
+  line('#ffe1a5','M-5-35L-2-33M9-28L7-27',1)+
+  shape('#a3ca70','M0-29Q-4-29-5-32Q-1-33 0-30Q1-33 5-32Q4-29 0-29Z','#51452d',.7)+
+  oval('#ffe5cb',-2,-27.6,1.35)+oval('#ffe5cb',1,-27.6,1.35)+oval('#ffe5cb',-.5,-25.1,1.35)
+
 export function pipFace(){return lamb(false,false,false,true)}
-function lamb(animated,guide=false,greeting=false,faceOnly=false) {
+function lamb(animated,guide=false,greeting=false,faceOnly=false,outfit=null) {
+  const show=(name,defaultOn)=>'<g display="'+(defaultOn?'inline':'none')+'" class="pip-'+name+'">'
   const pose=(pivot,frames,art,loop=false)=>{
     if(!animated)return art
     const duration=frames.at(-1)[0]
@@ -343,9 +378,9 @@ function lamb(animated,guide=false,greeting=false,faceOnly=false) {
     wash('#ffbc98','M-6-48Q9-58 7-51Q3-46-6-47')+
     line('#ad5946','M1-49L5-51',1.25)
   const face=
-    '<g class="pip-cloth">'+shape('#dc532e','M-32-38Q-13-36-5-46L0-37Q-12-22-31-29Z','#8c3422',1.5)+'</g>'+
+    show('neck',!outfit||outfit.color)+'<g class="pip-cloth">'+shape(outfit?.color||'#dc532e','M-32-38Q-13-36-5-46L0-37Q-12-22-31-29Z','#8c3422',1.5)+'</g>'+
     line('#ffa055','M-29-31Q-15-30-3-38',1.6)+
-    (guide?pose('-19 -30',[[0,0],[.35,0],[.57,16],[.78,-13],[1.01,5],[1.28,-8],[1.51,5],[1.73,-2],[1.94,0]],bell):bell)+
+    (guide?pose('-19 -30',[[0,0],[.35,0],[.57,16],[.78,-13],[1.01,5],[1.28,-8],[1.51,5],[1.73,-2],[1.94,0]],bell):bell)+'</g>'+
     (greeting?pose('-31 -51',[[0,0],[.64,0],[.75,19],[.91,-9],[1.05,0],[1.42,8],[1.73,-5],[2.04,6],[2.23,0]],leftEar)+
       pose('-6 -49',[[0,0],[.67,0],[.78,-13],[.93,10],[1.13,0],[1.79,0],[2.02,-8],[2.25,0]],rightEar):
       guide?pose('-31 -51',[[0,0],[.47,0],[.61,22],[.78,-6],[.93,0],[5.8,0]],leftEar,true)+
@@ -362,7 +397,8 @@ function lamb(animated,guide=false,greeting=false,faceOnly=false) {
     shape(wool,'M-37-52Q-42-60-32-62Q-31-70-20-67Q-12-73-7-64Q3-64 1-55Q0-49-8-51Q-12-47-17-51Q-21-47-26-51Q-33-47-37-52Z',outline,1.5)+
     wash('#eec78e','M-37-55Q-32-51-27-55Q-24-51-18-54Q-13-50-8-54Q-2-52 0-56Q0-50-8-52Q-12-48-17-52Q-21-48-26-52Q-34-48-37-55')+
     line('#fffef4','M-35-57Q-35-60-30-60Q-29-67-21-65M-16-66Q-12-68-9-63',2.5)+
-    curl(-22,-59,.72)+curl(-8,-57,.54)
+    curl(-22,-59,.72)+curl(-8,-57,.54)+
+    show('straw',outfit?.selected==='straw')+strawHat+'</g>'+show('blossom',outfit?.selected==='blossom')+flowerCrown+'</g>'
   if(faceOnly)return face
   const ground=
     '<ellipse fill="#886034" opacity=".32" cx="2" rx="38" ry="6.5"/>'+
@@ -383,9 +419,10 @@ function lamb(animated,guide=false,greeting=false,faceOnly=false) {
     wash('#f9d49c','M-8-28Q3-25 9-28Q19-23 23-28Q34-28 35-36Q36-25 25-24Q21-17 13-19Q6-15 1-20Q-6-19-8-28Z')+
     line('#fffef4','M-9-46Q-8-54 2-51Q11-59 16-51Q24-54 26-48M29-44Q36-41 32-36',4.1)+
     curl(13,-42,.93)+curl(25,-33,.69)+curl(7,-51,.5)+curl(13,-26,.56)+
-    '<g class="pip-cloth">'+shape('#be3927','M-18-31L-3-41Q6-29 15-25L9-23L8-17L-10-26Z','#893124',1.25)+
+    show('tailcloth',!outfit||outfit.color&&outfit.selected!=='grape')+'<g class="pip-cloth">'+shape(outfit?.color||'#be3927','M-18-31L-3-41Q6-29 15-25L9-23L8-17L-10-26Z','#893124',1.25)+
     wash('#ec6030','M-8-32L-3-39L11-26L7-24Z')+'</g>'+
-    line('#ffc359','M3-22L6-28M0-24L3-30',1.65)+
+    line('#ffc359','M3-22L6-28M0-24L3-30',1.65)+'</g>'+
+    show('bandana',outfit?.selected==='grape')+grapeBandana+'</g>'+
     (greeting?pose('-15 -34',[[0,0],[.46,0],[.7,-5],[.84,0],[1.08,13],[1.48,10],[1.72,13],[2.01,-2],[2.2,0]],
       pose('-15 -34',[[0,0],[3.24,0],[3.66,-4],[4.23,0],[5.8,0]],face,true)):
       guide?pose('-15 -34',[[0,0],[.31,0],[.46,-6],[.75,9],[1.1,8],[1.43,-2],[1.73,0],[3.24,0],[3.66,-4],[4.23,0],[5.8,0]],face,true):
@@ -415,10 +452,10 @@ function walkBox(path){
  const x=points.filter((_,i)=>!(i%2)),y=points.filter((_,i)=>i%2)
  return [Math.min(...x)-50,Math.min(...y)-100,Math.max(...x)+50,Math.max(...y)+20]
 }
-export function life(siteIds,animated=false) {
+export function life(siteIds,animated=false,outfit=null) {
   return `<g pointer-events="none" stroke-linecap="round" stroke-linejoin="round">
     ${region(animated,[934,42,1190,130],flock(animated))}
     ${walks.filter(([artId])=>siteIds.has(artId)).map(route=>region(animated,walkBox(route[1]),walker(route,animated))).join('')}
-    ${region(animated,[1050,770,1220,885],lamb(animated))}
+    ${region(animated,[1050,770,1220,885],lamb(animated,false,false,false,outfit))}
   </g>`
 }

@@ -83,8 +83,9 @@ def check(browser, width, height, native=False):
     tap('page:0')
     tap('page:3')
     assert '20 fruit' in page.inner_text('.farm')
-    assert not page.locator('.farm [data-do=collect]').count()
-    page.tap('.v-pick')
+    assert page.locator('.farm [data-do=collect]').is_enabled()
+    assert 'Harvest +2' in page.inner_text('.v-pick')
+    tap('page:0')
     refs = ['John 15:4','John 15:5','Matthew 7:20']
     for ref in refs:
         assert page.inner_text('#card-prompt h2') == ref
@@ -97,8 +98,8 @@ def check(browser, width, height, native=False):
     tap('miss')
     assert not progress()['fruit'].get('qualified')
     tap('page:3')
-    assert not page.locator('.farm [data-do=collect]').count()
-    tap('earn')
+    assert page.locator('.farm [data-do=collect]').is_enabled()
+    tap('page:0')
     # One other card between a missed number and its retry.
     for ref in (refs[1], refs[0], refs[2]):
         assert ref not in page.inner_text('main')
@@ -216,14 +217,15 @@ def check(browser, width, height, native=False):
         page.clock.set_fixed_time('2026-08-01T23:59:59Z')
         page.wait_for_selector('.farm [data-countdown]:text-is("1s")')
         page.clock.set_fixed_time('2026-08-02T00:00:00Z')
-        page.wait_for_selector('.farm [data-do=earn]')
+        page.wait_for_selector('.farm [data-do=collect]:enabled')
         page.tap('.v-pick')
+        assert '32 fruit' in page.inner_text('.farm')
+        tap('page:1')
         assert 'Review' in page.inner_text('main h1')
         tap('flip')
         tap('right')
         tap('page:3')
-        assert '31 fruit' in page.inner_text('.farm')
-        page.tap('.v-pick')
+        assert page.locator('.farm [data-do=collect]').is_disabled()
         assert '34 fruit' in page.inner_text('.farm')
         assert '24h' in page.inner_text('.farm')
     tap('farm')

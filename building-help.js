@@ -3,15 +3,15 @@
 const tip=(title,purpose,how)=>[title,purpose,how,'Got it']
 const places={
  vineyard:tip('Vineyard','Grow and collect fruit.',
-  'Get one answer right without hints in Practice or Review. Then tap Harvest to collect today’s fruit.'),
+  'Tap Harvest to collect free fruit once a day. Upgrade your farm to grow more.'),
  cottage:tip('Hillside Cottage','Complete daily quests for fruit.',
   'Tap a task to start. One reading counts toward all three quests, and each quest earns its own reward.'),
  well:tip('Stone Well','Review a verse you know.',
   'Start with your oldest due review. If you’re caught up, you can practice early.'),
  scholar:tip('Scholar’s House','Explore what a verse means.',
   'Search by reference, topic or a few words. Tap a verse to see who wrote it and what was happening.'),
- pip:tip('Pip’s Hut','Choose Pip’s scarf or view photos.',
-  'Tap a scarf to wear it or check its price. The scrapbook shows how your vineyard has grown.'),
+ pip:tip('Pip’s Hut','Open Pip’s scrapbook or wardrobe.',
+  'Your scrapbook is free. Visit my wardrobe to try on clothes and buy a look with fruit.'),
  trees:tip('Tree Nursery','Plant trees where you like.',
   'Choose a spot and preview a tree. Planting is permanent. You’ll still earn free trees by practicing.'),
  library:tip('Village Library','Choose topics for recommendations.',
@@ -58,7 +58,7 @@ const places={
 // identify themselves as scenery so nobody has to hunt for a reward.
 const scenery=(name,feature,how)=>tip(name,'Scenery · '+feature,how)
 const harvest=(name)=>tip(name,'Collect your daily harvest.',
- 'Get one answer right without hints, then tap Harvest. All your vines and fields share one daily harvest.')
+ 'Tap Harvest once a day to gather free fruit from all your vines and fields.')
 export const buildingHelp={
  ...places,
  shop:places.market,

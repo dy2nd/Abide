@@ -88,7 +88,7 @@ Track the reliability, village, learning, discovery, reminder, mobile quality an
 - [x] F2. Spend fruit to add new Discover and recommended passages after preview. Keep existing and restored cards, re-adds and personal passages outside the catalog free. Preserve the ten-card warning before charging.
 - [x] F3. Reward new memorization including personal verse numbers and periodic bonuses. Offer meaningful permanent farm upgrades that improve production and appear in the village and widget artwork.
 - [x] F4. Preserve existing practice, trees, accounts, backups and the original share link. Exercise offline and simulated sync paths. Physical acceptance remains under W2 and W3.
-- [x] F5. Require a correct self-rated Practice or Review card for each calendar day's harvest. Both the daily harvest and the base reward for one new verse can reach 20 fruit. Preserve prior balances and credit prior mastery.
+- [x] F5. Collect one free harvest per calendar day without practice. Both the daily harvest and the base reward for one new verse can reach 20 fruit. Preserve prior balances and credit prior mastery.
 - [x] F5a. Reward the first two new verse numbers per practice day. Charge 20, 35 and 50 fruit for permanent increases to three, four and unlimited. Show the counter in Practice. Keep the fifth bonus, daily tasks, reviews, harvests and uncapped learning independent.
 - [x] F5b. Five distinct nonstarter verses per path unlock five harvest upgrades and five mastery upgrades. Count prior and custom mastery. Show each reference, a learning route and permanent plaque. Limit each new purchase to 100 fruit. Retain legacy grants and store actual credits through restore.
 - [x] F6. Keep the connected map and original vineyard. All 25 landmarks open through memorization by 250 verses. Optional fruit purchases add homes without expanding land or generating income. Verify both widget layouts and every landmark.
@@ -100,7 +100,7 @@ Track the reliability, village, learning, discovery, reminder, mobile quality an
 ## Usability and feedback
 
 - [x] U1. Show fruit costs with a minus sign before spending and after a purchase, positive rewards with a plus sign, and free additions explicitly. Check Discover, recommendations, manual entry, re-adding, the full queue warning and upgrades.
-- [x] U2. Explain how to unlock each harvest and show the remaining time after daily collection, following the existing practice calendar across midnight and daylight saving changes. Refresh without reopening the app.
+- [x] U2. Explain how to collect each harvest and show the remaining time after daily collection, following the existing practice calendar across midnight and daylight saving changes. Refresh without reopening the app.
 - [x] U3. Make tapping the vineyard and buildings discoverable at phone scale without covering the map with markers. Provide visible practice and review guidance and optional help for deeper features.
 - [x] U4. Keep today's remaining tasks visible on Practice and Review after closing the checklist. Verify the first answer, single-line summary at 320 px, completion, reload and next-day reset.
 - [x] U5. Keep village controls steady through zoom and put property actions within reach. Test dragging and pinching from markers, restoring the full map, reaching the cottage actions and purchasing on a phone.
@@ -122,5 +122,5 @@ Track the reliability, village, learning, discovery, reminder, mobile quality an
 - [x] Show the purpose of a destination before instructions in Find, map selections, Pip and purchase previews. Retain flavor text, yield, price and the next requirement in Farm.
 - [x] Personalize Pip’s scrapbook with the recorded first reference, verse milestones, neighboring verses, books and distinct photos. Retain the taped print and protect personal text. Check legacy profiles, imports, small phones and real captures.
 - [x] Open a building’s existing menu or purchase preview directly on a tap. Keep Find for locating, preserve zoom on close and avoid triggering a purchase or harvest by visiting. Drags and pinches must not open a building.
-- [ ] Pip’s Hut opens with a prominent, free scrapbook button. Separate clothing from memories. Offer more clothing, charge fruit for each item and preserve purchases. Remove the combined tip replay from the hut and keep contextual help.
-- [ ] Free daily harvest across all vines. No correct card or practice required. Preserve one shared harvest per day, upgrade yields and saved collections.
+- [x] Pip’s Hut opens with a prominent, free scrapbook button. Separate clothing from memories. Offer more clothing, charge fruit for each item and preserve purchases. Remove the combined tip replay from the hut and keep contextual help.
+- [x] Free daily harvest across all vines. No correct card or practice required. Preserve one shared harvest per day, upgrade yields and saved collections.

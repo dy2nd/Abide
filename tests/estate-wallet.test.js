@@ -86,3 +86,29 @@ test('days to Tree Nursery then Grape Press, saving a verse reserve',()=>{
   assert.deepEqual([trees,press],expected)
  }
 })
+
+test('Pip wears only paid clothes and rewearing changes the photo without charging',async()=>{
+ const {clothes}=await import('../wardrobe.js')
+ const {widgetSVG}=await import('../village.js')
+ const s=profile(30)
+ s.scarf='red'
+ assert.equal(restore(s).scarf,undefined)
+ for(const {id,cost} of clothes){
+  const before=balance(s)
+  assert.ok(cost>0&&buyEstate(s,id,day))
+  assert.equal(buyEstate(s,id,day),false)
+  assert.equal(balance(s),before-cost)
+  s.scarf=id
+  assert.equal(restore(s).scarf,id)
+ }
+ const before=balance(s)
+ const pictures=new Set()
+ for(const {id} of clothes){
+  s.scarf=id
+  const flags=sceneFlags(s)
+  assert.deepEqual(flags.filter(f=>f.startsWith('wear-')),['wear-'+id])
+  pictures.add(widgetSVG(30,1,'square',flags))
+ }
+ assert.equal(pictures.size,clothes.length)
+ assert.equal(balance(s),before)
+})

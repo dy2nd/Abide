@@ -1,3 +1,4 @@
+import {clothes} from './wardrobe.js'
 import {estates} from './estates.js'
 
 // Old villages earned permanent buildings at these milestones. An early
@@ -5,7 +6,6 @@ import {estates} from './estates.js'
 const previous={tower:15,bell:21,gate:45,press:70,market:85,scriptorium:100,hall:200}
 const extras=[
  ['trellis','Carved trellis',45,5,'vineyard'],['arbor','Shaded arbor',175,12,'vineyard'],
- ['sage','Sage scarf',25,5,'pip'],['blue','Blue scarf',25,5,'pip'],
  ['chicks','Chicks and larger run',45,8,'coop'],['lambs','Lambs and shelter',60,5,'sheep'],
  ['dock','Timber dock and boat',90,30,'fishing'],['paths','Stone paths',75,25,'mason'],
  ['bridge','Bridge masonry',125,25,'mason'],['walls','Gate walls',150,45,'mason']
@@ -14,7 +14,7 @@ const trees=Array.from({length:12},(_,plot)=>[['olive',10],['fig',15],['cypress'
  id:'tree'+plot+species,name:species[0].toUpperCase()+species.slice(1)+' · Plot '+(plot+1),
  parent:'trees',plot,species,cost,goal:plot<6?1:25
 }))).flat()
-export const estateItems=[...estates.map(e=>({...e,legacy:previous[e.id]})),...extras,...trees]
+export const estateItems=[...estates.map(e=>({...e,legacy:previous[e.id]})),...extras,...clothes,...trees]
 const catalog=new Map(estateItems.map(item=>[item.id,item]))
 export const paidItems=state=>state.fruit?.estate?.paid??{}
 export function ownsEstate(state,id){

@@ -1,6 +1,7 @@
+import {garment} from './wardrobe.js'
 import {tierOffer,tierCost,cultivationYield,tierHarvest,recordMastery,readCultivation,mergeCultivation,masteryAdjustment} from './cultivation.js'
 export {paths,ownsTier,rewardRate,dailyLimit,rewardedToday} from './cultivation.js'
-import {allowedEstate,combineEstate,estateItems,paidItems,readEstate} from './estate-wallet.js'
+import {ownsEstate,allowedEstate,combineEstate,estateItems,paidItems,readEstate} from './estate-wallet.js'
 export {allowedEstate,estateItems,paidItems,ownsEstate} from './estate-wallet.js'
 import {reviewBonus} from './learning.js'
 import {canonicalReference} from './references.js'
@@ -81,7 +82,9 @@ export function resumeQuests(state,today){
  // Pre-3.32 saves record only the first passage. A single reference
  // identifies one certain number, while a range may overlap older work.
  if(entry.mastery&&state.mastered.includes(entry.refs[0])&&!fruit.mastery?.[entry.refs[0]])numbers.add(entry.refs[0])
- const practiced=fruit.qualified===today||!!fruit.harvests?.[today]
+ // Only the legacy qualification flag proves a correct answer. A harvest
+ // is now available without practice and must never advance a daily quest.
+ const practiced=fruit.qualified===today
  if(!numbers.size&&!fruit.daily?.[today]&&!practiced)return false
  if(entry.quest&&numbers.size===entry.quest.numbers.length&&(!practiced||entry.quest.correct))return false
  entry.quest??=startQuests(entry)
@@ -260,17 +263,8 @@ export function creditMastery(state,addedRefs,today){
  if(!validDay(today))return 0
  return recordMastery(state,addedRefs,today)
 }
-// A streak day may include only misses. Only a correct rating earns this flag.
-export function needsPractice(state,today){
- return validDay(today)&&!Object.hasOwn(state.fruit.harvests,today)&&state.fruit.qualified!==today
-}
-export function qualifyHarvest(state,today){
- if(!needsPractice(state,today))return false
- state.fruit.qualified=today
- return true
-}
 export function harvestAmount(state,today){
- return validDay(today)&&state.fruit.qualified===today&&!Object.hasOwn(state.fruit.harvests,today)?dailyYield(state,today):0
+ return validDay(today)&&!Object.hasOwn(state.fruit.harvests,today)?dailyYield(state,today):0
 }
 export function harvest(state,today){
  const amount=harvestAmount(state,today)
@@ -346,7 +340,7 @@ export function creditReview(state,card,today){
 export function sceneFlags(state,today){
  const daily=today&&state.fruit?questStatus(state,today):{}
  const marks=[daily.easy,daily.medium,daily.hard,daily.hard].flatMap((value,i)=>value?[i===3?'bonus':'task'+i]:[])
- return ['estate-v1',...(Object.keys(state.themes||{}).length?['bookmark']:[]),...marks,...visibleUpgrades(state.fruit),...Object.keys(paidItems(state)),...Object.keys(state.fruit?.tiers??{})]
+ return ['estate-v1',...(Object.keys(state.themes||{}).length?['bookmark']:[]),...marks,...(garment(state.scarf)&&ownsEstate(state,state.scarf)?['wear-'+state.scarf]:[]),...visibleUpgrades(state.fruit),...Object.keys(paidItems(state)),...Object.keys(state.fruit?.tiers??{})]
 }
 
 export function buyEstate(state,id,today){

@@ -29,7 +29,7 @@ function lesson(area,{locked,hasReview,harvest,empty,cart,manual}){
   'See my verses']
  case 'village':return ['See what’s growing',
   'Memorize verses to open more land. Practice on different days to grow trees. Tap a building to visit, or tap my face for help anywhere.',
-  harvest>0?'Today’s crop is ready! Tap Harvest by the vines to collect it. You can harvest once a day.':harvest===0?'You’ve gathered today’s crop. “Next harvest” shows when a new day begins. Tap a building to learn what it does.':'Get one answer right without a hint, then tap Harvest by the vines to collect today’s fruit. You can harvest once a day.',
+  harvest>0?'Today’s crop is ready! Tap Harvest by the vines to collect free fruit once a day.':'You’ve gathered today’s crop. “Next harvest” shows when a new day begins. Tap a building to learn what it does.',
   'Explore the village']
  case 'discover':return ['What do you need today?',
   'When your mind is racing, a verse about peace can give you something to pray. Try searching for “peace” or browse by topic or book. Open “Verse context” to read the story behind a verse.',

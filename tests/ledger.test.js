@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {balance,buyEstate,harvest,purchase,qualifyHarvest,upgrade} from '../fruit.js'
+import {balance,buyEstate,harvest,purchase,upgrade} from '../fruit.js'
 import {cleanProgress,mergeBackup} from '../progress.js'
 import {track,totals} from '../ledger.js'
 const day='2026-01-04'
@@ -29,7 +29,6 @@ test('Ledger reflects new changes once, with correct signs, and excludes free an
  assert.ok(purchase(s,'Romans 8:37'))
  assert.ok(upgrade(s,'vines'))
  track(s,day)
- qualifyHarvest(s,day)
  harvest(s,day)
  track(s,day)
  track(s,day)
