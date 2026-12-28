@@ -119,6 +119,8 @@ with sync_playwright() as pw:
     for offset in (12, 24, 36, 48):
         touch("Move", [(x-offset, y), (x+35+offset, y+35)])
     touch("End", [])
+    # The compositor can move the scene before the vector viewBox settles.
+    page.wait_for_function("!document.querySelector('.v-scene').style.transform")
     assert svg.get_attribute("viewBox") != overview
     assert "50 fruit" in page.inner_text(".farm strong")
     page.locator('[data-place="3"]').tap()

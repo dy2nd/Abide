@@ -116,6 +116,7 @@ export function village(n,days,upgrades=[],fruitBalance=0,hasReview=true,readyPl
  <section class="v-view" aria-label="Explore the valley">
   <div class="v-map" tabindex="0" role="group" aria-label="Village map" aria-describedby="v-help v-keys">
    <div class="v-scene">${scene}</div>
+   <div class="v-pan" aria-hidden="true"></div>
    <button class="v-marker v-pick" hidden></button>
    <button class="v-marker v-visit" hidden>${icon(MapPin)}</button>
    ${shelf?'':offers.map(home=>`<button class="v-marker v-price" data-offer="${home.id}" aria-label="${homeLabel(home)}" hidden>${icon(HousePlus)}−${home.cost}</button>`).join('')}
@@ -272,21 +273,17 @@ export function mountVillage(root,onHarvest,ready=0){
  visibility?.observe(map)
  const cull=updateRegions(map)
  setMotion(root)
- let resumeTimer,dragging=false,dropFocus=false
+ let dragging=false,dropFocus=false
+ // Pause only during continuous input. Zoom buttons update in one task
+ // and do not need to stop and restart the animation clocks.
  function suspendMotion(){
-  clearTimeout(resumeTimer)
   if(navigating.has(root))return
   navigating.add(root)
   setTimeline(root)
  }
- function resumeSoon(){
-  // Repeated taps should not restart the timeline between zoom levels.
-  clearTimeout(resumeTimer)
-  resumeTimer=setTimeout(()=>{
-   if(dragging)return
-   navigating.delete(root)
-   if(root.isConnected)setTimeline(root)
-  },160)
+ function resumeMotion(){
+  navigating.delete(root)
+  if(root.isConnected)setTimeline(root)
  }
  // Move cached layers under the fingers. Keep a margin for panning, but
  // never stretch the entire valley twentyfold to show a close-up.
@@ -294,24 +291,46 @@ export function mountVillage(root,onHarvest,ready=0){
  // individually. Keep the marker buttons in screen space.
  const scene=map.querySelector('.v-scene')
  const layers=[svg,map.querySelector('.residents')].filter(Boolean)
- let buffer
+ let buffer,refineFrame,idlePaint
  function paint(area){
   cull(area)
   const box=[area.x,area.y,area.width,area.height].join(' ')
   for(const layer of layers)if(layer.getAttribute('viewBox')!==box)layer.setAttribute('viewBox',box)
  }
- function renderView(){
+ // Keep the existing composite onscreen while a new input can interrupt.
+ // Swap the transform and sharp vector view in the same frame.
+ function sharpen(){
+  refineFrame=idlePaint=undefined
+  if(!map.isConnected||navigating.has(root))return
+  buffer=null
+  scene.style.removeProperty('transform')
+  paint(view)
+ }
+ function renderView(settle=false){
+  cancelAnimationFrame(refineFrame)
+  if(idlePaint!==undefined){
+   cancelIdleCallback(idlePaint)
+   idlePaint=undefined
+  }
   if(!dragging){
-   buffer=null
-   scene.style.removeProperty('transform')
    map.removeAttribute('data-moving')
-   paint(view)
+   if(settle&&buffer&&buffer.width!==view.width){
+    refineFrame=requestAnimationFrame(()=>{
+     refineFrame=requestAnimationFrame(()=>{
+      if(window.requestIdleCallback&&window.cancelIdleCallback){
+       idlePaint=requestIdleCallback(sharpen,{timeout:90})
+      }else sharpen()
+     })
+    })
+   }else sharpen()
    return
   }
   const {x,y,width,height}=view
   if(!buffer||width*4<buffer.width||x<buffer.x||y<buffer.y||
      x+width>buffer.x+buffer.width+.001||y+height>buffer.y+buffer.height+.001){
-   const w=Math.min(maxWidth,width*2),h=heightFor(w)
+   // Reuse the ready full surface for the first pinch. Closer in, keep
+   // one screen of extra terrain for panning and refresh before 4×.
+   const w=width*4>=maxWidth?maxWidth:width*2,h=heightFor(w)
    buffer={
     x:clamp(x-(w-width)/2,bounds.x,bounds.x+maxWidth-w),
     y:clamp(y-(h-height)/2,bounds.y,bounds.y+maxHeight-h),
@@ -319,8 +338,7 @@ export function mountVillage(root,onHarvest,ready=0){
    }
    paint(buffer)
   }
-  const transform=`translate(${(buffer.x-x)*100/width}%,${(buffer.y-y)*100/height}%) scale(${buffer.width/width})`
-  scene.style.transform=transform
+  scene.style.transform=`translate(${(buffer.x-x)*100/width}%,${(buffer.y-y)*100/height}%) scale(${buffer.width/width})`
  }
  // All inputs share the same boundary, including the initial reveal.
  function draw(x,y,w,height=heightFor(widthFor(w))){
@@ -456,8 +474,6 @@ export function mountVillage(root,onHarvest,ready=0){
   details('site'+site.goal,site.name,action)
  }
  function zoom(factor){
-  suspendMotion()
-  resumeSoon()
   const w=widthFor(view.width*factor)
   draw(view.x+(view.width-w)/2,view.y+(view.height-heightFor(w))/2,w)
  }
@@ -488,8 +504,6 @@ export function mountVillage(root,onHarvest,ready=0){
    const scroll=map.getBoundingClientRect().top<0
    if(direction)zoom(direction==='in'?1/1.4:1.4)
    else{
-    suspendMotion()
-    resumeSoon()
     unfocus()
     overview()
    }
@@ -574,12 +588,16 @@ export function mountVillage(root,onHarvest,ready=0){
   const target=button||map
   target.setPointerCapture(e.pointerId)
   pointers.set(e.pointerId,e)
-  const site=e.target.closest('[data-site]')?.dataset.site
-  const plot=e.target.closest('[data-estate]')?.dataset.estate
-  const home=e.target.closest('[data-preview],[data-upgrade$="Home"]')
+  // The touch surface owns pan gestures when zoomed in. Hit-test the
+  // artwork beneath it only on contact, never on each pointer move.
+  const hit=e.target.matches('.v-pan')
+   ?document.elementsFromPoint(e.clientX,e.clientY).find(el=>svg.contains(el))||map:e.target
+  const site=hit.closest('[data-site]')?.dataset.site
+  const plot=hit.closest('[data-estate]')?.dataset.estate
+  const home=hit.closest('[data-preview],[data-upgrade$="Home"]')
   const id=home?.dataset.preview||home?.dataset.upgrade
-  tapped=pointers.size!==1||button?null:id?'home:'+id:e.target.closest('[data-checklist]')?'daily':
-    plot?'plot:'+plot:site||(e.target.closest('[data-vineyard]')?'plot:vineyard':nearbyRoof(e))
+  tapped=pointers.size!==1||button?null:id?'home:'+id:hit.closest('[data-checklist]')?'daily':
+    plot?'plot:'+plot:site||(hit.closest('[data-vineyard]')?'plot:vineyard':nearbyRoof(e))
   start=gesture()
  })
  map.addEventListener('pointermove',e=>{
@@ -591,13 +609,14 @@ export function mountVillage(root,onHarvest,ready=0){
    dragged=true
    tapped=null
   }
-  if(moveFrame===undefined)moveFrame=requestAnimationFrame(move)
+  if(moveFrame!==undefined)return
+  if(!dragging)suspendMotion()
+  moveFrame=requestAnimationFrame(move)
  })
  function move(){
   moveFrame=undefined
   if(!dragging){
    dragging=true
-   suspendMotion()
    map.setAttribute('data-moving','')
    // Marker placement measures overlapping labels. Do it once at rest.
    pick.hidden=visit.hidden=true
@@ -619,7 +638,7 @@ export function mountVillage(root,onHarvest,ready=0){
  // Android can retarget the synthetic click to a newly exposed button.
  // Cancel only that touch gesture, leaving HTML markers and keys alone.
  map.addEventListener('touchend',e=>{
-  if(e.cancelable&&e.target.closest('svg.valley'))e.preventDefault()
+  if(e.cancelable&&e.target.closest('.v-pan,svg.valley'))e.preventDefault()
  },{passive:false})
  function release(e){
   if(!pointers.has(e.pointerId))return
@@ -628,11 +647,11 @@ export function mountVillage(root,onHarvest,ready=0){
   if(pointers.size)start=gesture()
   else if(dragging){
    dragging=false
-   renderView()
+   resumeMotion()
+   renderView(true)
    if(dropFocus&&(showingTree||!focus.hidden))unfocus()
    dropFocus=false
    pins()
-   resumeSoon()
   }
   else if(tapped?.startsWith('plot:')&&e.type==='pointerup')visitPlot(tapped.slice(5))
   else if(tapped==='daily'&&e.type==='pointerup')root.querySelector('.v-checklist')?.click()

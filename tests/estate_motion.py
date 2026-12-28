@@ -25,7 +25,14 @@ with sync_playwright() as pw:
         pinch('Move',d)
     p.wait_for_selector('.v-map[data-moving]')
     assert p.evaluate(paused)
+    m.evaluate("""map=>map.addEventListener('pointerup',()=>{
+        if(!map.hasAttribute('data-moving')){
+            window.playingOnRelease=[...map.querySelectorAll('.valley,.residents')].every(s=>!s.animationsPaused())
+        }
+    })""")
     pinch('End',0)
+    assert p.evaluate('window.playingOnRelease')
+    p.wait_for_function("!document.querySelector('.v-scene').style.transform")
     p.wait_for_function(playing)
     assert m.get_attribute('data-moving') is None
     assert m.locator('.valley').get_attribute('viewBox')==m.locator('.residents').get_attribute('viewBox')
