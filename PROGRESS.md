@@ -328,3 +328,6 @@ Confirmed origin/main c257b2b, Pages code 40 and isolated branch APK code 41. Cl
 
 ### Vineyard 4. Build and animate properties
 Previewed staged shop using an isolated all-sites fixture. Verified price, shortage, cancel, purchase, reload, reduced motion and construction reveal at 320px. Paid sites announce plot availability. Real purchases enabled in their respective steps. Background widget fallback tested.
+
+### Vineyard 5. Make the vineyard the center
+Trellis and arbor rendered on both formats. Independent 320px purchases reduced 295 to 75. Yield unchanged. Clock, next-day checklist and farm tests passed with synthetic profiles.

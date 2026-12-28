@@ -1,6 +1,6 @@
 import {sceneFlags,estateItems,ownsEstate,buyEstate} from './fruit.js'
 import {shopHTML,placeHTML,reveal} from './build-place.js'
-const readyPlaces=new Set(['vineyard','cottage','well'])
+const readyPlaces=new Set(['vineyard','cottage','well','trellis','arbor'])
 const openings=new WeakMap()
 import {visit} from './guide.js'
 import {guideLamb} from './village-life.js'
@@ -894,6 +894,7 @@ function confirmRemoval(card){
 }
 function visitEstate(place){
  modal.close()
+ if(['trellis','arbor'].includes(place))return $('[data-place="0"]')?.click()
  if(place==='vineyard')return act('farm')
  if(place==='cottage')return act('daily')
  if(place==='well')return act('daily-review')
@@ -903,7 +904,7 @@ function act(action){
  let firstMastery
  const next=delta=>list[(list.indexOf(c)+delta+list.length)%list.length]?.id
  if(starterLocked(state)&&a==='custom')return
- if(a==='shop')return dialog('Vineyard shop',shopHTML(state,readyPlaces))
+ if(a==='shop')return dialog('Vineyard shop',btn('farm','Farm upgrades','Farm upgrades','option')+shopHTML(state,readyPlaces))
  if(a==='place'||a==='construct'){
   const item=estateItems.find(e=>e.id===num)
   if(!item||!readyPlaces.has(num))return

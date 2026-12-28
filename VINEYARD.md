@@ -22,7 +22,7 @@ Work on vineyard-rebuild, starting at c257b2b. Check off only independently revi
 
 ## 5. Make the vineyard the center
 
-- [ ] Verify one collection per local practice day including midnight, daylight saving changes and offline reload. Confirm each existing productive upgrade adds exactly one daily fruit. Check that decorative upgrades leave yield, verse cost and qualification untouched.
+- [x] Verify one collection per local practice day including midnight, daylight saving changes and offline reload. Confirm each existing productive upgrade adds exactly one daily fruit. Check that decorative upgrades leave yield, verse cost and qualification untouched.
 
 ## 6. Give the cottage a working sign
 

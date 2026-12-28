@@ -21,3 +21,5 @@
 @keyframes frame-build{0%{clip-path:inset(82% 0 0)}35%{clip-path:inset(70% 0 0)}75%{clip-path:inset(0);opacity:1}100%{opacity:0}}
 @keyframes roof-finish{0%,57%{clip-path:inset(105px 0 0);opacity:0}65%{opacity:1}100%{clip-path:inset(0)}}
 @keyframes roof-glow{0%,62%,100%{transform:scale(0)}75%{transform:scale(1.3) rotate(90deg)}}
+.estate-build .new-shoot use{animation:leaf-settle 1.95s ease-out both;transform-box:fill-box;transform-origin:center}
+@keyframes leaf-settle{0%,55%{translate:0 -8px;rotate:-21deg}76%{translate:0 2px;rotate:12deg}100%{translate:0 0;rotate:0deg}}

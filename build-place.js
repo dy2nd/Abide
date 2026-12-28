@@ -1,3 +1,4 @@
+import {carvedTrellis,shadedArbor} from './estate-vines.js'
 import {estateItems,ownsEstate,allowedEstate,balance} from './fruit.js'
 import {littleSite} from './estate-art.js'
 import {landmarks} from './village.js'
@@ -69,9 +70,8 @@ function scene(item,count){
 function visual(item,count){
  if(item.species)return `<use href="#land-${item.species}" transform="scale(.63)"/>`
  if(item.id==='blue'||item.id==='sage')return '<path d="M-29-61Q0-40 31-62L37-44L20-34L47-14L24 1L2-31L-31-38Z" stroke="#714832" stroke-width="2" fill="'+(item.id==='sage'?'#779872':'#4486b0')+'"/><path d="M-27-55Q0-34 32-56M19-12L34-22" stroke="#ffe7ad" stroke-width="4" fill="none"/>'
- if(item.parent==='vineyard')return '<g stroke="#784327" fill="#a76230"><path d="M-42 1V-56h7V1ZM35 1V-56h7V1ZM-48-57h96v7h-96Z"/>'+
-  (item.id==='arbor'?'<path d="M-53-58L-33-80H33L53-58Z" fill="#c95032"/>':'<path d="M-36-26L-15-50M36-26L15-50" stroke-width="6"/>')+
-  '</g><use href="#land-bush" x="-22" y="-45"/><use href="#land-bush" x="18" y="-45"/><use href="#land-flowers" x="-36"/>'
+ if(item.id==='arbor')return '<g transform="scale(.52)">'+shadedArbor()+property(12)+'</g>'
+ if(item.id==='trellis')return '<g transform="translate(0 -20) scale(.81)">'+carvedTrellis()+'</g>'
  return scene(item,count)
 }
 function preview(item,count){
