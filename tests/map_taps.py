@@ -47,11 +47,17 @@ with sync_playwright() as pw:
     p.wait_for_function("!document.querySelector('.v-scene').style.transform")
     assert camera!=svg.get_attribute('viewBox')
     assert not p.locator('dialog[open]').count()
-    p.locator('[data-place="3"]').tap()
+    # Finish the raw CDP gesture before using Playwright's next input device.
+    # Never calculate a roof coordinate while it is outside the zoomed view.
+    p.locator('[data-place="3"]').click()
+    p.wait_for_selector('.v-map[data-overview]')
     m.evaluate("e=>e.scrollIntoView({block:'center',behavior:'instant'})")
     p.touchscreen.tap(*point(1235,427))
     tap_action(p,'upgrade:growerHome')
-    p.locator('[data-place="3"]').tap()
+    # Finish the raw CDP gesture before using Playwright's next input device.
+    # Never calculate a roof coordinate while it is outside the zoomed view.
+    p.locator('[data-place="3"]').click()
+    p.wait_for_selector('.v-map[data-overview]')
     m.evaluate("e=>e.scrollIntoView({block:'center',behavior:'instant'})")
     p.touchscreen.tap(*point(1235,427))
     assert p.locator('.workshop[data-shop=homes]').is_visible()
