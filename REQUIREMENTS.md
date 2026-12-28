@@ -115,3 +115,4 @@ Track the reliability, village, learning, discovery, reminder, mobile quality an
 ## Pip and map navigation
 - [x] Give each building, cottage and scenic landmark a short description on the map. Introduce the destination through Pip on first visit, with manual help even if automatic tips are off. Keep testing-mode visits separate.
 - [x] Use one recognizable sheep face in the main navigation, building details and menus. Opening and closing a tip must preserve the underlying activity, search and edits. Keep shopping optional and group items for quick access.
+- [x] Keep phone pinch and pan responsive with the full village. Temporarily suspend movement, preserve the player's animation preference and restore sharp art without shifting the map. Verify gestures, landmark taps and saved progress independently.

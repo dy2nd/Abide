@@ -15,7 +15,7 @@ motion.addEventListener('change',()=>{
 })
 // Document visibility and scrolling suspend the timeline without changing
 // the player's pause setting or overriding reduced-motion on resume.
-const outside=new WeakSet()
+const outside=new WeakSet(),navigating=new WeakSet()
 const visibility=typeof IntersectionObserver==='function'?new IntersectionObserver(entries=>{
  for(const {target,isIntersecting} of entries){
   if(!target.isConnected){visibility.unobserve(target);continue}
@@ -34,30 +34,48 @@ function updateRegions(svg){
   const site=estates.find(e=>e.id===node.dataset.estate)
   const box=site?[site.x-115,site.y-107,site.x+115,site.y+24]:node.dataset.motionBox.split(' ').map(Number)
   const tracks=[...node.querySelectorAll('animate,animateMotion,animateTransform')].map(track=>[track,track.parentNode])
-  return {node,box,tracks,active:true}
+  // Retain the walk and direction changes even when feet are too
+  // small to see. Restore detailed movement as soon as we zoom in.
+  const walker=node.querySelector('animateMotion')
+  const fine=walker?tracks.filter(([t])=>t!==walker&&!t.hasAttribute('keyTimes')):[]
+  return {node,box,tracks,active:true,site,fine,detailed:true}
  }).filter(region=>region.tracks.length)
  return view=>{
   for(const region of regions){
    const [x,y,right,bottom]=region.box
    const visible=x<=view.x+view.width&&right>=view.x&&y<=view.y+view.height&&bottom>=view.y
-   if(region.active===visible)continue
-   region.active=visible
+   // At overview scale head movements are subpixel. Keep the animals
+   // visible but let the expensive background stay still.
+   const active=visible&&(!region.site||view.width<=1200)
+   const detailed=view.width<=1600
+   if(region.active===active&&region.detailed===detailed)continue
+   region.detailed=detailed
+   region.active=active
    // SMIL can keep ticking under display:none. Unhook only the animations
    // and leave the landmark in place for Find and navigation.
-   for(const [track,parent] of region.tracks)visible?parent.append(track):track.remove()
-   region.node.style.display=visible?'':'none'
+   for(const pair of region.tracks){
+    const [track,parent]=pair
+    const running=active&&(detailed||!region.fine.includes(pair))
+    if(running&&!track.parentNode)parent.append(track)
+    else if(!running&&track.parentNode)track.remove()
+   }
+   if(!region.site)region.node.style.display=visible?'':'none'
   }
  }
 }
+function setTimeline(root){
+ const stop=paused||document.hidden||outside.has(root)||navigating.has(root)
+ for(const svg of root.querySelectorAll('.valley,.residents')){
+  if(stop){
+   svg.pauseAnimations()
+   // Sample the initial SMIL frame so paused walkers start on their paths.
+   if(svg.getCurrentTime()===0)svg.setCurrentTime(.001)
+  }else svg.unpauseAnimations()
+ }
+}
 function setMotion(root){
- const svg=root.querySelector('.valley')
+ setTimeline(root)
  const button=root.querySelector('[data-motion]')
- if(paused||document.hidden||outside.has(root)){
-  svg.pauseAnimations()
-  // Sample the initial SMIL frame. Otherwise a paused map can leave every
-  // walker at the SVG origin until the first playback.
-  if(svg.getCurrentTime()===0)svg.setCurrentTime(.001)
- }else svg.unpauseAnimations()
  button.innerHTML=icon(paused?Play:Pause)
  button.title=paused?'Play animations':'Pause animations'
  button.setAttribute('aria-label',button.title)
@@ -81,7 +99,7 @@ export function village(n,days,upgrades=[],fruitBalance=0,hasReview=true,readyPl
  const offers=cottages.filter(home=>home.goal<=n&&!upgrades.includes(home.id))
  // Reuse the cottage drawings on the interactive map only. Previews
  // never enter saved upgrades, snapshot artwork or earned counts.
- let scene=mapSVG(n,days,[...upgrades,...offers.map(home=>home.id)])
+ let scene=mapSVG(n,days,[...upgrades,...offers.map(home=>home.id)],true)
  for(const e of estates){
   if(e.cost&&e.goal<=n&&!upgrades.includes(e.id)&&fruitBalance<e.cost+2)
    scene=scene.replaceAll(`data-estate="${e.id}"`,`data-estate="${e.id}" class="v-unaffordable"`)
@@ -251,26 +269,80 @@ export function mountVillage(root,onHarvest,ready=0){
  }
  visibility?.disconnect()
  visibility?.observe(map)
- const cull=updateRegions(svg)
+ const cull=updateRegions(map)
  setMotion(root)
+ let resumeTimer,dragging=false,dropFocus=false
+ function suspendMotion(){
+  clearTimeout(resumeTimer)
+  if(navigating.has(root))return
+  navigating.add(root)
+  setTimeline(root)
+ }
+ function resumeSoon(){
+  // Repeated taps should not restart the timeline between zoom levels.
+  clearTimeout(resumeTimer)
+  resumeTimer=setTimeout(()=>{
+   if(dragging)return
+   navigating.delete(root)
+   if(root.isConnected)setTimeline(root)
+  },160)
+ }
+ // Move cached layers under the fingers. Keep a margin for panning, but
+ // never stretch the entire valley twentyfold to show a close-up.
+ const layers=[svg,map.querySelector('.residents')].filter(Boolean)
+ let buffer
+ function paint(area){
+  cull(area)
+  const box=[area.x,area.y,area.width,area.height].join(' ')
+  for(const layer of layers)layer.setAttribute('viewBox',box)
+ }
+ function renderView(){
+  if(!dragging){
+   buffer=null
+   for(const layer of layers)layer.style.removeProperty('transform')
+   map.removeAttribute('data-moving')
+   paint(view)
+   return
+  }
+  const {x,y,width,height}=view
+  if(!buffer||width*4<buffer.width||x<buffer.x||y<buffer.y||
+     x+width>buffer.x+buffer.width+.001||y+height>buffer.y+buffer.height+.001){
+   const w=Math.min(maxWidth,width*2),h=heightFor(w)
+   buffer={
+    x:clamp(x-(w-width)/2,bounds.x,bounds.x+maxWidth-w),
+    y:clamp(y-(h-height)/2,bounds.y,bounds.y+maxHeight-h),
+    width:w,height:h
+   }
+   paint(buffer)
+  }
+  const transform=`translate(${(buffer.x-x)*100/width}%,${(buffer.y-y)*100/height}%) scale(${buffer.width/width})`
+  for(const layer of layers)layer.style.transform=transform
+ }
  // All inputs share the same boundary, including the initial reveal.
  function draw(x,y,w,height=heightFor(widthFor(w))){
   const width=widthFor(w)
   height=Math.min(height,maxHeight)
-  view={
-   x:clamp(x,bounds.x,bounds.x+maxWidth-width),
-   y:clamp(y,bounds.y,bounds.y+maxHeight-height),
-   width,height
+  x=clamp(x,bounds.x,bounds.x+maxWidth-width)
+  y=clamp(y,bounds.y,bounds.y+maxHeight-height)
+  if(width===maxWidth&&(showingTree||!focus.hidden)){
+   if(dragging)dropFocus=true
+   else unfocus()
   }
-  if(width===maxWidth&&(!focus.hidden||showingTree))unfocus()
-  cull(view)
-  svg.setAttribute('viewBox',[view.x,view.y,width,height].join(' '))
-  map.style.aspectRatio=width+'/'+height
-  map.style.setProperty('--map-ratio',width/height)
+  if(view?.x===x&&view.y===y&&view.width===width&&view.height===height){
+   if(!dragging)pins()
+   return
+  }
+  const ratio=width/height
+  if(!view||Math.abs(ratio-view.width/view.height)>1e-9){
+   map.style.aspectRatio=width+'/'+height
+   map.style.setProperty('--map-ratio',ratio)
+  }
+  view={x,y,width,height}
+  renderView()
   map.toggleAttribute('data-overview',width===maxWidth)
-  pins()
-  closer.disabled=width<=210
-  farther.disabled=width>=maxWidth
+  if(closer.disabled!==(width<=210))closer.disabled=width<=210
+  if(farther.disabled!==(width>=maxWidth))farther.disabled=width>=maxWidth
+  if(!dragging)pins()
  }
  function overview(){
   draw(bounds.x,bounds.y,maxWidth,maxHeight)
@@ -380,6 +452,8 @@ export function mountVillage(root,onHarvest,ready=0){
   details('site'+site.goal,site.name,action)
  }
  function zoom(factor){
+  suspendMotion()
+  resumeSoon()
   const w=widthFor(view.width*factor)
   draw(view.x+(view.width-w)/2,view.y+(view.height-heightFor(w))/2,w)
  }
@@ -406,14 +480,16 @@ export function mountVillage(root,onHarvest,ready=0){
   if(b.dataset.offer)return showOffer(b.dataset.offer)
   if(b===pick)onHarvest?.()
   if(b===visit&&marker)locate(marker)
-  if(place==='3'){
-   unfocus()
-   overview()
-   if(map.getBoundingClientRect().top<0)map.scrollIntoView({block:'start'})
-  }
-  if(direction){
-   zoom(direction==='in'?1/1.4:1.4)
-   if(map.getBoundingClientRect().top<0)map.scrollIntoView({block:'start'})
+  if(place==='3'||direction){
+   const scroll=map.getBoundingClientRect().top<0
+   if(direction)zoom(direction==='in'?1/1.4:1.4)
+   else{
+    suspendMotion()
+    resumeSoon()
+    unfocus()
+    overview()
+   }
+   if(scroll)map.scrollIntoView({block:'start'})
   }
   if(b===sapling&&point){
    unfocus()
@@ -447,7 +523,7 @@ export function mountVillage(root,onHarvest,ready=0){
  // Keep the valley point under the midpoint of the fingers as they move.
  // Rebase the gesture whenever the number of fingers changes.
  const pointers=new Map()
- let start,tapped,dragged=false
+ let start,tapped,rect,moveFrame,dragged=false
  // A marker can be the starting point of a drag or pinch. Let a stationary
  // finger activate the button normally, but never buy or visit after a drag.
  map.addEventListener('click',e=>{
@@ -458,7 +534,6 @@ export function mountVillage(root,onHarvest,ready=0){
  },true)
  function gesture(){
   const [a,b=a]=pointers.values()
-  const rect=map.getBoundingClientRect()
   return {x:((a.clientX+b.clientX)/2-rect.left)/rect.width,
    y:((a.clientY+b.clientY)/2-rect.top)/rect.height,
    distance:Math.max(1,Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)),view}
@@ -475,7 +550,6 @@ export function mountVillage(root,onHarvest,ready=0){
   roofs.push([site.x+homeOffset(home.id),site.y-28,'home:'+home.id])
  }
  function nearbyRoof(e){
-  const rect=map.getBoundingClientRect()
   const scale=rect.width/view.width
   if(scale>.35)return null
   let distance=17,target=null
@@ -489,6 +563,8 @@ export function mountVillage(root,onHarvest,ready=0){
  map.addEventListener('pointerdown',e=>{
   if(e.button!==0||pointers.size===2)return
   cancelAnimationFrame(frame)
+  if(pointers.size)flushMove()
+  else rect=map.getBoundingClientRect()
   dragged=pointers.size>0
   const button=e.target.closest('.v-marker')
   const target=button||map
@@ -505,15 +581,36 @@ export function mountVillage(root,onHarvest,ready=0){
  map.addEventListener('pointermove',e=>{
   if(!pointers.has(e.pointerId))return
   pointers.set(e.pointerId,e)
+  if(!dragged){
+   const p=gesture()
+   if(Math.hypot(p.x-start.x,p.y-start.y)<.015)return
+   dragged=true
+   tapped=null
+  }
+  if(moveFrame===undefined)moveFrame=requestAnimationFrame(move)
+ })
+ function move(){
+  moveFrame=undefined
+  if(!dragging){
+   dragging=true
+   suspendMotion()
+   map.setAttribute('data-moving','')
+   // Marker placement measures overlapping labels. Do it once at rest.
+   pick.hidden=visit.hidden=true
+   if(price)price.hidden=true
+  }
   const p=gesture(),v=start.view
-  if(pointers.size===1&&Math.hypot(p.x-start.x,p.y-start.y)<.015&&!dragged)return
-  dragged=true
-  tapped=null
   const w=widthFor(v.width*start.distance/p.distance)
   const x=v.x+start.x*v.width-p.x*w,y=v.y+start.y*v.height-p.y*heightFor(w)
-  if((showingTree||!focus.hidden)&&Math.hypot(p.x-start.x,p.y-start.y)>.18)unfocus()
+  // Closing details can resize the map, so keep geometry stable until lift.
+  if(Math.hypot(p.x-start.x,p.y-start.y)>.18)dropFocus=true
   draw(x,y,w)
- })
+ }
+ function flushMove(){
+  if(moveFrame===undefined)return
+  cancelAnimationFrame(moveFrame)
+  move()
+ }
  // SVG destinations are handled on pointerup. After the camera scrolls,
  // Android can retarget the synthetic click to a newly exposed button.
  // Cancel only that touch gesture, leaving HTML markers and keys alone.
@@ -521,8 +618,18 @@ export function mountVillage(root,onHarvest,ready=0){
   if(e.cancelable&&e.target.closest('svg.valley'))e.preventDefault()
  },{passive:false})
  function release(e){
-  if(!pointers.delete(e.pointerId))return
+  if(!pointers.has(e.pointerId))return
+  flushMove()
+  pointers.delete(e.pointerId)
   if(pointers.size)start=gesture()
+  else if(dragging){
+   dragging=false
+   renderView()
+   if(dropFocus&&(showingTree||!focus.hidden))unfocus()
+   dropFocus=false
+   pins()
+   resumeSoon()
+  }
   else if(tapped?.startsWith('plot:')&&e.type==='pointerup')visitPlot(tapped.slice(5))
   else if(tapped==='daily'&&e.type==='pointerup')root.querySelector('.v-checklist')?.click()
   else if(tapped?.startsWith('home:')&&e.type==='pointerup')visitHome(tapped.slice(5))

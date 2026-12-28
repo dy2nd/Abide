@@ -445,3 +445,13 @@ The opening view, full-map return and Home key passed at 0, 3, 15, 45, 100 and 2
 Build 49 passed the six camera checks using extracted APK assets, daily checklist and cottage purchases, thirteen reward upgrades, final balance and reload. Verify the public map, sharing and APK bytes after publication. Physical installation is untested.
 
 Verified 9766eb7 deployed in run 52244271362. The original public site passed all six village stages, zoom and reset, recall and recovery. Public version 49, sharing and signed download bytes matched.
+
+## 3.37 · Village movement
+
+Acceptance checks cover a fully grown village at phone width, pinch and drag through the zoom range, touch cancellation, sharp and aligned layers on release, manual pause, reduced motion, visibility, building taps and unchanged guest data. No save format or economy changes.
+
+The input worker batched pointer moves, cached gesture geometry and deferred marker measurements. The interactive map now separates walkers from the background, moves buffered layers during gestures and suspends tiny distant movements. The still widget keeps a single SVG. Manager inspected the changes and compared 30 frame intervals per case on a synthetic 250-verse, 100-day village in 390 px headless Chromium with motion enabled. Mean frame interval in ms went from 764 to 118 during a two-pointer pinch, 147 to 66 at rest and 112 to 62 after zooming. These are individual lab runs affected by host load, not device frame rates.
+
+Independent mobile Chromium review passed repeated touch zoom to 20× and back, crossing buffer edges, panning, cancellation, alignment, buttons, manual pause and automatic resume, reduced motion, marker drag, tower taps and unchanged guest saves. Temporary softness during motion clears on release. Added touch regression coverage to tests/estate_motion.py. All 201 Node tests passed. Physical Samsung smoothness remains unmeasured.
+
+Signed build 50 passed six camera stages on extracted app assets. Production motion regression, all 22 destinations at 320 px, checklist, one-time rewards, map purchase, next-day review, offline reload, sharing and APK byte checks passed. Next verify Actions and the original public link.
