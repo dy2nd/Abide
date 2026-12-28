@@ -25,3 +25,20 @@ test('help controls are labeled, static and never submit a form',()=>{
   assert.ok(!button.includes('<animate'))
  }
 })
+
+test('property tips explain a purpose or milestone without visual searches',()=>{
+ const scenic=new Set([18,30,50,60,80,115,130,150,175])
+ for(const id of [...estates.map(e=>e.id),...landmarks.map(e=>'site'+e.goal),...upgrades.filter(u=>u.home).map(u=>u.id)]){
+  const [,line,detail]=helpCopy('building:'+id)
+  assert.doesNotMatch(line+' '+detail,/zoom in|look for|can you (spot|find)|find the |spot the /i,id)
+  const goal=Number(id.slice(4))
+  if(scenic.has(goal)){
+   assert.ok(detail.includes(goal+' memorized verses')&&detail.includes('opens for free'),id)
+   scenic.delete(goal)
+  }
+ }
+ assert.equal(scenic.size,0)
+ assert.deepEqual(helpCopy('building:site30').slice(0,3),['Lakeside inn',
+  'Travelers rest here on the road by the lake.',
+  'This inn marks 30 memorized verses and opens for free.'])
+})

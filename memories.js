@@ -5,7 +5,7 @@ const milestones={
  v25:[[976,988,440],'Twenty-five verses, and a whole new row of vines down the hill.'],
  v50:[[776,1182,422],'Fifty already! I walked down to the pottery workshop to celebrate.'],
  v100:[[580,898,745],'I took the long way by the water to let that hundredth verse sink in.'],
- v250:[[1200,1500,3000],'From one little vine to this whole valley. Can you spot where we started?']
+ v250:[[1200,1500,3000],'We started with one little vine. Now the whole valley is yours!']
 }
 export function memories({album={},mastered}){
  const pages=[]

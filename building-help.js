@@ -21,7 +21,7 @@ const places={
  school:tip('Schoolhouse','Change how you practice.',
   'Choose two, three or four verses at a time. You can also try extra clues or typing. Save your choices when you’re done.'),
  sheep:tip('Sheepfold','Visit the flock and add lambs.',
-  'Look for the lambs and shelter. You can spend fruit to add them to the pasture.'),
+  'Spend fruit to add lambs and a shelter to the pasture.'),
  forge:tip('Blacksmith','Practice your hardest verses.',
   'Choose a verse that gave you trouble. Recall it twice in a row without help to clear it from this list.'),
  treasury:tip('Treasury','Track fruit and set a savings goal.',
@@ -41,7 +41,7 @@ const places={
  mason:tip('Stonemason','Upgrade paths, bridges and walls.',
   'Preview a stone design before spending fruit. Build the Village Gate before adding its walls.'),
  fishing:tip('Fisherman’s Cottage','Read and learn Matthew 4:19.',
-  'Look below the picture for Jesus’ invitation to the fishermen. You can add the verse to Practice.'),
+  'Read Jesus’ invitation to the fishermen. You can add the verse to Practice.'),
  gate:tip('Village Gate','Name and share your vineyard.',
   'Save the name, preview the picture, then copy the link. Visitors see only the picture. Your verses stay private.'),
  hall:tip('Great Hall','Celebrate your milestones.',
@@ -54,9 +54,9 @@ const places={
   'Swipe between photos or tap the arrows to revisit a milestone.')
 }
 
-// Landmarks with a task keep their action visible. Purely scenic stops
-// identify themselves as scenery so nobody has to hunt for a reward.
-const scenery=(name,feature,how)=>tip(name,'Scenery · '+feature,how)
+// Scenic landmarks celebrate progress without assigning another task.
+const scenery=(name,description,noun,goal)=>tip(name,description,
+ `This ${noun} marks ${goal} memorized verses and opens for free.`)
 const harvest=(name)=>tip(name,'Collect your daily harvest.',
  'Tap Harvest once a day to gather free fruit from all your vines and fields.')
 export const buildingHelp={
@@ -69,33 +69,24 @@ export const buildingHelp={
  site8:places.pip,
  site12:places.vineyard,
  site15:places.tower,
- site18:scenery('Bakery','Bread oven',
-  'Look for the bread sign and oven. You can build a cottage next door for the baker’s family.'),
+ site18:scenery('Bakery','The baker makes fresh bread for the village.','bakery',18),
  site21:places.bell,
  site25:harvest('Lower vineyard'),
- site30:scenery('Lakeside inn','Flowered balcony',
-  'Look for the balcony overlooking the lake. This inn appears when you’ve learned 30 verses.'),
+ site30:scenery('Lakeside inn','Travelers rest here on the road by the lake.','inn',30),
  site35:harvest('Upper vineyard'),
  site40:harvest('Hilltop farm'),
  site45:places.gate,
- site50:scenery('Pottery workshop','Harvest jars',
-  'The potter makes jars for the grape harvest. Look for the clay jars by the kiln.'),
- site60:scenery('Honey farm','Three beehives',
-  'Can you spot all three hives? The bees visit the wildflowers along the river.'),
+ site50:scenery('Pottery workshop','The potter makes jars for the grape harvest.','workshop',50),
+ site60:scenery('Honey farm','Bees visit the wildflowers along the river.','farm',60),
  site70:places.press,
- site80:scenery('Weaver’s house','Cloth on the loom',
-  'The weaver makes cloth for the market. Zoom in to find a red pattern on the loom.'),
+ site80:scenery('Weaver’s house','The weaver makes cloth for the market.','house',80),
  site85:places.market,
  site100:places.scriptorium,
- site115:scenery('Water fountain','Market path',
-  'Look for flowers around the fountain on the road to market. It marks your 115th verse.'),
- site130:scenery('Carpenter’s yard','Vineyard timber',
-  'The carpenter supplies timber for our vineyard. Zoom in to spot the axe and logs.'),
- site150:scenery('Courtyard garden','Fountain and arbor',
-  'Find the fountain under the arbor. Take a moment to recall a verse that’s stayed with you.'),
- site175:scenery('Music pavilion','Golden harp',
-  'Village musicians gather above the orchard. Can you find their golden harp?'),
+ site115:scenery('Water fountain','Neighbors stop for water on the way to market.','fountain',115),
+ site130:scenery('Carpenter’s yard','The carpenter builds trellises for the vines.','yard',130),
+ site150:scenery('Courtyard garden','An arbor shades the fountain in this quiet garden.','garden',150),
+ site175:scenery('Music pavilion','Village musicians gather above the orchard.','pavilion',175),
  site200:places.hall,
  site250:tip('Hilltop chapel','Celebrate opening the whole map.',
-  'You’ve opened the whole valley! Pause here to pray through a favorite verse, then tap Full map to see how far you’ve come.')
+  'You’ve memorized 250 verses and opened the whole valley. Pause here to pray through a favorite verse.')
 }

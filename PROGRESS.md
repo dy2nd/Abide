@@ -506,7 +506,7 @@ The owner reported roughly eight queued requests. Five screens are identifiable.
 
 - [ ] Honey farm — the map shows a description about bees and wildflowers, a help button and no building action.
 - [ ] Hilltop chapel — Pip mentions 250 verses, prayer and the Full map button.
-- [ ] Lakeside inn — Pip mentions the balcony and the free unlock at 30 verses.
+- [x] Lakeside inn — Pip mentions the balcony and the free unlock at 30 verses.
 - [x] Lower vineyard — Pip explains the shared harvest and the hint-free practice requirement.
 - [x] Pip’s Hut — red, sage and blue scarf controls, selected blue scarf, scrapbook and tip replay.
 - [ ] Other queued feedback — original text and remaining subjects unavailable.
@@ -534,3 +534,7 @@ Published 6dd10cd via Actions 52339070479. Live 3.42 (56) passed first-day and L
 ## Lakeside inn feedback recovered
 
 Remove prompts to zoom, find or spot scenery across all property introductions and help. Verify the inn at 30 verses, both text styles and legitimate map controls.
+
+## 3.43 • Scenic landmarks
+
+The copy worker replaced visual search tasks with descriptions and milestone text at nine free landmarks. The manager checked all property tips, removed similar prompts from the crowded map and final scrapbook memory, and preserved map controls, harvest and purchases. No new property functions or player data changes. Independent 320×568 review verified all nine scenic messages and no clipping. The inn is locked at 29, opens at 30, and displays the same description and bold green sentence on first visit and manual help. Signed Android assets passed the inn test. Production build and all 207 Node checks passed. Next verify the live inn and download. Physical Android remains untested.

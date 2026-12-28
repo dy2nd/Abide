@@ -203,7 +203,7 @@ export function mountVillage(root,onHarvest,ready=0,openMenu){
  // Leave the roofs unobstructed and keep Harvest in the wallet above.
  function crowded(){return n>=8&&view?.width>850}
  function mapHint(){
-  const hint=crowded()?'Tap a building or zoom in for a closer look.':
+  const hint=crowded()?'Tap a building to visit.':
    (ready?'Tap grapes to harvest.':'Tap vines for upgrades.')+(visits.length?' Tap buildings to visit.':'')
   if(help.textContent!==hint)help.textContent=hint
  }
