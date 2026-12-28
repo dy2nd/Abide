@@ -1,0 +1,10 @@
+.stone-well{text-align:center}
+.stone-well svg{width:130px;height:auto}
+.stone-well h3{font:600 1.45rem Lora,serif;margin:6px auto 14px}
+.stone-well dl{background:#f4f6eb;padding:6px 15px;border-radius:14px;color:#34583f}
+.stone-well dl div{display:flex;justify-content:space-between;gap:8px;padding:9px 0}
+.stone-well dl div+div{border-top:1px solid #dde4ce}
+.stone-well dd{font-weight:700;margin:0}
+.stone-well button{width:100%}
+@media(prefers-reduced-motion:no-preference){.well-bucket{animation:lift-water .75s ease-out both}}
+@keyframes lift-water{from{transform:translateY(14px)}75%{transform:translateY(-3px)}}

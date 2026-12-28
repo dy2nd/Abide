@@ -42,7 +42,7 @@ function setMotion(root){
 const cottages=improvements.filter(item=>item.home)
 const visitsByGoal={
  1:['The grower has your tasks for today.','daily','Daily checklist'],
- 3:['Take a moment at the well to recall a verse.','page:1','Review a verse'],
+ 3:['See what’s due or practice early.','place:well','Be refreshed'],
  5:['The miller has a verse to share.','daily-read','Read today’s pick']
 }
 const homeLabel=home=>home.name+' · −'+home.cost+' fruit'
@@ -302,8 +302,7 @@ export function mountVillage(root,onHarvest,ready=0){
   if(destination?.cost)return visitPlot(destination.id)
   const home=improvements.find(item=>item.home&&item.goal===site.goal&&svg.querySelector(`[data-upgrade="${item.id}"]`))
   const offer=offers.find(item=>item.goal===site.goal)
-  const [message,action,label]=site.goal===3&&root.dataset.hasReview==='false'?
-   ['Pause at the well to practice another verse.','daily-review','Extra practice']:visitsByGoal[site.goal]||[]
+  const [message,action,label]=visitsByGoal[site.goal]||[]
   const w=widthFor(Math.max(home||offer?530:390,315*maxWidth/maxHeight))
   focus.hidden=false
   draw(site.x-w/2,site.y-80-heightFor(w)/2,w)

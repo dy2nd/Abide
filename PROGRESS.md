@@ -346,3 +346,6 @@ All six task orders, eight sign combinations, 15-fruit once-only payment and day
 
 ### Vineyard 10. Tune recommendations in the Library
 156 tests plus estate_shop, estate_library passed. Independent 320px check of 53 filters, search and saved passages, all hidden, pinned reading credit, Reset and duplicate correction.
+
+### Vineyard 11. Refresh at the Stone Well
+156 tests, estate_well and independent 320px checks passed including zero, 1, 3 due, rollover and retries. Early recall keeps schedule and pays no review fruit. Graded success retains existing checklist eligibility.

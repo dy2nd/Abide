@@ -1,3 +1,4 @@
+import {well} from './well.js'
 import {libraryThemes} from './themes.js'
 import {recordAlbum,mergeAlbum} from './album.js'
 import {scrapbook} from './scrapbook.js'
@@ -163,6 +164,7 @@ function refreshDay(){
  document.querySelector('.queue-warning[open]:has([data-countdown])')?.close()
  if(modal.open&&modal.querySelector('[data-streak]'))showStreak()
  if(modal.open&&modal.querySelector('.today-panel'))checklist()
+ if(modal.open&&modal.querySelector('.stone-well'))well(state,day(),day(-1),dialog)
  if(modal.open&&modal.querySelector('.today-reading'))dailyReading()
 }
 function showStreak(){
@@ -958,7 +960,7 @@ function visitEstate(place){
  }
  if(place==='vineyard')return act('farm')
  if(place==='cottage')return act('daily')
- if(place==='well')return act('daily-review')
+ if(place==='well')return well(state,day(),day(-1),dialog)
 }
 function act(action){
  const [a,num]=action.split(':'),k=Number(num),c=current(),list=queue(),v=state.cards.find(c=>c.id===k)
@@ -1121,7 +1123,7 @@ function act(action){
  case 'page':return navigate(k)
  case 'prev':case 'next':
  id=next(a==='prev'?-1:1);break
- case 'open':page=v.n===3?1:0;window.scrollTo(0,0)
+ case 'open':if(!v)return;modal.close();page=v.n===3?1:0;window.scrollTo(0,0)
  case 'select':
  finishedReview=false
  id=k;if(innerWidth<=800)window.scrollTo(0,0);break

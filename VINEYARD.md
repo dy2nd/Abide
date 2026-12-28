@@ -46,7 +46,7 @@ Work on vineyard-rebuild, starting at c257b2b. Check off only independently revi
 
 ## 11. Refresh at the Stone Well
 
-- [ ] Test zero, one and many due reviews, early review, missed review, reload and day changes. Confirm no extra credit for an early look. The well and Review tab must agree on the next date and current count.
+- [x] Test zero, one and many due reviews, early review, missed review, reload and day changes. Confirm no extra credit for an early look. The well and Review tab must agree on the next date and current count.
 
 ## 12. Strengthen hard verses at the forge
 
