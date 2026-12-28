@@ -18,7 +18,7 @@ Work on vineyard-rebuild, starting at c257b2b. Check off only independently revi
 
 ## 4. Build and animate properties
 
-- [ ] Verify purchase, cancel, insufficient fruit, reload mid-animation and first visit after a multi-verse unlock. A tap after dragging must never buy. Support keyboard focus, screen readers and 44 px touch targets or an equivalent list action. Keep all unfinished features hidden.
+- [x] Verify purchase, cancel, insufficient fruit, reload mid-animation and first visit after a multi-verse unlock. A tap after dragging must never buy. Support keyboard focus, screen readers and 44 px touch targets or an equivalent list action. Keep all unfinished features hidden.
 
 ## 5. Make the vineyard the center
 

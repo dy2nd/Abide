@@ -46,11 +46,15 @@ const visitsByGoal={
  5:['The miller has a verse to share.','daily-read','Read today’s pick']
 }
 const homeLabel=home=>home.name+' · −'+home.cost+' fruit'
-export function village(n,days,upgrades=[],fruitBalance=0,hasReview=true){
+export function village(n,days,upgrades=[],fruitBalance=0,hasReview=true,readyPlaces=new Set()){
  const offers=cottages.filter(home=>home.goal<=n&&!upgrades.includes(home.id))
  // Reuse the cottage drawings on the interactive map only. Previews
  // never enter saved upgrades, snapshot artwork or earned counts.
  let scene=mapSVG(n,days,[...upgrades,...offers.map(home=>home.id)])
+ for(const e of estates){
+  if(e.cost&&e.goal<=n&&!upgrades.includes(e.id)&&fruitBalance<e.cost+2)
+   scene=scene.replaceAll(`data-estate="${e.id}"`,`data-estate="${e.id}" class="v-unaffordable"`)
+ }
  for(const {id} of offers)scene=scene.replace(`data-upgrade="${id}"`,`data-preview="${id}"`)
  // At the bakery stage, both cottages can be for sale at once.
  // Keep prices in a single row on the frame to leave the valley clear.
@@ -58,7 +62,7 @@ export function village(n,days,upgrades=[],fruitBalance=0,hasReview=true){
  const done=landmarks.filter(site=>site.goal<=n)
  const next=landmarks[done.length]
  const previous=done.at(-1)?.goal||0
- return `<div class="village" data-level="${n}" data-days="${days}" data-fruit="${fruitBalance}" data-has-review="${hasReview}">
+ return `<div class="village" data-level="${n}" data-days="${days}" data-fruit="${fruitBalance}" data-has-review="${hasReview}" data-owned="${upgrades.join(',')}" data-ready="${[...readyPlaces].join(',')}">
  <section class="v-view" aria-label="Explore the valley">
   <div class="v-map" tabindex="0" role="group" aria-label="Village map" aria-describedby="v-help v-keys">${scene}
    <button class="v-marker v-pick" hidden></button>
@@ -79,10 +83,11 @@ export function village(n,days,upgrades=[],fruitBalance=0,hasReview=true){
   <small class="v-hint" id="v-keys">Pinch to zoom, then drag to explore.<span> Use arrow keys to pan.</span></small>
  </section>
  <div class="v-info">
+  <button class="option" data-do="shop">${icon(Store)} Vineyard shop</button>
   <section class="v-reward">
   ${next?`<div><small>Next landmark</small><strong>${n} / ${next.goal}</strong></div><h2>${next.name}</h2>
   <progress value="${n-previous}" max="${next.goal-previous}" aria-label="Progress to ${next.name}"></progress>
-  <p>${n===0?'Memorize your first verse to build a cottage.':`Memorize ${next.goal-n} more ${next.goal-n===1?'verse':'verses'} to build it.`} Your own verses count too.</p>`:'<h2>All landmarks built</h2><p>Keep practicing to grow your streak.</p>'}
+  <p>${n===0?'Memorize your first verse to build a cottage.':`Memorize ${next.goal-n} more ${next.goal-n===1?'verse':'verses'} to reach it.`} Your own verses count too.</p>`:'<h2>All land open</h2><p>Keep practicing to grow your streak.</p>'}
   <button class="primary" data-do="page:0">Go to practice ${icon(ArrowRight)}</button>
   </section>
   ${days?'<button data-sapling hidden>Find latest planting</button>':''}
@@ -269,6 +274,12 @@ export function mountVillage(root,onHarvest,ready=0){
   const w=widthFor(width)
   draw(x-w/2,y-heightFor(w)/2,w,i)
  }
+ function placeAction(id){
+  if(!root.dataset.ready.split(',').includes(id))return ''
+  const item=estates.find(e=>e.id===id)
+  const price=item?.cost&&!root.dataset.owned.split(',').includes(id)?'Preview · '+item.cost+' fruit':'Visit'
+  return `<button class="v-task" data-do="place:${id}">${price} ${icon(ArrowRight)}</button>`
+ }
  function visitPlot(id){
   const estate=estates.find(e=>e.id===id)
   const site=landmarks.find(s=>s.artId===estate?.artId&&s.goal<=n)||estate
@@ -279,12 +290,14 @@ export function mountVillage(root,onHarvest,ready=0){
   draw(site.x-w/2,site.y-44-heightFor(w)/2,w)
   svg.querySelector(`[data-estate="${id}"]`)?.classList.add('v-chosen')
   focus.hidden=false
-  focus.innerHTML=`<div><strong>${site.name}</strong></div><button aria-label="Close landmark details" data-dismiss>${icon(X)}</button>`
+  focus.innerHTML=`<div><strong>${estate.name}</strong>${placeAction(id)}</div><button aria-label="Close landmark details" data-dismiss>${icon(X)}</button>`
   map.focus({preventScroll:true})
   map.scrollIntoView({block:'start'})
  }
  function locate(site){
   unfocus()
+  const destination=estates.find(e=>e.artId===site.artId)
+  if(destination?.cost)return visitPlot(destination.id)
   const home=improvements.find(item=>item.home&&item.goal===site.goal&&svg.querySelector(`[data-upgrade="${item.id}"]`))
   const offer=offers.find(item=>item.goal===site.goal)
   const [message,action,label]=site.goal===3&&root.dataset.hasReview==='false'?
@@ -294,7 +307,7 @@ export function mountVillage(root,onHarvest,ready=0){
   draw(site.x-w/2,site.y-80-heightFor(w)/2,w)
   svg.querySelector(`[data-site="${site.goal}"]`)?.classList.add('v-chosen')
   focus.innerHTML=`<div><strong>${site.name}</strong><p>${message||site.description}${home?' Nearby · '+home.name:''}</p>${action?`<button class="v-task" data-do="${action}">${label} ${icon(ArrowRight)}</button>`:''}
-  ${offer?`<button data-offer="${offer.id}">${icon(HousePlus)}${offer.name} · −${offer.cost}</button>`:''}
+  ${!action&&destination?placeAction(destination.id):''}${offer?`<button data-offer="${offer.id}">${icon(HousePlus)}${offer.name} · −${offer.cost}</button>`:''}
   ${[12,35,60,75].includes(site.artId)?'<button class="v-harvest">Visit harvest</button>':''}</div><button aria-label="Close landmark details" data-dismiss>${icon(X)}</button>`
   if(offer)homePrices(Number(root.dataset.fruit))
   const collect=focus.querySelector('.v-harvest')

@@ -18,3 +18,5 @@ android/build/
 *.p12
 
 !release/Abide.apk
+
+__pycache__/

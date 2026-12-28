@@ -1,3 +1,7 @@
+import {sceneFlags,estateItems,ownsEstate,buyEstate} from './fruit.js'
+import {shopHTML,placeHTML,reveal} from './build-place.js'
+const readyPlaces=new Set(['vineyard','cottage','well'])
+const openings=new WeakMap()
 import {visit} from './guide.js'
 import {guideLamb} from './village-life.js'
 import {reminderOption,reminders} from './reminders.js'
@@ -119,11 +123,11 @@ function save(rated=false,importDays=false){
  if(!account){
   try{
    const snapshot=JSON.stringify(state)
-   if(localStorage.getItem(key)!==originalGuest)return status('conflict')
+   if(localStorage.getItem(key)!==originalGuest){status('conflict');return false}
    localStorage.setItem(key,snapshot)
    originalGuest=snapshot
   }
-  catch{toast('Storage unavailable. Back up your progress in Settings.')}
+  catch{toast('Storage unavailable. Back up your progress in Settings.');return false}
   return
  }
  sync.queue(state,rated,importDays)
@@ -220,7 +224,7 @@ async function start(){
    account.progress=true
    const changed=days.length!==state.days.length
    state.days=days
-   if(changed&&android)updateWidget(state.mastered.length,state.days.length,undefined,visibleUpgrades(state.fruit))
+   if(changed&&android)updateWidget(state.mastered.length,state.days.length,undefined,sceneFlags(state))
    if(page===3&&changed)render()
    const button=$('.streak')
    if(button)button.lastChild.textContent=streak()+' day'+(streak()===1?'':'s')
@@ -262,7 +266,7 @@ async function start(){
    try{
     if(account)await refresh()
     if(generation!==widgetGeneration)return
-    await updateWidget(state.mastered.length,state.days.length,undefined,visibleUpgrades(state.fruit))
+    await updateWidget(state.mastered.length,state.days.length,undefined,sceneFlags(state))
    }finally{android.refreshDone()}
   }
   window.openAbideVillage=()=>{
@@ -720,7 +724,7 @@ function render(keepDaily=false){
  displayedDay=day()
  renderHeader()
  $('main').innerHTML=`<div class="title"><h1>${page<=1?dailyButton():page===3?'My village':tabs[page]}</h1>${starterLocked(state)?page<=1?'':starterProgress():btn('new','Add verse','Add verse','primary')}</div>`+
- (page===0&&queue().length?invitation():'')+(page===3?fruitBar(true)+village(state.mastered.length,state.days.length,visibleUpgrades(state.fruit),balance(state),state.cards.some(c=>c.n===3)):page===2?library():study())+
+ (page===0&&queue().length?invitation():'')+(page===3?fruitBar(true)+village(state.mastered.length,state.days.length,sceneFlags(state),balance(state),state.cards.some(c=>c.n===3),readyPlaces):page===2?library():study())+
  (page===0&&!starterLocked(state)&&(keepDaily||available().length)?`<div class="subtitle"><h2>Recommended for you</h2>${btn('more','View all','View all'+icon('arrow-right'))}</div>${fruitBar()}${recs(keepDaily)}`:'')+(page===0?quickActions():'')+`<footer>New International Version (NIV) · ${btn('copyright','Copyright information','Copyright information')}</footer>`
  if(page===3){
   $('.village').addEventListener('homeoffer',event=>houseOffer(event.detail))
@@ -728,11 +732,13 @@ function render(keepDaily=false){
    const status=harvestStatus()
    act(status<0?'earn':status?'collect':'farm')
   },harvestStatus())
+  const pendingSites=openings.get(state)
+  if(pendingSites?.length){openings.delete(state);reveal($('.village'),pendingSites)}
   if(android)$('.v-reward').insertAdjacentHTML('beforeend',btn('widget','Add home screen widget',icon('plus')+'Add home screen widget','option'))
  }
  if(android){
   android.practiceToday?.(state.days.includes(displayedDay))
-  updateWidget(state.mastered.length,state.days.length,undefined,visibleUpgrades(state.fruit))
+  updateWidget(state.mastered.length,state.days.length,undefined,sceneFlags(state))
  }
  const typingCard=$('.card.typing')
  if(typingCard)typing.bind(typingCard)
@@ -886,11 +892,34 @@ function confirmRemoval(card){
  ${btn('remove:'+card.id,'Remove verse','Remove','primary')}</div>`)
  $('.remove-actions .option').focus({preventScroll:true})
 }
+function visitEstate(place){
+ modal.close()
+ if(place==='vineyard')return act('farm')
+ if(place==='cottage')return act('daily')
+ if(place==='well')return act('daily-review')
+}
 function act(action){
  const [a,num]=action.split(':'),k=Number(num),c=current(),list=queue(),v=state.cards.find(c=>c.id===k)
  let firstMastery
  const next=delta=>list[(list.indexOf(c)+delta+list.length)%list.length]?.id
  if(starterLocked(state)&&a==='custom')return
+ if(a==='shop')return dialog('Vineyard shop',shopHTML(state,readyPlaces))
+ if(a==='place'||a==='construct'){
+  const item=estateItems.find(e=>e.id===num)
+  if(!item||!readyPlaces.has(num))return
+  if(ownsEstate(state,num))return visitEstate(num)
+  if(a==='place')return dialog(item.name,placeHTML(state,num))
+  if(!modal.open||!modal.querySelector('[data-do="construct:'+num+'"]'))return
+  if(syncStatus==='conflict')return toast('Resolve the save conflict before building.')
+  const old=structuredClone(state)
+  if(!buyEstate(state,num,day()))return dialog(item.name,placeHTML(state,num))
+  if(save()===false){state=old;modal.close();return render()}
+  modal.close()
+  openings.set(state,[num])
+  render()
+  toast(item.name+' · −'+item.cost+' fruit')
+  return
+ }
  if(a==='guide'){modal.close();return guide('practice',true)}
  if(a==='daily'){checklist();return guide('daily')}
  if(a==='daily-practice'||a==='daily-review')return startTask(a==='daily-review')
@@ -1057,10 +1086,16 @@ function act(action){
    const gained=masteryFruit(mastered.size)-masteryFruit(state.mastered.length)
    if(!state.mastered.length&&!retrying)firstMastery={firstRef:c.ref,firstReward:gained}
    rewards.push('+'+gained+' fruit')
+   const newly=estateItems.filter(e=>!e.cost&&e.goal>state.mastered.length&&e.goal<=mastered.size).map(e=>e.id)
+   if(newly.length)openings.set(state,[...(openings.get(state)||[]),...newly])
    state.mastered=[...mastered]
    const built=landmarks.filter(l=>l.goal>mastered.size-earned&&l.goal<=mastered.size)
    const nextSite=landmarks.find(l=>l.goal>mastered.size)
-   if(built.length)rewards.push(built.at(-1).name+' unlocked'+(built.length>1?' +'+(built.length-1):''))
+   if(built.length){
+    const last=built.at(-1)
+    const place=estateItems.find(e=>e.artId===last.artId&&e.cost)
+    rewards.push(last.name+(place&&!ownsEstate(state,place.id)?' plot available':' unlocked')+(built.length>1?' +'+(built.length-1):''))
+   }
    else if(nextSite)rewards.push((nextSite.goal-mastered.size)+' to '+nextSite.name)
    else rewards.push(mastered.size+' verses learned')
   }

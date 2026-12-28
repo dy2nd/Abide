@@ -16,7 +16,7 @@ const trees=Array.from({length:12},(_,plot)=>[['olive',10],['fig',15],['cypress'
 }))).flat()
 export const estateItems=[...estates.map(e=>({...e,legacy:previous[e.id]})),...extras,...trees]
 const catalog=new Map(estateItems.map(item=>[item.id,item]))
-export const paidItems=state=>state.fruit.estate?.paid??{}
+export const paidItems=state=>state.fruit?.estate?.paid??{}
 export function ownsEstate(state,id){
  const item=catalog.get(id)
  return !!item&&(!item.cost?state.mastered.length>=item.goal:Object.hasOwn(paidItems(state),id))

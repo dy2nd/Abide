@@ -325,3 +325,6 @@ Confirmed origin/main c257b2b, Pages code 40 and isolated branch APK code 41. Cl
 
 ### Vineyard 3. Set prices and protect progress
 17 purchases total 1,875 fruit. Seven legacy thresholds keep earned sites free. 146 tests passed after updating the exact save fixture, plus ten independent wallet checks. With one new verse per active day and two spent, nursery then press take 3/30 days without bonuses or 1/15 with 20 extra per day. A 100-verse player with no earlier expenses can afford both. Check device conflicts again at Step 23.
+
+### Vineyard 4. Build and animate properties
+Previewed staged shop using an isolated all-sites fixture. Verified price, shortage, cancel, purchase, reload, reduced motion and construction reveal at 320px. Paid sites announce plot availability. Real purchases enabled in their respective steps. Background widget fallback tested.

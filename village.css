@@ -143,3 +143,6 @@
  .v-focus p{margin-top:2px;font-size:13px}
  .v-focus .v-task,.v-focus [data-offer]{margin:4px 0 0;padding:5px 8px}
 }
+.valley .v-unaffordable:not(.v-chosen){filter:grayscale(.7);opacity:.75}
+.v-info>[data-do=shop]{width:100%;margin:0 0 12px;justify-content:center;gap:9px}
+.v-properties button:focus-visible{outline:2px solid var(--olive);outline-offset:-3px}

@@ -1,0 +1,148 @@
+import {estateItems,ownsEstate,allowedEstate,balance} from './fruit.js'
+import {littleSite} from './estate-art.js'
+import {landmarks} from './village.js'
+import {property} from './village-properties.js'
+import './build-place.css'
+
+const lookup=id=>estateItems.find(item=>item.id===id)
+const benefits={
+ trees:'Plant olive, fig and cypress trees wherever planting spots are open.',
+ library:'Choose which themes you see more often, less often or never in recommendations.',
+ nursery:'Keep verses for later without adding them to today’s practice.',
+ school:'Choose your group size, typing preference and extra clues.',
+ sheep:'Welcome sheep to the pasture beside Pip’s hut.',
+ forge:'Revisit the verses you’ve found hardest lately.',
+ treasury:'Follow your fruit balance and save toward a property.',
+ coop:'Add a little flock beside the farm.',
+ scriptorium:'Browse your memorized verses and see when each review is due.',
+ tower:'Explore your progress by weekday, topic and book.',
+ market:'Open the vineyard shop from the trading lane.',
+ press:'Practice neighboring verses together in order.',
+ bell:'Visit the reminder controls on supported devices.',
+ mason:'Improve your paths, bridge and village walls.',
+ fishing:'Visit the shore and explore a fishing passage.',
+ gate:'Name your vineyard and share a read-only view.',
+ hall:'Revisit achievements and open Pip’s scrapbook.',
+ trellis:'Frame the central vines with carved timber.',
+ arbor:'Add a shady shelter among the grapes.',
+ sage:'Give Pip a soft green scarf.',blue:'Give Pip a river-blue scarf.',
+ chicks:'Expand the run and welcome chicks.',lambs:'Build a shelter for the new lambs.',
+ dock:'Add a timber dock and a fishing boat.',paths:'Lay stone along the village lanes.',
+ bridge:'Finish the bridge with fitted stones.',walls:'Extend the walls on both sides of the gate.'
+}
+
+function status(state,item){
+ const {id,goal,cost,parent,plot}=item
+ const owned=ownsEstate(state,id)
+ const need=goal-state.mastered.length
+ const short=cost+2-balance(state)
+ const reasons=[]
+ if(!owned){
+  if(need>0)reasons.push('Learn '+need+' more '+(need===1?'verse':'verses'))
+  if(parent&&lookup(parent)?.cost&&!ownsEstate(state,parent))reasons.push('Build '+lookup(parent).name+' first')
+  if(id==='walls'&&!ownsEstate(state,'gate'))reasons.push('Build Village Gate first')
+  if(plot!==undefined&&estateItems.some(t=>t.plot===plot&&ownsEstate(state,t.id)))reasons.push('This spot already has a tree')
+  if(short>0)reasons.push('Need '+short+' more fruit')
+ }
+ const canBuy=allowedEstate(state,id)&&short<=0
+ return {owned,canBuy,reason:owned?'Owned':reasons.join(' • ')||(canBuy?'Available':'Unavailable')}
+}
+
+export function shopHTML(state,ready){
+ const offers=estateItems.filter(i=>i.cost&&i.plot===undefined&&ready.has(i.id))
+ const rows=offers.map(item=>{
+  const {owned,canBuy,reason}=status(state,item)
+  return `<button class="property-row ${owned?'owned':canBuy?'':'waiting'}" data-do="place:${item.id}">
+    <span>${item.name}<small>${reason}</small></span><strong>${owned?'View':'−'+item.cost+' fruit'}</strong></button>`
+ })
+ return `<section class="estate-shop"><p>Balance <b>${balance(state)} fruit</b></p>
+ ${rows.join('')||'<p>More places will open as your vineyard grows.</p>'}</section>`
+}
+
+// Namespace gradients in miniatures so they do not shadow the map below.
+function scene(item,count){
+ const site=item.parent?lookup(item.parent):item
+ const mature=landmarks.find(l=>l.artId===site.artId&&l.goal<=count)
+ const svg=mature?`<g transform="scale(.52)">${property(site.artId)}</g>`:littleSite({...site,x:0,y:0},true)
+ return svg.replaceAll('hut-','preview-hut-').replaceAll('data-estate=', 'data-preview-place=')
+}
+function visual(item,count){
+ if(item.species)return `<use href="#land-${item.species}" transform="scale(.63)"/>`
+ if(item.id==='blue'||item.id==='sage')return '<path d="M-29-61Q0-40 31-62L37-44L20-34L47-14L24 1L2-31L-31-38Z" stroke="#714832" stroke-width="2" fill="'+(item.id==='sage'?'#779872':'#4486b0')+'"/><path d="M-27-55Q0-34 32-56M19-12L34-22" stroke="#ffe7ad" stroke-width="4" fill="none"/>'
+ if(item.parent==='vineyard')return '<g stroke="#784327" fill="#a76230"><path d="M-42 1V-56h7V1ZM35 1V-56h7V1ZM-48-57h96v7h-96Z"/>'+
+  (item.id==='arbor'?'<path d="M-53-58L-33-80H33L53-58Z" fill="#c95032"/>':'<path d="M-36-26L-15-50M36-26L15-50" stroke-width="6"/>')+
+  '</g><use href="#land-bush" x="-22" y="-45"/><use href="#land-bush" x="18" y="-45"/><use href="#land-flowers" x="-36"/>'
+ return scene(item,count)
+}
+function preview(item,count){
+ return `<svg class="place-image" viewBox="-115 -107 230 130" aria-hidden="true" stroke-linejoin="round" stroke-linecap="round">
+ <rect x="-115" y="-107" width="230" height="130" fill="#ffe2ae"/><circle r="22" cx="66" cy="-72" fill="#fff7d2"/>
+ <path d="M-115-53Q-55-97 30-50T115-54V23H-115Z" fill="#b2b35c"/>
+ <path d="M-115-26Q-30-11 115-47V23H-115Z" fill="#9eb44d"/>
+ <path d="M0-8Q2 11 32 23H-9Q-20 6-8-10" fill="#efd091"/>
+ <use href="#land-cypress" transform="translate(-69 1) scale(.65)"/><use href="#land-flowers" x="49" y="8"/>
+ <g class="finished-art">${visual(item,count)}</g></svg>`
+}
+
+export function placeHTML(state,id){
+ const item=lookup(id)
+ if(!item)return ''
+ const {owned,canBuy,reason}=status(state,item)
+ const left=balance(state)-item.cost
+ const verb=item.species?'Plant':item.parent?'Buy':'Build'
+ return `<section class="estate-sheet">${preview(item,state.mastered.length)}
+ <p>${benefits[id]||'Plant this tree permanently in the selected spot.'}</p>
+ ${owned?'<strong>Already owned</strong>':`<div class="estate-price"><span>Cost <b>−${item.cost} fruit</b></span>
+ <span>${left>=0?'After purchase':'Balance'} <b>${left>=0?left:balance(state)} fruit</b></span></div>
+ <small id="estate-why">${canBuy?'':reason+'. '}We keep 2 fruit for a new passage.</small>
+ <button class="primary" data-do="construct:${id}" aria-describedby="estate-why" ${canBuy?'':'disabled'}>${verb} for ${item.cost} fruit</button>`}
+ <button class="option" data-do="close">${owned?'Close':'Cancel'}</button></section>`
+}
+
+export function reveal(root,ids){
+ const view=root?.querySelector('.v-map')
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)')
+ if(!view||reduced.matches||view.querySelector('.valley')?.animationsPaused?.())return
+ const items=[...new Set(ids)].map(lookup).filter(Boolean)
+ if(!items.length)return
+ const panel=document.createElement('section')
+ panel.className='estate-reveal'
+ const item=items[0]
+ const count=Number(root.dataset.level)
+ panel.innerHTML=`<div class="estate-build">${preview(item,count)}
+ <svg class="frame" aria-hidden="true" viewBox="-115 -107 230 130" fill="none" stroke-linecap="round">
+ <path d="M-40-3H42" stroke="#a38868" stroke-width="10"/>
+ <path d="M-34-5V-45L0-72L34-45V-5M-34-45H34M0-72V-5" stroke="#994d29" stroke-width="5"/></svg></div>
+ <strong role="status">${item.name}${items.length>1?' and '+(items.length-1)+' more':''}</strong>
+ <button type="button">Skip</button>`
+ const drawing=panel.querySelector('.place-image')
+ const subject=drawing.querySelector('.finished-art')
+ subject.classList.add('finished')
+ const flourish=document.createElementNS('http://www.w3.org/2000/svg','g')
+ const symbols={
+  cottage:'M-10 0L-3 7L10 -8',well:'M0 -11Q-17 11 0 11Q17 11 0 -11',
+  scholar:'M-12 -7Q-4 -9 0 -5Q4 -9 12 -7V7Q4 5 0 9Q-4 5 -12 7ZM0 -5V9',
+  pip:'M-10 -2Q-16 -9 -5 -6Q0 -16 5 -6Q16 -9 10 -2Q15 9 5 6Q0 16 -5 6Q-15 9 -10 -2',
+  trees:'M-10 8Q-14 -8 11 -10Q8 14 -10 8L5 -5',
+  forge:'M-10 -4L-4 -10L6 0L1 5ZM-2 -1L-11 9',
+  fishing:'M-8 0Q0 -10 10 0Q0 10 -8 0L-14 -5V5Z',
+  bell:'M-10 5Q-6 3 -6 -4A6 6 0 0 1 6 -4Q6 3 10 5ZM-2 8H2',
+ }
+ const glyph=symbols[item.id]||'M0 -11L3 -3L11 0L3 3L0 11L-3 3L-11 0L-3 -3Z'
+ const x=25+estateItems.indexOf(item)%4*9
+ flourish.innerHTML=`<path transform="translate(${x} -84)" d="${glyph}" stroke="#8c4a25" stroke-width="2.6"/>`
+ flourish.setAttribute('fill','#fff9d4')
+ flourish.classList.add('flourish')
+ drawing.append(flourish)
+ function close(){
+  if(panel.contains(document.activeElement))view.focus({preventScroll:true})
+  panel.remove()
+  clearTimeout(timer)
+  reduced.removeEventListener('change',close)
+ }
+ const timer=setTimeout(close,2300)
+ panel.querySelector('button').onclick=close
+ panel.onkeydown=e=>{if(e.key==='Escape')close()}
+ reduced.addEventListener('change',close)
+ view.before(panel)
+}

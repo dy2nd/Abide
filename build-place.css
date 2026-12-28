@@ -1,0 +1,23 @@
+.estate-shop .property-row,.estate-sheet button{width:100%;min-height:48px;margin:6px 0;justify-content:center}
+.estate-shop .property-row{text-align:left;display:flex;gap:10px;justify-content:space-between;background:#faf5ec;padding:13px;border-radius:14px;color:#433328}
+.property-row small,.estate-sheet small{display:block;font-size:14px;line-height:1.45;color:#624839;font-weight:500;margin-top:3px}
+.property-row strong{color:#3b633e;white-space:nowrap;font-size:14px}
+.estate-shop .waiting{background:#f1f0ed;color:#625b53}
+.estate-shop .waiting strong{color:#6f6359}
+.estate-sheet .primary:disabled{background:#e1ddd6;color:#625442;cursor:default}
+.estate-price{display:flex;justify-content:space-between;gap:10px}
+.estate-price b{display:block;color:#48643d}
+.estate-sheet small{margin:10px 0}
+.estate-sheet .option{border:1px solid #d9cfbc}
+.place-image{display:block;width:100%;height:auto;max-width:320px;margin:auto;border-radius:16px}
+.v-view{position:relative}
+.estate-reveal{position:absolute;top:5px;left:50%;transform:translateX(-50%);width:min(244px,96%);z-index:8;background:#fff9ec;border-radius:19px;padding:10px;box-shadow:0 5px 22px #46341d4d;text-align:center}
+.estate-reveal strong{display:block;margin:8px 0 0}
+.estate-reveal button{min-width:80px;justify-content:center;background:none;color:#663c28}
+.estate-build{position:relative}
+.estate-build .frame{height:auto;position:absolute;inset:0;width:100%;animation:frame-build 1s both}
+.estate-build .finished{animation:roof-finish 1.4s both}
+.estate-build .flourish{animation:roof-glow 2.1s both;transform-origin:center;transform-box:fill-box}
+@keyframes frame-build{0%{clip-path:inset(82% 0 0)}35%{clip-path:inset(70% 0 0)}75%{clip-path:inset(0);opacity:1}100%{opacity:0}}
+@keyframes roof-finish{0%,57%{clip-path:inset(105px 0 0);opacity:0}65%{opacity:1}100%{clip-path:inset(0)}}
+@keyframes roof-glow{0%,62%,100%{transform:scale(0)}75%{transform:scale(1.3) rotate(90deg)}}

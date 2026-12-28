@@ -1,4 +1,4 @@
-import {visibleUpgrades} from './fruit.js'
+import {sceneFlags} from './fruit.js'
 import {calendarDay} from './progress.js'
 import {requestAccount,libraryFor} from './account.js'
 import {android,updateWidget,widgetGeneration} from './android-widget.js'
@@ -31,7 +31,7 @@ export async function runWidgetRefresh(){
   const verses=state.mastered.length,days=state.days.length
   android.practiceToday?.(state.days.includes(calendarDay(account.zone)))
   if(!state.fruit?.upgrades.length&&android.hasSnapshot?.(verses,days))return
-  await updateWidget(verses,days,current,visibleUpgrades(state.fruit))
+  await updateWidget(verses,days,current,sceneFlags(state))
  }catch{
   // Never replace a saved village with guest data on an auth or network error.
   console.warn('Could not refresh the signed-in village')
