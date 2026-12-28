@@ -1,3 +1,5 @@
+import {nursery} from './nursery.js'
+import {pruneLater} from './profile.js'
 import {school} from './school.js'
 import {forge} from './forge.js'
 import {noteRating,hardest} from './difficulty.js'
@@ -8,7 +10,7 @@ import {scrapbook} from './scrapbook.js'
 import {scholar} from './scholar.js'
 import {sceneFlags,estateItems,ownsEstate,buyEstate} from './fruit.js'
 import {shopHTML,placeHTML,reveal} from './build-place.js'
-const readyPlaces=new Set(['vineyard','cottage','well','trellis','arbor','scholar','pip','sage','blue','library','forge','school'])
+const readyPlaces=new Set(['vineyard','cottage','well','trellis','arbor','scholar','pip','sage','blue','library','forge','school','nursery'])
 const openings=new WeakMap()
 import {visit} from './guide.js'
 import {guideLamb} from './village-life.js'
@@ -131,6 +133,7 @@ function status(value){
  banner.innerHTML=banner.hidden?'':feedback[value]+' '+(['offline','unsaved'].includes(value)?btn('retry','Retry','Retry'):btn('reload','Reload','Reload'))+' '+btn('transfer','Back up changes','Copy progress')
 }
 function save(rated=false,importDays=false){
+ pruneLater(state)
  recordAlbum(state,day(),importDays)
  if(!account){
   try{
@@ -423,12 +426,18 @@ function afford(ref){
  if(ripe)pane.querySelector('.primary').onclick=()=>{pane.close();act('collect')}
  return false
 }
+function laterButton(card){
+ if(!ownsEstate(state,'nursery'))return ''
+ const saved=state.later?.includes(card.ref)
+ const text=saved?'Remove from Nursery':'Save for later'
+ return btn((saved?'later-remove:':'later-save:')+card.id,text,text,'later-button')
+}
 function passage(c,added=false){
  // A first saved recommendation can also be the active flashcard. Never
  // repeat its missing side in the daily list or in an accessible label.
  if(added)return `<article class="rec"><div>${badge(c)}<span><strong>Added to Practice</strong><small>${esc(c.topic)} · NIV</small></span><button data-do="pick:${c.id}" disabled aria-label="Added to Practice">${icon('check')}</button></div></article>`
  return `<article class="rec"><div>${badge(c)}<span><strong>${esc(c.ref)}</strong><small>${c.topic} · NIV</small></span>${pickButton(c,added)}</div>
- <p>${esc(c.words)}</p>${contextButton(c,'study')}</article>`
+ <p>${esc(c.words)}</p>${contextButton(c,'study')}${laterButton(c)}</article>`
 }
 let dailyCards=[],dailyHistory,historyOwner,memoryOnly=false
 function recs(keep){
@@ -556,7 +565,7 @@ function dailyReading(selected){
  <blockquote>${esc(card.words)}</blockquote>
  ${contextButton(card,'study')}
  ${btn('daily-finish',read?'View checklist':'Mark as read',read?'View checklist':icon('check')+'Mark as read','primary')}
- ${dailyPickButton(card,added)}
+ ${dailyPickButton(card,added)}${added?'':laterButton(card)}
  </div>`)
 }
 function finishReading(){
@@ -853,10 +862,14 @@ function custom(){
   if(suggested&&!afford(suggested.ref))return
   confirmPractice(reference,()=>{
    if(state.cards.some(c=>refKey(c.ref)===normalize(reference))){r.oninput();r.reportValidity();return}
+   const old=structuredClone(state)
    if(suggested&&!purchase(state,suggested.ref))return
    if(!suggested)grant(state,reference)
    state.cards.unshift({id:cardId(suggested?.id),ref:suggested?.ref||reference,words:t.value.trim(),n:0})
-   page=0;id=state.cards[0].id;resetAttempt();pane.close();modal.close();update()
+   state.last=state.cards[0].id
+   state.focus=focused().map(c=>c.id)
+   if(save()===false){state=old;return}
+   page=0;id=state.last;resetAttempt();pane.close();modal.close();render()
    toast('Added to Practice · '+costLabel(cost))
    window.scrollTo(0,0)
   },cost)
@@ -869,19 +882,22 @@ function pick(k){
  const reading=feed&&modal.querySelector('.today-reading')
  if(!reading&&starterLocked(state))return
  if(reading&&reading.dataset.day!==day())return dailyReading()
- const button=$(reading?`.today-reading [data-do="pick:${k}"]`:feed?`#results [data-do="pick:${k}"]`:`.recs [data-do="pick:${k}"]`)
+ const button=$(reading?`.today-reading [data-do="pick:${k}"]`:feed?`dialog[open] [data-do="pick:${k}"]`:`.recs [data-do="pick:${k}"]`)
  if(!button||!afford(card.ref))return
  const cost=price(state,card.ref)
  confirmPractice(card.ref,()=>{
   if(!button.isConnected||!available().includes(card))return
   if(reading&&reading.dataset.day!==day())return dailyReading()
+  const old=structuredClone(state)
   if(!purchase(state,card.ref))return
   const top=button.getBoundingClientRect().top
   state.cards.push({id:cardId(card.id),ref:card.ref,words:card.words,n:0})
   if(!page)state.last=current()?.id
-  save()
+  if(save()===false){state=old;return}
   render(!feed)
   if(feed){
+   if(modal.querySelector('.verse-nursery'))return visitEstate('nursery')
+   button.closest('article,.today-reading')?.querySelector('.later-button')?.remove()
    button.outerHTML=reading?dailyPickButton(card,true,cost):pickButton(card,true,cost)
    refreshWallet()
   }else{
@@ -945,6 +961,7 @@ function visitEstate(place){
   })
   return dialog('Pip’s Hut','<svg width="100%" height="110" viewBox="-78 -98 156 108" aria-hidden="true">'+guideLamb(false)+'</svg><h3>Choose a scarf</h3>'+colors.join('')+btn('album','Open scrapbook','Pip’s scrapbook','option')+btn('guide','Replay tips','Replay Pip’s tips','option'))
  }
+ if(place==='nursery')return nursery(state,catalog,dialog,esc,passage)
  if(place==='school')return school(state,dialog,typing,(size,extra)=>{
   const selected=suspended?.owner===state?suspended.card.id:state.mix?.resume??state.last
   const old={groupSize:state.groupSize,extraClues:state.extraClues,focus:state.focus}
@@ -1012,6 +1029,17 @@ function act(action){
  if(a==='guide'){modal.close();return guide('practice',true)}
  if(a==='daily'){checklist();return guide('daily')}
  if(a==='daily-practice'||a==='daily-review')return startTask(a==='daily-review')
+ if(['later-save','later-remove'].includes(a)&&ownsEstate(state,'nursery')){
+  const card=available().find(item=>item.id===k)
+  if(!card)return
+  const old=state.later||[]
+  state.later=a==='later-save'?[...new Set([...old,card.ref])]:old.filter(ref=>ref!==card.ref)
+  if(save()===false){state.later=old;return}
+  if(modal.open&&modal.querySelector('.verse-nursery'))return visitEstate('nursery')
+  for(const el of document.querySelectorAll('.later-button[data-do$=":'+k+'"]'))el.outerHTML=laterButton(card)
+  toast(a==='later-save'?'Saved in Verse Nursery':'Removed from Nursery')
+  return
+ }
  if(a==='drill'&&ownsEstate(state,'forge')&&v&&hardest(state.cards).includes(v)){
   modal.close()
   resetAttempt()

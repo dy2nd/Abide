@@ -355,3 +355,6 @@ All six task orders, eight sign combinations, 15-fruit once-only payment and day
 
 ### Vineyard 13. Personalize the Schoolhouse
 160 tests and estate_school passed. Ten learners graduated at every size. Reviewer retained selected card through 3 to 2 to 4, saw 4 vs 11 gaps, preserved typing and highlighted both answers. Hints can uncover a filled gap.
+
+### Vineyard 14. Save future verses in the Nursery
+162 tests and estate_nursery passed. Independent 320px exercise covered insufficient funds, duplicate saves, free re-add, warning and daily reading. Simulated failed write kept all five cards and the saved passage, retry succeeded.

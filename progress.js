@@ -1,6 +1,6 @@
 import {readRatings} from './difficulty.js'
 import {albumData,mergeAlbum,streakHistory} from './album.js'
-import {preferences} from './profile.js'
+import {preferences,pruneLater} from './profile.js'
 import {starters} from "./starters.js"
 import {readSchedule,readStage,readMix} from './learning.js'
 import {omitted} from './counts.js'
@@ -121,6 +121,8 @@ export function mergeBackup(current,incoming){
  // Existing players may import their pre-onboarding backup into a fresh app.
  if(!backup.starter)delete state.starter
  mergeFruit(state,backup)
+ state.later=[...(state.later??[]),...(backup.later??[])]
+ pruneLater(state)
  if(!freshImport)mergeAlbum(state,backup)
  return state
 }

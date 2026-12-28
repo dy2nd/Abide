@@ -58,7 +58,7 @@ Work on vineyard-rebuild, starting at c257b2b. Check off only independently revi
 
 ## 14. Save future verses in the Nursery
 
-- [ ] Test duplicate saves, a canceled warning, insufficient fruit, a passage already owned, external additions, import and offline restart. Verify no queue change, mastery credit or purchase occurs at save time.
+- [x] Test duplicate saves, a canceled warning, insufficient fruit, a passage already owned, external additions, import and offline restart. Verify no queue change, mastery credit or purchase occurs at save time.
 
 ## 15. Combine passages at the Grape Press
 

@@ -1,0 +1,8 @@
+.seedling-note{display:flex;gap:12px;align-items:center;color:#34563a;background:#edf4e4;border-radius:14px;padding:15px 12px;margin:16px 0}
+.seedling-note svg{width:50px;height:auto}
+.seedling-note span{display:block;color:#435144;font-size:.93rem;line-height:1.4;margin-top:4px}
+.verse-nursery>.primary{width:100%}
+:is(.rec,.today-reading) button.later-button{align-self:flex-start;display:inline-flex;gap:7px;max-width:100%;width:auto;height:auto;min-height:44px;margin:0;padding:8px 13px;border-radius:13px;background:#edf4e4;color:#34563a;font-size:.9rem;line-height:1.2}
+:is(.rec,.today-reading) button.later-button:before{content:'';width:12px;height:10px;flex:none;background:#628b48;border-radius:90% 0 90% 0;transform:rotate(-10deg)}
+:is(.rec,.today-reading) button.later-button[data-do^="later-remove"]{background:#f6f3ef;color:#6d4b37}
+:is(.rec,.today-reading) button.later-button:hover{box-shadow:inset 0 0 0 1px #6d8b58}
