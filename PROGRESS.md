@@ -413,3 +413,5 @@ Easy takes an unhinted correct answer and the daily reading. Medium retains the 
 Build 46 passed 197 Node tests and the production quests, checklist, recall and offline browser suites. The 320 px guest test earned 45 bonus fruit, retained an 85 balance after reload and reset to zero quests the next day. Independent review exercised 60 action orders, 16 older save combinations, hints, repeated review and reading last. Older saves keep their payouts. Missing historical review counts cannot be reconstructed.
 
 Local verification included matching APK bytes, the shared URL, rendering extracted Android assets, simulated account switching and stale write protection. Physical Android installation and private sign-in remain untested. Check the Pages workflow, public version, APK bytes, sharing, daily rewards and recall after publication.
+
+Publication verified for 6d23779 in GitHub Actions run 52221414583. Public version 46, shared URL and exact signed APK bytes passed. Disposable live guests passed stacked quests, cottage sign, balance after reload and rollover, purchases, adaptive recall and mixed reviews.
