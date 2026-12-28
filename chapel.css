@@ -1,0 +1,26 @@
+dialog:has(.chapel){padding:0;background:#fffaf1;max-height:92dvh;overflow:auto}
+dialog:has(.chapel)>.modalTitle{margin:0;padding:10px 12px 10px 21px;position:sticky;top:0;background:#fffaf1;z-index:1}
+.chapel-view{display:block;width:100%;height:auto}
+.chapel{overflow-wrap:anywhere}
+.chapel-reading{text-align:center;padding:21px 24px 10px}
+.chapel-reading h3{font:600 1.27rem Lora,serif;color:#426047;margin:0}
+.chapel-reading blockquote{font:500 clamp(18px,4.75vw,22px)/1.56 Lora,serif;color:#392c21;margin:13px 0 24px;text-wrap:pretty;white-space:pre-line}
+.chapel-main,.chapel-link{display:flex;width:100%;min-height:46px;color:#375a40;font-weight:700}
+.chapel-main{background:#385e42;color:white;border-radius:15px;box-shadow:0 3px #21422d;padding:12px;margin-bottom:6px}
+.chapel-main:hover{background:#2e5037;color:white}
+.chapel-prayer{background:#eff2e5;border:0;box-shadow:none;border-radius:16px;padding:18px;text-align:left;margin-bottom:20px;scroll-margin-top:70px}
+.chapel-prayer h4{color:#39543b;margin:0}
+.chapel-prayer p{color:#354431;font:italic 1.1rem/1.5 Georgia,serif;margin:8px 0 0}
+.chapel-prayer p+p{border-top:1px solid #cfd8bf;padding-top:10px;margin-top:12px;font:inherit;font-size:.94rem;line-height:1.45}
+.chapel-picker{padding:0 20px 14px}
+.chapel-picker .chapel-link{justify-content:start}
+.chapel-picker input{width:100%;border:1px solid #d9cdbb;border-radius:12px;padding:11px;background:white}
+.chapel-options h3{color:#456342;font-size:.95rem;margin:18px 0 4px}
+.chapel-options button{width:100%;display:grid;grid-template-columns:1fr auto;text-align:left;border-bottom:1px solid #e8dfce;padding:13px 0;gap:4px}
+.chapel-options small{color:#83512c}
+.chapel-options span{grid-column:1/-1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:400;color:#665a4b;font-size:.94rem}
+@media(max-width:360px),(max-height:640px){
+ .chapel-reading{padding:14px 16px 6px}
+ .chapel-reading blockquote{line-height:1.42;margin:10px 0 18px}
+ dialog:has(.chapel)>.modalTitle{padding:6px 8px 6px 14px}
+}

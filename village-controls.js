@@ -97,7 +97,8 @@ function indexRows(entries,n){
  }).join('')
 }
 const homeOffset=id=>id==='growerHome'?155:130
-const scenic=landmarks.filter(site=>!estates.some(e=>e.artId===site.artId))
+const chapel=landmarks.find(site=>site.goal===250)
+const scenic=landmarks.filter(site=>site!==chapel&&!estates.some(e=>e.artId===site.artId))
 const homeLabel=home=>home.name+' · −'+home.cost+' fruit'
 export function village(n,days,upgrades=[],fruitBalance=0,hasReview=true,readyPlaces=new Set()){
  const offers=cottages.filter(home=>home.goal<=n&&!upgrades.includes(home.id))
@@ -148,7 +149,7 @@ export function village(n,days,upgrades=[],fruitBalance=0,hasReview=true,readyPl
   </section>
   ${days?'<button data-sapling hidden>Find latest planting</button>':''}
   <details class="v-index v-properties"><summary>Find a building ${icon(ChevronDown)}</summary>
-   <ol>${indexRows([...estates,...cottages],n)}</ol>
+   <ol>${indexRows([...estates,...cottages,chapel],n)}</ol>
   </details>
   <details class="v-index"><summary>Scenic landmarks ${icon(ChevronDown)}</summary>
    <ol>${indexRows(scenic,n)}</ol>
@@ -477,17 +478,19 @@ export function mountVillage(root,onHarvest,ready=0,openMenu){
   if(!site||site.goal>n)return
   const destination=estates.find(e=>e.artId===site.artId)
   if(destination)return enterPlot(destination.id)
-  if(site.goal===5||[35,60,75].includes(site.artId))return openMenu('site'+site.goal)
+  if(site===chapel||site.goal===5||[35,60,75].includes(site.artId))return openMenu('site'+site.goal)
   locate(site)
  }
  function locate(site){
+  if(!site||site.goal>n)return
   const destination=estates.find(e=>e.artId===site.artId)
   if(destination)return visitPlot(destination.id)
   unfocus()
   const w=widthFor(Math.max(390,315*maxWidth/maxHeight))
   draw(site.x-w/2,site.y-80-heightFor(w)/2,w)
   svg.querySelector(`[data-site="${site.goal}"]`)?.classList.add('v-chosen')
-  const action=site.goal===5?`<button class="v-task" data-do="daily-read">Read today’s pick ${icon(ArrowRight)}</button>`:
+  const action=site===chapel?`<button class="v-task" data-do="chapel">Pray ${icon(ArrowRight)}</button>`:
+   site.goal===5?`<button class="v-task" data-do="daily-read">Read today’s pick ${icon(ArrowRight)}</button>`:
    [35,60,75].includes(site.artId)?harvestButton:''
   details('site'+site.goal,site.name,action)
  }

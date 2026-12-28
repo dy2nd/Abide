@@ -125,4 +125,4 @@ Track the reliability, village, learning, discovery, reminder, mobile quality an
 - [x] Pip’s Hut opens with a prominent, free scrapbook button. Separate clothing from memories. Offer more clothing, charge fruit for each item and preserve purchases. Remove the combined tip replay from the hut and keep contextual help.
 - [x] Free daily harvest across all vines. No correct card or practice required. Preserve one shared harvest per day, upgrade yields and saved collections.
 - [x] Keep the Lakeside inn scenic. Retain the description and show only “This inn marks 30 memorized verses and opens for free.” in green. Remove visual search tasks from every property tip. Preserve navigation, real actions and unlocks.
-- [ ] Give the Hilltop chapel a simple interface to read verses and pray through them. Preserve the 250-verse unlock. Check direct entry, selection, prayer guidance, layout and progress safety.
+- [x] Give the Hilltop chapel a simple interface to read verses and pray through them. Preserve the 250-verse unlock. Check direct entry, selection, prayer guidance, layout and progress safety.

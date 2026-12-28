@@ -505,7 +505,7 @@ Published 6069168 via Actions 52253122294. Confirmed live version 54, Share and 
 The owner reported roughly eight queued requests. Five screens are identifiable. The count of screens does not establish the number of requests. The descriptions below record what was visible in 3.41. Keep the requested changes open until their substance is known. Do not treat proposed features as approved.
 
 - [ ] Honey farm — the map shows a description about bees and wildflowers, a help button and no building action.
-- [ ] Hilltop chapel — Pip mentions 250 verses, prayer and the Full map button.
+- [x] Hilltop chapel — read a verse and pray through it inside the chapel.
 - [x] Lakeside inn — Pip mentions the balcony and the free unlock at 30 verses.
 - [x] Lower vineyard — Pip explains the shared harvest and the hint-free practice requirement.
 - [x] Pip’s Hut — red, sage and blue scarf controls, selected blue scarf, scrapbook and tip replay.
@@ -544,3 +544,7 @@ Published 762b8c2 via Actions 52339788887. Corrected the phone test to expand Sc
 ## Hilltop chapel feedback recovered
 
 Replace the tip-only experience with a working verse and prayer screen. Keep it simple. Verify at 249 and 250 verses, with saved favorites and without any saved cards.
+
+3.44 (58). The routing worker connected the roof and building list. I added the reading and prayer screens and inspected the routing changes. Bookmarks come first, with eight themed readings and a search of saved verses. A short prayer starter leads to a personal response. Amen closes the chapel. No prayer is stored.
+
+Independent review verified the 249 and 250 threshold, first visit and repeat help, no results, a custom bookmark, and a themed prayer on simulated 320 × 568 Chromium. My checks covered a long saved passage, both entry routes and unchanged guest data in the production bundle and extracted signed Android assets. All 207 unit tests passed. Short screens may require scrolling. Physical Android testing remains open. Next verify Pages, sharing and the live package.

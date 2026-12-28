@@ -87,6 +87,6 @@ export const buildingHelp={
  site150:scenery('Courtyard garden','An arbor shades the fountain in this quiet garden.','garden',150),
  site175:scenery('Music pavilion','Village musicians gather above the orchard.','pavilion',175),
  site200:places.hall,
- site250:tip('Hilltop chapel','Celebrate opening the whole map.',
-  'You’ve memorized 250 verses and opened the whole valley. Pause here to pray through a favorite verse.')
+ site250:tip('Hilltop chapel','Pray through a verse.',
+  'Choose a verse and read it slowly. Which words stay with you? Use them to start a prayer in your own words.')
 }

@@ -1,3 +1,4 @@
+import {chapel} from './chapel.js'
 import {hut,wardrobe,fitting} from './hut.js'
 import {clothes,garment} from './wardrobe.js'
 import {helpButton,helpCopy,menuKey} from './pip-help.js'
@@ -1027,6 +1028,7 @@ function focusVineyard(){
 }
 function openMapMenu(place){
  // Some landmarks share a menu. Keep their own first-visit introduction.
+ if(place==='site250')return act('chapel')
  if(place==='homes')return act('homes')
  if(place==='site5')dailyReading()
  else if(place==='vineyard'||place.startsWith('site'))act('path:cultivation')
@@ -1181,6 +1183,7 @@ function act(action){
  let firstMastery
  const next=delta=>list[(list.indexOf(c)+delta+list.length)%list.length]?.id
  if(starterLocked(state)&&a==='custom')return
+ if(a==='chapel'&&page===3&&state.mastered.length>=250)return chapel(state,catalog,dialog,esc)
  if(a==='album'&&ownsEstate(state,'pip'))return scrapbook(state,dialog)
  if(a==='wardrobe'&&ownsEstate(state,'pip'))return dialog('Pip’s wardrobe',wardrobe(state))
  if(a==='scarf'&&ownsEstate(state,'pip')&&(num==='plain'||garment(num)&&ownsEstate(state,num))){
