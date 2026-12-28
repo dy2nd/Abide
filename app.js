@@ -1,6 +1,7 @@
+import {scholar} from './scholar.js'
 import {sceneFlags,estateItems,ownsEstate,buyEstate} from './fruit.js'
 import {shopHTML,placeHTML,reveal} from './build-place.js'
-const readyPlaces=new Set(['vineyard','cottage','well','trellis','arbor'])
+const readyPlaces=new Set(['vineyard','cottage','well','trellis','arbor','scholar'])
 const openings=new WeakMap()
 import {visit} from './guide.js'
 import {guideLamb} from './village-life.js'
@@ -64,7 +65,9 @@ let state
 let page=0,id,back=false,filter=false,timer
 let seed=Date.now()>>>0,hints=0
 const typing=typingPractice(appPath,()=>account?.id,esc)
+let suspended
 function resetAttempt(){
+ suspended=null
  typing.reset()
  back=false
  hints=0
@@ -892,9 +895,31 @@ function confirmRemoval(card){
  ${btn('remove:'+card.id,'Remove verse','Remove','primary')}</div>`)
  $('.remove-actions .option').focus({preventScroll:true})
 }
+function navigate(k){
+ const leaving=page<=1&&k===3?current():null
+ const resume=page===3&&suspended?.page===k&&suspended.owner===state&&
+  suspended.day===day()&&state.cards.includes(suspended.card)&&stageOf(suspended.card)===suspended.stage
+ if(leaving)suspended={owner:state,card:leaving,stage:stageOf(leaving),page,day:day()}
+ finishedReview=false
+ clearTimeout(timer)
+ $('aside').textContent=''
+ window.scrollTo(0,0)
+ page=k
+ id=resume?suspended.card.id:k===0?state.last:undefined
+ filter=false
+ if(!leaving&&(!resume||current()!==suspended.card))resetAttempt()
+ if(resume)suspended=null
+ render()
+ guide(['practice','review','library','village'][k])
+}
 function visitEstate(place){
  modal.close()
  if(['trellis','arbor'].includes(place))return $('[data-place="0"]')?.click()
+ if(place==='scholar'){
+  const last=suspended?.owner===state?suspended.card:state.cards.find(c=>c.id===state.last)
+  const current=last&&(!asksReference(last)||back)?last:null
+  return scholar({catalog,cards:state.cards,current,esc,dialog,openContext})
+ }
  if(place==='vineyard')return act('farm')
  if(place==='cottage')return act('daily')
  if(place==='well')return act('daily-review')
@@ -1047,7 +1072,7 @@ function act(action){
   if(!c||back||!stageOf(c))return
   hints++
   render();showCard();return
- case 'page':finishedReview=false;clearTimeout(timer);$('aside').textContent='';window.scrollTo(0,0);page=k;id=k===0?state.last:undefined;filter=false;resetAttempt();render();guide(['practice','review','library','village'][k]);return
+ case 'page':return navigate(k)
  case 'prev':case 'next':
  id=next(a==='prev'?-1:1);break
  case 'open':page=v.n===3?1:0;window.scrollTo(0,0)

@@ -30,7 +30,7 @@ Work on vineyard-rebuild, starting at c257b2b. Check off only independently revi
 
 ## 7. Open the Scholar’s House
 
-- [ ] Check every catalog entry and the three starters for working lookups. Manually inspect John, Luke, Revelation and Romans 8:38–39. Verify readable long passages, offline access to bundled material and returning to the same card without losing a typed draft or revealing an answer.
+- [x] Check every catalog entry and the three starters for working lookups. Manually inspect John, Luke, Revelation and Romans 8:38–39. Verify readable long passages, offline access to bundled material and returning to the same card without losing a typed draft or revealing an answer.
 
 ## 8. Give Pip a home
 

@@ -334,3 +334,6 @@ Trellis and arbor rendered on both formats. Independent 320px purchases reduced 
 
 ### Vineyard 6. Give the cottage a working sign
 All six task orders, eight sign combinations, 15-fruit once-only payment and day rollover verified. Reviewer tapped the sign and checked the 320px label and next day reset at 250.
+
+### Vineyard 7. Open the Scholar’s House
+148 tests + estate_study on isolated bundle. Gap and reference drafts survived study. Independent 320px review checked 2/3 unlock, 1002 bundled references incl starters and John, Luke, Revelation, Romans. Installed offline check pending 23.

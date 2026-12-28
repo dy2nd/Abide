@@ -1,0 +1,17 @@
+dialog[open]:has(.scholar){display:flex;flex-direction:column;height:min(780px,90dvh);overflow:hidden}
+.scholar{display:flex;flex-direction:column;gap:9px;min-height:0}
+.study-intro{display:flex;align-items:center;gap:12px;font-size:.94rem;color:#675443}
+.study-intro svg{width:62px;height:auto}
+.shutter{transform-box:fill-box;transform-origin:left;transform:scaleX(.18)}
+@media(prefers-reduced-motion:no-preference){.shutter{animation:study-open .8s ease-out both}}
+@keyframes study-open{from{transform:scaleX(1)}}
+.study-selects{display:flex;gap:8px}
+.scholar :is(select,input){min-width:0;min-height:44px;width:100%;font:inherit;color:inherit;background:#fffcf7;border:1px solid #d7c7ab;border-radius:12px;padding:8px}
+.scholar small{color:#526646}
+.study-list{overflow:auto;overscroll-behavior:contain}
+.study-list button{display:block;text-align:left;width:100%;min-height:46px;padding:12px 6px;border-top:1px solid var(--line);border-radius:0}
+.study-list button:focus-visible{outline-offset:-3px}
+.study-list strong{color:#386044}
+.study-list button::before{content:'›';float:right;font-size:22px;color:#945227}
+.study-list span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere;font-weight:400;margin-top:4px}
+@media(max-height:540px){.study-intro{display:none}}
