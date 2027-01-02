@@ -590,3 +590,7 @@ Only a positive startup check previously exposed Update Abide, and an already op
 3.49 (63). Native worker added foreground checks sharing the fixed startup request. I added version and status in normal and testing Settings plus browser refresh, reviewed the bridge changes and inspected the 320 × 568 layout. Independent review reproduced the missed late notice, then verified current, failed, retry and available signals without duplicate buttons. Packaged assets with a simulated native bridge passed, including download failure and unchanged guest storage. All 209 unit tests passed. Testing mode covered by inspection. Next verify live release. Physical Android installation remains untested.
 
 Published ef2a5a0 via Actions 53250106849. Live web settings identified 3.49 as current with unchanged local storage. Verified code 63, exact signed download bytes, canonical sharing, recall and reviews. Local offline and guide checks also passed.
+
+## Building unlock time
+
+Check paid and milestone buildings after the old 2.3 second cutoff. Keep the final picture and name until dismissal. Test normal and reduced motion, click, keyboard, and unrelated messages.
