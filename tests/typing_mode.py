@@ -24,6 +24,9 @@ with sync_playwright() as pw:
                              headers={"Access-Control-Allow-Origin": "*"})
 
     def tap(action):
+        if action == "begin":
+            page.locator(".lesson.intro .understand").tap()
+            page.locator(".context-sheet [data-do=begin]").wait_for()
         page.locator(f'[data-do="{action}"]:visible').first.tap()
         if action in ("begin", "miss", "almost", "right") and page.locator("[data-repeat-next]").is_visible():
             page.locator("[data-repeat-next]").tap()

@@ -32,6 +32,9 @@ with ThreadingHTTPServer(("127.0.0.1", 0), Pages) as server, sync_playwright() a
     page.on("pageerror", lambda e: errors.append(str(e)))
 
     def act(name):
+        if name == "begin":
+            page.locator(".lesson.intro .understand").tap()
+            page.locator(".context-sheet [data-do=begin]").wait_for()
         page.locator(f'[data-do="{name}"]:visible').first.tap()
         if name in ("begin", "miss", "almost", "right") and page.locator("[data-repeat-next]").is_visible():
             page.locator("[data-repeat-next]").tap()

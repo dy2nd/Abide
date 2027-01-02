@@ -420,27 +420,34 @@ function learnedContext(ref){
  })
  return openContext(card||{ref,history:true})
 }
-function openContext(card,fromQuest=false){
+function openContext(card,fromQuest=false,firstRead=false){
  if(!card)return
  const note=studyNote(card.ref)
- if(!note)return
- const {ref,book,writer,audience,background,reading,scene,meaning}=note
+ if(!note&&!firstRead)return
+ const {ref,book,writer,audience,background,reading,scene,meaning}=note||{ref:card.ref}
  const link=(label,range)=>`<a href="${nivLink(range)}" target="_blank" rel="noopener noreferrer">${esc(label)} ${esc(range)} ${icon('external-link')}</a>`
  const body=`<div class="modalTitle"><h2 id="study-ref">${esc(ref)}</h2><button type="button" aria-label="Close verse context" autofocus>${icon('x')}</button></div>
  <div class="context-body">
- <small>${card.history?'HISTORY ONLY':meaning?'NIV':'YOUR VERSE'}</small>
- <blockquote>${esc(niv.verses[ref]||card.words||'This passage is no longer saved.')}</blockquote>
- ${meaning?`<div class="context-summary"><h3>In simple words</h3><p>${esc(meaning)}</p></div>
+ <small>${card.history?'HISTORY ONLY':meaning&&(!firstRead||card.words===niv.verses[ref])?'NIV':'YOUR VERSE'}</small>
+ <blockquote>${esc((firstRead&&card.words)||niv.verses[ref]||card.words||'This passage is no longer saved.')}</blockquote>
+ ${!note?'<h3>Reflect</h3><p>Which words stand out to you? Try saying what they mean in your own words.</p>':`${meaning?`<div class="context-summary"><h3>In simple words</h3><p>${esc(meaning)}</p></div>
  <h3>What’s happening?</h3><p>${esc(scene)}</p>`:'<p>This passage has book background only.</p>'}
  ${link('Read',reading)}
  <h3>${['Matthew','Mark','Luke','John'].includes(book)?'Who wrote this Gospel?':'Who wrote it?'}</h3><p>${esc(writer)}</p>
  <h3>Who was it for, and why?</h3><p>${esc(audience)}</p>
  ${background===reading?'':link('Explore',background)}
- <details><summary>About these notes</summary><p>The explanations are study aids. Only the passage labeled NIV is Scripture quoted from the New International Version. Reading links open Bible Gateway. Some books name their writers. When the writer is uncertain, the notes sometimes use the traditional name. The authorship note explains what we know.</p></details>
+ <details><summary>About these notes</summary><p>The explanations are study aids. Only the passage labeled NIV is Scripture quoted from the New International Version. Reading links open Bible Gateway. Some books name their writers. When the writer is uncertain, the notes sometimes use the traditional name. The authorship note explains what we know.</p></details>`}
+ ${firstRead?btn('begin','Got it','Got it '+icon('arrow-right'),'primary context-begin'):''}
  </div>`
  const pane=overlay('context-sheet',body)
- creditContext(card,pane,fromQuest)
+ if(note)creditContext(card,pane,fromQuest)
  pane.querySelector('.modalTitle button:not(.pip-help)').onclick=()=>pane.close()
+ if(firstRead)pane.querySelector('.context-begin').onclick=event=>{
+  event.stopPropagation()
+  if(!pane.open)return
+  pane.close()
+  if(page===0&&current()?.id===card.id&&!repeat)act('begin')
+ }
 }
 function firstVines(){
  return `<div class="first-vines"><div>${icon('sprout')}First fruits <strong>${starterCount(state)} of 3 learned</strong></div>
@@ -789,7 +796,7 @@ function study(){
  const input=writing&&!assisted&&!partial?typing.field(identify):''
  const comparison=result.html||''
  const instruction=writing?'':cue
- const actions=intro?`${btn('begin','Got it', 'Got it '+icon('arrow-right'),'reveal')}${btn('skip','I already know this','I already know this '+icon('arrow-right'),'skip')}`:
+ const actions=intro?`${btn('understand:'+c.id,'Understand this verse',icon('book-open')+'Understand this verse','reveal study-link understand')}${btn('skip','I already know this','I already know this '+icon('arrow-right'),'skip')}`:
  back?`${comparison}${hints?'<small>Hint used · Try again later without help</small>':!typed&&!state.days.length?'<small>How much did you remember on your own?</small>':''}
  <div class="ratings">${btn('miss','Not yet','Not yet')}${btn('almost','Almost','Almost')}${btn('right','Got it','Got it')}</div>`:
  `${input}${instruction?`<div class="cue">${instruction}</div>`:''}<div class="answer-row">${btn('flip',label,label,'reveal')}${showHint?btn('hint','Hint',icon('lightbulb')+(hints?'More':'Hint'),'hint'):''}</div>`
@@ -800,7 +807,6 @@ function study(){
  <div class="card lesson ${typed?'typing':''} ${intro?'intro':''} ${back?'back':''} ${typed||intro||back||asksReference(c)||assisted||hints?'words':''}" style="background-image:url('./${c.id%5}.webp')">
  <div class="top"><span>NIV</span><strong>${title}</strong>${btn('bookmark',c.star?'Remove bookmark':'Bookmark verse',icon('bookmark'),c.star?'marked':'')}</div>
  <div class="face" aria-live="polite"><div id="card-prompt">${prompt}</div>
- ${intro&&canonicalReference(c.ref)?btn('saved-study:'+c.id,'Understand this verse',icon('book-open')+'Understand this verse','study-link understand'):''}
  ${actions}</div></div>
  <div class="controls">${!intro&&back?contextButton(c,'saved-study'):btn('shuffle','Shuffle queue',icon('shuffle')+'Shuffle','named-control')}
  <div>${btn('prev','Previous verse',icon('chevron-left'))}<span class="position">${cards.indexOf(c)+1} / ${cards.length}</span>${btn('next','Next verse',icon('chevron-right'))}</div>
@@ -1374,6 +1380,7 @@ function act(action){
   return toast(item.name+' · '+costLabel(item.cost)+(item.home?'':' · '+dailyYield(state)+' per harvest'))
  }
  if(a==='study')return openContext(catalog.find(card=>card.id===k))
+ if(a==='understand'&&page===0&&c&&v===c&&!stageOf(c)&&!repeat)return openContext(c,false,true)
  if(a==='saved-study')return openContext(v)
  if(a==='close')return modal.close()
  if(a==='signin'&&googleReady&&!account)return googleDialog(dialog)
@@ -1420,7 +1427,7 @@ function act(action){
  ${btn('share','Share Abide','Share Abide'+icon('share-2'),'option')}
  ${btn('guide','Restart first-visit tips','Restart first-visit tips'+icon('rotate-ccw'),'option')}
  <details class="quick-guide"><summary>How to use Abide</summary>
- <h3>Practice</h3><p>Read the verse and tap Got it. Try the reference and verse together from memory. This extra try is ungraded. We’ll rotate through ${groupLabel()} verses. Each time one comes back, try the missing number, words or reference before you reveal the answer.</p>
+ <h3>Practice</h3><p>Tap Understand this verse, read the notes, then tap Got it at the bottom. Try the reference and verse together from memory. This extra try is ungraded. We’ll rotate through ${groupLabel()} verses. Each time one comes back, try the missing number, words or reference before you reveal the answer.</p>
  <h3>Review</h3><p>Try the verse again tomorrow. Almost sends it back to Practice for one more try. Not yet brings back clues.</p>
  <h3>Discover</h3><p>Reading is free. After your three starter verses, add new passages for 2 fruit each. Find saved cards in My verses.</p>
  <h3>Village</h3><p>Tap a building or use Find a building. Tap Pip’s face for help. Tap Harvest to collect free fruit once a day.</p>

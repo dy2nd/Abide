@@ -9,7 +9,7 @@ function lesson(area,{locked,hasReview,harvest,empty,cart,manual}){
  switch(area){
  case 'practice':return manual?['Welcome to Abide',
   'I’m Pip! Here we learn Scripture by heart so Jesus’ words stay with us, like branches staying connected to a vine.',
-  empty?'Choose a verse in Discover, then come back here to learn it.':'Read a new verse and tap Got it. When it returns, try the missing words or reference before you reveal the answer. Rate how you did and I’ll adjust the clues.',
+  empty?'Choose a verse in Discover, then come back here to learn it.':'Tap Understand this verse, read the notes, then tap Got it at the bottom. When it returns, try the missing words or reference before you reveal the answer. Rate how you did and I’ll adjust the clues.',
   'Back to Practice']:['Welcome to Abide',
    'Hi, I’m Pip! In John 15, Jesus describes himself as the vine and us as the branches. Just as a branch depends on its vine for life and nourishment, we depend on Jesus to grow and bear spiritual fruit.'+
    '<span class="pip-meaning">But what does it mean to abide? Simply put, it means to remain in him, allowing his words to shape how we think, speak, and live.</span>',

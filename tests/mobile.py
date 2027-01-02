@@ -37,6 +37,9 @@ def check(browser, width, height, native=False):
     page.wait_for_selector("dialog.guide", state="detached")
 
     def tap(action):
+        if action == "begin":
+            page.locator(".lesson.intro .understand").tap()
+            assert page.inner_text(".context-sheet [data-do=begin]").strip() == "Got it"
         page.locator(f'[data-do="{action}"]:visible').first.tap()
         if action in ("begin", "miss", "almost", "right") and page.locator("[data-repeat-next]").is_visible():
             page.locator("[data-repeat-next]").tap()
@@ -70,7 +73,7 @@ def check(browser, width, height, native=False):
     assert page.locator('[data-do=skip]').bounding_box()['y']+44 <= page.locator('nav').bounding_box()['y']
     page.tap('.understand')
     assert 'Remain in me' in page.inner_text('.context-body blockquote')
-    page.tap('.context-sheet button')
+    page.tap('.context-sheet [aria-label="Close verse context"]')
     tap('more')
     assert page.locator('.feed .study-link').count()
     assert not page.locator('[data-do^="pick:"],[data-do=custom]').count()
@@ -91,7 +94,9 @@ def check(browser, width, height, native=False):
     refs = ['John 15:4','John 15:5','Matthew 7:20']
     for ref in refs:
         assert page.inner_text('#card-prompt h2') == ref
-        assert page.inner_text('[data-do=begin]').strip() == 'Got it'
+        assert not page.locator(".lesson.intro [data-do=begin]").count()
+        assert page.inner_text(".lesson.intro .understand").strip() == "Understand this verse"
+        assert page.inner_text(".lesson.intro [data-do=skip]").strip() == "I already know this"
         tap('begin')
         assert progress()['days'] == [] and not progress()['mastered']
         assert not progress()['fruit'].get('qualified')
@@ -178,7 +183,7 @@ def check(browser, width, height, native=False):
     page.fill('.find input', 'Jhon 3:16')
     page.tap('.feed .study-link')
     assert page.inner_text('#study-ref') == 'John 3:16'
-    page.tap('.context-sheet button')
+    page.tap('.context-sheet [aria-label="Close verse context"]')
     assert '40 fruit' in page.inner_text('#results .harvest-bar')
     assert '−2' in page.inner_text('.feed .fruit-price')
     tap('pick:0')

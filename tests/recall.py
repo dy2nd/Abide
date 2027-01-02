@@ -26,6 +26,9 @@ with sync_playwright() as pw:
     def tap(action):
         if page.locator("aside .unlock-dismiss").count() and not page.locator("dialog[open]").count():
             page.locator("aside .unlock-dismiss").tap()
+        if action == "begin":
+            page.locator(".lesson.intro .understand").tap()
+            page.locator(".context-sheet [data-do=begin]").wait_for()
         page.locator(f'[data-do="{action}"]:visible').first.tap()
         if action in ("begin", "miss", "almost", "right") and page.locator("[data-repeat-next]").is_visible():
             page.locator("[data-repeat-next]").tap()

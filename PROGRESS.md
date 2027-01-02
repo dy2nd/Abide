@@ -602,3 +602,5 @@ Published 81930b7 via Actions 53250730722. Verified live timed waits, paid and e
 ## First read through context
 
 Check the two choices, bottom action and existing One more time flow on phones. Protect custom cards without notes, quest credit and saved turns.
+
+3.51 (65) ready for publication. introstyle handled the two mobile controls and introtests adapted browser journeys. I moved advancement into first-read context, inspected the diff and phone captures, and verified on production web and extracted signed APK assets. Independent introreview reproduced the old behavior then passed 320×568 dismissal, repeat, skip, library and daily credit. My tests/first_read.py also covers Psalm 1:3 and the reflection fallback for imported labels. All 209 unit tests, build, signing, share, repeat and typing passed. Next verify live delivery and remaining browser journeys. No physical handset tested.

@@ -24,6 +24,9 @@ dialog.context-sheet{padding:0;width:min(540px,96%);max-height:90dvh;overscroll-
 .context-body details{margin-top:16px;border-top:1px solid var(--line);padding-top:6px}
 .context-body summary{cursor:pointer;line-height:44px;font-weight:650}
 .context-body details p{font-size:14px}
+.context-body .context-begin{width:100%;margin:14px 0 0;min-height:48px;background:#b13e15;color:white;font-size:16px}
+.context-body .context-begin:hover{background:#973511}
+.context-begin svg{width:18px;height:18px}
 @media(max-width:600px){
  dialog.context-sheet{width:100%;max-width:100%;margin:auto auto 0;max-height:94dvh;border-radius:24px 24px 0 0}
  .context-sheet .modalTitle h2{font-size:21px}

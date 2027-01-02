@@ -29,10 +29,11 @@
 .lesson.words p{font-size:clamp(18px,4.8vw,23px);line-height:1.48;white-space:pre-wrap;max-height:none;overflow:visible;margin:0}
 .lesson .word-gap{white-space:nowrap;letter-spacing:.04em;color:transparent;border-bottom:2px solid #a65029}
 .lesson .understand,.lesson .skip,.lesson .hint,.lesson .reveal{min-height:44px;justify-content:center;gap:7px;border-radius:24px;font-size:15px;margin:0 auto}
-.lesson .understand,.lesson .skip{display:flex;padding:7px 14px;color:#643117;background:#fffaf1ee;margin-top:12px}
-.lesson .skip{font-size:14px;margin-top:8px}
+.lesson .skip{display:flex;padding:8px 14px;color:#643117;background:#fff;margin-top:9px;font-size:14px}
 .lesson .reveal{background:#b13e15;color:white;padding:12px 20px}
-.lesson.intro .reveal{display:flex;min-width:212px;margin-top:14px}
+.lesson.intro .reveal,.lesson.intro .skip{display:flex;width:min(100%,248px);min-width:0;min-height:46px;padding-inline:10px}
+.lesson.intro .reveal{margin-top:14px;background:#b13e15;color:white}
+.lesson.intro .understand:hover{background:#973511}
 .lesson .hint{background:#fff9ed;padding:10px 13px}
 .lesson .hint svg,.lesson .skip svg{width:17px}
 .lesson .cue,.lesson .face small{display:inline-block;font-size:14px;font-weight:650;margin:14px auto 0;padding:5px 12px;border-radius:18px;background:#fff8eae6}

@@ -70,7 +70,7 @@ Practice rotates through three learning passages at a time. Completing or removi
 
 Tap **Later** to set reviews aside for this session today. A mixed review has the same schedule, checklist credit and fruit as one in Review. Almost or a miss moves it into active Practice.
 
-Read the verse, open its context if you like and tap **Got it**. This puts the verse back in the queue. Reading alone earns no credit. With ten fresh cards you read the first three before the first returns. With only one active card and no due reviews, it returns immediately. You can also select a specific card at any time.
+Tap **Understand this verse**, read the context and tap **Got it** at the bottom. This puts the verse back in the queue. Reading alone earns no credit. With ten fresh cards you read the first three before the first returns. With only one active card and no due reviews, it returns immediately. You can also select a specific card at any time.
 
 After reading, recall the missing verse number or range with the full passage in view. Almost or Not yet repeats this step on a later turn. Then on separate turns, fill the gaps, identify the book, chapter and verse from the words, then recite the words from the reference. Flip to check yourself. Underlines show the missing words. **I already know this** skips the gaps and starts with recitation, followed by identifying the reference.
 
