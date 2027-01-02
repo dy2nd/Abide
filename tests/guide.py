@@ -150,7 +150,7 @@ with sync_playwright() as pw:
     assert "John 15:4" not in page.inner_text("#pip-line")
     dismiss()
     for action,terms in [("daily",["early review"]), ("page:1",["Almost","Not yet"]),
-                         ("more",["2 fruit","adding a verse back"])]:
+                         ("more",["2 fruit","recommendations and re-adds are free"])]:
         tap(action)
         assert all(term in page.inner_text("#pip-line") for term in terms)
         dismiss()
