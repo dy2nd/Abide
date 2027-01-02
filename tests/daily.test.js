@@ -12,6 +12,10 @@ const reload=s=>cleanProgress(JSON.parse(JSON.stringify(s)))
 const status=s=>dailyStatus(s,today)
 const mark=(s,kind,i)=>recordDaily(s,today,kind,s.cards[i])
 
+function readContexts(s,date=today){
+ return ['Psalm 23:1','John 1:1','Romans 8:38–39'].reduce((n,ref)=>n+recordDaily(s,date,'context',{ref}),0)
+}
+
 function right(s,i,date=today){
  const c=s.cards[i],review=c.n===3
  assert.ok(rate(c,'right',date))
@@ -39,7 +43,7 @@ test('one full new mastery, reading and review pay once in any order',()=>{
     assert.equal(right(s,0),0)
     assert.equal(status(s).practice,0)
    }
-   const prize=kind==='read'?mark(s,'read'):right(s,kind==='mastery'?0:2)
+   const prize=kind==='read'?readContexts(s):right(s,kind==='mastery'?0:2)
    const expected=index===2?20:index===1&&status(s).read?5:0
    assert.equal(prize,expected-earned)
    earned=expected
@@ -54,7 +58,7 @@ test('one full new mastery, reading and review pay once in any order',()=>{
   }
   assert.deepEqual(status(s).refs,['Romans 8:38–39'])
   assert.equal(status(s).bonus,true)
-  assert.equal(mark(s,'read'),0)
+  assert.equal(readContexts(s),0)
   assert.equal(right(s,2),25)
   assert.equal(right(s,2),0)
   assert.equal(questStatus(s,today).earned,45)
@@ -72,7 +76,7 @@ test('one full new mastery, reading and review pay once in any order',()=>{
 
 test('ordinary answers can cover an unavailable Review, never mastery',()=>{
  const s=library([1,1])
- mark(s,'read')
+ readContexts(s)
  assert.equal(right(s,0),5)
  assert.equal(status(s).review,true)
  for(const i of [1,0,1])assert.equal(right(s,i),0)
@@ -80,13 +84,13 @@ test('ordinary answers can cover an unavailable Review, never mastery',()=>{
  assert.equal(right(s,1),15)
  assert.equal(right(s,0),25)
  const single=library([1])
- mark(single,'read')
+ readContexts(single)
  for(const value of [5,0,40,0])assert.equal(right(single,0),value)
 })
 
 test('review-only libraries cannot substitute repeat answers for a new mastery',()=>{
  const s=library([3,3])
- mark(s,'read')
+ readContexts(s)
  assert.equal(right(s,0),5)
  for(const i of [1,1,0,0])assert.equal(right(s,i),0)
  assert.equal(status(s).review,true)
@@ -100,7 +104,7 @@ test('review-only libraries cannot substitute repeat answers for a new mastery',
 test('a just-mastered passage changes queues without counting twice',()=>{
  const s=library([2,2])
  s.cards[0].stage=4
- mark(s,'read')
+ readContexts(s)
  assert.equal(right(s,0),5)
  assert.equal(status(s).hasReview,true)
  assert.equal(status(s).review,false)
@@ -113,7 +117,7 @@ test('a just-mastered passage changes queues without counting twice',()=>{
 test('partial daily progress merges once and is isolated by library and calendar',()=>{
  const a=library(),b=library()
  for(let i=0;i<3;i++)right(a,1)
- mark(a,'read')
+ readContexts(a)
  const before=balance(a)
  assert.equal(status(b).read,false)
  assert.deepEqual(mergeBackup(a,a),a)
@@ -128,7 +132,7 @@ test('partial daily progress merges once and is isolated by library and calendar
  assert.equal(dailyStatus(merged,calendarDay('America/New_York',instant)).bonus,true)
  const next=calendarDay('UTC',instant)
  assert.equal(dailyStatus(merged,next).practice,0)
- recordDaily(merged,next,'read')
+ readContexts(merged,next)
  right(merged,2,next)
  for(const value of [0,0,15])assert.equal(right(merged,0,next),value)
  assert.equal(balance(reload(merged)),before+20+15+20)
@@ -142,18 +146,19 @@ test('legacy paid days keep their fruit, unfinished practice pairs cannot unlock
  const paid=reload(original)
  assert.equal(balance(paid),before+15)
  assert.equal(status(paid).practice,1)
- assert.equal(mark(paid,'read'),5)
- assert.equal(mark(paid,'read'),0)
+ assert.equal(readContexts(paid),5)
+ assert.equal(readContexts(paid),0)
  original.fruit.daily[today].review=false
  const partial=reload(original)
- assert.equal(status(partial).read,true)
+ assert.equal(status(partial).read,false)
  assert.equal(status(partial).practice,0)
  const other=library()
  right(other,2)
- assert.equal(balance(mergeBackup(original,other)),before+5)
- assert.equal(balance(mergeBackup(other,original)),before+5)
+ assert.equal(balance(mergeBackup(original,other)),before)
+ assert.equal(balance(mergeBackup(other,original)),before)
  assert.equal(balance(mergeBackup(other,paid)),before+20)
- assert.equal(right(partial,2),5)
+ assert.equal(right(partial,2),0)
+ assert.equal(readContexts(partial),5)
  for(const value of [0,0,15])assert.equal(right(partial,1),value)
  assert.equal(status(reload(partial)).bonus,true)
 })
@@ -181,7 +186,7 @@ test('extra practice is available only when no Review cards exist',()=>{
  assert.equal(mark(s,'extra',0),0)
  assert.equal(status(s).practice,0)
  assert.equal(status(s).review,true)
- mark(s,'read')
+ readContexts(s)
  for(const value of [0,0,15])assert.equal(right(s,1),value)
  const mixed=library()
  mark(mixed,'extra',0)

@@ -490,7 +490,7 @@ export function mountVillage(root,onHarvest,ready=0,openMenu){
   draw(site.x-w/2,site.y-80-heightFor(w)/2,w)
   svg.querySelector(`[data-site="${site.goal}"]`)?.classList.add('v-chosen')
   const action=site===chapel?`<button class="v-task" data-do="chapel">Pray ${icon(ArrowRight)}</button>`:
-   site.goal===5?`<button class="v-task" data-do="daily-read">Read today’s pick ${icon(ArrowRight)}</button>`:
+   site.goal===5?`<button class="v-task" data-do="daily-read">Read verse context ${icon(ArrowRight)}</button>`:
    [35,60,75].includes(site.artId)?harvestButton:''
   details('site'+site.goal,site.name,action)
  }

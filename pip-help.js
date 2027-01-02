@@ -10,8 +10,6 @@ const menus={
  'Vineyard shop':['Vineyard shop','Open a category to compare prices. Tap a building to see what it does before you spend fruit.','“View” opens a place you already own. You can also tap it directly on your map.'],
  Settings:['Make Abide yours','Turn on Typing mode if you’d like to type your answers. Otherwise, say them to yourself and rate how you did.','Tap my face anywhere for help with that screen. Replay my tips to start the tour again.'],
  'Testing mode':['Your test village','Explore a fully grown village with sample verses and fruit. You can try things here without changing your account.','Exit or refresh to discard the test and return to your own village.'],
- 'Today’s pick':['Today’s reading','One reading counts for all three daily quests.','Read the passage, then mark it as read. Adding it to Practice is optional.'],
- 'Choose a reading':['Choose a reading','Your recommendation themes are hidden. You can still read a verse today.','Pick a passage and open it for free.'],
  'Move progress':['Moving your progress','A backup lets you carry your library to another device. Keep it private.','Copy your progress here. On the other device, open Move progress and paste your copy.'],
  'Save your progress':['Save your progress','A Google sign-in lets you keep the same library across devices.','Choose the same Google account each time. You can also close this screen and practice as a guest.'],
  'Save Abide':['Keep Abide handy','Add Abide to your home screen for quick access.','Follow the steps for your phone, then open Abide from its icon.'],

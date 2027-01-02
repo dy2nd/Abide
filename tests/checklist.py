@@ -31,6 +31,15 @@ with sync_playwright() as pw:
     def state():
         return json.loads(page.evaluate("localStorage.getItem('abide-pages-v1:/Abide/')"))
 
+    def read_pick(index):
+        page.locator(".today-panel .quest-pick").nth(index).tap()
+        assert page.inner_text(".context-sheet blockquote")
+        return page.inner_text(".context-sheet #study-ref")
+
+    def close_pick():
+        page.locator('[aria-label="Close verse context"]').tap()
+        page.wait_for_selector(".context-sheet", state="detached")
+
     def grade(action):
         tap("flip")
         tap(action)
@@ -65,16 +74,21 @@ with sync_playwright() as pw:
         assert expected.split(":")[0] in page.inner_text("#card-prompt")
         assert state()["cards"][index+1]["words"] in page.inner_text("#card-prompt")
         grade("right")
-    assert "Read today’s pick" in page.inner_text(".today-link")
+    assert "Context 0/1" in page.inner_text(".today-link")
     tap("daily")
-    tap("daily-read")
-    assert page.inner_text(".today-reading blockquote")
-    first_pick = page.inner_text(".today-reading h3")
+    first_pick = read_pick(0)
     assert "Add to Practice" in page.inner_text(".today-reading .fruit-price")
     assert len(state()["cards"]) == 3
-    tap("daily-finish")
+    close_pick()
     assert "+5 fruit earned" in page.inner_text(".today-prize")
-    assert page.locator(".today-task.done").count() == 2
+    assert page.locator(".quest-levels .won").count() == 1
+    assert page.locator(".today-task.done").count() == 1
+    assert page.locator(".context-goal.done").count() == 1
+    tap("quest:medium")
+    assert not page.locator(".context-goal.done").count()
+    assert read_pick(1) != first_pick
+    close_pick()
+    assert page.locator(".context-goal.done").count() == 1
     tap("close")
     # Neither the number check, supported practice nor identifying a verse is full mastery.
     tap("select:1001")
@@ -88,15 +102,15 @@ with sync_playwright() as pw:
     tap("daily")
     assert "50 fruit" in page.inner_text(".today-prize")
     tap("quest:medium")
-    assert page.locator(".today-task.done").count() == 3
+    assert page.locator(".today-task.done").count() == 2
+    assert page.locator(".context-goal.done").count() == 1
     tap("close")
     assert "2/3" in page.inner_text(".today-link")
     page.reload()
     tap("daily")
     assert "50 fruit" in page.inner_text(".today-prize")
-    tap("daily-read")
-    assert page.inner_text(".today-reading h3") == first_pick
-    tap("daily-finish")
+    assert read_pick(0) == first_pick
+    close_pick()
     assert "50 fruit" in page.inner_text(".today-prize")
     tap("close")
     tap("page:3")
@@ -151,20 +165,19 @@ with sync_playwright() as pw:
     # Adding a daily pick is optional, even with the starter introduction active.
     tap("page:0")
     tap("daily")
-    tap("daily-read")
-    ref = page.inner_text(".today-reading h3")
+    assert not state()["fruit"]["daily"]["2026-07-02"]["read"]
+    ref = read_pick(0)
+    assert state()["fruit"]["daily"]["2026-07-02"]["read"]
     add = page.locator(".today-reading .fruit-price")
     assert "−2" in add.inner_text()
     add.tap()
     assert add.is_disabled() and "Added to Practice" in add.inner_text()
     assert [c["n"] for c in state()["cards"] if c["ref"] == ref] == [0]
-    assert not state()["fruit"]["daily"]["2026-07-02"]["read"]
-    tap("daily-finish")
+    close_pick()
     assert "25 fruit" in page.inner_text(".today-prize")
     page.reload()
     tap("daily")
-    tap("daily-read")
-    assert page.inner_text(".today-reading h3") == ref
+    assert read_pick(0) == ref
     assert add.is_disabled()
     assert sum(c["ref"] == ref for c in state()["cards"]) == 1
     assert not errors, errors

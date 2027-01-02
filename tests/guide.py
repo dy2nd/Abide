@@ -65,7 +65,7 @@ with sync_playwright() as pw:
     page.wait_for_selector(".understand")
     assert not page.locator("dialog.guide").count()
     for action,title,terms in [
-        ("daily","A few minutes today",["Extra round", "15 bonus fruit", "hints"]),
+        ("daily","A few minutes today",["Extra round", "one for Easy", "two for Medium", "all three for Hard", "hints"]),
         ("page:1","Why come back tomorrow?",["three days", "reveal"]),
         ("page:2","Keep a verse close",["Bookmarked", "Verse context", "Remove"]),
         ("page:3","See what’s growing",["vines", "trees", "land", "once a day"]),

@@ -256,7 +256,7 @@ test('collecting free fruit is independent of correct answers, quests and practi
  assert.equal(harvest(s,today),2)
  assert.equal(resumeQuests(s,today),false)
  const loaded=roundTrip(s)
- assert.equal(recordDaily(loaded,today,'read'),0)
+ assert.equal(recordDaily(loaded,today,'context',{ref:'Psalm 23:1'}),0)
  assert.equal(resumeQuests(loaded,today),false)
  assert.equal(questStatus(loaded,today).correct,false)
  assert.equal(questStatus(loaded,today).earned,0)

@@ -578,3 +578,5 @@ Published b33c74b via Actions 53248732645. Live mobile simulation passed first r
 ## Daily context reading
 
 Keep the other quest tasks and payouts. Count opening the context itself across entry points. Verify one, two, three distinct picks, no credit on plain reading, stable after adding, accessible links, migration, merge and midnight.
+
+3.48 (62). Wallet worker implemented distinct reference counts, backup validation, merge and protection for old earnings. Journey worker covered daily flows. I updated context, checklist, Pip and recommendation handling, inspected changes and tested the short phone layout. Independent reviewer reproduced the old single tap paying 45 and verified all three thresholds, duplicate and unrelated passage exclusion, Practice links, optional add, midnight and migrated earnings. Fixed return scroll and the label for legacy credit, then verified both again. All 209 unit tests and the extracted signed Android quest test passed. Next verify live release. Physical Android and private account testing remain open.

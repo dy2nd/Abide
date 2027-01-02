@@ -11,9 +11,12 @@ with sync_playwright() as pw:
     p.reload()
     assert p.locator('.recs .passage').count()==0
     p.tapdo('daily')
-    p.tapdo('daily-read')
+    assert p.locator('#manual-reading').is_visible()
     p.tapdo('manual')
-    p.tapdo('daily-finish')
+    assert p.inner_text('.context-sheet #study-ref')
+    p.locator('[aria-label="Close verse context"]').tap()
+    p.wait_for_selector('.context-sheet',state='detached')
+    assert p.locator('.context-goal.done').count()==1
     assert list(p.saved()['fruit']['daily'].values())[0]['read']
     assert not p.saved()['cards']
     done()

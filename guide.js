@@ -36,8 +36,8 @@ function lesson(area,{locked,hasReview,harvest,empty,cart,manual}){
   locked?'Read as many verses as you like for free. Memorize your three starter verses to unlock “Add” and choose what to learn next.':'Tap “Add” to put a passage in Practice for 2 fruit. Reading is free, and so is adding a verse back.',
   'Browse verses']
  case 'daily':return ['A few minutes today',
-  'Read today’s pick and get one answer right without hints for 5 fruit. Memorize a new verse and complete a review for 15 bonus fruit.',
-  (hasReview?'An early review counts too.':'No reviews yet? An “Extra round” is a correct Practice answer without hints.')+' Reach two new verses and two rounds for another 25 fruit. All three quests count together.',
+  'Tap a recommended verse to read its context. Read one for Easy, two for Medium and all three for Hard.',
+  (hasReview?'An early review counts too.':'An “Extra round” means answering correctly in Practice without hints.')+' Each reading counts once today. Finish the tasks on each list to earn fruit.',
   'See daily quests']
  case 'farm':return ['Where should fruit go?',
   'Upgrade your farm to earn more fruit.'+(cart?' Increase your harvest, earn more per verse or raise your daily limit.':' The Harvest cart costs 12 fruit and adds 1 fruit to each daily harvest.'),

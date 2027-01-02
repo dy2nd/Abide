@@ -196,7 +196,6 @@ function refreshDay(){
  if(modal.open&&modal.querySelector('.today-panel'))checklist()
  if(modal.open&&modal.querySelector('.workshop')&&!modal.querySelector('dialog[open]'))refreshWorkshop()
  if(modal.open&&modal.querySelector('.stone-well'))well(state,day(),day(-1),dialog)
- if(modal.open&&modal.querySelector('.today-reading'))dailyReading()
 }
 function showStreak(){
  dialog(streak()+' day streak','<p data-streak>Rate a card to grow your streak. Your first 100 practice days earn trees across the valley. Your first missed day each week (Monday through Sunday) is an automatic rest day. It protects your streak without adding a practice day.</p><strong>'+(state.days.includes(day())?'You practiced today!':'Practice today to build your streak.')+'</strong>')
@@ -416,7 +415,7 @@ function learnedContext(ref){
  })
  return openContext(card||{ref,history:true})
 }
-function openContext(card){
+function openContext(card,fromQuest=false){
  if(!card)return
  const note=studyNote(card.ref)
  if(!note)return
@@ -435,6 +434,7 @@ function openContext(card){
  <details><summary>About these notes</summary><p>The explanations are study aids. Only the passage labeled NIV is Scripture quoted from the New International Version. Reading links open Bible Gateway. Some books name their writers. When the writer is uncertain, the notes sometimes use the traditional name. The authorship note explains what we know.</p></details>
  </div>`
  const pane=overlay('context-sheet',body)
+ creditContext(card,pane,fromQuest)
  pane.querySelector('.modalTitle button:not(.pip-help)').onclick=()=>pane.close()
 }
 function firstVines(){
@@ -481,7 +481,7 @@ function recs(keep){
  if(!dailyCards.length&&state.themes)return '<p>Change your Library themes or choose a passage in Discover.</p>'+btn('place:library','Library themes','Library themes','option')
  return `<div class="recs">${dailyCards.map(c=>passage(c,state.cards.some(v=>refKey(v.ref)===normalize(c.ref)))).join('')}</div>`
 }
-function recommendations(today,pinReading=false){
+function recommendations(today){
  const storageKey=recommendationKey(appPath,account?.id)
  if(historyOwner!==storageKey){
   dailyHistory=undefined
@@ -493,13 +493,26 @@ function recommendations(today,pinReading=false){
   if(raw)try{dailyHistory=JSON.parse(raw)}catch{}
  }
  const result=recommend(catalog,state.cards,today,dailyHistory,state.themes)
- dailyCards=result.picks
- // The first recommendation on Practice can change when a passage is added.
- // Keep the opened checklist reading stable for the rest of the day.
- const pinned=dailyHistory?.date===today&&catalog.find(c=>c.id===dailyHistory.reading)
- dailyHistory=result.history
- if(pinned&&(dailyStatus(state,today).read||state.themes?.[pinned.topic]!=='hidden'))dailyHistory.reading=pinned.id
- else if(pinReading)dailyHistory.reading=dailyCards[0]?.id??catalog.find(c=>state.themes?.[c.topic]!=='hidden')?.id
+ // Preserve the same three slots after adding a verse. A theme change
+ // can still replace suggestions, and synced reads count on every device.
+ const same=dailyHistory?.date===today&&dailyHistory.signature===result.history.signature
+ const prior=same&&Array.isArray(dailyHistory.ids)?dailyHistory.ids.slice(0,3):[]
+ const picks=prior.map(id=>catalog.find(c=>c.id===id&&state.themes?.[c.topic]!=='hidden')).filter(Boolean)
+ const read=questStatus(state,today).contexts
+ const known=read.map(ref=>catalog.find(c=>canonicalReference(c.ref)===ref&&state.themes?.[c.topic]!=='hidden')).filter(Boolean)
+ const pinned=known.filter(c=>!picks.includes(c))
+ // Keep every previously read pick, even when syncing with a different set.
+ const retained=picks.filter(c=>!known.includes(c)).slice(0,3-known.length)
+ dailyCards=[...new Set([...pinned,...picks.filter(c=>known.includes(c)||retained.includes(c)),...result.picks])].slice(0,3)
+ // If the player already saved the entire eligible pool, the same verses
+ // can still be studied from the checklist without leaking practice answers.
+ if(dailyCards.length<3){
+  for(const c of catalog){
+   if(state.themes?.[c.topic]!=='hidden'&&!dailyCards.includes(c))dailyCards.push(c)
+   if(dailyCards.length===3)break
+  }
+ }
+ dailyHistory={...result.history,ids:dailyCards.map(c=>c.id)}
  const next=JSON.stringify(dailyHistory)
  if(!memoryOnly&&next!==raw){
   try{localStorage.setItem(storageKey,next)}catch{memoryOnly=true}
@@ -526,7 +539,7 @@ const levels=Object.keys(questNames)
 const nextQuest=q=>levels.find(level=>!q[level])||'hard'
 function dailyButton(){
  const q=questStatus(state,displayedDay)
- const {read,hasReview}=dailyStatus(state,displayedDay)
+ const {hasReview}=dailyStatus(state,displayedDay)
  const count=levels.filter(level=>q[level]).length
  const goal=nextQuest(q)==='hard'?2:1
  const remaining=[]
@@ -536,7 +549,8 @@ function dailyButton(){
   if(q.mastered<goal)remaining.push('Memorize '+(goal-q.mastered))
   if(q.reviews<goal)remaining.push((hasReview?'Review ':'Extra ')+(goal-q.reviews))
  }
- if(!read)remaining.push(remaining.length?'Read':'Read today’s pick')
+ const required=levels.indexOf(nextQuest(q))+1
+ if(q.contexts.length<required)remaining.push('Context '+q.contexts.length+'/'+required)
  const summary=count===3?'All done · +'+q.earned+' fruit':remaining.join(' · ')
  return `<button data-do="daily" class="today-link" aria-label="Daily quests, ${count} of 3 complete. ${summary}">
  <span class="today-ring" style="--done:${count*100/3}%" aria-hidden="true">${icon(count===3?'check':'layers')}</span>
@@ -552,8 +566,8 @@ function checklist(selected,prize=0){
  const level=levels.includes(selected)?selected:nextQuest(q)
  const hard=level==='hard',goal=hard?2:1
  const review=earliestReview(state.cards)
- const task=(action,text,detail,done)=>`<button class="today-task${done?' done':''}" data-do="daily-${action}" ${done&&action!=='read'?'disabled':''}>
- <span>${done?icon('check'):''}</span><span>${text}<small>${detail}</small></span>${done&&action!=='read'?'':icon('chevron-right')}</button>`
+ const task=(action,text,detail,done)=>`<button class="today-task${done?' done':''}" data-do="daily-${action}" ${done?'disabled':''}>
+ <span>${done?icon('check'):''}</span><span>${text}<small>${detail}</small></span>${done?'':icon('chevron-right')}</button>`
  const target=dailyTarget()
  const practiceDetail=target&&asksReference(target)?'Finish learning a verse in Practice':target?'Finish '+esc(target.ref)+' or another new verse':'Choose a new verse in Discover'
  const reviewDetail=!state.cards.length?'Add a card to get started':review?(isDue(review,today)?'Start with a due verse':'An early review counts too'):'Answer in Practice without hints'
@@ -563,12 +577,12 @@ function checklist(selected,prize=0){
  const reviewTask=task('review',hard?(d.hasReview?'Reviews':'Extra rounds')+' · '+q.reviews+'/2':reviewLabel,q.reviews>=goal?'Complete':reviewDetail,q.reviews>=goal)
  const reward=levels.reduce((sum,key)=>sum+questRewards[key],0)
  const tabs=levels.map(key=>`<button data-do="quest:${key}" aria-pressed="${level===key}" class="${q[key]?'won':''}">${questNames[key]}<span>${q[key]?'✓ ':''}+${questRewards[key]}</span></button>`).join('')
- dialog('Daily quests',`<div class="today-panel">
+ dialog('Daily quests',`<div class="today-panel" data-level="${level}" data-day="${today}">
  <div class="today-prize" role="status">${grapes}<div><strong>${prize?'+'+prize+' fruit earned':q.earned===reward?'All three complete!':q.earned+' of '+reward+' fruit earned'}</strong>
- <small>${q.earned?'Today +'+q.earned+' · Balance '+balance(state)+' fruit':'One reading counts for all three.'}</small></div></div>
+ ${q.earned?'<small>Today +'+q.earned+' · Balance '+balance(state)+' fruit</small>':''}</div></div>
  <div class="quest-levels" role="group" aria-label="Quest details">${tabs}</div>
  ${level==='easy'?answerTask:practiceTask+reviewTask}
- ${task('read','Read a recommendation',d.read?'View today’s pick':'Free to read · Adding is optional',d.read)}
+ ${readingLinks(today,q,level)}
  <p>${q.earned===reward?'All rewards collected. New quests at midnight.':'All three progress together. Fruit is added automatically.'}</p>
  </div>`)
 }
@@ -593,41 +607,58 @@ function dailyPickButton(card,added,spent=0){
  return btn('pick:'+card.id,'Add '+esc(card.ref)+' to Practice '+(cost?'for '+cost+' fruit':'for free'),
   icon('plus')+'Add to Practice <span>'+costLabel(cost)+(cost?grapes:'')+'</span>','fruit-price')
 }
-function dailyReading(selected){
- const today=day()
- const {read}=dailyStatus(state,today)
- recommendations(today,true)
- const card=selected||catalog.find(c=>c.id===dailyHistory.reading)
- if(!card){
-  dialog('Choose a reading','<p>Your themes are hidden. Choose any passage for today.</p><select aria-label="Passage" id="manual-reading">'+catalog.map(c=>'<option>'+esc(c.ref)+'</option>').join('')+'</select>'+btn('manual','Read','Read for free','primary')+btn('place:library','Library themes','Library themes','option'))
-  return
- }
- if(selected){
-  dailyHistory.reading=selected.id
-  if(!memoryOnly)try{localStorage.setItem(historyOwner,JSON.stringify(dailyHistory))}catch{memoryOnly=true}
- }
- const added=state.cards.some(c=>refKey(c.ref)===refKey(card.ref))
- dialog('Today’s pick',`<div class="today-reading" data-day="${today}">
- <small>${esc(card.topic)} · NIV</small><h3>${esc(card.ref)}</h3>
- <blockquote>${esc(card.words)}</blockquote>
- ${contextButton(card,'study')}
- ${btn('daily-finish',read?'View quests':'Mark as read',read?'View quests':icon('check')+'Mark as read','primary')}
- ${dailyPickButton(card,added)}${added?'':laterButton(card)}
- </div>`)
+function readingLinks(today,q,level){
+ const picks=recommendations(today)
+ const required=levels.indexOf(level)+1
+ const count=q.contexts.length
+ const done=q[level]||count>=required
+ const links=picks.map(card=>{
+  const read=q.contexts.includes(canonicalReference(card.ref))
+  return `<button class="quest-pick${read?' read':''}" data-do="context-pick:${card.id}">
+   ${icon(read?'check':'book-open')}<span>${esc(card.ref)}</span>${read?'Read':'Context'}${icon('chevron-right')}</button>`
+ }).join('')
+ const manual=count+picks.filter(c=>!q.contexts.includes(canonicalReference(c.ref))).length<3
+ return `<div class="context-goal${done?' done':''}">
+  <strong>Read verse context <span>${done&&count<required?'✓ Earned':(done?'✓ ':'')+Math.min(count,required)+'/'+required}</span></strong>
+  <small>${picks.length?'Tap a verse to read its context.':'Choose a verse for today’s reading.'}</small>
+  ${links}
+  ${manual?`<label>Choose another verse<select id="manual-reading">${catalog.filter(c=>!picks.includes(c)&&!q.contexts.includes(canonicalReference(c.ref))).map(c=>'<option value="'+c.id+'">'+esc(c.ref)+'</option>').join('')}</select></label>${btn('manual','Read verse context','Read verse context','option')}`:''}
+ </div>`
 }
-function finishReading(){
- const reading=modal.querySelector('.today-reading')
- if(!modal.open||!reading)return
- const today=day()
- if(reading.dataset.day!==today)return dailyReading()
+function creditContext(card,pane,fromQuest){
+ const today=day(),ref=canonicalReference(card.ref)
+ const match=recommendations(today).find(c=>canonicalReference(c.ref)===ref)
+ if(!match&&!fromQuest)return
+ const pick=match||card
+ const previous=questStatus(state,today).contexts
  let prize=0
- if(!dailyStatus(state,today).read){
+ if(!previous.includes(ref)&&previous.length<3){
   const before=structuredClone(state)
-  prize=recordDaily(state,today,'read')
+  prize=recordDaily(state,today,'context',pick)
   if(save()===false){state=before;track(state,today,true);return}
-  render()
+  render(true)
  }
- checklist(undefined,prize)
+ const count=questStatus(state,today).contexts.length
+ const feedback=prize?'+'+prize+' fruit earned':'Daily reading · '+count+' of 3'
+ pane.querySelector('.context-body').insertAdjacentHTML('afterbegin','<div role="status" class="context-credit">'+icon('check')+feedback+'</div>')
+ if(!fromQuest)return
+ const panel=modal.querySelector('.today-panel')
+ const added=state.cards.some(c=>refKey(c.ref)===refKey(ref))
+ pane.querySelector('.context-body').insertAdjacentHTML('beforeend',`<div class="today-reading" data-day="${today}">
+  ${dailyPickButton(pick,added)}${added?'':laterButton(pick)}
+  <button class="primary" data-back-quests>Back to quests</button></div>`)
+ pane.querySelector('[data-back-quests]').onclick=()=>pane.close()
+ pane.addEventListener('close',()=>{
+  if(!modal.open||!panel?.isConnected||day()!==today)return
+  checklist(panel.dataset.level,prize)
+  const row=modal.querySelector(`[data-do="context-pick:${pick.id}"]`)||modal.querySelector('#manual-reading')
+  row?.focus({preventScroll:true})
+  modal.querySelector('.context-goal')?.scrollIntoView({block:'nearest'})
+ })
+}
+function dailyReading(){
+ checklist()
+ modal.querySelector('.context-goal')?.scrollIntoView({block:'nearest'})
 }
 function matches(pool,topic,query,book='',order='book'){
  const subset=pool.filter(c=>(!topic||c.topic===topic)&&(!book||bookOf(c)===book))
@@ -1264,9 +1295,15 @@ function act(action){
   render()
   return
  }
- if(a==='manual'&&$('#manual-reading'))return dailyReading(catalog[$('#manual-reading').selectedIndex])
+ if(a==='context-pick'||a==='manual'){
+  const panel=modal.querySelector('.today-panel')
+  if(!modal.open||!panel)return
+  if(panel.dataset.day!==day())return checklist()
+  const pick=a==='manual'?Number(panel.querySelector('#manual-reading')?.value):k
+  if(a==='context-pick'&&!dailyCards.some(c=>c.id===pick))return
+  return openContext(catalog.find(c=>c.id===pick),true)
+ }
  if(a==='daily-read')return dailyReading()
- if(a==='daily-finish')return finishReading()
  if(a==='rewards'){
   navigate(3)
   return act('path:capacity')

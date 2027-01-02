@@ -36,23 +36,33 @@ const record=value=>value&&typeof value==='object'&&!Array.isArray(value)
 export const questRewards=Object.freeze({easy:5,medium:15,hard:25})
 export const dailyBonus=questRewards.medium
 const blankDay=()=>({refs:[],review:false,read:false})
-const complete=entry=>entry.refs.length===2&&entry.review&&entry.read
-const hasMastery=entry=>entry.mastery===true||complete(entry)
+const oldChecklist=entry=>entry.refs.length===2&&entry.review&&entry.read
+const hasMastery=entry=>entry.mastery===true||oldChecklist(entry)
+const hardWork=entry=>entry.quest?.numbers.length===2&&entry.quest.reviews===2
+// A historical read had no reference. Preserve tiers it actually paid,
+// without assigning invented readings or unlocking a higher tier later.
+function legacyTier(entry){
+ if(entry.legacyRead)return entry.legacyRead
+ if(!entry.read||entry.contexts)return 0
+ if(oldChecklist(entry))return hardWork(entry)?3:2
+ return entry.quest?.correct?1:0
+}
 function prizes(entry){
- const easy=!!entry.quest?.correct&&entry.read
- const medium=complete(entry)
- const hard=medium&&entry.quest?.numbers.length===2&&entry.quest.reviews===2
+ const reads=Math.max(legacyTier(entry),entry.contexts?.length||0)
+ const easy=!!entry.quest?.correct&&reads>=1
+ const medium=hasMastery(entry)&&entry.review&&reads>=2
+ const hard=medium&&hardWork(entry)&&reads>=3
  return {easy,medium,hard,earned:(easy?questRewards.easy:0)+(medium?dailyBonus:0)+(hard?questRewards.hard:0)}
 }
 const dailyCredits=fruit=>Object.values(fruit.daily??{}).reduce((n,entry)=>n+prizes(entry).earned,0)
 export function dailyStatus(state,today){
  const entry=state.fruit.daily?.[today]||blankDay()
- return {practice:Number(hasMastery(entry)),review:entry.review,read:entry.read,bonus:complete(entry),
+ return {practice:Number(hasMastery(entry)),review:entry.review,read:entry.read,bonus:prizes(entry).medium,
   hasReview:state.cards.some(c=>c.n===3),refs:hasMastery(entry)?entry.refs.slice(0,1):[]}
 }
 export function questStatus(state,today){
  const entry=state.fruit.daily?.[today]??blankDay()
- return {correct:entry.quest?.correct??(entry.review||hasMastery(entry)),
+ return {contexts:[...(entry.contexts??[])],correct:entry.quest?.correct??(entry.review||hasMastery(entry)),
   mastered:entry.quest?.numbers.length||Number(hasMastery(entry)),
   reviews:entry.quest?.reviews??Number(entry.review),...prizes(entry)}
 }
@@ -108,13 +118,19 @@ function newNumbers(state,ref,addedRefs,today){
  }
  return numbers
 }
-// Only successful, unhinted responses reach this function. A mastery is
-// separate from the review of that same card on a later turn.
+// The caller checks that a context belongs to today's recommendations.
+// Reading doesn't require adding the verse to the library. Other credit
+// requires a successful, unhinted response on a saved card.
 export function recordDaily(state,today,kind,card,addedRefs){
  if(!validDay(today))return 0
- let ref,numbers
- if(kind!=='read'){
-  if(!card||!state.cards.includes(card)||!(ref=canonicalReference(card.ref)))return 0
+ const ref=typeof card?.ref==='string'&&canonicalReference(card.ref)
+ if(!ref)return 0
+ let numbers
+ if(kind==='context'){
+  const refs=state.fruit.daily?.[today]?.contexts??[]
+  if(refs.length>=3||refs.includes(ref))return 0
+ }else{
+  if(!state.cards.includes(card))return 0
   if(kind==='mastery'){
    if(card.n!==3||addedRefs!==undefined&&!Array.isArray(addedRefs))return 0
    numbers=newNumbers(state,ref,addedRefs,today)
@@ -131,8 +147,11 @@ export function recordDaily(state,today,kind,card,addedRefs){
  state.fruit.daily??={}
  const entry=state.fruit.daily[today]??=blankDay()
  entry.quest??=startQuests(entry)
- if(kind==='read')entry.read=true
- else{
+ if(kind==='context'){
+  entry.contexts??=[]
+  entry.contexts.push(ref)
+  entry.read=true
+ }else{
   entry.quest.correct=true
   if(kind==='mastery'){
    addNumbers(entry,numbers,ref)
@@ -186,6 +205,23 @@ export function cleanFruit(raw={owned:{},harvests:{},upgrades:[]},cards=[],count
       new Set(numbers).size!==numbers.length||numbers.some(ref=>!mastered.has(ref))||
       (numbers.length&&!hasMastery(entry)))invalid()
     fruit.daily[day].quest={correct,reviews,numbers:[...numbers]}
+   }
+   const clean=fruit.daily[day]
+   if(entry.contexts!==undefined){
+    const refs=entry.contexts
+    if(!read||!Array.isArray(refs)||!refs.length||refs.length>3||new Set(refs).size!==refs.length||
+       refs.some(ref=>typeof ref!=='string'||ref.length>60||canonicalReference(ref)!==ref))invalid()
+    clean.contexts=[...refs]
+   }
+   if(entry.legacyRead!==undefined){
+    if(!read||![1,2,3].includes(entry.legacyRead)||
+     entry.legacyRead===1&&!clean.quest?.correct||entry.legacyRead>=2&&!oldChecklist(clean)||
+     entry.legacyRead===3&&!hardWork(clean))invalid()
+    clean.legacyRead=entry.legacyRead
+   }else if(read&&!clean.contexts){
+    const paid=legacyTier(clean)
+    if(paid)clean.legacyRead=paid
+    else clean.read=false
    }
   }
  }
@@ -293,6 +329,9 @@ export function mergeFruit(state,other){
     if(otherDay.mastery)entry.mastery=true
    }
    entry.review||=otherDay.review
+   const legacy=Math.max(legacyTier(entry),legacyTier(otherDay))
+   if(legacy)entry.legacyRead=legacy
+   if(otherDay.contexts)entry.contexts=[...new Set([...(entry.contexts??[]),...otherDay.contexts])].slice(0,3)
    entry.read||=otherDay.read
    if(entry.quest||otherDay.quest){
     const reviews=Math.max(Number(entry.review),entry.quest?.reviews??0,otherDay.quest?.reviews??0)

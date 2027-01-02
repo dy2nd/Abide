@@ -18,6 +18,13 @@ with sync_playwright() as pw:
     def right():
         tap('flip')
         tap('right')
+    def read(index):
+        page.locator('.today-panel .quest-pick').nth(index).tap()
+        ref = page.inner_text('.context-sheet #study-ref')
+        assert page.inner_text('.context-sheet blockquote')
+        page.locator('[aria-label="Close verse context"]').tap()
+        page.wait_for_selector('.context-sheet',state='detached')
+        return ref
     def check(earned):
         assert page.locator('.quest-levels .won').count()==earned
         assert page.locator('.today-panel').evaluate("el=>el.scrollWidth<=el.clientWidth")
@@ -27,8 +34,10 @@ with sync_playwright() as pw:
         tap('quest:'+tier)
         check(0)
         assert page.locator('[data-do="quest:'+tier+'"]').get_attribute('aria-pressed')=='true'
-    tap('daily-read')
-    tap('daily-finish')
+    assert page.locator('.today-panel .quest-pick').count()==3
+    assert not page.locator('.context-goal.done').count()
+    first = read(0)
+    assert page.locator('.context-goal.done').count()==1
     check(0)
     tap('close')
     right()
@@ -37,7 +46,15 @@ with sync_playwright() as pw:
     tap('daily-review')
     right()
     tap('daily')
+    check(1)
+    assert read(0)==first
+    check(1)
+    assert not page.locator('.context-goal.done').count()
+    second = read(1)
+    assert second!=first
+    assert "+15 fruit earned" in page.inner_text(".today-prize")
     check(2)
+    tap('quest:hard')
     tap('daily-practice')
     right()
     tap('daily')
@@ -45,12 +62,21 @@ with sync_playwright() as pw:
     tap('daily-review')
     right()
     page.reload()
+    assert '2/3' in page.inner_text('.today-link')
+    tap('daily')
+    check(2)
+    assert read(1)==second
+    check(2)
+    assert read(2) not in (first,second)
+    assert "+25 fruit earned" in page.inner_text(".today-prize")
+    check(3)
+    tap('close')
+    page.reload()
     assert '3/3' in page.inner_text('.today-link')
     tap('daily')
     check(3)
     assert 'Today +45' in page.inner_text('.today-prize')
-    tap('daily-read')
-    tap('daily-finish')
+    assert read(0)==first
     check(3)
     tap('close')
     tap('page:3')
@@ -65,6 +91,25 @@ with sync_playwright() as pw:
     tap('page:3')
     assert '85 fruit' in page.inner_text('.farm strong')
     assert '0 of 3' in page.inner_text('.v-checklist')
+    # Opening an unrelated saved passage doesn't count. A Practice pick does.
+    tap('page:2')
+    tap('saved-study:1')
+    page.locator('[aria-label="Close verse context"]').tap()
+    page.wait_for_selector('.context-sheet',state='detached')
+    tap('page:0')
+    tap('daily')
+    assert not page.locator('.context-goal.done').count()
+    tap('close')
+    page.locator('.recs .study-link').nth(2).tap()
+    third = page.inner_text('.context-sheet #study-ref')
+    page.locator('[aria-label="Close verse context"]').tap()
+    page.wait_for_selector('.context-sheet',state='detached')
+    tap('daily')
+    assert page.locator('.context-goal.done').count()==1
+    tap('quest:medium')
+    assert read(2)==third
+    assert not page.locator('.context-goal.done').count()
+    check(0)
     assert not errors,errors
     print('Stacked quests, early reviews, cottage sign, reload and next day passed')
     browser.close()

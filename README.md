@@ -12,7 +12,13 @@ Tap a tip to continue, or choose Skip all tips. Settings → Replay Pip’s tips
 
 ## Daily checklist
 
-Practice and Review show what’s left today above the card. Tap the checklist to choose a task or keep practicing. Move one new verse into Review for the first time, get one Review right and mark the recommended reading as read. You can finish a verse you started on an earlier day. The last task you finish gives you 15 fruit automatically, once per local day. Reading is free. Tap **Add to Practice** to learn the passage for 2 fruit, even during the starter verses. Re-adding a passage you previously owned is free. **Mark as read** completes the reading separately. Tap **View today’s pick** on the same device to return to the passage after marking it read.
+Practice and Review show what’s left today. In **Daily quests**, tap a recommended verse to open its context for free. The same **Verse context** link on a recommendation in Practice also counts. Each passage counts once per local day. **Add to Practice** is optional and costs 2 fruit for a new passage. Re-adding a passage you previously owned is free.
+
+- **Easy** earns 5 fruit for reading one context and answering one card correctly without hints.
+- **Medium** earns 15 more for two contexts, one newly memorized verse and one correct review.
+- **Hard** earns 25 more for all three contexts, two newly memorized verses and two correct reviews.
+
+Progress counts across all three levels. Rewards arrive automatically and quests reset at local midnight.
 
 If there’s nothing to review, one correct Practice answer without hints counts as the extra round. It can’t also count as memorization. Returning a previously learned verse to Review after a setback doesn’t count as a new verse. When there’s nothing new in Practice, tap the memorization task to choose a verse in Discover.
 

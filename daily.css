@@ -75,3 +75,23 @@
 .quest-levels [aria-pressed=true] span{color:#fff}
 .today-panel .today-prize{margin-bottom:10px}
 .today-panel p{color:#685d53;line-height:1.4}
+.context-goal{padding-top:12px;border-top:1px solid var(--line)}
+.context-goal strong{display:flex;justify-content:space-between;gap:6px;line-height:1.35}
+.context-goal strong span,.context-goal.done strong{color:#365f40}
+.context-goal small{color:#6c5d50;margin-bottom:8px}
+.context-goal select{display:block;width:100%;max-width:100%;margin:6px 0}
+.quest-pick{display:flex;align-items:center;width:100%;gap:7px;min-height:45px;text-align:left;margin:5px 0;padding:8px 10px;border-radius:12px;background:#faf3e9;color:#824023;font-size:13px}
+.quest-pick span{flex:1;font-size:15px;overflow-wrap:anywhere}
+.quest-pick svg,.context-credit svg{width:17px;height:17px;flex:none}
+.quest-pick.read,.context-credit{background:#eff5e8;color:#365f40}
+.context-credit{display:flex;gap:7px;align-items:center;font-size:14px;font-weight:700;padding:8px 12px;border-radius:12px;margin-bottom:12px}
+.today-reading [data-back-quests]{margin-top:10px}
+@media(max-height:700px){
+ .today-panel .today-prize{margin:0 0 6px;padding:7px 10px}
+ .today-prize .bunch{height:30px;width:30px}
+ .today-panel .quest-levels{margin:6px 0}
+ .quest-levels button{padding:4px 2px}
+ .today-panel .today-task{padding:7px 0}
+ .context-goal{padding-top:7px}
+ .context-goal small{margin-bottom:4px}
+}
