@@ -21,6 +21,7 @@ with sync_playwright() as pw:
         p.touchscreen.tap(*point(x,y))
         p.wait_for_selector('dialog[open]')
         assert p.inner_text('#dialog-title')==expected,(x,y,p.inner_text('#dialog-title'))
+        if expected=='Daily quests':assert p.locator('.today-panel .quest-pick').count()==3
         tap_action(p,'close')
         assert not p.locator('dialog[open]').count()
         assert camera==svg.get_attribute('viewBox')
@@ -30,7 +31,7 @@ with sync_playwright() as pw:
     touch(936,490,'Scholar’s House')
     touch(810,625,'Pip’s Hut')
     touch(1366,903,'Village Library')
-    touch(1452,395,'Today’s pick')
+    touch(1452,395,'Daily quests')
     touch(1235,427,'Grower’s cottage')
     touch(1060,690,'Village upgrades')
     p.locator('.v-properties summary').tap()
