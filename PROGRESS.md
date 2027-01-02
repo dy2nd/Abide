@@ -598,3 +598,7 @@ Check paid and milestone buildings after the old 2.3 second cutoff. Keep the fin
 3.50 (64). Worker replaced the timed illustration with a persistent, accessible panel and static fallback. I connected dismissal and queued reveals, held Practice announcements on building unlocks, and reviewed the narrow-screen output. Independent reviewer reproduced the old disappearance and verified motion, paused, reduced motion, Pip, click, zoom and Escape. Updated learning journeys to acknowledge the notice before continuing after a checklist test tried to tap underneath it. Tests waited beyond both former cutoffs, advanced two unlocks and verified unchanged spending in preview and extracted Android assets. All 209 unit tests passed. Next verify Pages and download. Physical Android testing remains open.
 
 Published 81930b7 via Actions 53250730722. Verified live timed waits, paid and earned reveals, Next, Got it, Escape, unchanged spending, recall and mixed reviews. Version 64 download bytes and canonical sharing matched. Local map, village purchases, Pip, daily quests, checklist and offline tests passed.
+
+## First read through context
+
+Check the two choices, bottom action and existing One more time flow on phones. Protect custom cards without notes, quest credit and saved turns.

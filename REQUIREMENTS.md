@@ -138,3 +138,5 @@ Track the reliability, village, learning, discovery, reminder, mobile quality an
 - [x] Make Android updates easy to find in Settings, with a permanent manual check. Verify current, new, failed and delayed checks, browser download and preserved progress.
 
 - [x] Keep the new building popup visible until player interaction. Verify animation completes, final picture stays, multiple unlock names, dismissal and no duplicate spending.
+
+- [ ] First read offers orange Understand this verse and white I already know this. Move Got it to the bottom of context. Verify close without advancement, skip, single advance, recall and unrelated context views.
