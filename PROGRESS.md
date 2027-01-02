@@ -620,3 +620,5 @@ Published fb27818 via Actions 53252242926. Live guest tests passed mill, quest c
 Building previews and Pip repeated the two-fruit reserve. Remove the reminder and check prices and spending limits independently. copy handles wording and copyreview verifies.
 
 3.53 (68). Inspected copy’s eight UI files and verified no changes to prices, balance checks or ownership. copyreview independently checked removed text, shortfalls, accessible explanations and the 60-fruit Library debit on a 320px simulated phone. Manager verified all 209 unit tests, build and signed APK asset purchase, cancellation and reload. Listed properties total 1,875 plus 120 for the two cottages. Next check delivery and remaining journeys. No physical Android test.
+
+Published 6025505 via Actions 53252736994. Verified live Library pricing, disabled explanation, cancellation and reload, recall, review, download bytes and canonical share. Shop, Market Square, Treasury, Pip, wardrobe, rewards, map taps and Olive mill passed in isolated browsers. Physical Android installation remains untested.
