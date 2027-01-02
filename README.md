@@ -58,7 +58,7 @@ Guest data is copied only on confirmation. Abide removes the guest copy after a 
 
 ## One link for Abide
 
-Share https://dy2nd.github.io/Abide/ on every platform. Visitors can practice immediately. Android visitors can tap Get Android app for the home-screen widget. Android handles installation approval. Beginning with 2.1, the Android app checks for a newer release on launch and offers Update Abide when available. Earlier installs need to visit the original link once to upgrade.
+Share https://dy2nd.github.io/Abide/ on every platform. Visitors can practice immediately. Android visitors can tap Get Android app for the home-screen widget. Android handles installation approval. Beginning with 2.1, the Android app checks for a newer release on launch and offers Update Abide when available. Earlier installs need to visit the original link once to upgrade. From 3.49, open Settings → Check for updates to retry at any time. On Android, tap Update Abide, open the downloaded APK and confirm Update without uninstalling. On the web, tap Refresh Abide when a new release is ready.
 
 For a release affecting the app, increment the Android version code, follow android/README.md to set up signing, and run `npm run release:android` before `npm test` and `npm run build`. Include both files under release/ in the commit. The Pages build checks the source fingerprint and package checksum, then publishes the signed download at Abide.apk and its code at android-version.txt. Neither file enters the offline cache.
 

@@ -586,3 +586,5 @@ Published 97a417c via Actions 53249537582. Live mobile checks passed for all thr
 ## Find app updates
 
 Only a positive startup check previously exposed Update Abide, and an already open Settings sheet missed late notifications. Verify the permanent check and live status, retry, package and the web download.
+
+3.49 (63). Native worker added foreground checks sharing the fixed startup request. I added version and status in normal and testing Settings plus browser refresh, reviewed the bridge changes and inspected the 320 × 568 layout. Independent review reproduced the missed late notice, then verified current, failed, retry and available signals without duplicate buttons. Packaged assets with a simulated native bridge passed, including download failure and unchanged guest storage. All 209 unit tests passed. Testing mode covered by inspection. Next verify live release. Physical Android installation remains untested.

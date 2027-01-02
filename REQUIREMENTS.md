@@ -135,4 +135,4 @@ Track the reliability, village, learning, discovery, reminder, mobile quality an
 
 - [x] Count distinct daily recommendation contexts for the reading task. Easy needs one, Medium two, Hard three. Add direct links. Test duplicates, reload, saved rewards, unopened verses and new day.
 
-- [ ] Make Android updates easy to find in Settings, with a permanent manual check. Verify current, new, failed and delayed checks, browser download and preserved progress.
+- [x] Make Android updates easy to find in Settings, with a permanent manual check. Verify current, new, failed and delayed checks, browser download and preserved progress.

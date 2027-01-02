@@ -1,0 +1,5 @@
+.app-updates{margin:8px 0 14px}
+.app-updates button{width:100%;min-height:46px;gap:9px;border-radius:14px;font-size:16px;padding:10px 8px;background:#edf4e8;color:#30583d;justify-content:center}
+.app-updates button:is([data-do=update-apk],[data-do=update-web]){background:#365e42;color:white}
+.app-updates svg{width:19px;height:19px}
+.app-updates small{display:block;margin:6px 4px 0;text-align:center;font-size:13px;color:#5c544a;line-height:1.4}

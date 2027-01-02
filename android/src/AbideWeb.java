@@ -34,6 +34,8 @@ final class AbideWeb {
     final WebView web;
     private volatile boolean closed;
     private volatile int latestVersion;
+    private final AtomicBoolean checkingUpdate=new AtomicBoolean();
+    private String updateStatus;
     private boolean pageReady;
     volatile Runnable done;
 
@@ -68,16 +70,17 @@ final class AbideWeb {
         }
     }
 
-    // Only the activity starts this request. Never send account details or
-    // embed any bytes received from the version endpoint in JavaScript.
-    void checkForUpdate(){
-        if(activity==null||closed)return;
+    // Settings can join the startup request. Widget refreshes never check.
+    boolean checkForUpdate(){
+        if(activity==null||closed)return false;
+        if(!checkingUpdate.compareAndSet(false,true))return true;
         new Thread(()->{
             HttpsURLConnection connection=null;
+            boolean valid=false;
             try{
                 int installed=installedVersion();
                 if(installed==0)return;
-                URL url=new URL("https://dy2nd.github.io/Abide/android-version.txt");
+                URL url=new URL("https://dy2nd.github.io/Abide/android-version.txt?t="+System.currentTimeMillis());
                 connection=(HttpsURLConnection)url.openConnection();
                 connection.setInstanceFollowRedirects(false);
                 connection.setUseCaches(false);
@@ -97,22 +100,30 @@ final class AbideWeb {
                     String text=new String(bytes,0,size,StandardCharsets.US_ASCII).trim();
                     if(!text.matches("[1-9][0-9]{0,9}"))return;
                     int version=Integer.parseInt(text);
-                    if(version>installed){
-                        latestVersion=version;
-                        main.post(this::signalUpdate);
-                    }
+                    if(version>installed)latestVersion=Math.max(latestVersion,version);
+                    valid=true;
                 }
             }catch(IOException | NumberFormatException | SecurityException ignored){
-                // Offline, malformed or unavailable version metadata is harmless.
+                // Keep any known update available even after an offline check.
             }finally{
                 if(connection!=null)connection.disconnect();
+                String status=latestVersion>0?"available":valid?"current":"error";
+                main.post(()->{
+                    updateStatus=status;
+                    checkingUpdate.set(false);
+                    signalUpdate();
+                });
             }
         },"AbideUpdateCheck").start();
+        return true;
     }
 
     private void signalUpdate(){
-        if(!closed&&pageReady&&latestVersion>0){
-            web.evaluateJavascript("if(!window.abideUpdateAvailable){window.abideUpdateAvailable=true;window.dispatchEvent(new Event('abide-update'));}",null);
+        if(!closed&&pageReady&&updateStatus!=null&&!checkingUpdate.get()){
+            // Only internal status constants reach the packaged page.
+            web.evaluateJavascript("window.abideUpdateStatus='"+updateStatus+"';"+
+                "window.abideUpdateAvailable=window.abideUpdateStatus==='available';"+
+                "window.dispatchEvent(new Event('abide-update'));",null);
         }
     }
 
@@ -224,6 +235,7 @@ final class AbideWeb {
         }
 
         @JavascriptInterface public int currentVersion(){return installedVersion();}
+        @JavascriptInterface public boolean checkForUpdate(){return AbideWeb.this.checkForUpdate();}
 
         // Only the packaged foreground page can request these fixed actions.
         // Neither the share text nor the update destination comes from JavaScript.

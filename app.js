@@ -1,3 +1,4 @@
+import {updates} from './update-ui.js'
 import {repeatCard,bindRepeat} from './repeat.js'
 import {chapel} from './chapel.js'
 import {hut,wardrobe,fitting} from './hut.js'
@@ -83,6 +84,8 @@ const esc=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&g
 const pages=import.meta.env.MODE==='pages'
 const publicHome='https://dy2nd.github.io/Abide/'
 const apkVersion=apkManifest.match(/android:versionCode="(\d+)"/)[1]
+const updater=updates(android,apkManifest,icon)
+const updateSettings=()=>android||pages?updater.settings():''
 const androidBrowser=pages&&!android&&/Android/i.test(navigator.userAgent)
 const appPath=new URL('./',location.href).pathname
 const key=pages?'abide-pages-v1:'+appPath:'abide-v1'
@@ -1233,7 +1236,7 @@ function act(action){
  if(action==='test-mode')return enterTesting()
  if(testing){
   if(action==='test-exit')return location.reload()
-  if(action==='settings')return dialog('Testing mode','<p>This unlocked village is temporary. Exit or refresh to return to your saved progress.</p>'+typing.settings()+btn('test-exit','Exit testing mode','Exit testing mode','primary'))
+  if(action==='settings')return dialog('Testing mode',updateSettings()+'<p>This unlocked village is temporary. Exit or refresh to return to your saved progress.</p>'+typing.settings()+btn('test-exit','Exit testing mode','Exit testing mode','primary'))
   if(['transfer','copy','restore','confirm','merge','claim','migrate','erase','destroy','retry','reload','widget','reminders','signout'].includes(action.split(':')[0]))return
  }
  const [a,num]=action.split(':'),k=Number(num),c=current(),list=queue(),v=state.cards.find(c=>c.id===k)
@@ -1379,8 +1382,11 @@ function act(action){
   catch{dialog('Add home screen widget','<p>Touch and hold an empty space on your home screen, tap Widgets, then drag the Abide widget onto your home screen.</p>')}
   return
  }
+ if(a==='check-update')return updater.check()
+ if(a==='update-web'&&!android)return location.reload()
  if(a==='update-apk'&&android){
   try{if(android.downloadUpdate())return}catch{}
+  if(modal.open)return updater.failed()
   return toast('Open dy2nd.github.io/Abide/ in your browser to update.')
  }
  if(a==='share')return shareApp()
@@ -1401,7 +1407,7 @@ function act(action){
  }
  if(a==='reminders'&&android?.reminderTime)return reminders(dialog)
  if(a==='settings'){
-  dialog('Settings',`${accountSettings()}${account?'<div id="testing-option"></div>':''}
+  dialog('Settings',`${updateSettings()}${accountSettings()}${account?'<div id="testing-option"></div>':''}
  ${typing.settings()}
  ${btn('share','Share Abide','Share Abide'+icon('share-2'),'option')}
  ${btn('guide','Restart first-visit tips','Restart first-visit tips'+icon('rotate-ccw'),'option')}
@@ -1410,7 +1416,7 @@ function act(action){
  <h3>Review</h3><p>Try the verse again tomorrow. Almost sends it back to Practice for one more try. Not yet brings back clues.</p>
  <h3>Discover</h3><p>Reading is free. After your three starter verses, add new passages for 2 fruit each. Find saved cards in My verses.</p>
  <h3>Village</h3><p>Tap a building or use Find a building. Tap Pip’s face for help. Tap Harvest to collect free fruit once a day.</p>
- </details>${reminderOption()}<p>${account?'Changes sync to your signed-in account.':'Use Move progress to back up your library.'}</p>${downloadAction('option')}${standalone()?'':btn('install','Add to Home screen','Add to Home screen'+icon('plus'),'option')}${btn('transfer','Move progress','Move progress'+icon('arrow-right'),'option')}`)
+ </details>${reminderOption()}<p>${account?'Changes sync to your signed-in account.':'Use Move progress to back up your library.'}</p>${android?'':downloadAction('option')}${standalone()?'':btn('install','Add to Home screen','Add to Home screen'+icon('plus'),'option')}${btn('transfer','Move progress','Move progress'+icon('arrow-right'),'option')}`)
   return offerTesting($('#testing-option'))
  }
  if(a==='streak')return showStreak()
@@ -1711,7 +1717,7 @@ function downloadAction(cls){
 }
 if(android)window.addEventListener('abide-update',()=>{
  const quick=$('.quick')
- if(quick&&!quick.querySelector('[data-do="update-apk"]'))quick.insertAdjacentHTML('afterbegin',downloadAction('apk-link'))
+ if(window.abideUpdateAvailable&&quick&&!quick.querySelector('[data-do="update-apk"]'))quick.insertAdjacentHTML('afterbegin',downloadAction('apk-link'))
 })
 async function copyLink(){
  try{await navigator.clipboard.writeText(appUrl());if(android&&page===3&&!modal.open)return;dialog('Link copied','<p>Paste the link into your browser or a message.</p>')}
