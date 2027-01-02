@@ -128,11 +128,13 @@ function available(){
  const refs=new Set(state.cards.map(v=>refKey(v.ref)))
  return catalog.filter(c=>!refs.has(normalize(c.ref)))
 }
-function celebrate(message,rewards){
+function celebrate(message,rewards,unlock){
  const bar=$('aside')
  clearTimeout(timer)
  bar.innerHTML='<div>'+esc(message)+'</div><div class="earned">'+icon('sprout')+esc(rewards.join(' · '))+'</div>'
- timer=setTimeout(()=>bar.replaceChildren(),2700)
+ if(unlock){
+  bar.insertAdjacentHTML('beforeend','<button class="unlock-dismiss" aria-label="Dismiss building announcement">Got it</button>')
+ }else timer=setTimeout(()=>bar.replaceChildren(),2700)
 }
 function toast(msg){
  clearTimeout(timer);$('aside').textContent=msg;timer=setTimeout(()=>$('aside').textContent='',2800)
@@ -862,7 +864,13 @@ function render(keepDaily=false){
    act(status?'collect':'farm')
   },harvestStatus(),openMapMenu)
   const pendingSites=openings.get(state)
-  if(pendingSites?.length){openings.delete(state);reveal($('.village'),pendingSites)}
+  if(pendingSites?.length){
+   const owner=state
+   reveal($('.village'),pendingSites,remaining=>{
+    if(remaining?.length)openings.set(owner,remaining)
+    else openings.delete(owner)
+   })
+  }
   if(android&&!testing)$('.v-reward').insertAdjacentHTML('beforeend',btn('widget','Add home screen widget',icon('plus')+'Add home screen widget','option'))
  }
  if(android&&!testing){
@@ -1240,7 +1248,7 @@ function act(action){
   if(['transfer','copy','restore','confirm','merge','claim','migrate','erase','destroy','retry','reload','widget','reminders','signout'].includes(action.split(':')[0]))return
  }
  const [a,num]=action.split(':'),k=Number(num),c=current(),list=queue(),v=state.cards.find(c=>c.id===k)
- let firstMastery
+ let firstMastery,buildingUnlocked=false
  const next=delta=>list[(list.indexOf(c)+delta+list.length)%list.length]?.id
  if(starterLocked(state)&&a==='custom')return
  if(a==='chapel'&&page===3&&state.mastered.length>=250)return chapel(state,catalog,dialog,esc)
@@ -1502,10 +1510,16 @@ function act(action){
    if(added.some(ref=>state.fruit.mastery?.[ref]?.amount===0))rewards.push('Daily verse limit reached · Progress saved')
    const built=landmarks.filter(l=>l.goal>mastered.size-earned&&l.goal<=mastered.size)
    const nextSite=landmarks.find(l=>l.goal>mastered.size)
+   buildingUnlocked=!!(built.length||newly.length)
    if(built.length){
     const last=built.at(-1)
     const place=estateItems.find(e=>e.artId===last.artId&&e.cost)
-    rewards.push(last.name+(place&&!ownsEstate(state,place.id)?' plot available':' unlocked')+(built.length>1?' +'+(built.length-1):''))
+    const names=built.map(site=>site.name)
+    for(const item of estateItems){
+     if(newly.includes(item.id)&&!built.some(site=>site.artId===item.artId))names.push(item.name)
+    }
+    if(place&&!ownsEstate(state,place.id))rewards.push(last.name+' plot available')
+    else rewards.push(names.slice(0,2).join(' and ')+' unlocked'+(names.length>2?' +'+(names.length-2)+' more':''))
    }
    else if(nextSite)rewards.push((nextSite.goal-mastered.size)+' to '+nextSite.name)
    else rewards.push(mastered.size+' verses learned')
@@ -1524,7 +1538,7 @@ function act(action){
   answer==='almost'?(review?'Back in Practice · Recite once without hints':hints?'Try again without hints':'Almost · Keep practicing'):
   review?(dueBefore?'Reviewed · Next '+new Date(c.due).toLocaleDateString('en',{month:'short',day:'numeric',timeZone:'UTC'}):'Early practice complete'):
   early?'Correct · Fill the gaps next time':retrying?'Back in Review · Due tomorrow':c.n===3?'Memorized · Review tomorrow':stageOf(c)===2?'Correct · Fewer clues next time':stageOf(c)===4?'Correct · Name it next time':'Correct · Recite it next time'
- if(rewards.length)celebrate(result,rewards)
+ if(rewards.length)celebrate(result,rewards,buildingUnlocked)
  else toast(result)
  break
  case 'pick':return pick(k)
@@ -1616,6 +1630,18 @@ document.addEventListener('change',e=>{
  if(!typing.toggle(e.target.checked))toast('Typing mode changed for this session only')
  if(page<=1)render()
 })
+// Dismiss before the next action, never on the tap that created the reveal.
+// Pip introductions can sit above a new building. Closing one must leave
+// the building itself available to inspect.
+function dismissUnlock(){
+ const notice=$('aside .unlock-dismiss')
+ if(notice)notice.parentElement.replaceChildren()
+ $('.estate-reveal')?.dismiss()
+}
+document.addEventListener('click',e=>{
+ if(e.target.closest('dialog,.estate-reveal'))return
+ if(e.isTrusted||e.target.closest('.unlock-dismiss'))dismissUnlock()
+},true)
 document.onclick=e=>{
  const help=e.target.closest('[data-pip-help]')
  if(help){
@@ -1631,6 +1657,7 @@ document.onclick=e=>{
  else if(e.target.closest('.card:not(.welcome,.typing)'))act('flip')
 }
 document.onkeydown=e=>{
+ if(e.key==='Escape'&&!$('dialog[open]'))dismissUnlock()
  if(e.target.closest('input,textarea,summary')||e.isComposing)return
  if(!state||repeat||$('dialog[open]')||page>=2||!current())return
  if(e.repeat&&['Enter',' '].includes(e.key)&&e.target.closest('.face')){e.preventDefault();return}

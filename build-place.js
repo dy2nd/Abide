@@ -114,22 +114,47 @@ export function placeHTML(state,id){
  <button class="option" data-do="close">${owned?'Close':'Cancel'}</button></section>`
 }
 
-export function reveal(root,ids){
+export function reveal(root,ids,onDismiss){
  const view=root?.querySelector('.v-map')
- const reduced=matchMedia('(prefers-reduced-motion: reduce)')
- if(!view||reduced.matches||view.querySelector('.valley')?.animationsPaused?.())return
+ if(!view)return
  const items=[...new Set(ids)].map(lookup).filter(Boolean)
  if(!items.length)return
  const panel=document.createElement('section')
  panel.className='estate-reveal'
- const item=items[0]
+ panel.setAttribute('aria-label','New in your village')
  const count=Number(root.dataset.level)
- panel.innerHTML=`<div class="estate-build">${preview(item,count)}
- <svg class="frame" aria-hidden="true" viewBox="-115 -107 230 130" fill="none" stroke-linecap="round">
- <path d="M-40-3H42" stroke="#a38868" stroke-width="10"/>
- <path d="M-34-5V-45L0-72L34-45V-5M-34-45H34M0-72V-5" stroke="#994d29" stroke-width="5"/></svg></div>
- <strong role="status">${item.name}${items.length>1?' and '+(items.length-1)+' more':''}</strong>
- <button type="button">Skip</button>`
+ function show(){
+  const item=items[0]
+  const purpose=buildingHelp[item.id]?.[1]||benefits[item.id]||'Planted in your village.'
+  panel.innerHTML=`<div class="estate-build">${preview(item,count)}
+   <svg class="frame" aria-hidden="true" viewBox="-115 -107 230 130" fill="none" stroke-linecap="round">
+   <path d="M-40-3H42" stroke="#a38868" stroke-width="10"/>
+   <path d="M-34-5V-45L0-72L34-45V-5M-34-45H34M0-72V-5" stroke="#994d29" stroke-width="5"/></svg></div>
+   <div id="estate-caption" role="status"><strong>${item.name}</strong><small>${purpose}</small></div>
+   <button type="button" aria-describedby="estate-caption">${items.length>1?'Next':'Got it'}</button>`
+  if(view.querySelector('.valley')?.animationsPaused?.())panel.classList.add('still')
+  else animateReveal(panel,item)
+  panel.querySelector('button').focus({preventScroll:true})
+  panel.scrollIntoView({block:'nearest'})
+ }
+ panel.dismiss=()=>{
+  if(!panel.isConnected)return
+  if(panel.contains(document.activeElement))view.focus({preventScroll:true})
+  panel.remove()
+  onDismiss?.()
+ }
+ panel.onclick=event=>{
+  event.stopPropagation()
+  if(items.length===1)return panel.dismiss()
+  items.shift()
+  onDismiss?.(items.map(item=>item.id))
+  show()
+ }
+ view.before(panel)
+ show()
+}
+
+function animateReveal(panel,item){
  const drawing=panel.querySelector('.place-image')
  const subject=drawing.querySelector('.finished-art')
  subject.classList.add('finished')
@@ -149,15 +174,4 @@ export function reveal(root,ids){
  flourish.setAttribute('fill','#fff9d4')
  flourish.classList.add('flourish')
  drawing.append(flourish)
- function close(){
-  if(panel.contains(document.activeElement))view.focus({preventScroll:true})
-  panel.remove()
-  clearTimeout(timer)
-  reduced.removeEventListener('change',close)
- }
- const timer=setTimeout(close,2300)
- panel.querySelector('button').onclick=close
- panel.onkeydown=e=>{if(e.key==='Escape')close()}
- reduced.addEventListener('change',close)
- view.before(panel)
 }

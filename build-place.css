@@ -11,9 +11,13 @@
 .estate-sheet .option{border:1px solid #d9cfbc}
 .place-image{display:block;width:100%;height:auto;max-width:320px;margin:auto;border-radius:16px}
 .v-view{position:relative}
-.estate-reveal{position:absolute;top:5px;left:50%;transform:translateX(-50%);width:min(244px,96%);z-index:8;background:#fff9ec;border-radius:19px;padding:10px;box-shadow:0 5px 22px #46341d4d;text-align:center}
-.estate-reveal strong{display:block;margin:8px 0 0}
-.estate-reveal button{min-width:80px;justify-content:center;background:none;color:#663c28}
+/* Share the map row so a tall notice never covers the map toolbar. */
+.v-view:has(.estate-reveal){display:grid;grid-template-columns:minmax(0,1fr)}
+.estate-reveal,.estate-reveal+.v-map{grid-area:1/1;align-self:center}
+.estate-reveal{justify-self:center;width:min(256px,94%);margin:6px 0;z-index:8;background:#fff9ec;border-radius:19px;padding:10px;box-shadow:0 5px 22px #46341d4d;text-align:center;cursor:pointer;scroll-margin:12px 0 90px}
+.estate-reveal strong{display:block;margin-top:8px;font:600 18px/1.25 Lora,serif}
+.estate-reveal small{display:block;font-size:14px;line-height:1.35;margin:4px 0 10px;color:#554737}
+.estate-reveal button{width:100%;justify-content:center;background:#365e42;color:white;border-radius:13px}
 .estate-build{position:relative}
 .estate-build .frame{height:auto;position:absolute;inset:0;width:100%;animation:frame-build 1s both}
 .estate-build .finished{animation:roof-finish 1.4s both}
@@ -23,6 +27,12 @@
 @keyframes roof-glow{0%,62%,100%{transform:scale(0)}75%{transform:scale(1.3) rotate(90deg)}}
 .estate-build .new-shoot use{animation:leaf-settle 1.95s ease-out both;transform-box:fill-box;transform-origin:center}
 @keyframes leaf-settle{0%,55%{translate:0 -8px;rotate:-21deg}76%{translate:0 2px;rotate:12deg}100%{translate:0 0;rotate:0deg}}
+.estate-reveal.still .frame{display:none}
+.estate-reveal.still .new-shoot use{animation:none}
+@media(prefers-reduced-motion:reduce){
+ .estate-reveal .frame,.estate-reveal .flourish{display:none}
+ .estate-reveal .finished,.estate-reveal .new-shoot use{animation:none}
+}
 /* These are illustrations, independent of the compact toolbar icon size. */
 dialog .hut-portrait{display:block;width:100%;height:132px;margin:0 auto}
 dialog .habitat-portrait{display:block;width:100%;height:auto}

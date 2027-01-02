@@ -594,3 +594,5 @@ Published ef2a5a0 via Actions 53250106849. Live web settings identified 3.49 as 
 ## Building unlock time
 
 Check paid and milestone buildings after the old 2.3 second cutoff. Keep the final picture and name until dismissal. Test normal and reduced motion, click, keyboard, and unrelated messages.
+
+3.50 (64). Worker replaced the timed illustration with a persistent, accessible panel and static fallback. I connected dismissal and queued reveals, held Practice announcements on building unlocks, and reviewed the narrow-screen output. Independent reviewer reproduced the old disappearance and verified motion, paused, reduced motion, Pip, click, zoom and Escape. Updated learning journeys to acknowledge the notice before continuing after a checklist test tried to tap underneath it. Tests waited beyond both former cutoffs, advanced two unlocks and verified unchanged spending in preview and extracted Android assets. All 209 unit tests passed. Next verify Pages and download. Physical Android testing remains open.

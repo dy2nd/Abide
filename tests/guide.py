@@ -24,6 +24,8 @@ with sync_playwright() as pw:
                              headers={"Access-Control-Allow-Origin": "*"})
 
     def tap(action):
+        if page.locator("aside .unlock-dismiss").count() and not page.locator("dialog[open]").count():
+            page.locator("aside .unlock-dismiss").tap()
         page.locator(f'[data-do="{action}"]:visible').first.tap()
         if action in ("begin", "miss", "almost", "right") and page.locator("[data-repeat-next]").is_visible():
             page.locator("[data-repeat-next]").tap()
