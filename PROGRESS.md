@@ -566,3 +566,7 @@ Check the Chicken Coop, Sheepfold, fishing, stonework, shop and farm across part
 3.46 (60). Worker added checked habitat and Stonemason rows. I inspected those changes, marked owned shop items and built homes, and exposed individual installed farm tools and tiers. The next upgrade remains first. I verified narrow layouts, purchases, all 13 tiers, balance after reload and scripture links. Independent reviewer reproduced the single caption and checked synthetic fully unlocked sampleProgress and partial purchases at 320 and 340px. Reopening did not charge fruit. All 207 unit tests and the extracted signed Android habitat test passed. Next verify live Pages and package. No private account or physical device test.
 
 Published a45fa15 via Actions 52361019765. Live tests passed for habitat purchases, all farm paths, installed plaques, final balance, reload, recall and reviews. Verified share URL and signed Android download bytes for code 60. Production map gestures, Pip help, stonework, daily checklist and offline tests passed.
+
+## Immediate recall
+
+Show a short, ungraded recall card for the verse just seen, including the introductory Got it. Continue without revealing, or check the full answer. Respect typing mode and skip when the card finishes in Review. Check one saved rating, no extra rewards and uninterrupted next turns.
