@@ -66,7 +66,7 @@ For a release affecting the app, increment the Android version code, follow andr
 
 Tap **Remove** below a Practice or Review card or beside the verse in My verses. Cancel keeps your place. Confirming clears that card and its practice progress. Your fruit, village, streak and previous mastery rewards stay intact. You can add a catalog verse back free. Save a copy of personal verse text before removing it. Removing an unfinished starter lets you choose your own passages immediately.
 
-Practice rotates through three learning passages at a time. Completing or removing one opens a spot for another. Your other passages stay in the queue as **Waiting**. Tap one to bring it into rotation without losing any progress. Pip still asks before adding a sixth passage. Up to two due reviews join each round, even with a long queue.
+Practice rotates through three learning passages at a time. Completing or removing one opens a spot for another. Recommendations appear below the practice card. Use the arrows or choose **Practice** beside a passage in **My verses** to bring it into rotation. Pip still asks before adding a sixth passage. Up to two due reviews join each round, even with a long queue.
 
 Tap **Later** to set reviews aside for this session today. A mixed review has the same schedule, checklist credit and fruit as one in Review. Almost or a miss moves it into active Practice.
 

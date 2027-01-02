@@ -622,3 +622,9 @@ Building previews and Pip repeated the two-fruit reserve. Remove the reminder an
 3.53 (68). Inspected copy’s eight UI files and verified no changes to prices, balance checks or ownership. copyreview independently checked removed text, shortfalls, accessible explanations and the 60-fruit Library debit on a 320px simulated phone. Manager verified all 209 unit tests, build and signed APK asset purchase, cancellation and reload. Listed properties total 1,875 plus 120 for the two cottages. Next check delivery and remaining journeys. No physical Android test.
 
 Published 6025505 via Actions 53252736994. Verified live Library pricing, disabled explanation, cancellation and reload, recall, review, download bytes and canonical share. Shop, Market Square, Treasury, Pip, wardrobe, rewards, map taps and Olive mill passed in isolated browsers. Physical Android installation remains untested.
+
+## Recommendations directly below Practice
+
+The five-card screen inserted a list and rotation instructions before the recommendations. practiceui handles the view, practicetests updates interactions and practicereview checks independently. Verify all five passages remain accessible, recommendations follow the card and Review still shows its list.
+
+3.54 (69). I inspected the rendering and journey changes, phone captures and new regression test. Independent review reproduced the original interruption and verified 4 / 5 with the recommendation section immediately after the fruit counter, all three picks, shuffle and Review. tests/practice_layout.py passed on the production browser and extracted signed APK assets at 320, 390 and 1280px, with all seven saved cards retained. 209 unit checks passed. Next verify deployment, recall and remaining journeys. No physical Android device tested.

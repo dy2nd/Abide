@@ -782,7 +782,6 @@ function study(){
   const due=state.cards.some(v=>isDue(v,displayedDay))
   return sessionCard('Practice complete',due?'Your reviews can wait until you’re ready.':reviewStatus(state.cards,displayedDay),'page:1',due?'Go to Review':'Review early')
  }
- const group=page===0&&cards.filter(v=>v.n!==3).length>(state.groupSize??3)?focused(c.id):null
  const stage=stageOf(c),intro=stage===0
  // Older custom labels may lack a number. Ask for the entire label instead.
  const partial=stage===7&&canonicalReference(c.ref)
@@ -790,8 +789,6 @@ function study(){
  const range=number.includes('–')
  const identify=asksReference(c)&&!partial
  const assisted=stage===1||stage===2
- const dateFormat=new Intl.DateTimeFormat('en',{month:'short',day:'numeric',timeZone:'UTC'})
- const hidden=asksReference(c)&&!back
  const typed=!intro&&typing.enabled()
  const blanks=[]
  const blank=typed&&assisted?(index,value)=>{
@@ -823,7 +820,7 @@ function study(){
  `${input}${instruction?`<div class="cue">${instruction}</div>`:''}<div class="answer-row">${btn('flip',label,label,'reveal')}${showHint?btn('hint','Hint',icon('lightbulb')+(hints?'More':'Hint'),'hint'):''}</div>`
  const complete=page&&finishedReview&&!cards.some(v=>isDue(v,displayedDay))
  const nextDue=page?reviewStatus(cards,displayedDay):''
- return `<div class="study"><div class="deck">
+ return `<div class="study${page===0?' practice':''}"><div class="deck">
  ${complete?sessionCard('Reviews complete',retry?esc(retry.ref)+' is ready in Practice.':nextDue,'page:0','Go to Practice',btn('early','Review early','Review early','option')):`
  <div class="card lesson ${typed?'typing':''} ${intro?'intro':''} ${back?'back':''} ${typed||intro||back||asksReference(c)||assisted||hints?'words':''}" style="background-image:url('./${c.id%5}.webp')">
  <div class="top"><span>NIV</span><strong>${title}</strong>${btn('bookmark',c.star?'Remove bookmark':'Bookmark verse',icon('bookmark'),c.star?'marked':'')}</div>
@@ -833,11 +830,16 @@ function study(){
  <div>${btn('prev','Previous verse',icon('chevron-left'))}<span class="position">${cards.indexOf(c)+1} / ${cards.length}</span>${btn('next','Next verse',icon('chevron-right'))}</div>
  ${removeButton(c)}</div>
  ${page?`<p role="status">${nextDue}</p>`:counter(state,displayedDay,grapes)}`}</div>
- <section class="queue"><h2>${page?'Review':'Practice'} queue <b>${cards.length}</b></h2>${starterLocked(state)?starterProgress():''}${group?'<small class="starter-total">Practice cycles through '+groupLabel()+' verses. Finish one to bring in the next, or tap any verse to swap it in.</small>':''}<div class="rows">${cards.map((v,i)=>{
+ ${page===1?reviewQueue(cards,c):starterLocked(state)?starterProgress():''}</div>`
+}
+function reviewQueue(cards,currentCard){
+ const dateFormat=new Intl.DateTimeFormat('en',{month:'short',day:'numeric',timeZone:'UTC'})
+ const hidden=asksReference(currentCard)&&!back
+ return `<section class="queue"><h2>Review queue <b>${cards.length}</b></h2>${starterLocked(state)?starterProgress():''}<div class="rows">${cards.map((v,i)=>{
  const label=hidden?'Card '+(i+1):esc(v.ref)
- const due=page?(isDue(v,displayedDay)?'Due':dateFormat.format(new Date(v.due))):group&&v.n!==3&&!group.includes(v)?'Waiting':stages[stageOf(v)]
- return btn('select:'+v.id,label+' · '+due,badge(v)+`<span>${label}</span><small class="dots">${due}</small>`,v===c?'selected':'')
- }).join('')}</div></section></div>`
+ const due=isDue(v,displayedDay)?'Due':dateFormat.format(new Date(v.due))
+ return btn('select:'+v.id,label+' · '+due,badge(v)+`<span>${label}</span><small class="dots">${due}</small>`,v===currentCard?'selected':'')
+ }).join('')}</div></section>`
 }
 function removeButton(c,libraryView=false){
  // Never reveal the answer through a practice button's title or accessible name.

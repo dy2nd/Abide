@@ -144,3 +144,5 @@ Track the reliability, village, learning, discovery, reminder, mobile quality an
 - [x] Show names at the top of building views. Olive mill shows all three daily recommendations. Verify free adds across views, regular prices elsewhere, saved picks, context credit, mobile layout and day changes.
 
 - [x] Remove in-game two-fruit reserve reminders. Check Pip, buildings, home offers, wardrobe, Treasury and upgrade menus. Preserve prices, affordability, ownership and daily freebies.
+
+- [x] Remove the Practice queue panel. Verify recommendations immediately below practice controls and fruit count, five-card navigation, progress, rotation and unchanged Review list on small and large screens.

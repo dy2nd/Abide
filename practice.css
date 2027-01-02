@@ -19,6 +19,9 @@
 @media(max-width:365px){.controls div{gap:3px}.controls .position{font-size:13px}}
 
 /* One prompt and one primary action, with room for unabridged passages. */
+.study.practice{display:block;max-width:720px;margin-inline:auto}
+.study.practice>.starter-total{display:block;text-align:center}
+.study.practice+.subtitle{margin-top:16px}
 .starter-total{color:#526443;font-size:14px;font-weight:650}
 .card.lesson{padding:68px 5% 44px;min-width:0;cursor:default}
 .card.lesson.words:before{background:linear-gradient(#fff8ece0 0%,#fff9eaea 52%,#ffefd58a 90%,#ffe9d436)}

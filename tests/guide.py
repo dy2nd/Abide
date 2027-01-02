@@ -115,12 +115,20 @@ with sync_playwright() as pw:
     page.wait_for_selector(".understand")
     assert not page.locator("dialog.guide").count()
     # A first read and partial progress never trigger the celebration.
+    def choose_card(card_id):
+        # Stay on Practice so we don't trigger the My verses first-visit tip.
+        for _ in range(3):
+            if page.locator(f'.controls [data-do="delete:{card_id}"]').count():
+                return
+            tap("prev")
+        raise AssertionError(f"Missing practice card {card_id}")
+
     for card_id in (1001,1002):
-        tap(f"select:{card_id}")
+        choose_card(card_id)
         tap("begin")
         for turn in range(4):
             assert not page.locator("dialog.guide").count()
-            tap(f"select:{card_id}")
+            choose_card(card_id)
             tap("flip")
             tap("right")
         if card_id == 1001:

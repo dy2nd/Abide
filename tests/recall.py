@@ -55,9 +55,11 @@ with sync_playwright() as pw:
     grade("right")
     assert state()["cards"][0]["stage"] == 3
     assert "qualified" not in state()["fruit"]
-    tap("select:1001")
+    tap("page:2")
+    tap("open:1001")
     grade("right")
-    tap("select:1001")
+    tap("page:2")
+    tap("open:1001")
     assert "John 15:4" not in page.inner_text("main")
     grade("right")
     assert state()["mastered"] == ["John 15:4"]
@@ -77,7 +79,8 @@ with sync_playwright() as pw:
             assert "John 15:4" not in page.inner_text("[data-do=daily-practice]")
             tap("close")
             tap("page:0")
-            tap("select:1001")
+            tap("page:2")
+            tap("open:1001")
             assert page.inner_text("#card-prompt") == "John 15:4"
             page.reload()
             assert page.inner_text("#card-prompt") == "John 15:4"
@@ -97,15 +100,18 @@ with sync_playwright() as pw:
         assert sum(state()["fruit"].get("reviews", {}).values()) == (0 if day == 2 else 2)
     # Move every remaining card to Review using normal guest actions.
     for card in state()["cards"]:
-        select = "select:" + str(card["id"])
-        tap(select)
+        practice = "open:" + str(card["id"])
+        tap("page:2")
+        tap(practice)
         if not card.get("stage"):
             tap("skip")
         else:
             grade("right")
-            tap(select)
+            tap("page:2")
+            tap(practice)
         grade("right")
-        tap(select)
+        tap("page:2")
+        tap(practice)
         grade("right")
     assert all(c["n"] == 3 for c in state()["cards"])
     assert "Review early" in page.inner_text(".session-card")
@@ -128,8 +134,9 @@ with sync_playwright() as pw:
     def start_queue():
         page.evaluate("s=>localStorage.setItem('abide-pages-v1:/Abide/', JSON.stringify(s))", seed)
         page.reload()
-        page.wait_for_selector('[data-do="select:5004"]', state="attached")
-        assert page.locator('[data-do="select:5004"]').count() == 1
+        page.wait_for_selector(".lesson")
+        assert page.inner_text(".controls .position") == "1 / 4"
+        assert not page.locator(".queue").count()
         for ref in group:
             assert page.inner_text("#card-prompt h2") == ref
             tap("begin")
@@ -196,7 +203,7 @@ with sync_playwright() as pw:
                   dict(cards=cards, days=[], reverse=False))
     page.reload()
     assert "2 reviews mixed in" in page.inner_text(".due-note")
-    assert page.locator(".queue .rows button").count() == 7
+    assert page.inner_text(".controls .position").endswith(" / 7")
     for index in [0, 1, 6, 2, 0, 7]:
         if index == 0 and state()["cards"][0].get("turn") == "number":
             assert words[refs[0]] in page.inner_text("#card-prompt")
@@ -218,7 +225,7 @@ with sync_playwright() as pw:
             page.reload()
             assert words[refs[1]] in page.inner_text("#card-prompt")
             assert all(not card.get("stage") for card in state()["cards"][3:5])
-            assert page.locator(".queue .rows button").count() == 5
+            assert page.inner_text(".controls .position").endswith(" / 5")
             assert state()["cards"][index]["due"] == "2026-07-05"
     print("Two mixed reviews, daily credit, reward and Later resume passed")
     assert not errors, errors

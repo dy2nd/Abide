@@ -96,13 +96,15 @@ with sync_playwright() as pw:
     assert page.locator(".context-goal.done").count() == 1
     tap("close")
     # Neither the number check, supported practice nor identifying a verse is full mastery.
-    tap("select:1001")
+    tap("page:2")
+    tap("open:1001")
     assert page.locator(".word-gap").count()
     grade("right")
     for direction in ["identify", "recite"]:
         assert state()["cards"][0]["turn"] == direction
         assert "Memorize 1" in page.inner_text(".today-link")
-        tap("select:1001")
+        tap("page:2")
+        tap("open:1001")
         grade("right")
     tap("daily")
     assert "50 fruit" in page.inner_text(".today-prize")

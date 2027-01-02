@@ -41,7 +41,8 @@ with sync_playwright() as pw:
     p.locator('#typing-mode').check()
     tap('close')
     for grade in ('miss','almost','right','right','right','right'):
-        tap('select:1001')
+        tap("page:2")
+        tap("open:1001")
         tap('flip')
         tap(grade)
         if json.loads(saved())['mastered']:
