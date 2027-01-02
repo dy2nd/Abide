@@ -582,3 +582,7 @@ Keep the other quest tasks and payouts. Count opening the context itself across 
 3.48 (62). Wallet worker implemented distinct reference counts, backup validation, merge and protection for old earnings. Journey worker covered daily flows. I updated context, checklist, Pip and recommendation handling, inspected changes and tested the short phone layout. Independent reviewer reproduced the old single tap paying 45 and verified all three thresholds, duplicate and unrelated passage exclusion, Practice links, optional add, midnight and migrated earnings. Fixed return scroll and the label for legacy credit, then verified both again. All 209 unit tests and the extracted signed Android quest test passed. Next verify live release. Physical Android and private account testing remain open.
 
 Published 97a417c via Actions 53249537582. Live mobile checks passed for all three thresholds, once-only bonuses, Practice links, reload, midnight and mixed reviews. Updated the map test which expected the removed single-pick dialog. Both mill and cottage now verified with three context links locally and live. Verified signed download bytes, version 62 and sharing. Local hidden themes, checklist, Pip and offline checks passed.
+
+## Find app updates
+
+Only a positive startup check previously exposed Update Abide, and an already open Settings sheet missed late notifications. Verify the permanent check and live status, retry, package and the web download.
