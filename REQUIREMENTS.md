@@ -132,3 +132,5 @@ Track the reliability, village, learning, discovery, reminder, mobile quality an
 - [x] Show completed village purchases as individual checked lines, including fully unlocked test villages. Preserve real purchase controls, prices, existing actions and progress.
 
 - [x] Immediately after Got it, Almost or Not yet, let players recall the last verse and its full reference together. Skip after mastery. Verify answer hiding, optional reveal, typing, queue, rewards and narrow screens.
+
+- [ ] Count distinct daily recommendation contexts for the reading task. Easy needs one, Medium two, Hard three. Add direct links. Test duplicates, reload, saved rewards, unopened verses and new day.

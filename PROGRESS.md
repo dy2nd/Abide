@@ -574,3 +574,7 @@ Show a short, ungraded recall card for the verse just seen, including the introd
 3.47 (61). UI worker built One more time, test worker adapted existing journeys, and I connected the card after the saved turn and added tests/repeat.py. I verified reveal, hide, Continue, typed feedback, unchanged saves, rotation and bypass after mastery on web and extracted Android assets. Tightened the short-screen layout to fit the practice feedback at 320 × 568. Independent review reproduced the old immediate switch and verified missed reviews, long passages and no hidden answers in the new card. All 207 unit tests passed. Next verify live release and regression tests. No physical device used.
 
 Published b33c74b via Actions 53248732645. Live mobile simulation passed first read, all three grades, ungraded oral and typed recall, mastery bypass, saved rotation, mixed reviews and rewards. Canonical sharing and APK bytes matched version 61. Local guide, typing, removal, daily quests, checklist, Forge, Well and offline tests passed. Physical phone testing remains open.
+
+## Daily context reading
+
+Keep the other quest tasks and payouts. Count opening the context itself across entry points. Verify one, two, three distinct picks, no credit on plain reading, stable after adding, accessible links, migration, merge and midnight.
