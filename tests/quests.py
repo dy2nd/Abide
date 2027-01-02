@@ -13,6 +13,8 @@ with sync_playwright() as pw:
     page.reload()
     def tap(action):
         page.locator('[data-do="'+action+'"]:visible').first.tap()
+        if action in ("begin", "miss", "almost", "right") and page.locator("[data-repeat-next]").is_visible():
+            page.locator("[data-repeat-next]").tap()
     def right():
         tap('flip')
         tap('right')

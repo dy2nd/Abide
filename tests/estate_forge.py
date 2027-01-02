@@ -8,6 +8,7 @@ with sync_playwright() as pw:
     if p.locator('[data-guide=skip]').count():p.locator('[data-guide=skip]').tap()
     p.tapdo('flip')
     p.tapdo('miss')
+    p.locator("[data-repeat-next]").tap()
     p.reload()
     p.tapdo('page:3')
     p.visit('forge')
@@ -15,5 +16,6 @@ with sync_playwright() as pw:
     assert 'John 1:1' in p.inner_text('.lesson')
     p.tapdo('flip')
     p.tapdo('right')
+    p.locator("[data-repeat-next]").tap()
     assert p.saved()['cards'][0]['n']==2
     done()

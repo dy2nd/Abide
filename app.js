@@ -1,3 +1,4 @@
+import {repeatCard,bindRepeat} from './repeat.js'
 import {chapel} from './chapel.js'
 import {hut,wardrobe,fitting} from './hut.js'
 import {clothes,garment} from './wardrobe.js'
@@ -90,8 +91,9 @@ let state,testing=false
 let page=0,id,back=false,filter=false,timer
 let seed=Date.now()>>>0,hints=0
 const typing=typingPractice(appPath,()=>testing?'test':account?.id,esc,()=>testing)
-let suspended
+let suspended,repeat
 function resetAttempt(){
+ repeat=null
  suspended=null
  typing.reset()
  back=false
@@ -792,8 +794,8 @@ function renderHeader(){
  $('nav .chosen')?.setAttribute('aria-current','page')
  if(control)$(`header [data-do="${control}"]`)?.focus({preventScroll:true})
 }
-function focusCard(){
- $('.ratings button, .card .reveal, .empty button')?.focus()
+function focusCard(preventScroll=false){
+ $('.ratings button, .card .reveal, .empty button')?.focus({preventScroll})
 }
 function render(keepDaily=false){
  if(!observed.has(state)){
@@ -807,9 +809,11 @@ function render(keepDaily=false){
  const control=$('main :focus-visible')?.dataset.do
  displayedDay=day()
  renderHeader()
- $('main').innerHTML=(testing?'<div class="testing-banner">Testing mode · Unsaved'+btn('test-exit','Exit testing mode','Exit')+'</div>':'')+`<div class="title"><h1>${page<=1?dailyButton():page===3?'My village':tabs[page]}</h1>${starterLocked(state)?page<=1?'':starterProgress():btn('new','Add verse','Add verse','primary')}</div>`+
+ if(repeat&&(repeat.page!==page||!state.cards.includes(repeat.card)))repeat=null
+ const banner=testing?'<div class="testing-banner">Testing mode · Unsaved'+btn('test-exit','Exit testing mode','Exit')+'</div>':''
+ $('main').innerHTML=banner+(repeat?repeatCard(typing.enabled()):`<div class="title"><h1>${page<=1?dailyButton():page===3?'My village':tabs[page]}</h1>${starterLocked(state)?page<=1?'':starterProgress():btn('new','Add verse','Add verse','primary')}</div>`+
  (page===0&&queue().length?invitation():'')+(page===3?fruitBar(true)+village(state.mastered.length,state.days.length,sceneFlags(state,day()),balance(state),state.cards.some(c=>c.n===3),readyPlaces):page===2?library():study())+
- (page===0&&!starterLocked(state)&&(keepDaily||available().length)?`<div class="subtitle"><h2>Recommended for you</h2>${btn('more','View all','View all'+icon('arrow-right'))}</div>${fruitBar()}${recs(keepDaily)}`:'')+(page===0?quickActions():'')+`<footer>New International Version (NIV) · ${btn('copyright','Copyright information','Copyright information')}</footer>`
+ (page===0&&!starterLocked(state)&&(keepDaily||available().length)?`<div class="subtitle"><h2>Recommended for you</h2>${btn('more','View all','View all'+icon('arrow-right'))}</div>${fruitBar()}${recs(keepDaily)}`:'')+(page===0?quickActions():'')+`<footer>New International Version (NIV) · ${btn('copyright','Copyright information','Copyright information')}</footer>`)
  if(page===3){
   $('.village').addEventListener('placefocus',({detail:{key,focus}})=>{
    const area='building:'+key
@@ -830,6 +834,17 @@ function render(keepDaily=false){
  if(android&&!testing){
   android.practiceToday?.(state.days.includes(displayedDay))
   updateWidget(state.mastered.length,state.days.length,undefined,sceneFlags(state,day()))
+ }
+ if(repeat){
+  const turn=repeat
+  bindRepeat(turn.card,esc,()=>{
+   if(repeat!==turn)return
+   repeat=null
+   render()
+   showCard(true)
+   focusCard(true)
+  })
+  return
  }
  const typingCard=$('.card.typing')
  if(typingCard)typing.bind(typingCard)
@@ -1007,6 +1022,7 @@ function confirmRemoval(card){
  $('.remove-actions .option').focus({preventScroll:true})
 }
 function navigate(k){
+ repeat=null
  const leaving=page<=1&&k===3?current():null
  const resume=page===3&&suspended?.page===k&&suspended.owner===state&&
   suspended.day===day()&&state.cards.includes(suspended.card)&&stageOf(suspended.card)===suspended.stage
@@ -1353,7 +1369,7 @@ function act(action){
  ${btn('share','Share Abide','Share Abide'+icon('share-2'),'option')}
  ${btn('guide','Restart first-visit tips','Restart first-visit tips'+icon('rotate-ccw'),'option')}
  <details class="quick-guide"><summary>How to use Abide</summary>
- <h3>Practice</h3><p>Read the verse and tap Got it. We’ll rotate through ${groupLabel()} verses. Each time one comes back, try the missing number, words or reference before you reveal the answer.</p>
+ <h3>Practice</h3><p>Read the verse and tap Got it. Try the reference and verse together from memory. This extra try is ungraded. We’ll rotate through ${groupLabel()} verses. Each time one comes back, try the missing number, words or reference before you reveal the answer.</p>
  <h3>Review</h3><p>Try the verse again tomorrow. Almost sends it back to Practice for one more try. Not yet brings back clues.</p>
  <h3>Discover</h3><p>Reading is free. After your three starter verses, add new passages for 2 fruit each. Find saved cards in My verses.</p>
  <h3>Village</h3><p>Tap a building or use Find a building. Tap Pip’s face for help. Tap Harvest to collect free fruit once a day.</p>
@@ -1379,6 +1395,7 @@ function act(action){
   if(!c||!begin(c,a==='skip'))return
   id=a==='skip'?c.id:advanceRound(state,round(),c,false)??c.id
   resetAttempt()
+  if(a==='begin')repeat={card:c,page}
   update()
   clearTimeout(timer)
   $('aside').replaceChildren()
@@ -1505,7 +1522,12 @@ function act(action){
  }
 
  }
- resetAttempt();update(['right','almost','miss'].includes(a))
+ // Save the actual grade and next turn now. Repeating is a private,
+ // ungraded pause and can be left without advancing the queue again.
+ const rated=['right','almost','miss'].includes(a)
+ resetAttempt()
+ if(rated&&c.n!==3)repeat={card:c,page}
+ update(rated)
  showCard(['right','almost','miss','next','prev'].includes(a))
  if(firstMastery&&!testing)visit('mastery',account?.id,firstMastery)
  else if(a==='open'&&page===1)guide('review')
@@ -1567,7 +1589,7 @@ document.onclick=e=>{
 }
 document.onkeydown=e=>{
  if(e.target.closest('input,textarea,summary')||e.isComposing)return
- if(!state||$('dialog[open]')||page>=2||!current())return
+ if(!state||repeat||$('dialog[open]')||page>=2||!current())return
  if(e.repeat&&['Enter',' '].includes(e.key)&&e.target.closest('.face')){e.preventDefault();return}
  if(e.target.closest('button')&&!(e.target.closest('.face')&&['ArrowLeft','ArrowRight'].includes(e.key)))return
  const action={ArrowLeft:'prev',ArrowRight:'next',' ':'flip'}[e.key]

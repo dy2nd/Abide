@@ -25,6 +25,8 @@ with sync_playwright() as pw:
 
     def tap(action):
         page.locator(f'[data-do="{action}"]:visible').first.tap()
+        if action in ("begin", "miss", "almost", "right") and page.locator("[data-repeat-next]").is_visible():
+            page.locator("[data-repeat-next]").tap()
 
     def state():
         return json.loads(page.evaluate("localStorage.getItem('abide-pages-v1:/Abide/')"))

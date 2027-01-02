@@ -33,6 +33,8 @@ with ThreadingHTTPServer(("127.0.0.1", 0), Pages) as server, sync_playwright() a
 
     def act(name):
         page.locator(f'[data-do="{name}"]:visible').first.tap()
+        if name in ("begin", "miss", "almost", "right") and page.locator("[data-repeat-next]").is_visible():
+            page.locator("[data-repeat-next]").tap()
 
     def ref():
         return page.inner_text("#card-prompt h2")

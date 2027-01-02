@@ -9,6 +9,7 @@ with sync_playwright() as pw:
     assert 'John 1:2' in p.inner_text('.lesson')
     p.tapdo('flip')
     p.tapdo('almost')
+    p.locator("[data-repeat-next]").tap()
     p.reload()
     c=p.saved()['cards'][1]
     assert c['n']<3 and (c.get('retry') or c.get('stage')==6),c
