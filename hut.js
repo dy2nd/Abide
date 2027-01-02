@@ -36,7 +36,7 @@ export function fitting(state,item){
  const available=allowedEstate(state,item.id)&&need<=0
  return `<div class="fitting">${portrait(item.id)}
  <p>${amount} fruit available · Cost −${item.cost} fruit</p>
- ${need>0?'<small>Earn '+need+' more fruit to keep 2 for a verse.</small>':''}
+ ${need>0?'<small>Earn '+need+' more fruit.</small>':''}
  <button class="primary" data-do="construct:${item.id}" ${available?'':'disabled'}>Buy &amp; wear · −${item.cost} fruit</button>
  <button class="option" data-do="wardrobe">Back to wardrobe</button></div>`
 }

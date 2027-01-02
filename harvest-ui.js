@@ -46,13 +46,12 @@ export function workshop(state,today,countdown,tab='farm',path='cultivation'){
   const caption=bought?(homes?'View on map':'Installed'):locked?'Learn '+(goal-state.mastered.length)+' more '+(goal-state.mastered.length===1?'verse':'verses'):short>0?'Need '+short+' more fruit':(homes?'Build':'Upgrade')+' · '+costLabel(cost)
   return `<section><h3>${name}</h3><p>${descriptions[id]}</p>
   <p class="yield">${homes?(bought?'✓ Built':'Available at '+goal+(goal===1?' verse':' verses')):projected===dailyYield(state,today)?'Required for pruning tools':projected+' fruit per harvest'}${bought?'':locked||short>0?' · Cost '+costLabel(cost):''}</p>
-  <button class="option" data-do="${bought&&homes?'locate':'upgrade'}:${id}" ${disabled?'disabled':''}>${caption}</button>
-  ${!bought&&!locked&&short>0?'<small>Includes 2 fruit set aside for a passage.</small>':''}</section>`
+  <button class="option" data-do="${bought&&homes?'locate':'upgrade'}:${id}" ${disabled?'disabled':''}>${caption}</button></section>`
  }).join('')}${farm?pathRows(state,path,today):''}
  <details><summary>How fruit works</summary>
  <p>Earn +${rewardRate(state)} fruit per new verse up to your daily limit. Every fifth new verse earns +5 extra even at the limit. Each number in a passage counts once.</p>
  <p>Tap Harvest to collect free fruit once a day. Harvest and verse rewards reset at midnight in your practice time zone. Reviews and daily quests pay separately.</p>
- <p>Daily picks are free. Other new Discover passages cost 2 fruit. Purchases here always leave at least 2 fruit for a passage.</p></details>
+ <p>Daily picks are free. Other new Discover passages cost 2 fruit.</p></details>
 </div>`
 }
 
@@ -69,7 +68,6 @@ function decorCard(state,{name,id,cost,goal}){
   ${owned?`<div class="decor-actions">
    ${shown?`<button class="option" data-do="locate:${id}">View on map</button>`:''}
    <button class="option" data-do="toggle:${id}">${shown?'Hide':'Show'} · Free</button>
-  </div>`:`<button class="option" data-do="upgrade:${id}" ${remaining>0||short>0?'disabled':''}>Decorate · ${costLabel(cost)}</button>
-  ${remaining<=0&&short>0?'<small>Includes 2 fruit set aside for a passage.</small>':''}`}
+  </div>`:`<button class="option" data-do="upgrade:${id}" ${remaining>0||short>0?'disabled':''}>Decorate · ${costLabel(cost)}</button>`}
  </section>`
 }

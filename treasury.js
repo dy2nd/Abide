@@ -17,7 +17,7 @@ export function treasury(state,dialog,esc,apply,readyPlaces){
    ${targets.map(item=>`<option value="${item.id}" ${item.id===state.target?'selected':''}>${esc(item.name)} · ${item.cost} fruit</option>`).join('')}
    </select></label>
    <div class="wallet-goal" aria-live="polite"></div>
-   <small>Goals leave 2 fruit for a verse. You can still spend freely.</small>
+   <small>You can still spend freely.</small>
    <button class="option">Save target</button>`:'<p>You own every available property.</p>'}
   <h3>Fruit history</h3>
   <ol></ol>

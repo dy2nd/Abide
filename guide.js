@@ -41,7 +41,7 @@ function lesson(area,{locked,hasReview,harvest,empty,cart,manual}){
   'See daily quests']
  case 'farm':return ['Where should fruit go?',
   'Upgrade your farm to earn more fruit.'+(cart?' Increase your harvest, earn more per verse or raise your daily limit.':' The Harvest cart costs 12 fruit and adds 1 fruit to each daily harvest.'),
-  'Homes and decor change how your village looks. I’ll keep 2 fruit aside for your next verse.',
+  'Homes and decor change how your village looks.',
   'Compare upgrades']
  }
 }

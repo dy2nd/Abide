@@ -553,7 +553,7 @@ function houseOffer(id){
  dialog(home.name,`<div class="home-offer">
  <p>Give ${id==='growerHome'?'the grower':'the baker’s family'} a home. This changes the scenery only.</p>
  <b>${total} fruit available · Cost ${costLabel(home.cost)}</b>
- <p>${short>0?'Earn '+short+' more fruit to build and keep 2 for a verse.':'You’ll have '+(total-home.cost)+' fruit left.'}</p>
+ <p>${short>0?'Earn '+short+' more fruit to build.':'You’ll have '+(total-home.cost)+' fruit left.'}</p>
  ${short>0?btn('daily','Daily quests','Daily quests','primary'):btn('upgrade:'+id,'Build '+home.name+' for '+home.cost+' fruit','Build · '+costLabel(home.cost),'primary')}
  ${btn('close','Back to map','Back to map','option')}</div>`)
 }

@@ -33,7 +33,7 @@ const places={
  tower:tip('Watchtower','See streaks and practice stats.',
   'Check which days you practice most, or explore the verses you’ve learned by topic or book.'),
  market:tip('Market Square','Buy buildings and upgrades.',
-  'Tap an item to see its purpose and price. I’ll keep two fruit aside for a verse.'),
+  'Tap an item to see its purpose and price.'),
  press:tip('Grape Press','Recite neighboring verses together.',
   'Learn two verses in a row from the same chapter. Then hide the words and recite both without changing your review schedule.'),
  bell:tip('Bell Tower','Set daily reminders on Android.',

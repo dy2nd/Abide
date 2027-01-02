@@ -37,8 +37,7 @@ export function pathRows(state,path,today){
   const locked=!!need||(learn?starterLocked(state):short>0)
   return `<section class="reward-step" data-tier="${id}"><h3>${name}</h3><p class="yield">${labels[path](value)}${locked||learn?' · Cost −'+cost+' fruit':''}</p>
    ${ref?`<button class="scripture-plaque" data-do="plaque:${id}">${learn?'Learn':'✓ Learned'} · ${ref} <span aria-hidden="true">›</span></button>`:''}
-   ${learn&&!locked?'':`<button class="option" data-do="${learn?'plaque':'tier'}:${id}" ${locked?'disabled':''}>${action}</button>`}
-   ${!learn&&!need&&short>0?'<small>Includes 2 fruit set aside for a passage.</small>':''}</section>`
+   ${learn&&!locked?'':`<button class="option" data-do="${learn?'plaque':'tier'}:${id}" ${locked?'disabled':''}>${action}</button>`}</section>`
  })
  const pending=cards.filter((_,i)=>!ownsTier(state,items[i].id))
  const installed=path==='cultivation'?old.filter(item=>state.fruit.upgrades.includes(item.id))

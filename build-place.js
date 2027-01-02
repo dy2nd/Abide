@@ -109,8 +109,8 @@ export function placeHTML(state,id){
  ${preview(item,state.mastered.length)}
  ${owned?'<strong>Already owned</strong>':`<div class="estate-price"><span>Cost <b>−${item.cost} fruit</b></span>
  <span>${left>=0?'After purchase':'Balance'} <b>${left>=0?left:balance(state)} fruit</b></span></div>
- <small id="estate-why">${canBuy?'':reason+'. '}We keep 2 fruit for a new passage.</small>
- <button class="primary" data-do="construct:${id}" aria-describedby="estate-why" ${canBuy?'':'disabled'}>${verb} for ${item.cost} fruit</button>`}
+ ${canBuy?'':'<small id="estate-why">'+reason+'.</small>'}
+ <button class="primary" data-do="construct:${id}" ${canBuy?'':'disabled aria-describedby="estate-why"'}>${verb} for ${item.cost} fruit</button>`}
  <button class="option" data-do="close">${owned?'Close':'Cancel'}</button></section>`
 }
 
