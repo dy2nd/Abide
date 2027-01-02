@@ -431,7 +431,7 @@ export function mountVillage(root,onHarvest,ready=0,openMenu){
   focus.innerHTML=`<strong>${name}</strong><p>${description}</p>${actions}<button aria-label="Close landmark details" data-dismiss>${icon(X)}</button>`
   const collect=focus.querySelector('.v-harvest')
   if(collect){
-   collect.onclick=onHarvest
+   collect.onclick=()=>ready?onHarvest():openMenu(key)
    harvestCue(ready)
   }
   pins()
@@ -679,7 +679,7 @@ export function mountVillage(root,onHarvest,ready=0,openMenu){
   else if(tapped?.startsWith('home:')&&e.type==='pointerup'){
    const id=tapped.slice(5)
    if(offers.some(home=>home.id===id))showOffer(id)
-   else openMenu('homes')
+   else openMenu(id)
   }
   else if(tapped&&e.type==='pointerup')enterSite(landmarks.find(site=>site.goal===Number(tapped)))
   tapped=null

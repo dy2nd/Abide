@@ -140,3 +140,5 @@ Track the reliability, village, learning, discovery, reminder, mobile quality an
 - [x] Keep the new building popup visible until player interaction. Verify animation completes, final picture stays, multiple unlock names, dismissal and no duplicate spending.
 
 - [x] First read offers orange Understand this verse and white I already know this. Move Got it to the bottom of context. Verify close without advancement, skip, single advance, recall and unrelated context views.
+
+- [x] Show names at the top of building views. Olive mill shows all three daily recommendations. Verify free adds across views, regular prices elsewhere, saved picks, context credit, mobile layout and day changes.

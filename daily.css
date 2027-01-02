@@ -95,3 +95,12 @@
  .context-goal{padding-top:7px}
  .context-goal small{margin-bottom:4px}
 }
+
+.mill-readings>strong{display:block;color:#375e40;font-size:16px}
+.mill-readings .rec{border:0;box-shadow:none;border-radius:0;display:grid;grid-template-columns:minmax(0,1fr);gap:12px;padding:20px 0}
+.mill-readings .rec+.rec{border-top:1px solid var(--line)}
+.mill-readings .rec h3,.mill-readings .rec p{margin:0}
+.mill-readings .rec h3{font:600 22px Lora,serif}
+.mill-readings .rec button{display:flex;width:100%;height:auto;min-height:44px;justify-content:center;flex-wrap:wrap;gap:6px;padding:9px;border-radius:14px;margin:0}
+.mill-readings .rec button.fruit-price{white-space:normal;width:100%;background:#375e40;color:white}
+.mill-readings .rec button.fruit-price:disabled{background:#eef3e8;color:#375e40;opacity:1}

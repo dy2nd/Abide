@@ -4,9 +4,9 @@ export function reminderOption(){
  const time=android.reminderTime()
  return '<button class="option" data-do="reminders">Daily reminder · '+(/^\d\d:\d\d$/.test(time)?time:'Off')+'</button>'
 }
-export function reminders(dialog){
+export function reminders(dialog,title='Daily reminder'){
  const current=android.reminderTime()
- dialog('Daily reminder',`<p>Choose a time on this phone. Abide skips the reminder when it knows you’ve practiced today. Android may delay delivery to save battery.</p>
+ dialog(title,`<p>Choose a time on this phone. Abide skips the reminder when it knows you’ve practiced today. Android may delay delivery to save battery.</p>
  <label for="reminder">Local time</label>
  <input type="time" required id="reminder">
  <button class="primary" id="schedule">Save reminder</button>

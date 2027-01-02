@@ -199,6 +199,7 @@ function refreshDay(){
  document.querySelector('.queue-warning[open]:has([data-countdown])')?.close()
  if(modal.open&&modal.querySelector('[data-streak]'))showStreak()
  if(modal.open&&modal.querySelector('.today-panel'))checklist()
+ if(modal.open&&modal.querySelector('.mill-readings'))dailyReading()
  if(modal.open&&modal.querySelector('.workshop')&&!modal.querySelector('dialog[open]'))refreshWorkshop()
  if(modal.open&&modal.querySelector('.stone-well'))well(state,day(),day(-1),dialog)
 }
@@ -451,13 +452,26 @@ function openContext(card,fromQuest=false,firstRead=false){
 }
 function firstVines(){
  return `<div class="first-vines"><div>${icon('sprout')}First fruits <strong>${starterCount(state)} of 3 learned</strong></div>
- <p>Learn your first three in Practice to add passages for 2 fruit each.</p></div>`
+ <p>Add today’s recommendations free in Daily quests. Learn your first three verses to unlock the rest of Discover.</p></div>`
+}
+function versePrice(ref){
+ const today=day()
+ if(dailyHistory?.date!==today||historyOwner!==recommendationKey(appPath,account?.id))recommendations(today)
+ return dailyCards.some(c=>c.ref===ref)?0:price(state,ref)
+}
+function acquireVerse(ref,quoted){
+ // Never turn a free confirmation into a paid purchase at midnight.
+ const cost=versePrice(ref)
+ if(cost>quoted){toast('Today’s recommendations changed. Choose a verse again.');return false}
+ if(cost)return purchase(state,ref)
+ grant(state,ref)
+ return true
 }
 function pickButton(c,added,spent=0){
  if(starterLocked(state))return ''
- const cost=added?spent:price(state,c.ref)
+ const cost=added?spent:versePrice(c.ref)
  const label=(added?'Added ':'Add ')+esc(c.ref)+(cost?' for '+cost+' fruit':' for free')
- return `<button class="fruit-price" data-do="pick:${c.id}" aria-label="${label}" title="${label}" ${added?'disabled':''}>${added?'Added':'Add'}${cost?' · −'+cost+grapes:' free'}</button>`
+ return `<button class="fruit-price" data-cost="${cost}" data-do="pick:${c.id}" aria-label="${label}" title="${label}" ${added?'disabled':''}>${added?'Added':'Add'}${cost?' · −'+cost+grapes:' free'}</button>`
 }
 function refreshWallet(){
  $('.village')?.dispatchEvent(new CustomEvent('balancechange',{detail:balance(state)}))
@@ -467,7 +481,7 @@ function refreshWallet(){
  }
 }
 function afford(ref){
- if(balance(state)>=price(state,ref))return true
+ if(balance(state)>=versePrice(ref))return true
  const ripe=harvestAmount(state,day())
  const pane=overlay('queue-warning',`<h2>More fruit needed</h2><p>A new passage costs 2 fruit. You have ${balance(state)}. ${ripe?'Collect your fruit, then tap Add again.':`Your next harvest is in <b data-countdown>${countdown()}</b>. You can also earn fruit by memorizing new verses.`}</p>${ripe?'<button class="primary">Harvest +'+ripe+'</button>':''}<button class="option">Close</button>`)
  pane.querySelector('.option').onclick=()=>pane.close()
@@ -589,7 +603,7 @@ function checklist(selected,prize=0){
  const reviewTask=task('review',hard?(d.hasReview?'Reviews':'Extra rounds')+' · '+q.reviews+'/2':reviewLabel,q.reviews>=goal?'Complete':reviewDetail,q.reviews>=goal)
  const reward=levels.reduce((sum,key)=>sum+questRewards[key],0)
  const tabs=levels.map(key=>`<button data-do="quest:${key}" aria-pressed="${level===key}" class="${q[key]?'won':''}">${questNames[key]}<span>${q[key]?'✓ ':''}+${questRewards[key]}</span></button>`).join('')
- dialog('Daily quests',`<div class="today-panel" data-level="${level}" data-day="${today}">
+ dialog(page===3?'Hillside Cottage':'Daily quests',`<div class="today-panel" data-level="${level}" data-day="${today}">
  <div class="today-prize" role="status">${grapes}<div><strong>${prize?'+'+prize+' fruit earned':q.earned===reward?'All three complete!':q.earned+' of '+reward+' fruit earned'}</strong>
  ${q.earned?'<small>Today +'+q.earned+' · Balance '+balance(state)+' fruit</small>':''}</div></div>
  <div class="quest-levels" role="group" aria-label="Quest details">${tabs}</div>
@@ -615,7 +629,7 @@ function dailyPickButton(card,added,spent=0){
   const label=reviewed?'Already in Review':'Added to Practice'
   return `<button class="fruit-price" disabled>${icon('check')}${label}${spent?' · '+costLabel(spent):''}</button>`
  }
- const cost=price(state,card.ref)
+ const cost=versePrice(card.ref)
  return btn('pick:'+card.id,'Add '+esc(card.ref)+' to Practice '+(cost?'for '+cost+' fruit':'for free'),
   icon('plus')+'Add to Practice <span>'+costLabel(cost)+(cost?grapes:'')+'</span>','fruit-price')
 }
@@ -669,8 +683,15 @@ function creditContext(card,pane,fromQuest){
  })
 }
 function dailyReading(){
- checklist()
- modal.querySelector('.context-goal')?.scrollIntoView({block:'nearest'})
+ const today=day(),picks=recommendations(today)
+ const saved=new Set(state.cards.map(c=>refKey(c.ref)))
+ const cards=picks.map(c=>`<article class="rec">
+  <h3>${esc(c.ref)}</h3><p>${esc(c.words)}</p>
+  ${contextButton(c,'study')}${dailyPickButton(c,saved.has(refKey(c.ref)))}
+ </article>`).join('')
+ dialog('Olive mill',`<div class="mill-readings" data-day="${today}">
+  ${cards?'<strong>Today’s free picks</strong>'+cards:'<p>Choose topics in the Village Library to see recommendations.</p>'+btn('place:library','Village Library','Village Library','option')}
+ </div>`)
 }
 function matches(pool,topic,query,book='',order='book'){
  const subset=pool.filter(c=>(!topic||c.topic===topic)&&(!book||bookOf(c)===book))
@@ -693,7 +714,7 @@ function browse(){
  function list(){
   const cards=matches(available(),topic.value,search.value,book.value,order.value)
   // A returning learner may have spent every fruit and removed every card.
-  if(!state.cards.length&&balance(state)<2)cards.sort((a,b)=>price(state,a.ref)-price(state,b.ref))
+  if(!state.cards.length&&balance(state)<2)cards.sort((a,b)=>versePrice(a.ref)-versePrice(b.ref))
   $('#count').textContent=`${cards.length} NIV ${cards.length===1?'passage':'passages'}`
   results.scrollTop=0
   feed.innerHTML=cards.length?'':'<p>No new passages match. Try another book, topic, or search.</p>'
@@ -960,7 +981,7 @@ function confirmPractice(reference,saveCard,cost){
 }
 function custom(){
  const pane=overlay('custom-verse',`<div class="modalTitle"><h2>Add verse</h2><button aria-label="Close">${icon('x')}</button></div>
- <form><label>Verse reference<input required maxlength="60" placeholder="e.g. Matthew 5:9"></label><a target="_blank" rel="noopener">Find in the NIV on Bible Gateway ${icon('external-link')}</a><label>Verse text (NIV)<textarea required maxlength="1500" rows="5" placeholder="Paste the New International Version text here"></textarea></label><small>Catalog passages fill automatically and cost 2 fruit the first time. Other passages are free. Check other passages against the NIV before saving. ${testing?'Test verses disappear when you exit.':account?'Your text syncs to your account.':'Your text stays in this browser.'}</small><button class="primary">Add to practice</button></form>`)
+ <form><label>Verse reference<input required maxlength="60" placeholder="e.g. Matthew 5:9"></label><a target="_blank" rel="noopener">Find in the NIV on Bible Gateway ${icon('external-link')}</a><label>Verse text (NIV)<textarea required maxlength="1500" rows="5" placeholder="Paste the New International Version text here"></textarea></label><small>Daily picks and personal entries are free. Other catalog passages cost 2 fruit the first time. Check other passages against the NIV before saving. ${testing?'Test verses disappear when you exit.':account?'Your text syncs to your account.':'Your text stays in this browser.'}</small><button class="primary">Add to practice</button></form>`)
  pane.querySelector('.modalTitle button:not(.pip-help)').onclick=()=>pane.close()
  const r=pane.querySelector('input'),t=pane.querySelector('textarea')
  let match
@@ -972,7 +993,8 @@ function custom(){
   t.setCustomValidity('')
   if(match)t.value=''
   match=catalog.find(c=>normalize(c.ref)===ref)
-  const cost=match?price(state,match.ref):0
+  const cost=match?versePrice(match.ref):0
+  pane.dataset.cost=cost
   pane.querySelector('.primary').textContent='Add to practice · '+costLabel(cost)
   t.readOnly=!!match
   if(match)t.value=match.words
@@ -989,7 +1011,12 @@ function custom(){
 }
 // Personal entries and the vineyard share duplicate, cost, queue and save rules.
 function startPassage(pane,reference,suggested,words,duplicate){
- const cost=suggested?price(state,suggested.ref):0
+ const cost=suggested?versePrice(suggested.ref):0
+ if(cost>Number(pane.dataset.cost)){
+  if(duplicate)pane.querySelector('input').oninput()
+  else pane.close()
+  return toast('Today’s recommendations changed. Check the price before adding.')
+ }
  if(suggested&&!afford(suggested.ref))return
  confirmPractice(reference,()=>{
   if(!pane.open)return
@@ -1000,7 +1027,7 @@ function startPassage(pane,reference,suggested,words,duplicate){
    return act('open:'+existing.id)
   }
   const old=structuredClone(state)
-  if(suggested&&!purchase(state,suggested.ref))return
+  if(suggested&&!acquireVerse(suggested.ref,cost))return
   if(!suggested)grant(state,reference)
   state.cards.unshift({id:cardId(suggested?.id),ref:reference,words,n:0})
   state.last=state.cards[0].id
@@ -1015,17 +1042,22 @@ function pick(k){
  const card=available().find(v=>v.id===k)
  if(!card)return
  const feed=modal.open
- const reading=feed&&modal.querySelector('.today-reading')
+ const reading=feed&&modal.querySelector('.today-reading,.mill-readings')
  if(!reading&&starterLocked(state))return
  if(reading&&reading.dataset.day!==day())return dailyReading()
- const button=$(reading?`.today-reading [data-do="pick:${k}"]`:feed?`dialog[open] [data-do="pick:${k}"]`:`.recs [data-do="pick:${k}"]`)
- if(!button||!afford(card.ref))return
- const cost=price(state,card.ref)
+ const button=$(reading?`:is(.today-reading,.mill-readings) [data-do="pick:${k}"]`:feed?`dialog[open] [data-do="pick:${k}"]`:`.recs [data-do="pick:${k}"]`)
+ if(!button)return
+ const cost=versePrice(card.ref)
+ if(cost>Number(button.dataset.cost)){
+  button.outerHTML=pickButton(card,false)
+  return toast('Today’s recommendations changed. Check the price before adding.')
+ }
+ if(!afford(card.ref))return
  confirmPractice(card.ref,()=>{
   if(!button.isConnected||!available().includes(card))return
   if(reading&&reading.dataset.day!==day())return dailyReading()
   const old=structuredClone(state)
-  if(!purchase(state,card.ref))return
+  if(!acquireVerse(card.ref,cost))return
   const top=button.getBoundingClientRect().top
   state.cards.push({id:cardId(card.id),ref:card.ref,words:card.words,n:0})
   if(!page)state.last=current()?.id
@@ -1091,14 +1123,19 @@ function focusVineyard(){
  $('.village')?.dispatchEvent(new CustomEvent('focusvineyard'))
 }
 function openMapMenu(place){
- // Some landmarks share a menu. Keep their own first-visit introduction.
  if(place==='site250')return act('chapel')
- if(place==='homes')return act('homes')
- if(place==='site5')dailyReading()
- else if(place==='vineyard'||place.startsWith('site'))act('path:cultivation')
- else if(place==='cottage')checklist()
- else return act('place:'+place)
- guide('building:'+place)
+ if(place==='site5')return dailyReading()
+ if(place==='vineyard'||place.startsWith('site'))return openWorkshop('farm','cultivation',place)
+ if(upgrades.some(item=>item.home&&item.id===place))return openWorkshop('homes',undefined,place)
+ if(place==='cottage')return checklist()
+ return act('place:'+place)
+}
+// Keep the originating building and its Pip tip through tab and wallet updates.
+function openWorkshop(tab,path,place){
+ if(!place&&modal.open)place=modal.querySelector('.workshop')?.dataset.building
+ const name=place&&helpCopy('building:'+place)?.[0]
+ dialog(name||'Village upgrades',workshop(state,day(),countdown(),tab,path))
+ if(name)modal.querySelector('.workshop').dataset.building=place
 }
 const habitatDetails={
  coop:'Two hens live here.',chicks:'Two chicks joined the flock.',
@@ -1187,7 +1224,7 @@ function visitEstate(place){
   const current=last&&(!asksReference(last)||back)?last:null
   return scholar({catalog,cards:state.cards,current,esc,dialog,openContext})
  }
- if(place==='vineyard')return act('farm')
+ if(place==='vineyard')return openMapMenu(place)
  if(place==='cottage')return checklist()
  if(place==='well')return well(state,day(),day(-1),dialog)
 }
@@ -1204,13 +1241,14 @@ function scripturePlaque({ref,name}){
  })
  const card=catalog.find(c=>c.ref===ref)
  const locked=starterLocked(state)&&!saved
- const action=saved?'Practice '+esc(saved.ref):'Add to Practice · '+costLabel(price(state,ref))
+ const action=saved?'Practice '+esc(saved.ref):'Add to Practice · '+costLabel(versePrice(ref))
  const pane=overlay('reward-verse',`<div class="modalTitle"><h2>${ref}</h2><button aria-label="Close">${icon('x')}</button></div>
   <p class="unlock-note">${known?'✓ Learned · ':'Memorize for '}${name}</p>
   <blockquote>${esc(card.words)}</blockquote>
   ${known?'':locked?'<p>Finish your three starter verses to add this passage.</p>':'<button class="primary">'+action+'</button>'}
   <div class="verse-links">${contextButton(card,'study')}<a href="${nivLink(ref)}" target="_blank" rel="noopener noreferrer">Read in NIV ${icon('external-link')}</a></div>`)
  pane.querySelector('.modalTitle button:not(.pip-help)').onclick=()=>pane.close()
+ pane.dataset.cost=versePrice(ref)
  const learn=pane.querySelector('.primary')
  if(learn)learn.onclick=()=>{
   if(saved){pane.close();return act('open:'+saved.id)}
@@ -1289,7 +1327,7 @@ function act(action){
  }
  if(a==='guide'){modal.close();return guide('practice',true)}
  if(a==='quest')return checklist(num)
- if(a==='daily'){checklist();return guide('daily')}
+ if(a==='daily'){checklist();if(page!==3)guide('daily');return}
  if(a==='daily-practice'||a==='daily-review')return startTask(a==='daily-review')
  if(['later-save','later-remove'].includes(a)&&ownsEstate(state,'nursery')){
   const card=available().find(item=>item.id===k)
@@ -1326,7 +1364,7 @@ function act(action){
   return act('path:capacity')
  }
  if(a==='path'&&Object.hasOwn(paths,num)&&page===3){
-  return dialog('Village upgrades',workshop(state,day(),countdown(),'farm',num))
+  return openWorkshop('farm',num)
  }
  if((a==='tier'||a==='plaque')&&page===3&&modal.open&&modal.querySelector('.workshop')){
   const item=tiers().find(t=>t.id===num)
@@ -1339,7 +1377,11 @@ function act(action){
   render()
   return toast(item.name+' · '+costLabel(item.cost))
  }
- if(['farm','homes','decor'].includes(a)){dialog('Village upgrades',workshop(state,day(),countdown(),a));return guide('farm')}
+ if(['farm','homes','decor'].includes(a)){
+  openWorkshop(a)
+  if(!modal.querySelector('.workshop').dataset.building)guide('farm')
+  return
+ }
  if(a==='collect'){
   const before=structuredClone(state)
   const amount=harvest(state,day())
@@ -1429,7 +1471,7 @@ function act(action){
  <details class="quick-guide"><summary>How to use Abide</summary>
  <h3>Practice</h3><p>Tap Understand this verse, read the notes, then tap Got it at the bottom. Try the reference and verse together from memory. This extra try is ungraded. We’ll rotate through ${groupLabel()} verses. Each time one comes back, try the missing number, words or reference before you reveal the answer.</p>
  <h3>Review</h3><p>Try the verse again tomorrow. Almost sends it back to Practice for one more try. Not yet brings back clues.</p>
- <h3>Discover</h3><p>Reading is free. After your three starter verses, add new passages for 2 fruit each. Find saved cards in My verses.</p>
+ <h3>Discover</h3><p>Today’s recommendations are free to add. Other new Discover passages cost 2 fruit each after your three starter verses. Find saved cards in My verses.</p>
  <h3>Village</h3><p>Tap a building or use Find a building. Tap Pip’s face for help. Tap Harvest to collect free fruit once a day.</p>
  </details>${reminderOption()}<p>${account?'Changes sync to your signed-in account.':'Use Move progress to back up your library.'}</p>${android?'':downloadAction('option')}${standalone()?'':btn('install','Add to Home screen','Add to Home screen'+icon('plus'),'option')}${btn('transfer','Move progress','Move progress'+icon('arrow-right'),'option')}`)
   return offerTesting($('#testing-option'))

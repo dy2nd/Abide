@@ -21,19 +21,23 @@ with sync_playwright() as pw:
         p.touchscreen.tap(*point(x,y))
         p.wait_for_selector('dialog[open]')
         assert p.inner_text('#dialog-title')==expected,(x,y,p.inner_text('#dialog-title'))
-        if expected=='Daily quests':assert p.locator('.today-panel .quest-pick').count()==3
+        if expected=='Hillside Cottage':assert p.locator('.today-panel .quest-pick').count()==3
+        if expected=='Olive mill':assert p.locator('.mill-readings .rec').count()==3
+        if expected=='Vineyard':
+            tap_action(p,'path:capacity')
+            assert p.inner_text('#dialog-title')==expected
         tap_action(p,'close')
         assert not p.locator('dialog[open]').count()
         assert camera==svg.get_attribute('viewBox')
         assert previous==p.evaluate("k=>JSON.parse(localStorage.getItem(k)).fruit",key)
 
-    touch(1080,405,'Daily quests')
+    touch(1080,405,'Hillside Cottage')
     touch(936,490,'Scholar’s House')
     touch(810,625,'Pip’s Hut')
     touch(1366,903,'Village Library')
-    touch(1452,395,'Daily quests')
+    touch(1452,395,'Olive mill')
     touch(1235,427,'Grower’s cottage')
-    touch(1060,690,'Village upgrades')
+    touch(1060,690,'Vineyard')
     p.locator('.v-properties summary').tap()
     p.locator('[data-plot=scholar]').tap()
     assert p.locator('.v-focus').is_visible() and not p.locator('dialog[open]').count()
@@ -62,6 +66,7 @@ with sync_playwright() as pw:
     m.evaluate("e=>e.scrollIntoView({block:'center',behavior:'instant'})")
     p.touchscreen.tap(*point(1235,427))
     assert p.locator('.workshop[data-shop=homes]').is_visible()
+    assert p.inner_text('#dialog-title')=='Grower’s cottage'
     assert p.locator('dialog[open]').count()==1
     tap_action(p,'close')
     assert not p.locator('dialog[open]').count()

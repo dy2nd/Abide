@@ -12,7 +12,7 @@ Tap a tip to continue, or choose Skip all tips. Settings → Replay Pip’s tips
 
 ## Daily checklist
 
-Practice and Review show what’s left today. In **Daily quests**, tap a recommended verse to open its context for free. The same **Verse context** link on a recommendation in Practice also counts. Each passage counts once per local day. **Add to Practice** is optional and costs 2 fruit for a new passage. Re-adding a passage you previously owned is free.
+Practice and Review show what’s left today. In **Daily quests**, tap a recommended verse to open its context for free. The same **Verse context** link on a recommendation in Practice also counts. Each passage counts once per local day. The **Olive mill** shows all three daily recommendations. They’re free to add anywhere today. Other new Discover passages cost 2 fruit. Re-adding a passage you previously owned is free.
 
 - **Easy** earns 5 fruit for reading one context and answering one card correctly without hints.
 - **Medium** earns 15 more for two contexts, one newly memorized verse and one correct review.

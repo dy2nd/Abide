@@ -20,7 +20,7 @@ export function wallet(state,today,countdown,village=false,shop=false){
  <button data-do="collect" ${ripe?'':'disabled'}>${ripe?action:
  `<span>Next harvest</span><b data-countdown>${countdown}</b>`}</button>
  ${village?'<button data-do="farm">Upgrades</button>':''}
- ${!village&&!shop?'<small>New passages cost 2 fruit. Re-adds are free.</small>':''}
+ ${!village&&!shop?'<small>Daily picks and re-adds are free. Other new passages cost 2 fruit.</small>':''}
  </div>`
 }
 
@@ -52,7 +52,7 @@ export function workshop(state,today,countdown,tab='farm',path='cultivation'){
  <details><summary>How fruit works</summary>
  <p>Earn +${rewardRate(state)} fruit per new verse up to your daily limit. Every fifth new verse earns +5 extra even at the limit. Each number in a passage counts once.</p>
  <p>Tap Harvest to collect free fruit once a day. Harvest and verse rewards reset at midnight in your practice time zone. Reviews and daily quests pay separately.</p>
- <p>A new Discover passage costs 2 fruit. Purchases here always leave at least 2 fruit for a passage.</p></details>
+ <p>Daily picks are free. Other new Discover passages cost 2 fruit. Purchases here always leave at least 2 fruit for a passage.</p></details>
 </div>`
 }
 

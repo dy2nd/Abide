@@ -65,7 +65,7 @@ export const buildingHelp={
  site1:places.cottage,
  site3:places.well,
  site5:tip('Olive mill','Read today’s recommended verses.',
-  'Tap a verse to read its context and earn quest credit. Adding it to Practice is optional.'),
+  'Read the context for quest credit. Add any of today’s three recommendations to Practice for free.'),
  site8:places.pip,
  site12:places.vineyard,
  site15:places.tower,

@@ -33,7 +33,7 @@ function lesson(area,{locked,hasReview,harvest,empty,cart,manual}){
   'Explore the village']
  case 'discover':return ['What do you need today?',
   'When your mind is racing, a verse about peace can give you something to pray. Try searching for “peace” or browse by topic or book. Open “Verse context” to read the story behind a verse.',
-  locked?'Read as many verses as you like for free. Memorize your three starter verses to unlock “Add” and choose what to learn next.':'Tap “Add” to put a passage in Practice for 2 fruit. Reading is free, and so is adding a verse back.',
+  locked?'Read as many verses as you like for free. Memorize your three starter verses to unlock “Add” and choose what to learn next.':'Today’s recommendations and re-adds are free. Other new passages cost 2 fruit.',
   'Browse verses']
  case 'daily':return ['A few minutes today',
   'Tap a recommended verse to read its context. Read one for Easy, two for Medium and all three for Hard.',

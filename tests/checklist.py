@@ -174,12 +174,12 @@ with sync_playwright() as pw:
     ref = read_pick(0)
     assert state()["fruit"]["daily"]["2026-07-02"]["read"]
     add = page.locator(".today-reading .fruit-price")
-    assert "−2" in add.inner_text()
+    assert "Free" in add.inner_text()
     add.tap()
     assert add.is_disabled() and "Added to Practice" in add.inner_text()
     assert [c["n"] for c in state()["cards"] if c["ref"] == ref] == [0]
     close_pick()
-    assert "25 fruit" in page.inner_text(".today-prize")
+    assert "27 fruit" in page.inner_text(".today-prize")
     page.reload()
     tap("daily")
     assert read_pick(0) == ref
